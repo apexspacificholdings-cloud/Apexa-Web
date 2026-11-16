@@ -13,7 +13,7 @@
  *
  * Target: http://localhost:3001
  * Database: apex_disposable_test (100% isolated, live apex database untouched)
- * Output: Apex_Frontend/test-evidence/screenshots/
+ * Output: Apex/test-evidence/screenshots/
  */
 
 import puppeteer, { Browser, Page } from 'puppeteer-core'

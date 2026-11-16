@@ -32,7 +32,7 @@ import dotenv from 'dotenv'
 import path from 'path'
 import fs from 'fs'
 
-// Load environment variables from Apex_Frontend/.env
+// Load environment variables from Apex/.env
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') })
 
 import {
@@ -99,7 +99,7 @@ async function verifyCloudflareR2(): Promise<boolean> {
       name: 'R2 Environment Configuration Check',
       status: 'BLOCKED',
       evidence: `R2_ACCOUNT_ID set: ${Boolean(accountId)}, R2_ACCESS_KEY_ID set: ${Boolean(accessKeyId)}, R2_SECRET_ACCESS_KEY set: ${Boolean(secretAccessKey)}`,
-      details: 'Cloudflare R2 credentials not configured in Apex_Frontend/.env',
+      details: 'Cloudflare R2 credentials not configured in Apex/.env',
     })
     return false
   }
@@ -405,7 +405,7 @@ async function verifyGmailSmtp(): Promise<boolean> {
       name: 'SMTP Environment Configuration Check',
       status: 'BLOCKED',
       evidence: `SMTP_HOST set: ${Boolean(host)}, SMTP_USER set: ${Boolean(user)}, SMTP_PASS set: ${Boolean(pass)}`,
-      details: 'SMTP credentials not configured in Apex_Frontend/.env',
+      details: 'SMTP credentials not configured in Apex/.env',
     })
     return false
   }
