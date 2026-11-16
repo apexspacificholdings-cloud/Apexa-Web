@@ -3,6 +3,7 @@ import { isDirectExecution } from '../helpers/reporter'
 import { runDbIntegrityTests } from './db-integrity.test'
 import { runR2StorageTests } from './r2-storage.test'
 import { runHealthCheckTests } from './health.test'
+import { runDocsTests } from './docs.test'
 
 export async function runAllInfraTests(): Promise<boolean> {
   await enforceTestSafety('All Infrastructure Tests')
@@ -10,7 +11,8 @@ export async function runAllInfraTests(): Promise<boolean> {
   const ok1 = await runDbIntegrityTests()
   const ok2 = await runR2StorageTests()
   const ok3 = await runHealthCheckTests()
-  return ok1 && ok2 && ok3
+  const ok4 = await runDocsTests()
+  return ok1 && ok2 && ok3 && ok4
 }
 
 if (isDirectExecution(import.meta.url)) {
