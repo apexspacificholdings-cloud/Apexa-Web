@@ -33,20 +33,9 @@ export default async function AdminPropertiesPage() {
     }),
   ])
 
-  // Convert Decimal fields to strings for safe JSON serialization across server/client boundary
-  const properties = propertiesRaw.map((p) => ({
-    ...p,
-    askingPriceNumeric: p.askingPriceNumeric ? p.askingPriceNumeric.toString() : null,
-    deals: p.deals.map((d) => ({
-      ...d,
-      actualSalePrice: d.actualSalePrice ? d.actualSalePrice.toString() : null,
-      adjustments: d.adjustments.map((adj) => ({
-        ...adj,
-        previousSalePrice: adj.previousSalePrice.toString(),
-        adjustedSalePrice: adj.adjustedSalePrice.toString(),
-      })),
-    })),
-  }))
+  // Convert Decimal and Date fields to plain serializable JSON across server/client boundary
+  const properties = JSON.parse(JSON.stringify(propertiesRaw))
+  const countries = JSON.parse(JSON.stringify(countriesRaw))
 
   return (
     <Suspense fallback={<div className="p-8 text-xs font-mono text-gray-400">Loading Portfolio Inventory...</div>}>

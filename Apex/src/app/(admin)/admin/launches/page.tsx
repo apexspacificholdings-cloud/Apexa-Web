@@ -30,16 +30,14 @@ export default async function AdminLaunchesPage() {
     }),
   ])
 
-  // Map launchDate to string for serializable client props
-  const serializedLaunches = launches.map((l) => ({
-    ...l,
-    launchDate: l.launchDate ? l.launchDate.toISOString() : null,
-  }))
+  // Convert Decimal and Date fields to plain serializable JSON across server/client boundary
+  const serializedLaunches = JSON.parse(JSON.stringify(launches))
+  const serializedCandidates = JSON.parse(JSON.stringify(candidates))
 
   return (
     <LaunchesManagementClient
       initialLaunches={serializedLaunches}
-      availableCandidates={candidates}
+      availableCandidates={serializedCandidates}
     />
   )
 }

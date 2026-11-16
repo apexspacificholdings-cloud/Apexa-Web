@@ -39,8 +39,8 @@ export default async function AdminSpaceInRoundPage() {
 
   return (
     <SpaceInRoundClient
-      initialItems={spaceProperties}
-      availableCandidates={candidates}
+      initialItems={JSON.parse(JSON.stringify(spaceProperties))}
+      availableCandidates={JSON.parse(JSON.stringify(candidates))}
     />
   )
 }
