@@ -28,5 +28,22 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return (renderScalar as any)()
+  const response: Response = (renderScalar as any)()
+  
+  // Set explicit Content-Security-Policy permitting Scalar scripts and fonts from jsdelivr
+  response.headers.set(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+      "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
+      "img-src 'self' data: blob: https://*.cloudflare.com https://*.r2.cloudflarestorage.com https://*.r2.dev https://cdn.jsdelivr.net",
+      "connect-src 'self' https://cdn.jsdelivr.net https://*.r2.cloudflarestorage.com https://*.r2.dev",
+      "worker-src 'self' blob:",
+      "frame-src 'self' data: blob: about:",
+    ].join('; ')
+  )
+
+  return response
 }
