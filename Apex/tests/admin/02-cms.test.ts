@@ -74,7 +74,7 @@ export async function runCmsTests(): Promise<boolean> {
 
   await reporter.runTest('GET /api/public/space-in-round (Spaces in the Round 3D list)', async () => {
     const req = new NextRequest('http://localhost:3000/api/public/space-in-round')
-    const res = await getSpacesInRound(req)
+    const res = await (getSpacesInRound as any)(req)
     if (res.status !== 200) {
       throw new Error(`Expected HTTP 200, got ${res.status}`)
     }

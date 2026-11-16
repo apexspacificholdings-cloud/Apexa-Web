@@ -21,7 +21,7 @@ export async function runClientPortfolioTests(): Promise<boolean> {
 
   await reporter.runTest('GET /api/public/properties (Public catalog filtering)', async () => {
     const req = new NextRequest('http://localhost:3000/api/public/properties?limit=10')
-    const res = await getPublicProperties(req)
+    const res = await (getPublicProperties as any)(req)
     if (res.status !== 200) {
       throw new Error(`Expected HTTP 200, got ${res.status}`)
     }

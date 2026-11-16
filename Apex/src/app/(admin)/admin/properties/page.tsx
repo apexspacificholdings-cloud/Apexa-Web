@@ -5,7 +5,7 @@ import PropertiesListClient from '@/components/admin/PropertiesListClient'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPropertiesPage() {
-  const [propertiesRaw, countries] = await Promise.all([
+  const [propertiesRaw, countriesRaw] = await Promise.all([
     db.property.findMany({
       include: {
         country: {
