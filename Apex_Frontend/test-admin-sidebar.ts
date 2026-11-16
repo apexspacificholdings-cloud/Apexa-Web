@@ -24,10 +24,12 @@ async function runVerification() {
     await page.setViewport({ width: 1440, height: 900 })
 
     // Step 1: Login
+    const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com').trim()
+    const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || 'Admin@Apex2025!'
     console.log('[1/7] Logging into Admin Portal...')
     await page.goto(`${BASE_URL}/admin/login`, { waitUntil: 'networkidle2' })
-    await page.type('input[type="email"]', 'admin@apexpacificholdings.com')
-    await page.type('input[type="password"]', 'Admin@Apex2025!')
+    await page.type('input[type="email"]', adminEmail)
+    await page.type('input[type="password"]', adminPassword)
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle2' }),
       page.click('button[type="submit"]'),

@@ -431,12 +431,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <div className="space-y-3 text-xs">
               <div className="p-3 rounded-lg bg-slate-50 border border-black/5 space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 block">Name</span>
-                <p className="text-sm font-medium text-[#0B1320]">{profile?.name || 'Apex Administrator'}</p>
+                <p className="text-sm font-medium text-[#0B1320]">{profile?.name || 'Administrator'}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-slate-50 border border-black/5 space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 block">Email Address</span>
-                <p className="text-xs font-mono text-[#0B1320]">{profile?.email || 'admin@apexpacificholdings.com'}</p>
+                <p className="text-xs font-mono text-[#0B1320]">{profile?.email || '—'}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

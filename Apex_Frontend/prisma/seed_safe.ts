@@ -17,13 +17,18 @@ async function main() {
 
   // 1. Seed / Upsert Admin User
   console.log('1. Ensuring default Administrator exists...')
-  const passwordHash = await bcrypt.hash('Admin@Apex2025!', 10)
+  const initialAdminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com').trim()
+  const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD || 'Admin@Apex2025!'
+  const initialAdminName = (process.env.INITIAL_ADMIN_NAME || 'Super Administrator').trim()
+  const passwordHash = await bcrypt.hash(initialAdminPassword, 10)
   const admin = await prisma.adminUser.upsert({
-    where: { email: 'admin@apexpacificholdings.com' },
-    update: {},
+    where: { email: initialAdminEmail },
+    update: {
+      name: initialAdminName,
+    },
     create: {
-      email: 'admin@apexpacificholdings.com',
-      name: 'Apex Administrator',
+      email: initialAdminEmail,
+      name: initialAdminName,
       passwordHash,
       isActive: true,
     },

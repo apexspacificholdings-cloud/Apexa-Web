@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@apexpacificholdings.com"
+                  placeholder="admin@yourdomain.com"
                   autoComplete="email"
                   className="w-full bg-[#040810] border border-white/10 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]/60 focus:ring-1 focus:ring-[#7DD3FC]/40 transition-all font-sans"
                 />

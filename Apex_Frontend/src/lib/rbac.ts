@@ -234,7 +234,7 @@ const CACHE_TTL_MS = 30 * 1000 // 30 seconds TTL
 // Only the single seeded baseline admin is permitted to receive fallback Super Admin access.
 // Under no circumstances should any other account receive SUPER_ADMIN privileges in baseline mode.
 // ============================================================================
-export const APPROVED_BASELINE_ADMIN_EMAIL = 'admin@apexpacificholdings.com'
+export const APPROVED_BASELINE_ADMIN_EMAIL = (process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com').trim()
 export const APPROVED_BASELINE_ADMIN_ID = 'cmvw891lo0000ue8kuji2laoa'
 
 export function revokeSessionToken(token: string) {

@@ -55,7 +55,7 @@ function getTransporter() {
  * Sends notification email to internal administrator
  */
 export async function sendEnquiryNotification(enquiry: EnquiryEmailData): Promise<void> {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@apexpacificholdings.com'
+  const adminEmail = process.env.ADMIN_EMAIL || process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com'
   const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
 
   if (!isSmtpConfigured()) {

@@ -221,7 +221,7 @@ export async function closeDealTransaction(
     await tx.adminActivityLog.create({
       data: {
         adminId: input.adminUserId,
-        adminEmail: input.adminUserEmail || 'admin@apexpacificholdings.com',
+        adminEmail: input.adminUserEmail || process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com',
         action: 'DEAL_COMPLETED',
         entityType: 'Deal',
         entityId: input.dealId,
@@ -360,7 +360,7 @@ export async function createDealAdjustmentTransaction(
     await tx.adminActivityLog.create({
       data: {
         adminId: input.authorizedById,
-        adminEmail: input.authorizedByEmail || 'admin@apexpacificholdings.com',
+        adminEmail: input.authorizedByEmail || process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com',
         action: 'DEAL_FINANCIAL_CORRECTION',
         entityType: 'Deal',
         entityId: input.dealId,

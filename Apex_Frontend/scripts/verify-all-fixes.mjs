@@ -8,10 +8,12 @@ async function run() {
   console.log('--- STARTING COMPREHENSIVE VERIFICATION ---')
 
   // 1. Admin login to obtain session cookie
+  const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com').trim()
+  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || 'Admin@Apex2025!'
   const loginRes = await fetch('http://localhost:3000/api/admin/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@apexpacificholdings.com', password: 'Admin@Apex2025!' }),
+    body: JSON.stringify({ email: adminEmail, password: adminPassword }),
   })
   const setCookie = loginRes.headers.get('set-cookie')
   console.log(`[1] Admin Login Status: ${loginRes.status} (Cookie acquired: ${Boolean(setCookie)})`)
