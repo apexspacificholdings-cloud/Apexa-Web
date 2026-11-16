@@ -1,42 +1,36 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { checkSystemConnectivity } from '@/lib/connectivity'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/health
- * Production health and uptime monitoring probe.
- * Verifies Node.js runtime and database connectivity without exposing internal topology.
+ * Infrastructure health and uptime probe.
+ * Verifies Node.js runtime, PostgreSQL database, and Cloudflare R2 bucket connectivity.
  */
 export async function GET() {
-  const startTime = performance.now()
   try {
-    // 1. Shallow database ping (1 query)
-    await db.$queryRawUnsafe('SELECT 1')
-
-    const latencyMs = Math.round(performance.now() - startTime)
+    const connectivity = await checkSystemConnectivity()
+    const isHealthy = connectivity.database.status === 'CONNECTED'
 
     return NextResponse.json(
       {
-        status: 'healthy',
-        timestamp: new Date().toISOString(),
+        status: isHealthy ? 'healthy' : 'unhealthy',
+        timestamp: connectivity.timestamp,
         uptimeSeconds: Math.floor(process.uptime()),
         checks: {
-          database: 'UP',
-          databaseLatencyMs: latencyMs,
+          database: connectivity.database,
+          r2Storage: connectivity.r2Storage,
         },
       },
-      { status: 200 }
+      { status: isHealthy ? 200 : 503 }
     )
-  } catch (error) {
+  } catch (error: any) {
     console.error('[HEALTH_CHECK_FAILURE]', error)
     return NextResponse.json(
       {
         status: 'unhealthy',
-        timestamp: new Date().toISOString(),
-        checks: {
-          database: 'DOWN',
-        },
+        error: error?.message || 'Health check error',
       },
       { status: 503 }
     )

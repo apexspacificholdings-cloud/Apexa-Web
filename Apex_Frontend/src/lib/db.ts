@@ -11,6 +11,9 @@ export const db: PrismaClient = new Proxy({} as PrismaClient, {
   get(_target, prop) {
     if (!globalForPrisma.prisma) {
       globalForPrisma.prisma = new PrismaClient()
+      if (typeof window === 'undefined' && !globalThis.__apexConnectivityChecked) {
+        import('./connectivity').then((m) => m.logStartupConnectivity()).catch(() => {})
+      }
     }
     const client = globalForPrisma.prisma
     const value = (client as any)[prop]
@@ -20,4 +23,7 @@ export const db: PrismaClient = new Proxy({} as PrismaClient, {
 
 if (process.env.NODE_ENV !== 'production' && !globalForPrisma.prisma) {
   globalForPrisma.prisma = new PrismaClient()
+  if (typeof window === 'undefined' && !globalThis.__apexConnectivityChecked) {
+    import('./connectivity').then((m) => m.logStartupConnectivity()).catch(() => {})
+  }
 }
