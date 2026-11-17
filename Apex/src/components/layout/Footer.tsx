@@ -266,14 +266,18 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
         )}>
           <span>© {currentYear} APEX PACIFIC HOLDINGS. ALL RIGHTS RESERVED.</span>
 
-          <div className={cn("flex items-center gap-3.5 transition-colors duration-300", themeTokens.footer.legalLinks(isLight))}>
-            <Link href="/privacy" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
-              Privacy Policy
+          <div className={cn("flex flex-wrap items-center gap-2.5 sm:gap-3.5 transition-colors duration-300", themeTokens.footer.legalLinks(isLight))}>
+            <Link href="/privacy-policy" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+              Privacy Notice
             </Link>
             <span className={themeTokens.footer.legalDot(isLight)}>·</span>
             <Link href="/terms" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
-              Terms &amp; Conditions
+              Terms of Service
             </Link>
+            <span className={themeTokens.footer.legalDot(isLight)}>·</span>
+            <span className="opacity-60 normal-case tracking-normal text-[8px] sm:text-[9px]">
+              Do Not Sell / Share My Data
+            </span>
           </div>
 
           <div className={cn("text-[8.5px] sm:text-[9px] transition-colors duration-300", themeTokens.footer.bottomText(isLight))}>

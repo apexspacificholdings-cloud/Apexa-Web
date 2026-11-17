@@ -176,8 +176,10 @@ export async function sendEnquiryConfirmation(to: string, enquiryRef: string, na
           <p>A member of our private client advisory team will review your requirements and be in touch within <strong>24–48 hours</strong>.</p>
         </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.5;">
-          This is an automated confirmation receipt. Please retain your reference number for future correspondence.<br />
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          <strong>Apex Pacific Holdings</strong> · Registered Office: Level 24, Marina Plaza, Dubai Marina, PO Box 337142, Dubai, UAE.<br />
+          This is an automated transactional confirmation for your private enquiry. We respect your statutory privacy rights.<br />
+          Review our <a href="https://apexpacificholdings.com/privacy-policy" style="color: #7DD3FC; text-decoration: underline;">Privacy Policy</a> · To withdraw consent or exercise DPDP / GDPR data rights, email <a href="mailto:privacy@apexpacificholdings.com" style="color: #7DD3FC; text-decoration: underline;">privacy@apexpacificholdings.com</a>.<br />
           © ${new Date().getFullYear()} Apex Pacific Holdings. All rights reserved.
         </div>
       </div>
@@ -262,8 +264,10 @@ export async function sendEnquiryReply(options: SendEnquiryReplyOptions): Promis
           <p style="margin: 0; color: #64748B;">Apex Pacific Holdings — Private Client Advisory Services</p>
         </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.06); margin-top: 24px; padding-top: 16px; font-size: 11px; color: #475569; text-align: center;">
-          Confidential Communication • This email is intended solely for the designated recipient.
+        <div style="border-top: 1px solid rgba(255,255,255,0.06); margin-top: 24px; padding-top: 16px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          <strong>Apex Pacific Holdings</strong> · Level 24, Marina Plaza, Dubai Marina, Dubai, UAE.<br />
+          Confidential Client Communication · This advisory message is intended solely for the designated recipient.<br />
+          To update communication preferences or request erasure under DPDP / GDPR, reply to this email or contact <a href="mailto:privacy@apexpacificholdings.com" style="color: #7DD3FC; text-decoration: underline;">privacy@apexpacificholdings.com</a>.
         </div>
       </div>
     `

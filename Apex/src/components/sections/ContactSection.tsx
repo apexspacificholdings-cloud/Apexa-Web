@@ -702,11 +702,11 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             className="mt-1 h-4 w-4 rounded border-white/20 bg-[#0B1528] text-sky-400 focus:ring-sky-400"
                           />
                           <span className="text-xs text-[#94A3B8] leading-relaxed">
-                            I consent to Apex Pacific Holdings processing my enquiry confidentially in accordance with the{' '}
-                            <Link href="/privacy" className="text-[#7DD3FC] hover:underline">
+                            I confirm that I am at least 18 years of age and consent to Apex Pacific Holdings processing my enquiry confidentially in accordance with our{' '}
+                            <Link href="/privacy-policy" className="text-[#7DD3FC] hover:underline">
                               Privacy Policy
                             </Link>
-                            . We never sell or share your personal data.
+                            . We strictly protect your privacy and never sell personal data.
                           </span>
                         </label>
                         {validationErrors.consent && (

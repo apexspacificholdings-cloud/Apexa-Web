@@ -84,6 +84,7 @@ export function ContactForm({
   }, [serviceOptions, prefillService])
   const [message, setMessage] = useState('')
   const [consentGiven, setConsentGiven] = useState(false)
+  const [marketingConsent, setMarketingConsent] = useState(false)
   const [honeypot, setHoneypot] = useState('')
 
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false)
@@ -481,7 +482,7 @@ export function ContactForm({
                 />
               </div>
 
-              {/* Confidentiality Checkbox */}
+              {/* Confidentiality & Statutory Age Checkbox */}
               <div className="flex items-start gap-3 pt-2">
                 <input
                   id="consent"
@@ -494,7 +495,7 @@ export function ContactForm({
                   className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-sky-400 focus:ring-0")}
                 />
                 <label htmlFor="consent" className={cn("text-xs leading-relaxed cursor-pointer font-light transition-colors", themeTokens.contact.label(isLight))}>
-                  I consent to Apex Pacific Holdings contacting me confidentially regarding luxury real estate opportunities. View our{' '}
+                  I confirm that I am at least 18 years of age and consent to Apex Pacific Holdings contacting me confidentially regarding this advisory enquiry in accordance with the{' '}
                   <Link href="/privacy-policy" className={isLight ? "text-[#0B1325] underline font-medium" : "text-sky-400 hover:underline"}>
                     Privacy Policy
                   </Link>
@@ -504,6 +505,20 @@ export function ContactForm({
               {validationErrors.consent && (
                 <p className="text-xs text-red-400">{validationErrors.consent}</p>
               )}
+
+              {/* Unbundled Optional Market Insights Checkbox */}
+              <div className="flex items-start gap-3 pt-1">
+                <input
+                  id="marketingConsent"
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(e) => setMarketingConsent(e.target.checked)}
+                  className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-sky-400 focus:ring-0")}
+                />
+                <label htmlFor="marketingConsent" className={cn("text-[11px] leading-relaxed cursor-pointer font-light opacity-80 transition-colors", themeTokens.contact.label(isLight))}>
+                  (Optional) Keep me informed of new off-market residential acquisitions and international market intelligence.
+                </label>
+              </div>
 
               {/* Submit Button */}
               <div className="pt-4">

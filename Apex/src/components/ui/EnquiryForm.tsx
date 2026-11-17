@@ -13,10 +13,12 @@ export function EnquiryForm({
 }) {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [consentGiven, setConsentGiven] = useState(false)
   const [refId, setRefId] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!consentGiven) return
     setLoading(true)
     const form = e.currentTarget
     const formData = new FormData(form)
@@ -35,7 +37,7 @@ export function EnquiryForm({
           phone: formattedPhone,
           service: 'Luxury Villas',
           message: `Private Residence Enquiry for ${propertyName}`,
-          consent: true,
+          consent: consentGiven,
           propertyId: propertyId || undefined,
         }),
       })
@@ -95,10 +97,28 @@ export function EnquiryForm({
           />
         </div>
       ))}
+
+      <div className="flex items-start gap-2 pt-1">
+        <input
+          id="enquiry-consent"
+          type="checkbox"
+          required
+          checked={consentGiven}
+          onChange={(e) => setConsentGiven(e.target.checked)}
+          className="mt-0.5 w-3.5 h-3.5 rounded border-white/20 bg-[#0B1528] text-sky-400 focus:ring-0 cursor-pointer"
+        />
+        <label htmlFor="enquiry-consent" className="text-[10.5px] text-[#94A3B8] leading-tight cursor-pointer">
+          I confirm I am 18+ and consent to Apex contacting me confidentially regarding {propertyName} under our{' '}
+          <Link href="/privacy-policy" className="text-sky-400 hover:underline">
+            Privacy Policy
+          </Link>.
+        </label>
+      </div>
+
       <button
         type="submit"
-        disabled={loading}
-        className="w-full py-3 rounded-full bg-white text-[#040810] text-xs font-mono tracking-widest uppercase hover:bg-sky-200 transition-colors duration-300 mt-4 font-semibold disabled:opacity-50 cursor-pointer shadow-md"
+        disabled={loading || !consentGiven}
+        className="w-full py-3 rounded-full bg-white text-[#040810] text-xs font-mono tracking-widest uppercase hover:bg-sky-200 transition-colors duration-300 mt-2 font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-md"
       >
         {loading ? 'Submitting...' : 'Register Private Interest'}
       </button>

@@ -19,8 +19,14 @@ export async function GET() {
         timestamp: connectivity.timestamp,
         uptimeSeconds: Math.floor(process.uptime()),
         checks: {
-          database: connectivity.database,
-          r2Storage: connectivity.r2Storage,
+          database: {
+            status: connectivity.database.status,
+            latencyMs: connectivity.database.latencyMs,
+          },
+          r2Storage: {
+            status: connectivity.r2Storage.status,
+            latencyMs: connectivity.r2Storage.latencyMs,
+          },
         },
       },
       { status: isHealthy ? 200 : 503 }
@@ -30,7 +36,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: 'unhealthy',
-        error: error?.message || 'Health check error',
+        error: 'System diagnostic probe failure',
       },
       { status: 503 }
     )

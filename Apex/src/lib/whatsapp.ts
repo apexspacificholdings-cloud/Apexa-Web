@@ -113,7 +113,10 @@ export function verifyWhatsAppWebhookSignature(
 ): boolean {
   const appSecret = process.env.WHATSAPP_APP_SECRET
   if (!appSecret) {
-    // If app secret is not configured, accept only if in development or explicitly allowed
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('[SECURITY] WHATSAPP_APP_SECRET unset in production. Rejecting unauthenticated webhook payload.')
+      return false
+    }
     return true
   }
 
