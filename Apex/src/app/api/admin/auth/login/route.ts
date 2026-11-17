@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { signToken, setSessionCookie } from '@/lib/auth'
 import { logAdminActivity } from '@/lib/activityLog'
-import { APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, getAdminSessionVersion } from '@/lib/rbac'
+import { APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, getAdminSessionVersion, PERMISSIONS } from '@/lib/rbac'
 
 // In-memory rate limiting: max 5 attempts per IP per 15 minutes
 interface RateLimitRecord {
@@ -187,14 +187,32 @@ export async function POST(request: NextRequest) {
     }
 
     if (!roleName) {
-      // TEMPORARY BASELINE COMPATIBILITY: Restrict fallback SUPER_ADMIN strictly to approved primary administrator
+      // Primary administrator fallback: matches configured INITIAL_ADMIN_EMAIL or legacy ID
       if (
-        user.id === APPROVED_BASELINE_ADMIN_ID &&
-        normalizedEmail === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase()
+        normalizedEmail === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase() ||
+        user.id === APPROVED_BASELINE_ADMIN_ID
       ) {
         roleName = 'SUPER_ADMIN'
       } else {
         roleName = 'RESTRICTED_ADMIN'
+      }
+    }
+
+    if (roleName === 'SUPER_ADMIN' && permissions.length === 0) {
+      permissions.push(...(Object.values(PERMISSIONS) as string[]))
+    }
+
+    if (!user.roleId && roleName === 'SUPER_ADMIN') {
+      try {
+        const superRole = await db.adminRole.findUnique({ where: { name: 'SUPER_ADMIN' } })
+        if (superRole) {
+          await db.adminUser.update({
+            where: { id: user.id },
+            data: { roleId: superRole.id },
+          })
+        }
+      } catch (roleLinkErr) {
+        console.warn('[AUTH] Could not auto-link SUPER_ADMIN role:', roleLinkErr)
       }
     }
 

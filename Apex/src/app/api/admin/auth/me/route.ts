@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import { requireAdmin, APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, invalidateAdminCache } from '@/lib/rbac'
+import { requireAdmin, APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, invalidateAdminCache, PERMISSIONS } from '@/lib/rbac'
 import { db } from '@/lib/db'
 import { logAdminActivity } from '@/lib/activityLog'
 
@@ -73,12 +73,16 @@ export async function GET(request: NextRequest) {
     }
 
     const isApprovedAdmin =
-      admin.id === APPROVED_BASELINE_ADMIN_ID &&
-      admin.email?.toLowerCase() === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase() &&
-      session.id === APPROVED_BASELINE_ADMIN_ID &&
-      session.email?.toLowerCase() === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase()
+      (admin.id === APPROVED_BASELINE_ADMIN_ID ||
+       admin.email?.toLowerCase() === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase()) &&
+      (session.id === APPROVED_BASELINE_ADMIN_ID ||
+       session.email?.toLowerCase() === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase())
     const resolvedRole = admin.role?.name || (isApprovedAdmin ? 'SUPER_ADMIN' : 'RESTRICTED_ADMIN')
     const resolvedDescription = admin.role?.description || (isApprovedAdmin ? 'Full Administrative Access' : 'Restricted Baseline Access')
+
+    if (resolvedRole === 'SUPER_ADMIN' && permissions.length === 0) {
+      permissions.push(...(Object.values(PERMISSIONS) as string[]))
+    }
 
     return NextResponse.json({
       id: admin.id,
