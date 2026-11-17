@@ -1152,6 +1152,14 @@ export function LaunchesCinematicStack({
                   setVideoLoaded(true)
                   playSafely(heroVideoRef.current)
                 }}
+                onCanPlay={() => {
+                  setVideoLoaded(true)
+                  playSafely(heroVideoRef.current)
+                }}
+                onError={(e) => {
+                  console.warn('[Apex Lifecycle] Hero video error or cache bypass, proceeding:', e)
+                  setVideoLoaded(true)
+                }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
                 style={{
                   position: 'absolute',
@@ -1161,9 +1169,7 @@ export function LaunchesCinematicStack({
                   objectFit: 'cover',
                   opacity: 1,
                 }}
-              >
-                <source src={encodeURI(homepageContent.heroVideoUrl)} type="video/mp4" />
-              </video>
+              />
             ) : homepageContent?.heroVideoThumb ? (
               <img
                 src={homepageContent.heroVideoThumb}
@@ -2296,11 +2302,13 @@ export function LaunchesCinematicStack({
                     setOneTeamVideoLoaded(true)
                     playSafely(oneTeamVideoRef.current)
                   }}
+                  onCanPlay={() => {
+                    setOneTeamVideoLoaded(true)
+                    playSafely(oneTeamVideoRef.current)
+                  }}
                   className="w-full h-full object-cover object-center pointer-events-none select-none"
                   style={{ opacity: 1 }}
-                >
-                  <source src={encodeURI(resolvedOneTeamVideoUrl)} type="video/mp4" />
-                </video>
+                />
               ) : (
                 <div className="w-full h-full bg-[#070E1C]" />
               )}
@@ -2599,6 +2607,10 @@ export function LaunchesCinematicStack({
                   setAdvisoryVideoLoaded(true)
                   playSafely(advisoryVideoRef.current)
                 }}
+                onCanPlay={() => {
+                  setAdvisoryVideoLoaded(true)
+                  playSafely(advisoryVideoRef.current)
+                }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
                 style={{
                   position: 'absolute',
@@ -2608,9 +2620,7 @@ export function LaunchesCinematicStack({
                   objectFit: 'cover',
                   opacity: 1,
                 }}
-              >
-                <source src={encodeURI(homepageContent.advisoryVideoUrl)} type="video/mp4" />
-              </video>
+              />
             ) : (
               <div className="absolute inset-0 bg-[#040810]" />
             )}
