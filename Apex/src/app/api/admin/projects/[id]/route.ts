@@ -6,7 +6,7 @@ import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { hasForbiddenFinancialFields } from '@/lib/projectValidation'
 import { syncProjectMediaAssets } from '@/lib/mediaAssetStore'
 import { revalidatePropertyCms } from '@/lib/revalidate'
-import { deleteR2Object, extractR2KeyFromUrl } from '@/lib/mediaStorage'
+import { deleteR2Object, extractR2KeyFromUrl, listR2Objects } from '@/lib/mediaStorage'
 import { Prisma } from '@prisma/client'
 
 /**
@@ -380,6 +380,21 @@ export async function DELETE(
         }
       } catch {
         // MediaAsset table might not exist in old migration
+      }
+
+      // Also discover and delete all files under the property's dedicated R2 folder prefix (e.g. properties/dubai/verdant-house/)
+      if (project.country?.slug && project.slug) {
+        try {
+          const folderPrefix = `properties/${project.country.slug}/${project.slug}/`
+          const folderItems = await listR2Objects(folderPrefix)
+          for (const item of folderItems) {
+            if (item.key && !r2KeysToDelete.includes(item.key)) {
+              r2KeysToDelete.push(item.key)
+            }
+          }
+        } catch (prefixErr) {
+          console.warn('[Permanent Delete] Could not list R2 folder prefix:', prefixErr)
+        }
       }
 
       // 2. Delete each R2 object permanently from Cloudflare R2

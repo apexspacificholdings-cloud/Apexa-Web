@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed_safe.ts",
+    "prune:r2": "tsx scripts/prune_orphaned_r2.ts --execute",
     "test": "tsx tests/run-all.ts",
     "test:admin": "tsx tests/admin/all.test.ts",
     "test:admin:portfolio": "tsx tests/admin/01-portfolio.test.ts",
