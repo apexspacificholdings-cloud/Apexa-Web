@@ -996,6 +996,12 @@ export function LaunchesCinematicStack({
         { yPercent: 0, duration: 3.5, ease: 'none' },
         73.5
       )
+      // Fade out l8 as l9 slides in so 3D perspective cards never bleed or visually overlap through l9
+      tl.to(
+        l8,
+        { opacity: 0, duration: 2.0, ease: 'power1.in' },
+        75.0
+      )
 
       // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (77.0 to 83.0, duration 6.0) ───
       // Generous hold allowing full appreciation of advisory invitation before natural footer unpin
@@ -2439,7 +2445,7 @@ export function LaunchesCinematicStack({
           ref={layer8Ref}
           style={{ zIndex: 90 }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] isolate flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >

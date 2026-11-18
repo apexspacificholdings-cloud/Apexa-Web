@@ -184,6 +184,7 @@ const Carousel = memo(
 
     const isHoveredRef = useRef(false)
     const isDraggingRef = useRef(false)
+    const dragStartRotRef = useRef(0)
 
     // Expose programmatic rotation for Prev/Next controls
     useEffect(() => {
@@ -224,7 +225,8 @@ const Carousel = memo(
     return (
       <div
         suppressHydrationWarning
-        className="flex h-full items-center justify-center bg-transparent"
+        data-lenis-prevent
+        className="flex h-full items-center justify-center bg-transparent touch-pan-y"
         style={{
           perspective: effectiveScreenSizeSm ? "850px" : "1200px",
           transformStyle: "preserve-3d",
@@ -237,15 +239,18 @@ const Carousel = memo(
           isHoveredRef.current = false
         }}
         onWheel={(e) => {
-          // Stop wheel events from bubbling to Lenis/GSAP when hovering the carousel
-          // This prevents the page from scrolling when the user scrolls over the carousel
-          e.stopPropagation()
+          // If user performs a horizontal trackpad swipe over the carousel, rotate the 3D ring
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
+            e.stopPropagation()
+            rotation.set(rotation.get() - e.deltaX * 0.22)
+          }
+          // Vertical wheel scrolls pass through naturally to Lenis/GSAP so user never gets stuck!
         }}
       >
         <motion.div
           drag={isCarouselActive ? "x" : false}
-          dragPropagation={true}
-          className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
+          dragPropagation={false}
+          className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing touch-none select-none"
           style={{
             transform,
             width: cylinderWidth,
@@ -253,30 +258,28 @@ const Carousel = memo(
           }}
           onDragStart={() => {
             isDraggingRef.current = true
+            dragStartRotRef.current = rotation.get()
           }}
           onDrag={(_, info) => {
             if (isCarouselActive) {
-              rotation.set(rotation.get() + info.offset.x * 0.08)
+              // Direct 1:1 responsive rotation tracking finger/cursor position
+              rotation.set(dragStartRotRef.current + info.offset.x * 0.22)
             }
           }}
           onDragEnd={(_, info) => {
             setTimeout(() => {
               isDraggingRef.current = false
-            }, 80)
+            }, 100)
             if (isCarouselActive) {
               const currentRot = rotation.get()
-              const targetRot = currentRot + info.velocity.x * 0.08
+              const targetRot = currentRot + info.velocity.x * 0.12
               animate(rotation, targetRot, {
                 type: "spring",
-                stiffness: 120,
-                damping: 25,
-                mass: 0.1,
+                stiffness: 100,
+                damping: 22,
+                mass: 0.15,
               })
             }
-          }}
-          onWheel={(e) => {
-            // Prevent wheel events on the draggable cylinder from reaching Lenis
-            e.stopPropagation()
           }}
           animate={controls}
         >
@@ -289,7 +292,10 @@ const Carousel = memo(
               faceWidth={faceWidth}
               radius={radius}
               rotation={rotation}
-              handleClick={handleClick}
+              handleClick={(imgUrl, idx, item) => {
+                if (isDraggingRef.current) return
+                handleClick(imgUrl, idx, item)
+              }}
               renderItem={renderItem}
             />
           ))}
