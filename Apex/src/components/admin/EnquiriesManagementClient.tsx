@@ -577,7 +577,7 @@ ${contactPhone}
           onClick={() => setSelectedEnquiry(null)}
         >
           <div
-            className="w-full max-w-3xl bg-[#070E1C] border border-white/10 max-h-[92vh] rounded-2xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl space-y-6"
+            className="w-full max-w-3xl bg-[#070E1C] border border-white/10 max-h-[92vh] rounded-2xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl space-y-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-6 px-1">
@@ -743,7 +743,7 @@ ${contactPhone}
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
                     placeholder="Compose official email response to client..."
-                    className="w-full bg-[#070E1C] border border-white/10 rounded p-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                    className="w-full bg-[#070E1C] border border-white/10 rounded p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC] resize-y overflow-y-auto leading-relaxed"
                   />
                   <div className="flex justify-end">
                     <button

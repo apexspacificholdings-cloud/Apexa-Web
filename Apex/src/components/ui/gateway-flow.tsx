@@ -170,8 +170,10 @@ const gatewayFlowSource = `<!DOCTYPE html>
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
             
-            let width, height;
+            let width = window.innerWidth, height = window.innerHeight;
             let explosions = [];
+            const paths = [];
+            const numPaths = 90;
 
             function resize() {
                 const dpr = window.devicePixelRatio || 1;
@@ -179,18 +181,22 @@ const gatewayFlowSource = `<!DOCTYPE html>
                 height = window.innerHeight;
                 canvas.width = width * dpr;
                 canvas.height = height * dpr;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.scale(dpr, dpr);
+
+                // Update particle paths Y distribution so they spread smoothly across full height
+                if (paths.length > 0) {
+                    for (let i = 0; i < paths.length; i++) {
+                        paths[i].startY = (i / paths.length) * height * 1.4 - height * 0.2;
+                    }
+                }
             }
             window.addEventListener('resize', resize);
-            resize();
 
             window.addEventListener('click', (e) => {
                 explosions.push({ x: e.clientX, y: e.clientY, radius: 0, life: 1 });
             });
 
-            const paths = [];
-            const numPaths = 90;
-            
             for(let i = 0; i < numPaths; i++) {
                 paths.push({
                     isLeft: i % 2 === 0,
@@ -207,6 +213,7 @@ const gatewayFlowSource = `<!DOCTYPE html>
                     ]
                 });
             }
+            resize();
 
             function getBezierPoint(t, p0, p1, p2, p3) {
                 const u = 1 - t;

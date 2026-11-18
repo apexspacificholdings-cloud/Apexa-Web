@@ -438,14 +438,6 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
 
                   {/* Cinematic Vignette */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
-
-                  {/* Scroll down prompt overlay at bottom edge */}
-                  <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-15 pointer-events-none flex flex-col items-center">
-                    <span className="font-mono text-[8px] sm:text-[10px] uppercase tracking-[0.3em] text-white/70 mb-1 font-light drop-shadow">
-                      Scroll to expand video &amp; explore projects
-                    </span>
-                    <ArrowDown size={11} className="text-[#7DD3FC] animate-bounce drop-shadow" />
-                  </div>
                 </div>
               </div>
             </div>

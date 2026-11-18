@@ -412,11 +412,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: 'easeOut' }}
-              className="absolute left-4 right-4 sm:left-8 md:left-12 lg:left-16 bottom-14 sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
+              className="absolute left-3 right-3 sm:left-8 md:left-12 lg:left-16 bottom-[calc(env(safe-area-inset-bottom)+84px)] sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
             >
-              <div className={cn("rounded-2xl p-4 sm:p-5 transition-all duration-300", themeTokens.propertyDetail.heroCard(isLight))}>
+              <div className={cn("rounded-2xl p-3.5 sm:p-5 transition-all duration-300", themeTokens.propertyDetail.heroCard(isLight))}>
                 {/* Architectural Style Tag */}
-                <div className="flex items-center gap-2 mb-1.5">
+                <div className="flex items-center gap-2 mb-1">
                   <span className={cn("w-3.5 h-px transition-colors duration-300", themeTokens.propertyDetail.heroCardTagLine(isLight))} />
                   <span className={cn("font-mono text-[9px] sm:text-[10px] tracking-[0.25em] uppercase font-medium transition-colors duration-300", themeTokens.propertyDetail.heroCardTag(isLight))}>
                     {property.type || 'ARCHITECTURAL RESIDENCE'} · {property.city || property.cityName || 'DUBAI'}
@@ -424,12 +424,12 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                 </div>
 
                 {/* Curated Editorial Description */}
-                <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-3 line-clamp-2 sm:line-clamp-3 transition-colors duration-300", themeTokens.propertyDetail.heroCardDesc(isLight))}>
+                <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-2.5 line-clamp-2 sm:line-clamp-3 transition-colors duration-300", themeTokens.propertyDetail.heroCardDesc(isLight))}>
                   {property.shortDescription || property.tagline || 'Sculptural architectural landmark elevated with private terraces, infinity horizons, and bespoke finishes.'}
                 </p>
 
                 {/* Two Action Buttons: Architectural Spaces & Explore via Map */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5 sm:gap-2">
                   {/* Button 1: Architectural Spaces & Finishes (Scrolls smoothly to Section 3) */}
                   <button
                     type="button"
@@ -447,15 +447,15 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                       }
                     }}
                     className={cn(
-                      "w-full inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
+                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
                       themeTokens.propertyDetail.heroCardButton1(isLight)
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <Sparkles size={12} className={cn("transition-colors", isLight ? "text-[#0B1325]" : "text-sky-300 group-hover:text-black")} />
-                      <span>Architectural Spaces &amp; Finishes</span>
+                      <Sparkles size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-sky-300 group-hover:text-black")} />
+                      <span className="truncate">Architectural Spaces &amp; Finishes</span>
                     </div>
-                    <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform shrink-0" />
                   </button>
 
                   {/* Button 2: Explore via Map */}
@@ -469,27 +469,19 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      "w-full inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
+                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
                       themeTokens.propertyDetail.heroCardButton2(isLight)
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <MapPin size={12} className={cn("transition-colors", isLight ? "text-[#0B1325]" : "text-[#7DD3FC]")} />
-                      <span>Explore via Map</span>
+                      <MapPin size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-[#7DD3FC]")} />
+                      <span className="truncate">Explore via Map</span>
                     </div>
-                    <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
                   </a>
                 </div>
               </div>
             </motion.div>
-
-            {/* Bottom subtle scroll invitation */}
-            <div className="absolute bottom-8 sm:bottom-12 inset-x-0 z-20 flex flex-col items-center justify-center pointer-events-none animate-pulse">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.35em] text-white/70 mb-2 font-light">
-                Scroll to explore
-              </span>
-              <ArrowDown size={14} className="text-[#7DD3FC]/80 animate-bounce" />
-            </div>
           </section>
 
           {/* =========================================================================
@@ -513,6 +505,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             {/* 21.dev GatewayFlow Background Animation */}
             <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-300">
               <GatewayFlow
+                key={isLight ? "gateway-light" : "gateway-dark"}
                 mode={isLight ? "light" : "dark"}
                 speed={0.85}
                 density={1}

@@ -268,7 +268,7 @@ export function Navigation({
     if (id === 'contact' || id === 'enquiry') {
       if (pathname === '/') {
         window.dispatchEvent(new CustomEvent('close-contact'))
-        window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: 'contact', immediate: false } }))
+        window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: 'contact', immediate: true } }))
         try {
           history.pushState(null, '', '/#contact')
         } catch {}
@@ -282,12 +282,12 @@ export function Navigation({
       if (pathname === '/') {
         const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { duration?: number; immediate?: boolean }) => void } }).__lenis
         if (lenis) {
-          lenis.scrollTo(0, { duration: 0.8, immediate: false })
+          lenis.scrollTo(0, { immediate: true })
         } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
+          window.scrollTo({ top: 0, behavior: 'auto' })
         }
         window.dispatchEvent(new CustomEvent('close-contact'))
-        window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: 'home', immediate: false } }))
+        window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: 'home', immediate: true } }))
         try {
           history.pushState(null, '', '/#home')
         } catch {}
@@ -299,7 +299,7 @@ export function Navigation({
 
     if (pathname === '/') {
       window.dispatchEvent(new CustomEvent('close-contact'))
-      window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: id, immediate: false } }))
+      window.dispatchEvent(new CustomEvent('apex-navigate', { detail: { target: id, immediate: true } }))
       try {
         history.pushState(null, '', `/#${id}`)
       } catch {}

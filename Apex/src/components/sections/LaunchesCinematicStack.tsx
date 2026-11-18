@@ -750,10 +750,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 9.5 : 12.0))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 5.8 : 10.5))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.8 : 0.85,
+          scrub: isMob ? 0.45 : 0.85,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -1403,18 +1403,6 @@ export function LaunchesCinematicStack({
             )}>
               {homepageContent?.unveilSubtext || "Discover exceptional properties across our international portfolio, each selected for its location, design and long-term potential."}
             </p>
-
-            {/* Scroll Indicator */}
-            <div className={cn(
-              "flex flex-col items-center justify-center gap-2.5 text-[10px] font-mono tracking-[0.25em] uppercase transition-colors",
-              isLight ? "text-[#6B6661]" : "text-[#64748B]"
-            )}>
-              <span>SCROLL TO EXPLORE</span>
-              <div className={cn(
-                "w-px h-8 sm:h-12 animate-pulse transition-colors",
-                isLight ? "bg-gradient-to-b from-[#0B1325]/40 to-transparent" : "bg-gradient-to-b from-sky-400 to-transparent"
-              )} />
-            </div>
           </div>
         </div>
 
@@ -2136,12 +2124,6 @@ export function LaunchesCinematicStack({
               {oneTeamContent?.sectionDescription ||
                 'Development, design and advice from a single studio, so nothing is lost between the drawing board and the front door.'}
             </p>
-
-            {/* Subtle Scroll Cue */}
-            <div className={cn("flex flex-col items-center justify-center gap-2 mt-8 sm:mt-12 text-[10px] font-mono tracking-[0.25em] uppercase transition-colors duration-300", themeTokens.oneTeam.scrollCue(isLight))}>
-              <span>SCROLL TO EXPLORE</span>
-              <div className={cn("w-px h-6 sm:h-8 animate-pulse transition-all duration-300", themeTokens.oneTeam.scrollLine(isLight))} />
-            </div>
           </div>
         </div>
 

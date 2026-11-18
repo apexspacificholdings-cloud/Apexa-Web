@@ -376,12 +376,6 @@ export function ServiceDetailClient({
               </div>
             </div>
           </div>
-
-          {/* Bottom Scroll Prompt */}
-          <div className={cn("shrink-0 flex items-center justify-center gap-2 pt-1 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest transition-colors relative z-10", themeTokens.serviceDetail.scrollPrompt(isLight))}>
-            <span>Scroll to explore signature residences</span>
-            <span className="animate-bounce">↓</span>
-          </div>
         </section>
 
         {/* ════════════════════════════════════════════════════════════════
