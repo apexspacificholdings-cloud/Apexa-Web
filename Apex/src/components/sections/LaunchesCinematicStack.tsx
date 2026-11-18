@@ -299,6 +299,7 @@ export function LaunchesCinematicStack({
   const prevActiveColIndexRef = useRef(0)
   const isDraggingColRef = useRef(false)
   const colDragStartXRef = useRef(0)
+  const colDragStartYRef = useRef(0)
   const colLastStepXRef = useRef(0)
   const colSteppedInGestureRef = useRef(false)
   const hasDraggedColRef = useRef(false)
@@ -482,6 +483,7 @@ export function LaunchesCinematicStack({
     if (target?.closest('button, a, input')) return
     isDraggingColRef.current = true
     colDragStartXRef.current = e.clientX
+    colDragStartYRef.current = e.clientY
     colLastStepXRef.current = e.clientX
     colSteppedInGestureRef.current = false
     hasDraggedColRef.current = false
@@ -489,8 +491,12 @@ export function LaunchesCinematicStack({
 
   const handleColPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingColRef.current) return
-    const totalDelta = e.clientX - colDragStartXRef.current
-    if (Math.abs(totalDelta) > 10) {
+    const totalDeltaX = e.clientX - colDragStartXRef.current
+    const totalDeltaY = e.clientY - colDragStartYRef.current
+
+    // If gesture is horizontal, claim the event and prevent propagation to Lenis / GSAP page scroll
+    if (Math.abs(totalDeltaX) > 8 && Math.abs(totalDeltaX) > Math.abs(totalDeltaY)) {
+      e.stopPropagation()
       hasDraggedColRef.current = true
       try {
         if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -501,7 +507,7 @@ export function LaunchesCinematicStack({
       }
     }
 
-    const stepThreshold = isMobile ? 65 : 95
+    const stepThreshold = isMobile ? 55 : 85
     const stepDelta = e.clientX - colLastStepXRef.current
     if (stepDelta <= -stepThreshold) {
       handleNextCol()
@@ -527,10 +533,10 @@ export function LaunchesCinematicStack({
 
     const totalDelta = e.clientX - colDragStartXRef.current
     if (!colSteppedInGestureRef.current) {
-      if (totalDelta < -35) {
+      if (totalDelta < -30) {
         handleNextCol()
         hasDraggedColRef.current = true
-      } else if (totalDelta > 35) {
+      } else if (totalDelta > 30) {
         handlePrevCol()
         hasDraggedColRef.current = true
       }
@@ -539,7 +545,7 @@ export function LaunchesCinematicStack({
     if (hasDraggedColRef.current) {
       setTimeout(() => {
         hasDraggedColRef.current = false
-      }, 50)
+      }, 80)
     }
   }
 
@@ -793,6 +799,11 @@ export function LaunchesCinematicStack({
               else if (nextStep === 4) playSafely(launch3VideoRef.current)
               else if (nextStep === 7) playSafely(oneTeamVideoRef.current)
               else if (nextStep === 9) playSafely(advisoryVideoRef.current)
+
+              // When leaving Step 7, pause oneTeamVideo to free mobile GPU hardware decoding
+              if (nextStep !== 7 && oneTeamVideoRef.current && !oneTeamVideoRef.current.paused) {
+                try { oneTeamVideoRef.current.pause() } catch {}
+              }
             }
           },
         },
@@ -980,6 +991,12 @@ export function LaunchesCinematicStack({
         l8,
         { yPercent: 0, duration: 3.5, ease: 'none' },
         64.0
+      )
+      // Fade out l7 smoothly as l8 rises to prevent mobile GPU compositor stutter and texture memory spikes
+      tl.to(
+        l7,
+        { opacity: 0, duration: 2.0, ease: 'power1.in' },
+        65.0
       )
 
       // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (67.5 to 73.5, duration 6.0) ───
@@ -1893,6 +1910,7 @@ export function LaunchesCinematicStack({
 
           {/* 2. Centered Interactive Country Carousel with Infinite Looping */}
           <div
+            data-lenis-prevent
             onPointerDown={handleColPointerDown}
             onPointerMove={handleColPointerMove}
             onPointerUp={handleColPointerEnd}
@@ -1900,6 +1918,14 @@ export function LaunchesCinematicStack({
             onPointerLeave={() => {
               if (!hasDraggedColRef.current) {
                 isDraggingColRef.current = false
+              }
+            }}
+            onWheel={(e) => {
+              // Support trackpad horizontal 2-finger swipe to navigate collections
+              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) {
+                e.stopPropagation()
+                if (e.deltaX > 0) handleNextCol()
+                else handlePrevCol()
               }
             }}
             style={{ touchAction: 'pan-y' }}
@@ -2452,7 +2478,7 @@ export function LaunchesCinematicStack({
           {/* Subtle Ambient Radial Lighting */}
           <div
             className={cn(
-              "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[1000px] h-[500px] blur-3xl pointer-events-none transition-all duration-500",
+              "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] sm:w-[1000px] h-[300px] sm:h-[500px] blur-2xl sm:blur-3xl pointer-events-none transition-all duration-500",
               isLight
                 ? "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0B1325]/5 via-transparent to-transparent"
                 : "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-400/10 via-[#0B1528]/40 to-transparent"
@@ -2530,7 +2556,6 @@ export function LaunchesCinematicStack({
                       const dt = Date.now() - roundCardTouchRef.current.time
                       // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
                       if (dx < 12 && dy < 12 && dt < 400 && item.href) {
-                        e.preventDefault()
                         e.stopPropagation()
                         const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
                         setRoundVisitingHref(targetHref)

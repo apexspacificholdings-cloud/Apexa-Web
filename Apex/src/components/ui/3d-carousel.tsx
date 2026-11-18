@@ -30,21 +30,38 @@ export function useMediaQuery(
     defaultValue = false,
   }: UseMediaQueryOptions = {}
 ): boolean {
-  const [matches, setMatches] = useState<boolean>(defaultValue)
+  const [matches, setMatches] = useState<boolean>(() => {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      try {
+        return window.matchMedia(query).matches
+      } catch {
+        return defaultValue
+      }
+    }
+    return defaultValue
+  })
 
   useEffect(() => {
-    if (typeof window === "undefined") return
-    const matchMedia = window.matchMedia(query)
-    setMatches(matchMedia.matches)
-
-    const handleChange = () => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+    try {
+      const matchMedia = window.matchMedia(query)
       setMatches(matchMedia.matches)
-    }
 
-    matchMedia.addEventListener("change", handleChange)
+      const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+        setMatches(e.matches)
+      }
 
-    return () => {
-      matchMedia.removeEventListener("change", handleChange)
+      if (typeof matchMedia.addEventListener === "function") {
+        matchMedia.addEventListener("change", handleChange)
+        return () => matchMedia.removeEventListener("change", handleChange)
+      } else if (typeof (matchMedia as unknown as { addListener?: (fn: unknown) => void }).addListener === "function") {
+        ;(matchMedia as unknown as { addListener: (fn: unknown) => void }).addListener(handleChange)
+        return () => {
+          ;(matchMedia as unknown as { removeListener: (fn: unknown) => void }).removeListener(handleChange)
+        }
+      }
+    } catch {
+      // safe fallback
     }
   }, [query])
 
@@ -99,9 +116,9 @@ const CarouselCard = memo(
     handleClick,
     renderItem,
   }: CarouselCardProps) => {
-    const imgUrl = typeof card === "string" ? card : card.image
+    const imgUrl = (typeof card === "string" ? card : card?.image) || ""
     const itemObj: CarouselCardItem =
-      typeof card === "string" ? { image: card } : card
+      typeof card === "string" ? { image: card } : (card || { image: "" })
     const angleBase = index * (360 / faceCount)
 
     // Calculate dynamic visibility and opacity based on angle from camera
