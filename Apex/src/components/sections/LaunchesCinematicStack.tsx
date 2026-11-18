@@ -248,6 +248,7 @@ export function LaunchesCinematicStack({
   const startRotationRoundRef = useRef<number>(0)
   const hasMovedRoundRef = useRef<boolean>(false)
   const isTouchVerticalRoundRef = useRef<boolean | null>(null)
+  const roundCardTouchRef = useRef<{ x: number; y: number; time: number } | null>(null)
 
   const roundCarouselCards: CarouselCardItem[] = useMemo(() => {
     return PERSPECTIVE_GALLERY_PROPERTIES.map((prop) => ({
@@ -2502,22 +2503,58 @@ export function LaunchesCinematicStack({
                 autoRotateSpeed={10}
                 heightClassName="h-[320px] sm:h-[460px]"
                 isLight={isLight}
+                onItemClick={(item) => {
+                  if (item.href) {
+                    const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
+                    setRoundVisitingHref(targetHref)
+                    router.push(targetHref)
+                  }
+                }}
                 renderItem={(item) => (
                   <div
+                    role="button"
+                    tabIndex={0}
                     className={cn(
-                      "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group",
+                      "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer",
                       themeTokens.spacesInTheRound.cardBorder(isLight)
                     )}
                     style={{
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
                     }}
+                    onClick={(e) => {
+                      if (item.href) {
+                        e.stopPropagation()
+                        const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
+                        setRoundVisitingHref(targetHref)
+                        router.push(targetHref)
+                      }
+                    }}
+                    onTouchStart={(e) => {
+                      const t = e.touches[0]
+                      roundCardTouchRef.current = { x: t.clientX, y: t.clientY, time: Date.now() }
+                    }}
+                    onTouchEnd={(e) => {
+                      if (!roundCardTouchRef.current) return
+                      const t = e.changedTouches[0]
+                      const dx = Math.abs(t.clientX - roundCardTouchRef.current.x)
+                      const dy = Math.abs(t.clientY - roundCardTouchRef.current.y)
+                      const dt = Date.now() - roundCardTouchRef.current.time
+                      // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
+                      if (dx < 12 && dy < 12 && dt < 400 && item.href) {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
+                        setRoundVisitingHref(targetHref)
+                        router.push(targetHref)
+                      }
+                    }}
                   >
                     {item.image ? (
                       <img
                         src={item.image}
                         alt={item.title || 'Property'}
-                        className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"
+                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     ) : (
                       <div className="w-full h-full bg-[#070E1C]" />
@@ -2541,9 +2578,6 @@ export function LaunchesCinematicStack({
 
                     <button
                       type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onTouchStart={(e) => e.stopPropagation()}
                       onClick={(e) => {
                         e.stopPropagation()
                         if (item.href) handleVisitButtonClick(e, item.href)

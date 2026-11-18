@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Mail,
   CheckCircle2,
@@ -99,6 +99,57 @@ export default function EnquiriesManagementClient({
   const [replySubject, setReplySubject] = useState('')
   const [replyMessage, setReplyMessage] = useState('')
   const [sendingReply, setSendingReply] = useState(false)
+
+  // Auto-populate reply template when an enquiry is opened
+  useEffect(() => {
+    if (!selectedEnquiry) {
+      setReplySubject('')
+      setReplyMessage('')
+      return
+    }
+    const clientName = selectedEnquiry.name || 'Valued Client'
+    const propName = selectedEnquiry.property?.name || 'Selected Portfolio Property'
+    const propType = selectedEnquiry.serviceInterest || 'Luxury Residential'
+    const propLocation = selectedEnquiry.property?.locationLine || selectedEnquiry.country || 'Global Portfolio'
+    const propId = selectedEnquiry.enquiryRef || ''
+    const websiteUrl = 'https://apexpacificholdings.com'
+    const contactEmail = 'apexspacificholdings@gmail.com'
+    const contactPhone = '+971 4 000 0000'
+
+    setReplySubject(`Re: Enquiry Acknowledgement – ${propName} [Ref: ${propId}]`)
+    setReplyMessage(
+`Dear ${clientName},
+
+Thank you for expressing your interest in a property listed with Apex Pacific Holdings.
+
+We are pleased to know that you are considering **${propName}**. Our team has received your enquiry and would be delighted to assist you with further information.
+
+**PROPERTY DETAILS**
+
+- Property Name: ${propName}
+- Property Type: ${propType}
+- Location: ${propLocation}
+- Property Reference: ${propId}
+
+**WHAT HAPPENS NEXT?**
+
+Our property advisory team will review your enquiry and get in touch with you shortly to understand your requirements and provide relevant information.
+
+If you would like to receive additional details, arrange a private viewing, or discuss this property with our advisory team, simply reply to this email.
+
+Thank you for considering Apex Pacific Holdings. We look forward to assisting you in finding the right investment opportunity.
+
+Warm regards,
+
+**Client Relations Team**
+Apex Pacific Holdings
+${websiteUrl}
+${contactEmail}
+${contactPhone}
+
+*This is an automated acknowledgement of your property enquiry. Our team will follow up with you shortly.*`
+    )
+  }, [selectedEnquiry])
 
   // Assign form
   const [selectedAdminId, setSelectedAdminId] = useState('')
@@ -519,11 +570,17 @@ export default function EnquiriesManagementClient({
         )}
       </div>
 
-      {/* Slide-out Enquiry Detail Drawer */}
+      {/* Centered Enquiry Detail Modal */}
       {selectedEnquiry && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-xl bg-[#070E1C] border-l border-white/10 h-full p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl space-y-6">
-            <div className="space-y-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
+          onClick={() => setSelectedEnquiry(null)}
+        >
+          <div
+            className="w-full max-w-3xl bg-[#070E1C] border border-white/10 max-h-[92vh] rounded-2xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl space-y-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-6 px-1">
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <div>
@@ -681,7 +738,7 @@ export default function EnquiriesManagementClient({
                     className="w-full bg-[#070E1C] border border-white/10 rounded px-3 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
                   />
                   <textarea
-                    rows={3}
+                    rows={8}
                     required
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}

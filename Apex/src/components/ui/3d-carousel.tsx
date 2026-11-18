@@ -239,6 +239,7 @@ const Carousel = memo(
       >
         <motion.div
           drag={isCarouselActive ? "x" : false}
+          dragPropagation={true}
           className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
           style={{
             transform,
@@ -254,7 +255,9 @@ const Carousel = memo(
             }
           }}
           onDragEnd={(_, info) => {
-            isDraggingRef.current = false
+            setTimeout(() => {
+              isDraggingRef.current = false
+            }, 80)
             if (isCarouselActive) {
               const currentRot = rotation.get()
               const targetRot = currentRot + info.velocity.x * 0.08

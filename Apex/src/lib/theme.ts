@@ -588,7 +588,7 @@ export const themeTokens = {
       isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
     input: (isLight: boolean) =>
       isLight
-        ? 'bg-[#FDFCFB] border border-[#0B1325]/15 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
+        ? 'bg-[#FAF6F0] border border-[#0B1325]/20 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
         : 'bg-white/[0.03] border border-white/10 text-white placeholder-white/30 focus:border-sky-400',
     dropdownMenu: (isLight: boolean) =>
       isLight
