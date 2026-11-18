@@ -573,11 +573,13 @@ ${contactPhone}
       {/* Centered Enquiry Detail Modal */}
       {selectedEnquiry && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in overflow-y-auto overscroll-contain"
           onClick={() => setSelectedEnquiry(null)}
         >
           <div
-            className="w-full max-w-3xl bg-[#070E1C] border border-white/10 max-h-[92vh] rounded-2xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl space-y-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            data-lenis-prevent
+            className="w-full max-w-3xl bg-[#070E1C] border border-white/10 max-h-[90vh] rounded-2xl p-6 md:p-8 flex flex-col overflow-y-auto shadow-2xl space-y-6 overscroll-contain my-auto [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-6 px-1">
@@ -740,10 +742,23 @@ ${contactPhone}
                   <textarea
                     rows={8}
                     required
+                    data-lenis-prevent
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
+                    onWheel={(e) => {
+                      const el = e.currentTarget
+                      if (el.scrollHeight > el.clientHeight) {
+                        const isAtTop = el.scrollTop <= 0 && e.deltaY < 0
+                        const isAtBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2 && e.deltaY > 0
+                        if (!isAtTop && !isAtBottom) {
+                          // Scroll textarea directly on wheel without needing a visible side scrollbar
+                          el.scrollTop += e.deltaY
+                          e.stopPropagation()
+                        }
+                      }
+                    }}
                     placeholder="Compose official email response to client..."
-                    className="w-full bg-[#070E1C] border border-white/10 rounded p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC] resize-y overflow-y-auto leading-relaxed"
+                    className="w-full bg-[#070E1C] border border-white/10 rounded p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC] resize-y overflow-y-auto leading-relaxed [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                   />
                   <div className="flex justify-end">
                     <button

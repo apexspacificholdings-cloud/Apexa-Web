@@ -10,8 +10,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 export function LenisProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
   const pathname = usePathname()
+  const isAdmin = pathname?.startsWith('/admin')
 
   useEffect(() => {
+    // Admin routes must use 100% native browser scrolling without any smooth-scroll wrapper interference
+    if (isAdmin) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy()
+        lenisRef.current = null
+        delete (window as unknown as { __lenis?: Lenis }).__lenis
+      }
+      return
+    }
+
     // Register GSAP ScrollTrigger plugin & configure mobile stability
     gsap.registerPlugin(ScrollTrigger)
     ScrollTrigger.config({ ignoreMobileResize: true })
@@ -64,13 +75,14 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       gsap.ticker.remove(tickerUpdate)
       ScrollTrigger.removeEventListener('refresh', onRefresh)
       lenis.destroy()
+      lenisRef.current = null
       delete (window as unknown as { __lenis?: Lenis }).__lenis
     }
-  }, [])
+  }, [isAdmin])
 
   // Handle route changes: reset scroll when navigating to standalone pages
   useEffect(() => {
-    if (pathname !== '/') {
+    if (pathname !== '/' && !isAdmin) {
       const lenis = lenisRef.current
       if (lenis) {
         lenis.scrollTo(0, { immediate: true, duration: 0 })
@@ -78,7 +90,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       window.scrollTo(0, 0)
       ScrollTrigger.refresh()
     }
-  }, [pathname])
+  }, [pathname, isAdmin])
 
   return <>{children}</>
 }
