@@ -236,6 +236,11 @@ const Carousel = memo(
         onMouseLeave={() => {
           isHoveredRef.current = false
         }}
+        onWheel={(e) => {
+          // Stop wheel events from bubbling to Lenis/GSAP when hovering the carousel
+          // This prevents the page from scrolling when the user scrolls over the carousel
+          e.stopPropagation()
+        }}
       >
         <motion.div
           drag={isCarouselActive ? "x" : false}
@@ -268,6 +273,10 @@ const Carousel = memo(
                 mass: 0.1,
               })
             }
+          }}
+          onWheel={(e) => {
+            // Prevent wheel events on the draggable cylinder from reaching Lenis
+            e.stopPropagation()
           }}
           animate={controls}
         >

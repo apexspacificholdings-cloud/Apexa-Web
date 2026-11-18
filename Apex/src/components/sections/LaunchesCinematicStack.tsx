@@ -777,9 +777,9 @@ export function LaunchesCinematicStack({
               nextStep = 5
             } else if (p < 0.615) {
               nextStep = 6
-            } else if (p < 0.790) {
+            } else if (p < 0.775) {
               nextStep = 7
-            } else if (p < 0.895) {
+            } else if (p < 0.885) {
               nextStep = 8
             } else {
               nextStep = 9
@@ -938,81 +938,81 @@ export function LaunchesCinematicStack({
         47.5
       )
 
-      // ─── STAGE 7: ONE TEAM PINNED VIDEO RISES TO CENTER (52.5 to 56.0, duration 3.5) ───
+      // ─── STAGE 7: ONE TEAM PINNED VIDEO RISES TO CENTER (52.5 to 55.0, duration 2.5) ───
       tl.to(
         l7,
-        { yPercent: 0, duration: 3.5, ease: 'none' },
+        { yPercent: 0, duration: 2.5, ease: 'none' },
         52.5
       )
 
-      // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (56.0 to 59.5, duration 3.5) ───
+      // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (55.0 to 57.5, duration 2.5) ───
       tl.to(
         l7,
-        { yPercent: 0, duration: 3.5, ease: 'none' },
-        56.0
+        { yPercent: 0, duration: 2.5, ease: 'none' },
+        55.0
       )
 
-      // ─── STAGE 8: 4 SERVICE TILES REVEAL AROUND CENTRAL VIDEO (59.5 to 63.0, duration 3.5) ───
+      // ─── STAGE 8: 4 SERVICE TILES REVEAL AROUND CENTRAL VIDEO (57.5 to 60.5, duration 3.0) ───
       if (topTiles) {
         tl.to(
           topTiles,
-          { yPercent: 0, opacity: 1, duration: 3.5, ease: 'none' },
-          59.5
+          { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
+          57.5
         )
       }
       if (bottomTiles) {
         tl.to(
           bottomTiles,
-          { yPercent: 0, opacity: 1, duration: 3.5, ease: 'none' },
-          59.5
+          { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
+          57.5
         )
       }
 
-      // ─── STAGE 8 HOLD: COMPLETE 5-PANEL COMPOSITION (63.0 to 68.0, duration 5.0) ───
+      // ─── STAGE 8 HOLD: COMPLETE 5-PANEL COMPOSITION (60.5 to 64.0, duration 3.5) ───
       tl.to(
         l7,
-        { yPercent: 0, duration: 5.0, ease: 'none' },
-        63.0
+        { yPercent: 0, duration: 3.5, ease: 'none' },
+        60.5
       )
 
-      // ─── STAGE 9: "SPACES IN THE ROUND" OVERLAYS ONE TEAM (68.0 to 71.5, duration 3.5) ───
+      // ─── STAGE 9: "SPACES IN THE ROUND" OVERLAYS ONE TEAM (64.0 to 67.5, duration 3.5) ───
       tl.to(
         l8,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        68.0
+        64.0
       )
 
-      // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (71.5 to 77.5, duration 6.0) ───
+      // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (67.5 to 73.5, duration 6.0) ───
       // Generous hold allowing interactive exploration of 3D rotating carousel
       tl.to(
         l8,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        71.5
+        67.5
       )
 
-      // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (77.5 to 81.0, duration 3.5) ───
+      // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (73.5 to 77.0, duration 3.5) ───
       tl.to(
         l9,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        77.5
+        73.5
       )
 
-      // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (81.0 to 87.0, duration 6.0) ───
+      // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (77.0 to 83.0, duration 6.0) ───
       // Generous hold allowing full appreciation of advisory invitation before natural footer unpin
       tl.to(
         l9,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        81.0
+        77.0
       )
 
       const getProgressForTarget = (targetName: string): number | null => {
         const clean = (targetName || '').replace('#', '').toLowerCase()
         if (clean === 'home' || clean === '') return 0.0
-        if (clean === 'launches') return 8.25 / 87.0
-        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return 41.0 / 87.0
-        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return 50.0 / 87.0
-        if (clean === 'spaces') return 74.5 / 87.0
-        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return 84.0 / 87.0
+        if (clean === 'launches') return 8.25 / 83.0
+        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return 41.0 / 83.0
+        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return 50.0 / 83.0
+        if (clean === 'spaces') return 70.5 / 83.0
+        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return 80.0 / 83.0
         return null
       }
 
@@ -1023,7 +1023,7 @@ export function LaunchesCinematicStack({
 
       const computeTargetY = (targetProgress: number): number => {
         const isMob = window.innerWidth < 768
-        const fallbackDist = (isMob ? 9.5 : 12.0) * window.innerHeight
+        const fallbackDist = (isMob ? 5.8 : 10.5) * window.innerHeight
         const st = tl.scrollTrigger
         const start = (st && typeof st.start === 'number') ? st.start : 0
         const end = (st && typeof st.end === 'number' && st.end > start) ? st.end : (start + fallbackDist)
