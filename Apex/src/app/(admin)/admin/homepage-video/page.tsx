@@ -9,17 +9,13 @@ export default async function AdminHomepageVideoPage() {
   let content: any = null
 
   try {
-    content = await db.homepageContent.findFirst()
-  } catch (err) {
-    if (isMissingCmsExtensionError(err)) {
-      try {
-        const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
-        content = rows?.[0] || null
-      } catch {
-        content = null
-      }
-    } else {
-      throw err
+    const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
+    content = rows?.[0] || null
+  } catch {
+    try {
+      content = await db.homepageContent.findFirst()
+    } catch {
+      content = null
     }
   }
 

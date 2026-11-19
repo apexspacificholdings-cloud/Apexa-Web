@@ -40,17 +40,14 @@ export async function LaunchesCinematicStackServer() {
 
     const fetchHomepageContent = async () => {
       try {
-        return await db.homepageContent.findFirst()
-      } catch (err) {
-        if (isMissingCmsExtensionError(err)) {
-          try {
-            const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
-            return rows?.[0] || null
-          } catch {
-            return null
-          }
+        const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
+        return rows?.[0] || null
+      } catch {
+        try {
+          return await db.homepageContent.findFirst()
+        } catch {
+          return null
         }
-        return null
       }
     }
 

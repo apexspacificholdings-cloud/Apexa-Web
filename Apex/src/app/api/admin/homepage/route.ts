@@ -54,14 +54,10 @@ export async function GET(request: NextRequest) {
   try {
     let content: any = null
     try {
-      content = await db.homepageContent.findFirst()
-    } catch (err) {
-      if (isMissingCmsExtensionError(err)) {
-        const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
-        content = rows?.[0] || null
-      } else {
-        throw err
-      }
+      const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
+      content = rows?.[0] || null
+    } catch {
+      content = await db.homepageContent.findFirst().catch(() => null)
     }
 
     if (!content) {
@@ -128,16 +124,47 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    let content = await db.homepageContent.findFirst()
-    if (!content) {
-      content = await db.homepageContent.create({
-        data: patchData,
-      })
-    } else {
-      content = await db.homepageContent.update({
-        where: { id: content.id },
-        data: patchData,
-      })
+    let content: any = null
+    try {
+      const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
+      content = rows?.[0] || null
+    } catch {
+      content = await db.homepageContent.findFirst().catch(() => null)
+    }
+
+    try {
+      if (!content) {
+        content = await db.homepageContent.create({
+          data: patchData,
+        })
+      } else {
+        content = await db.homepageContent.update({
+          where: { id: content.id },
+          data: patchData,
+        })
+      }
+    } catch (updateErr: any) {
+      console.warn('[Homepage CMS] Standard update failed, falling back to direct SQL:', updateErr?.message)
+      const keys = Object.keys(patchData)
+      if (!content) {
+        if (keys.length > 0) {
+          const colNames = keys.map((k) => `"${k}"`).join(', ')
+          const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ')
+          const values = keys.map((k) => patchData[k])
+          const insertSql = `INSERT INTO "HomepageContent" ("id", ${colNames}, "updatedAt") VALUES (gen_random_uuid(), ${placeholders}, NOW()) RETURNING *`
+          const inserted = await db.$queryRawUnsafe<any[]>(insertSql, ...values)
+          content = inserted?.[0] || patchData
+        }
+      } else {
+        if (keys.length > 0) {
+          const setClauses = keys.map((k, i) => `"${k}" = $${i + 1}`)
+          const values = keys.map((k) => patchData[k])
+          values.push(content.id)
+          const updateSql = `UPDATE "HomepageContent" SET ${setClauses.join(', ')}, "updatedAt" = NOW() WHERE "id" = $${values.length} RETURNING *`
+          const updated = await db.$queryRawUnsafe<any[]>(updateSql, ...values)
+          content = updated?.[0] || { ...content, ...patchData }
+        }
+      }
     }
 
     revalidateHomepageCms()
