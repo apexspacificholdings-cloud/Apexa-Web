@@ -24,6 +24,8 @@ import {
   MapPin,
   ExternalLink,
   FolderOpen,
+  Monitor,
+  Smartphone,
 } from 'lucide-react'
 import MediaField from './MediaField'
 import MediaLibraryModal from './MediaLibraryModal'
@@ -247,6 +249,7 @@ export default function PropertyForm({
   // 3. Media Assets
   const [mainImage, setMainImage] = useState(initialProperty?.mainImage || '')
   const [mainVideoUrl, setMainVideoUrl] = useState(initialProperty?.mainVideoUrl || '')
+  const [mainVideoMobileUrl, setMainVideoMobileUrl] = useState(initialProperty?.mainVideoMobileUrl || '')
 
   // Multiple Gallery Images with Individual Descriptions (At least 5 slots)
   const [galleryImages, setGalleryImages] = useState<GalleryImageItem[]>(() =>
@@ -475,6 +478,7 @@ export default function PropertyForm({
         mapUrl: mapUrl.trim() || null,
         mainImage: mainImage.trim() || null,
         mainVideoUrl: mainVideoUrl.trim() || null,
+        mainVideoMobileUrl: mainVideoMobileUrl.trim() || null,
         images: validGalleryImages,
         serviceIds: selectedServices,
         isFeaturedLaunch,
@@ -533,6 +537,7 @@ export default function PropertyForm({
           mapUrl: payload.mapUrl,
           mainImage: payload.mainImage,
           mainVideoUrl: payload.mainVideoUrl,
+          mainVideoMobileUrl: payload.mainVideoMobileUrl,
           spaceRoundImage: payload.spaceRoundImage,
           serviceIds: payload.serviceIds,
           images: payload.images,
@@ -1095,22 +1100,80 @@ export default function PropertyForm({
           </p>
         </div>
 
-        {/* 2. Project Video */}
-        <div className="p-4 rounded-xl bg-[#040810] border border-white/10">
-          <MediaField
-            label="Project Video (MP4 / MOV / WebM)"
-            value={mainVideoUrl}
-            onChange={(url) => setMainVideoUrl(url)}
-            accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
-            folder="properties"
-            countrySlug={selectedCountrySlug}
-            projectSlug={effectiveProjectSlug}
-            mediaRole="HERO_VIDEO"
-            placeholder="https://... or /videos/..."
-          />
-          <p className="text-[11px] text-gray-400 mt-2">
-            This video is featured in the full-screen cinematic hero of the property detail page, and also used for the New Launch showcase if enabled.
+        {/* 2. Project Video (Desktop & Mobile Art Direction) */}
+        <div className="p-4 sm:p-5 rounded-xl bg-[#040810] border border-white/10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="flex items-center gap-2.5">
+              <Film className="w-4 h-4 text-[#7DD3FC]" />
+              <h3 className="text-xs font-semibold text-white uppercase tracking-wider font-mono">
+                Project Cinematic Video (Desktop &amp; Mobile Art Direction)
+              </h3>
+            </div>
+            <span className="text-[10px] font-mono text-[#7DD3FC] bg-[#7DD3FC]/10 border border-[#7DD3FC]/20 px-2 py-0.5 rounded">
+              Desktop (16:9) + Mobile (9:16)
+            </span>
+          </div>
+
+          <p className="text-xs text-gray-400">
+            Provide separate video cuts tailored for 16:9 widescreen desktop screens vs. 9:16 vertical smartphone/tablet/iPad screens. Featured in the full-screen cinematic hero and the New Launch showcase if enabled.
           </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            {/* Desktop Video (16:9) */}
+            <div className="p-3.5 rounded-lg bg-[#070E1C] border border-white/10 space-y-2">
+              <div className="flex items-center gap-2 mb-1">
+                <Monitor className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                <span className="text-xs font-semibold text-white">Desktop Video (16:9 Landscape)</span>
+              </div>
+              <MediaField
+                label="Desktop Video (MP4 / WebM / MOV)"
+                value={mainVideoUrl}
+                onChange={(url) => setMainVideoUrl(url)}
+                accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
+                folder="properties"
+                countrySlug={selectedCountrySlug}
+                projectSlug={effectiveProjectSlug}
+                mediaRole="HERO_VIDEO"
+                placeholder="https://... or /videos/..."
+              />
+              <p className="text-[10px] text-gray-500 font-mono">
+                High-res 16:9 widescreen (1080p / 4K) for laptops &amp; desktops.
+              </p>
+            </div>
+
+            {/* Mobile / Reels Video (9:16) */}
+            <div className="p-3.5 rounded-lg bg-[#070E1C] border border-white/10 space-y-2">
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2">
+                  <Smartphone className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                  <span className="text-xs font-semibold text-white">Mobile Video (9:16 Portrait / Reels)</span>
+                </div>
+                {mainVideoMobileUrl ? (
+                  <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
+                    Active
+                  </span>
+                ) : (
+                  <span className="text-[9px] font-mono text-gray-500">
+                    Inherits Desktop
+                  </span>
+                )}
+              </div>
+              <MediaField
+                label="Mobile Video (9:16 Vertical)"
+                value={mainVideoMobileUrl}
+                onChange={(url) => setMainVideoMobileUrl(url)}
+                accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
+                folder="properties"
+                countrySlug={selectedCountrySlug}
+                projectSlug={effectiveProjectSlug}
+                mediaRole="HERO_VIDEO"
+                placeholder="https://... or /videos/..."
+              />
+              <p className="text-[10px] text-gray-500 font-mono">
+                Vertical 9:16 portrait (Reels/Shorts) for phones, tablets &amp; iPads. If empty, falls back to desktop video.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* 3. Multiple Project Images & Descriptions (Gallery) */}
@@ -1328,17 +1391,34 @@ export default function PropertyForm({
             </div>
 
             {isFeaturedLaunch && (
-              <div className="pt-2 border-t border-white/5">
-                <label className="text-[11px] font-mono text-gray-300 block mb-1">
-                  Launch Display Order <span className="text-gray-500">(1, 2, 3...)</span>
-                </label>
-                <input
-                  type="number"
-                  value={launchOrder}
-                  onChange={(e) => setLaunchOrder(e.target.value)}
-                  className="w-full bg-[#070E1C] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#7DD3FC]"
-                  placeholder="1"
-                />
+              <div className="pt-2 border-t border-white/5 space-y-2.5">
+                <div>
+                  <label className="text-[11px] font-mono text-gray-300 block mb-1">
+                    Launch Display Order <span className="text-gray-500">(1, 2, 3...)</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={launchOrder}
+                    onChange={(e) => setLaunchOrder(e.target.value)}
+                    className="w-full bg-[#070E1C] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#7DD3FC]"
+                    placeholder="1"
+                  />
+                </div>
+
+                <div className="p-2.5 rounded-lg bg-[#070E1C] border border-white/10 text-[11px] font-mono text-gray-300 space-y-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="text-gray-400">Desktop Video:</span>
+                    <span className={mainVideoUrl ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                      {mainVideoUrl ? '✓ Configured' : '⚠ Not set yet'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="text-gray-400">Mobile Video (9:16):</span>
+                    <span className={mainVideoMobileUrl ? 'text-emerald-400 font-bold' : 'text-[#7DD3FC]'}>
+                      {mainVideoMobileUrl ? '✓ Configured' : '● Inherits desktop'}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
           </div>

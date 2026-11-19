@@ -83,6 +83,9 @@ export interface SyncProjectMediaInput {
   propertyId: string
   mainImage?: string | null
   mainVideoUrl?: string | null
+  mainVideoThumb?: string | null
+  mainVideoMobileUrl?: string | null
+  mainVideoMobileThumb?: string | null
   spaceRoundImage?: string | null
   galleryImages?: Array<{
     url: string
@@ -144,6 +147,7 @@ export async function syncProjectMediaAssets(
 
     pushIfR2(input.mainImage, 'IMAGE', MediaRole.THUMBNAIL, 0, null)
     pushIfR2(input.mainVideoUrl, 'VIDEO', MediaRole.HERO_VIDEO, 0, null)
+    pushIfR2(input.mainVideoMobileUrl, 'VIDEO', MediaRole.HERO_VIDEO, 0, null)
     pushIfR2(input.spaceRoundImage, 'IMAGE', MediaRole.SPACE_IN_ROUND, 0, null)
 
     if (Array.isArray(input.galleryImages)) {
@@ -307,6 +311,8 @@ export async function findMediaAssetReferences(r2Key: string): Promise<string[]>
           containsKeyOrAsset('mainImage'),
           containsKeyOrAsset('mainVideoUrl'),
           containsKeyOrAsset('mainVideoThumb'),
+          containsKeyOrAsset('mainVideoMobileUrl'),
+          containsKeyOrAsset('mainVideoMobileThumb'),
           containsKeyOrAsset('spaceRoundImage'),
         ],
       },

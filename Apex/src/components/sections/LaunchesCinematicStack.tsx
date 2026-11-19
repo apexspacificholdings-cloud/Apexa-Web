@@ -40,7 +40,9 @@ export interface VideoLaunch {
   beds: string
   price: string
   videoSrc: string
+  videoMobileSrc?: string | null
   fallbackSrc?: string
+  fallbackMobileSrc?: string | null
   href: string
 }
 
@@ -321,6 +323,31 @@ export function LaunchesCinematicStack({
     (isMobileDevice && homepageContent?.heroVideoMobileThumb)
       ? homepageContent.heroVideoMobileThumb
       : (homepageContent?.heroVideoThumb || homepageContent?.heroVideoMobileThumb || '')
+
+  // Art-direction video resolution for Featured Launches (Launch 1, 2, 3)
+  const launch1ActiveVideo = (isMobileDevice && LAUNCHES[0]?.videoMobileSrc)
+    ? LAUNCHES[0].videoMobileSrc
+    : (LAUNCHES[0]?.videoSrc || LAUNCHES[0]?.videoMobileSrc || '')
+
+  const launch1ActiveThumb = (isMobileDevice && LAUNCHES[0]?.fallbackMobileSrc)
+    ? LAUNCHES[0].fallbackMobileSrc
+    : (LAUNCHES[0]?.fallbackSrc || LAUNCHES[0]?.fallbackMobileSrc || '')
+
+  const launch2ActiveVideo = (isMobileDevice && LAUNCHES[1]?.videoMobileSrc)
+    ? LAUNCHES[1].videoMobileSrc
+    : (LAUNCHES[1]?.videoSrc || LAUNCHES[1]?.videoMobileSrc || '')
+
+  const launch2ActiveThumb = (isMobileDevice && LAUNCHES[1]?.fallbackMobileSrc)
+    ? LAUNCHES[1].fallbackMobileSrc
+    : (LAUNCHES[1]?.fallbackSrc || LAUNCHES[1]?.fallbackMobileSrc || '')
+
+  const launch3ActiveVideo = (isMobileDevice && LAUNCHES[2]?.videoMobileSrc)
+    ? LAUNCHES[2].videoMobileSrc
+    : (LAUNCHES[2]?.videoSrc || LAUNCHES[2]?.videoMobileSrc || '')
+
+  const launch3ActiveThumb = (isMobileDevice && LAUNCHES[2]?.fallbackMobileSrc)
+    ? LAUNCHES[2].fallbackMobileSrc
+    : (LAUNCHES[2]?.fallbackSrc || LAUNCHES[2]?.fallbackMobileSrc || '')
 
   const [mounted, setMounted] = useState(false)
   const [isGsapReady, setIsGsapReady] = useState(false)
@@ -1451,10 +1478,12 @@ export function LaunchesCinematicStack({
         >
           {LAUNCHES[0] ? (
             <>
-              {LAUNCHES[0].videoSrc ? (
+              {launch1ActiveVideo ? (
                 <video
+                  key={launch1ActiveVideo}
                   ref={launch1VideoRef}
-                  src={LAUNCHES[0].videoSrc}
+                  src={launch1ActiveVideo}
+                  poster={launch1ActiveThumb || undefined}
                   autoPlay
                   loop
                   muted
@@ -1471,9 +1500,9 @@ export function LaunchesCinematicStack({
                     opacity: 1,
                   }}
                 />
-              ) : LAUNCHES[0].fallbackSrc ? (
+              ) : (launch1ActiveThumb || LAUNCHES[0].fallbackSrc) ? (
                 <img
-                  src={LAUNCHES[0].fallbackSrc}
+                  src={launch1ActiveThumb || LAUNCHES[0].fallbackSrc}
                   alt={LAUNCHES[0].title}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
@@ -1580,10 +1609,12 @@ export function LaunchesCinematicStack({
         >
           {LAUNCHES[1] ? (
             <>
-              {LAUNCHES[1].videoSrc ? (
+              {launch2ActiveVideo ? (
                 <video
+                  key={launch2ActiveVideo}
                   ref={launch2VideoRef}
-                  src={LAUNCHES[1].videoSrc}
+                  src={launch2ActiveVideo}
+                  poster={launch2ActiveThumb || undefined}
                   autoPlay
                   loop
                   muted
@@ -1600,9 +1631,9 @@ export function LaunchesCinematicStack({
                     opacity: 1,
                   }}
                 />
-              ) : LAUNCHES[1].fallbackSrc ? (
+              ) : (launch2ActiveThumb || LAUNCHES[1].fallbackSrc) ? (
                 <img
-                  src={LAUNCHES[1].fallbackSrc}
+                  src={launch2ActiveThumb || LAUNCHES[1].fallbackSrc}
                   alt={LAUNCHES[1].title}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
@@ -1709,10 +1740,12 @@ export function LaunchesCinematicStack({
         >
           {LAUNCHES[2] ? (
             <>
-              {LAUNCHES[2].videoSrc ? (
+              {launch3ActiveVideo ? (
                 <video
+                  key={launch3ActiveVideo}
                   ref={launch3VideoRef}
-                  src={LAUNCHES[2].videoSrc}
+                  src={launch3ActiveVideo}
+                  poster={launch3ActiveThumb || undefined}
                   autoPlay
                   loop
                   muted
@@ -1729,9 +1762,9 @@ export function LaunchesCinematicStack({
                     opacity: 1,
                   }}
                 />
-              ) : LAUNCHES[2].fallbackSrc ? (
+              ) : (launch3ActiveThumb || LAUNCHES[2].fallbackSrc) ? (
                 <img
-                  src={LAUNCHES[2].fallbackSrc}
+                  src={launch3ActiveThumb || LAUNCHES[2].fallbackSrc}
                   alt={LAUNCHES[2].title}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />

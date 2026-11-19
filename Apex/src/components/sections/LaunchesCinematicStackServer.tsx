@@ -186,7 +186,9 @@ export async function LaunchesCinematicStackServer() {
       beds: p.beds || '',
       price: p.price || '',
       videoSrc: p.mainVideoUrl || '',
+      videoMobileSrc: p.mainVideoMobileUrl || null,
       fallbackSrc: p.mainImage || '',
+      fallbackMobileSrc: p.mainVideoMobileThumb || p.mainVideoThumb || null,
       href: `/collection/${countrySlug}/${p.slug}`,
     }
   })

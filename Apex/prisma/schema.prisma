@@ -169,9 +169,11 @@ model Property {
   mapUrl       String? // Exact Google Maps Location URL (Explore via Map)
 
   // Media references
-  mainVideoUrl    String?
-  mainVideoThumb  String?
-  mainImage       String?
+  mainVideoUrl          String?
+  mainVideoThumb        String?
+  mainVideoMobileUrl    String?
+  mainVideoMobileThumb  String?
+  mainImage             String?
   spaceRoundImage String? // Conditional Spaces in the Round image
   highlights      String[] @default([])
   layoutVariant   Int      @default(1)

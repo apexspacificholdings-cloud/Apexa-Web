@@ -127,6 +127,8 @@ export default async function CollectionPropertyPage({
     })),
     mainVideoUrl: dbProperty.mainVideoUrl || null,
     mainVideoThumb: dbProperty.mainVideoThumb || null,
+    mainVideoMobileUrl: (dbProperty as any).mainVideoMobileUrl || null,
+    mainVideoMobileThumb: (dbProperty as any).mainVideoMobileThumb || null,
     layoutVariant: dbProperty.layoutVariant || 1,
     mapUrl: dbProperty.mapUrl || null,
     locationLine: dbProperty.locationLine || null,

@@ -8,6 +8,21 @@ import { syncProjectMediaAssets } from '@/lib/mediaAssetStore'
 import { revalidatePropertyCms } from '@/lib/revalidate'
 import { Prisma } from '@prisma/client'
 
+let propertyColumnsEnsured = false
+async function ensurePropertyMobileColumnsExist() {
+  if (propertyColumnsEnsured) return
+  try {
+    await db.$executeRawUnsafe(`
+      ALTER TABLE "Property"
+        ADD COLUMN IF NOT EXISTS "mainVideoMobileUrl" TEXT,
+        ADD COLUMN IF NOT EXISTS "mainVideoMobileThumb" TEXT;
+    `)
+    propertyColumnsEnsured = true
+  } catch {
+    // Continue cleanly if already exists
+  }
+}
+
 /**
  * GET /api/admin/projects
  * Lists projects with filtering for lifecycle status, country, and currency.
@@ -90,6 +105,7 @@ export async function POST(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
+    await ensurePropertyMobileColumnsExist()
     const body = await request.json()
     const {
       name,
@@ -107,6 +123,8 @@ export async function POST(request: NextRequest) {
       locationLine,
       mainVideoUrl,
       mainVideoThumb,
+      mainVideoMobileUrl,
+      mainVideoMobileThumb,
       mainImage,
       spaceRoundImage,
       highlights,
@@ -181,6 +199,8 @@ export async function POST(request: NextRequest) {
       mainImage,
       mainVideoUrl,
       mainVideoThumb,
+      mainVideoMobileUrl,
+      mainVideoMobileThumb,
       spaceRoundImage,
       ...(Array.isArray(images) ? images.map((img: any) => (typeof img === 'string' ? img : img?.url)) : []),
     ]
@@ -231,6 +251,8 @@ export async function POST(request: NextRequest) {
           locationLine: locationLine || null,
           mainVideoUrl: mainVideoUrl || null,
           mainVideoThumb: mainVideoThumb || null,
+          mainVideoMobileUrl: mainVideoMobileUrl || null,
+          mainVideoMobileThumb: mainVideoMobileThumb || null,
           mainImage: mainImage || null,
           spaceRoundImage: spaceRoundImage || null,
           highlights: Array.isArray(highlights) ? highlights : [],
@@ -268,6 +290,9 @@ export async function POST(request: NextRequest) {
         propertyId: created.id,
         mainImage: created.mainImage,
         mainVideoUrl: created.mainVideoUrl,
+        mainVideoThumb: created.mainVideoThumb,
+        mainVideoMobileUrl: (created as any).mainVideoMobileUrl || null,
+        mainVideoMobileThumb: (created as any).mainVideoMobileThumb || null,
         spaceRoundImage: created.spaceRoundImage,
         galleryImages: normalizedGalleryImages,
       })

@@ -59,6 +59,8 @@ interface PropertyDetailData {
   galleryItems?: Array<{ url: string; alt?: string; description?: string }>
   mainVideoUrl?: string | null
   mainVideoThumb?: string | null
+  mainVideoMobileUrl?: string | null
+  mainVideoMobileThumb?: string | null
   isFeaturedLaunch?: boolean
   services?: any[]
 }
@@ -84,6 +86,18 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   const [originSection, setOriginSection] = useState<'launches' | 'spaces' | 'collection' | 'services' | null>(
     isFeaturedLaunch ? 'launches' : 'collection'
   )
+
+  const [isMobileDevice, setIsMobileDevice] = useState(false)
+  useEffect(() => {
+    const checkViewport = () => setIsMobileDevice(window.innerWidth <= 1024)
+    checkViewport()
+    window.addEventListener('resize', checkViewport)
+    window.addEventListener('orientationchange', checkViewport)
+    return () => {
+      window.removeEventListener('resize', checkViewport)
+      window.removeEventListener('orientationchange', checkViewport)
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -126,9 +140,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
     targetBackLabel = 'Services'
   }
 
-  // 1. Video resolution (database media only, no hardcoded fallback)
-  const videoSrc = property.mainVideoUrl || null
-  const heroFallbackImage = property.mainVideoThumb || property.image || null
+  // 1. Video resolution (art-directed mobile cut vs desktop 16:9, database media only)
+  const videoSrc = (isMobileDevice && property.mainVideoMobileUrl)
+    ? property.mainVideoMobileUrl
+    : (property.mainVideoUrl || property.mainVideoMobileUrl || null)
+  const heroFallbackImage = (isMobileDevice && property.mainVideoMobileThumb)
+    ? property.mainVideoMobileThumb
+    : (property.mainVideoThumb || property.image || property.mainVideoMobileThumb || null)
 
   // 2. Highlights from database only
   const highlights = Array.isArray(property.highlights) ? property.highlights : []
@@ -351,6 +369,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           >
             {videoSrc ? (
               <video
+                key={videoSrc}
                 src={encodeURI(videoSrc)}
                 poster={heroFallbackImage || undefined}
                 autoPlay

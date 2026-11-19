@@ -9,6 +9,21 @@ import { revalidatePropertyCms } from '@/lib/revalidate'
 import { deleteR2Object, extractR2KeyFromUrl, listR2Objects } from '@/lib/mediaStorage'
 import { Prisma } from '@prisma/client'
 
+let propertyColumnsEnsured = false
+async function ensurePropertyMobileColumnsExist() {
+  if (propertyColumnsEnsured) return
+  try {
+    await db.$executeRawUnsafe(`
+      ALTER TABLE "Property"
+        ADD COLUMN IF NOT EXISTS "mainVideoMobileUrl" TEXT,
+        ADD COLUMN IF NOT EXISTS "mainVideoMobileThumb" TEXT;
+    `)
+    propertyColumnsEnsured = true
+  } catch {
+    // Continue cleanly if already exists
+  }
+}
+
 /**
  * GET /api/admin/projects/[id]
  */
@@ -77,6 +92,7 @@ export async function PATCH(
       )
     }
 
+    await ensurePropertyMobileColumnsExist()
     const body = await request.json()
 
     // Enforce strict separation: reject forbidden financial fields
@@ -107,6 +123,8 @@ export async function PATCH(
       locationLine,
       mainVideoUrl,
       mainVideoThumb,
+      mainVideoMobileUrl,
+      mainVideoMobileThumb,
       mainImage,
       spaceRoundImage,
       highlights,
@@ -172,6 +190,8 @@ export async function PATCH(
       ...(locationLine !== undefined && { locationLine: locationLine || null }),
       ...(mainVideoUrl !== undefined && { mainVideoUrl: mainVideoUrl || null }),
       ...(mainVideoThumb !== undefined && { mainVideoThumb: mainVideoThumb || null }),
+      ...(mainVideoMobileUrl !== undefined && { mainVideoMobileUrl: mainVideoMobileUrl || null }),
+      ...(mainVideoMobileThumb !== undefined && { mainVideoMobileThumb: mainVideoMobileThumb || null }),
       ...(mainImage !== undefined && { mainImage: mainImage || null }),
       ...(spaceRoundImage !== undefined && { spaceRoundImage: spaceRoundImage || null }),
       ...(highlights !== undefined && {
@@ -215,6 +235,8 @@ export async function PATCH(
       updateData.mainImage,
       updateData.mainVideoUrl,
       updateData.mainVideoThumb,
+      updateData.mainVideoMobileUrl,
+      updateData.mainVideoMobileThumb,
       updateData.spaceRoundImage,
       ...(Array.isArray(images) ? images.map((img: any) => (typeof img === 'string' ? img : img?.url)) : []),
     ]
@@ -276,6 +298,9 @@ export async function PATCH(
         propertyId: saved.id,
         mainImage: saved.mainImage,
         mainVideoUrl: saved.mainVideoUrl,
+        mainVideoThumb: saved.mainVideoThumb,
+        mainVideoMobileUrl: (saved as any).mainVideoMobileUrl || null,
+        mainVideoMobileThumb: (saved as any).mainVideoMobileThumb || null,
         spaceRoundImage: saved.spaceRoundImage,
         galleryImages: saved.images.map((img) => ({
           url: img.url,
@@ -483,7 +508,8 @@ export async function DELETE(
 
     let reason = 'Administrative archive'
     try {
-      const body = await request.json()
+      await ensurePropertyMobileColumnsExist()
+    const body = await request.json()
       if (body?.reason && typeof body.reason === 'string') {
         reason = body.reason.trim()
       }

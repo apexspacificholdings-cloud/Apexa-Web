@@ -183,6 +183,8 @@ export const FORBIDDEN_DESCRIPTIVE_FIELDS = [
   'mapUrl',
   'mainVideoUrl',
   'mainVideoThumb',
+  'mainVideoMobileUrl',
+  'mainVideoMobileThumb',
   'mainImage',
   'spaceRoundImage',
   'highlights',
