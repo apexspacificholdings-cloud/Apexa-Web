@@ -113,6 +113,24 @@ export async function fetchPublishedServicesFromDb(): Promise<ServiceItem[]> {
       where: { isPublished: true },
       orderBy: { displayOrder: 'asc' },
     })
+
+    // Self-healing: hydrate newly added columns if Prisma Client doesn't select them
+    if (rows.length > 0 && (rows[0] as any).deliverablesVideoUrl === undefined) {
+      try {
+        const rawRows = await db.$queryRawUnsafe<any[]>(
+          `SELECT "id", "deliverablesVideoUrl", "deliverablesImageUrl", "deliverablesSubtitle", "deliverablesBannerHeading", "deliverablesBannerSubtext", "deliverablesBannerEyebrow" 
+           FROM "ServiceCategory"`
+        )
+        const rawMap = new Map(rawRows.map((r) => [r.id, r]))
+        for (const row of rows) {
+          const extra = rawMap.get(row.id)
+          if (extra) Object.assign(row, extra)
+        }
+      } catch (sqlErr) {
+        console.warn('[services-cms] raw SQL list hydrate notice:', sqlErr)
+      }
+    }
+
     return rows.map((row, idx) => mapDbServiceToItem(row as any, idx))
   } catch (error) {
     console.error('Failed to load published services:', error)
@@ -122,7 +140,7 @@ export async function fetchPublishedServicesFromDb(): Promise<ServiceItem[]> {
 
 export async function fetchServiceBySlugFromDb(slug: string) {
   try {
-    return await db.serviceCategory.findUnique({
+    const service = await db.serviceCategory.findUnique({
       where: { slug },
       include: {
         properties: {
@@ -137,6 +155,26 @@ export async function fetchServiceBySlugFromDb(slug: string) {
         },
       },
     })
+
+    if (!service) return null
+
+    // Self-healing: if Prisma Client in-memory instance lacks newly added columns, hydrate from direct SQL
+    if ((service as any).deliverablesVideoUrl === undefined) {
+      try {
+        const rawRows = await db.$queryRawUnsafe<any[]>(
+          `SELECT "deliverablesVideoUrl", "deliverablesImageUrl", "deliverablesSubtitle", "deliverablesBannerHeading", "deliverablesBannerSubtext", "deliverablesBannerEyebrow" 
+           FROM "ServiceCategory" WHERE "id" = $1 LIMIT 1`,
+          service.id
+        )
+        if (rawRows && rawRows[0]) {
+          Object.assign(service, rawRows[0])
+        }
+      } catch (sqlErr) {
+        console.warn('[services-cms] raw SQL hydrate notice:', sqlErr)
+      }
+    }
+
+    return service
   } catch (error) {
     console.error(`Failed to load service "${slug}":`, error)
     return null
