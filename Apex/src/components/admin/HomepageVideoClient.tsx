@@ -21,6 +21,9 @@ import {
   FolderOpen,
   Edit,
   FileText,
+  Monitor,
+  Smartphone,
+  Trash2,
 } from 'lucide-react'
 import MediaLibraryModal from './MediaLibraryModal'
 import { uploadFileToR2 } from '@/lib/clientMediaUpload'
@@ -29,6 +32,8 @@ interface HomepageContentData {
   id?: string
   heroVideoUrl: string | null
   heroVideoThumb: string | null
+  heroVideoMobileUrl?: string | null
+  heroVideoMobileThumb?: string | null
   unveilLabel?: string | null
   unveilHeading?: string | null
   unveilSubtext?: string | null
@@ -64,6 +69,8 @@ export default function HomepageVideoClient({
   const [savedState, setSavedState] = useState({
     heroVideoUrl: initialContent?.heroVideoUrl || '',
     heroVideoThumb: initialContent?.heroVideoThumb || '',
+    heroVideoMobileUrl: initialContent?.heroVideoMobileUrl || '',
+    heroVideoMobileThumb: initialContent?.heroVideoMobileThumb || '',
     unveilLabel: initialContent?.unveilLabel || '',
     unveilHeading: initialContent?.unveilHeading || '',
     unveilSubtext: initialContent?.unveilSubtext || '',
@@ -90,11 +97,19 @@ export default function HomepageVideoClient({
   })
 
   const [activeTab, setActiveTab] = useState<'media' | 'sections'>(defaultTab)
+  const [deviceTab, setDeviceTab] = useState<'desktop' | 'mobile'>('desktop')
 
+  // Desktop Video State
   const [videoUrl, setVideoUrl] = useState<string>(savedState.heroVideoUrl)
   const [videoThumb, setVideoThumb] = useState<string>(savedState.heroVideoThumb)
   const [customUrlInput, setCustomUrlInput] = useState<string>(savedState.heroVideoUrl)
 
+  // Mobile / Tablet Video State (9:16 Portrait Reels)
+  const [videoMobileUrl, setVideoMobileUrl] = useState<string>(savedState.heroVideoMobileUrl)
+  const [videoMobileThumb, setVideoMobileThumb] = useState<string>(savedState.heroVideoMobileThumb)
+  const [customMobileUrlInput, setCustomMobileUrlInput] = useState<string>(savedState.heroVideoMobileUrl)
+
+  // Editorial Copy States
   const [unveilLabel, setUnveilLabel] = useState<string>(savedState.unveilLabel)
   const [unveilHeading, setUnveilHeading] = useState<string>(savedState.unveilHeading)
   const [unveilSubtext, setUnveilSubtext] = useState<string>(savedState.unveilSubtext)
@@ -123,29 +138,44 @@ export default function HomepageVideoClient({
   const [contactSuccessHeading, setContactSuccessHeading] = useState<string>(savedState.contactSuccessHeading)
   const [contactSuccessSubtext, setContactSuccessSubtext] = useState<string>(savedState.contactSuccessSubtext)
 
-  // Upload state
+  // Desktop Upload state
   const [uploading, setUploading] = useState<boolean>(false)
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null)
   const [uploadMode, setUploadMode] = useState<'upload' | 'url'>('upload')
-
-  // Poster upload state
   const [uploadingThumb, setUploadingThumb] = useState<boolean>(false)
-  const [libraryTarget, setLibraryTarget] = useState<'video' | 'thumb' | null>(null)
+
+  // Mobile Upload state
+  const [uploadingMobile, setUploadingMobile] = useState<boolean>(false)
+  const [uploadProgressMobile, setUploadProgressMobile] = useState<number>(0)
+  const [uploadedMobileFileName, setUploadedMobileFileName] = useState<string | null>(null)
+  const [uploadModeMobile, setUploadModeMobile] = useState<'upload' | 'url'>('upload')
+  const [uploadingMobileThumb, setUploadingMobileThumb] = useState<boolean>(false)
+
+  // Media Library Modal Target
+  const [libraryTarget, setLibraryTarget] = useState<'video' | 'thumb' | 'mobileVideo' | 'mobileThumb' | null>(null)
 
   // Save state
   const [saving, setSaving] = useState<boolean>(false)
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
-  // Player controls
+  // Desktop Player controls
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState<boolean>(true)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const thumbInputRef = useRef<HTMLInputElement>(null)
 
+  // Mobile Player controls
+  const mobileVideoRef = useRef<HTMLVideoElement>(null)
+  const [isMobilePlaying, setIsMobilePlaying] = useState<boolean>(true)
+  const mobileFileInputRef = useRef<HTMLInputElement>(null)
+  const mobileThumbInputRef = useRef<HTMLInputElement>(null)
+
   const hasUnsavedChanges =
     videoUrl !== savedState.heroVideoUrl ||
     videoThumb !== savedState.heroVideoThumb ||
+    videoMobileUrl !== savedState.heroVideoMobileUrl ||
+    videoMobileThumb !== savedState.heroVideoMobileThumb ||
     unveilLabel !== savedState.unveilLabel ||
     unveilHeading !== savedState.unveilHeading ||
     unveilSubtext !== savedState.unveilSubtext ||
@@ -174,6 +204,9 @@ export default function HomepageVideoClient({
     setVideoUrl(savedState.heroVideoUrl)
     setVideoThumb(savedState.heroVideoThumb)
     setCustomUrlInput(savedState.heroVideoUrl)
+    setVideoMobileUrl(savedState.heroVideoMobileUrl)
+    setVideoMobileThumb(savedState.heroVideoMobileThumb)
+    setCustomMobileUrlInput(savedState.heroVideoMobileUrl)
     setUnveilLabel(savedState.unveilLabel)
     setUnveilHeading(savedState.unveilHeading)
     setUnveilSubtext(savedState.unveilSubtext)
@@ -208,6 +241,17 @@ export default function HomepageVideoClient({
     } else {
       videoRef.current.pause()
       setIsPlaying(false)
+    }
+  }
+
+  const toggleMobilePlay = () => {
+    if (!mobileVideoRef.current) return
+    if (mobileVideoRef.current.paused) {
+      mobileVideoRef.current.play()
+      setIsMobilePlaying(true)
+    } else {
+      mobileVideoRef.current.pause()
+      setIsMobilePlaying(false)
     }
   }
 
@@ -284,6 +328,89 @@ export default function HomepageVideoClient({
     })
   }
 
+  // Handle mobile video file upload
+  const handleMobileFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('video/') && !file.name.match(/\.(mp4|webm|mov|m4v)$/i)) {
+      setToast({ type: 'error', message: 'Please select a valid video file (.mp4, .webm, .mov).' })
+      return
+    }
+
+    try {
+      setUploadingMobile(true)
+      setUploadProgressMobile(10)
+      setUploadedMobileFileName(file.name)
+      setToast(null)
+
+      const uploaded = await uploadFileToR2(file, {
+        folder: 'homepage',
+        mediaRole: 'HOMEPAGE_VIDEO_MOBILE',
+        onProgress: (pct) => setUploadProgressMobile(pct),
+      })
+
+      setUploadProgressMobile(100)
+      setVideoMobileUrl(uploaded.publicUrl)
+      setCustomMobileUrlInput(uploaded.publicUrl)
+      setToast({
+        type: 'success',
+        message: `Mobile video "${file.name}" uploaded to Cloudflare R2 successfully! Click "Save & Publish" to update the live homepage.`,
+      })
+    } catch (err: any) {
+      console.error('Mobile video upload error:', err)
+      setToast({ type: 'error', message: err.message || 'Mobile video upload failed. Please try again.' })
+    } finally {
+      setUploadingMobile(false)
+      if (mobileFileInputRef.current) mobileFileInputRef.current.value = ''
+    }
+  }
+
+  // Handle mobile poster thumbnail upload
+  const handleMobileThumbUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setUploadingMobileThumb(true)
+      const uploaded = await uploadFileToR2(file, {
+        folder: 'homepage',
+        mediaRole: 'HOMEPAGE_POSTER_MOBILE',
+      })
+      setVideoMobileThumb(uploaded.publicUrl)
+      setToast({ type: 'success', message: 'Mobile video poster thumbnail updated in Cloudflare R2.' })
+    } catch (err: any) {
+      setToast({ type: 'error', message: err.message || 'Thumbnail upload failed.' })
+    } finally {
+      setUploadingMobileThumb(false)
+      if (mobileThumbInputRef.current) mobileThumbInputRef.current.value = ''
+    }
+  }
+
+  // Apply custom mobile URL
+  const handleApplyMobileUrl = () => {
+    if (!customMobileUrlInput.trim()) {
+      setToast({ type: 'error', message: 'Please enter a valid mobile video URL or path.' })
+      return
+    }
+    setVideoMobileUrl(customMobileUrlInput.trim())
+    setToast({
+      type: 'success',
+      message: 'Mobile video URL applied to preview. Click "Save & Publish" to push live.',
+    })
+  }
+
+  // Clear mobile video (fallback to desktop video)
+  const handleClearMobileVideo = () => {
+    setVideoMobileUrl('')
+    setVideoMobileThumb('')
+    setCustomMobileUrlInput('')
+    setToast({
+      type: 'success',
+      message: 'Mobile video cleared. Mobile devices will now automatically use the Desktop video.',
+    })
+  }
+
   // Save and publish to live homepage
   const handleSave = async () => {
     try {
@@ -293,6 +420,8 @@ export default function HomepageVideoClient({
       const payload = {
         heroVideoUrl: videoUrl.trim() || null,
         heroVideoThumb: videoThumb.trim() || null,
+        heroVideoMobileUrl: videoMobileUrl.trim() || null,
+        heroVideoMobileThumb: videoMobileThumb.trim() || null,
         unveilLabel: unveilLabel.trim() || null,
         unveilHeading: unveilHeading.trim() || null,
         unveilSubtext: unveilSubtext.trim() || null,
@@ -330,6 +459,8 @@ export default function HomepageVideoClient({
         const nextState = {
           heroVideoUrl: data.heroVideoUrl || '',
           heroVideoThumb: data.heroVideoThumb || '',
+          heroVideoMobileUrl: data.heroVideoMobileUrl || '',
+          heroVideoMobileThumb: data.heroVideoMobileThumb || '',
           unveilLabel: data.unveilLabel || '',
           unveilHeading: data.unveilHeading || '',
           unveilSubtext: data.unveilSubtext || '',
@@ -358,6 +489,9 @@ export default function HomepageVideoClient({
         setVideoUrl(nextState.heroVideoUrl)
         setVideoThumb(nextState.heroVideoThumb)
         setCustomUrlInput(nextState.heroVideoUrl)
+        setVideoMobileUrl(nextState.heroVideoMobileUrl)
+        setVideoMobileThumb(nextState.heroVideoMobileThumb)
+        setCustomMobileUrlInput(nextState.heroVideoMobileUrl)
         setUnveilLabel(nextState.unveilLabel)
         setUnveilHeading(nextState.unveilHeading)
         setUnveilSubtext(nextState.unveilSubtext)
@@ -544,304 +678,654 @@ export default function HomepageVideoClient({
 
       {/* SECTION 1: CINEMATIC LIVE VIDEO PLAYER PREVIEW */}
       {activeTab === 'media' && (
-        <>
-          <div className="bg-[#070E1C] border border-white/10 rounded-2xl overflow-hidden shadow-xl space-y-0">
-        {/* Top Player Control Header */}
-        <div className="p-4 px-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0B1528]">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
-              {hasUnsavedChanges ? 'Live Video Preview (Pending Save)' : 'Currently Live on Homepage'}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={togglePlay}
-              className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isPlaying ? 'Pause' : 'Play'}</span>
-            </button>
-            <button
-              onClick={() => {
-                if (videoRef.current) {
-                  videoRef.current.currentTime = 0
-                  videoRef.current.play()
-                  setIsPlaying(true)
-                }
-              }}
-              className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Restart Video"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Restart</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Cinematic Video Showcase */}
-        <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden group">
-          <video
-            ref={videoRef}
-            key={videoUrl}
-            src={videoUrl}
-            poster={videoThumb || undefined}
-            autoPlay
-            loop
-            muted
-            playsInline
-            controls
-            className="w-full h-full object-cover"
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-          />
-
-          <div className="absolute bottom-4 left-4 pointer-events-none bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 text-[11px] font-mono text-gray-300 max-w-[80%] truncate">
-            <span className="text-gray-400">Source: </span>
-            <span className="text-[#7DD3FC] font-semibold">{videoUrl}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: UPDATE VIDEO OPTIONS (UPLOAD OR URL) */}
-      <div className="bg-[#070E1C] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
-        <div>
-          <h2 className="text-base font-semibold text-white tracking-wide">
-            Change Home Page Video
-          </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Choose whether to upload a video file directly from your computer or provide a hosted URL link.
-          </p>
-        </div>
-
-        {/* Switcher Tabs */}
-        <div className="flex border-b border-white/10 gap-3">
-          <button
-            type="button"
-            onClick={() => setUploadMode('upload')}
-            className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-              uploadMode === 'upload'
-                ? 'border-[#7DD3FC] text-[#7DD3FC]'
-                : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <HardDrive className="w-4 h-4" />
-            <span>Upload from Computer (Explorer)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setUploadMode('url')}
-            className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-              uploadMode === 'url'
-                ? 'border-[#7DD3FC] text-[#7DD3FC]'
-                : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <LinkIcon className="w-4 h-4" />
-            <span>Enter Video URL Directly</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setLibraryTarget('video')}
-            className="pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 border-transparent text-gray-400 hover:text-[#7DD3FC] transition-all cursor-pointer"
-          >
-            <FolderOpen className="w-4 h-4 text-[#7DD3FC]" />
-            <span>From Library</span>
-          </button>
-        </div>
-
-        {/* Tab 1: Direct File Upload */}
-        {uploadMode === 'upload' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="video/mp4,video/webm,video/quicktime,video/m4v"
-              onChange={handleFileUpload}
-              className="hidden"
-              id="homepage-video-file-input"
-            />
-
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-white/20 hover:border-[#7DD3FC]/70 bg-[#040810] hover:bg-[#040810]/80 rounded-2xl p-8 text-center cursor-pointer transition-all space-y-3 group"
-            >
-              <div className="w-14 h-14 mx-auto rounded-xl bg-white/5 border border-white/10 group-hover:border-[#7DD3FC]/40 group-hover:bg-[#7DD3FC]/10 flex items-center justify-center transition-all">
-                <UploadCloud className="w-7 h-7 text-gray-400 group-hover:text-[#7DD3FC] transition-colors" />
+        <div className="space-y-6">
+          {/* Device Art-Direction Mode Switcher */}
+          <div className="bg-[#0B1528] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#7DD3FC]/10 border border-[#7DD3FC]/20 flex items-center justify-center text-[#7DD3FC] shrink-0">
+                <Film className="w-5 h-5" />
               </div>
-
               <div>
-                <p className="text-sm font-semibold text-white group-hover:text-[#7DD3FC] transition-colors">
-                  Click to select video from your File Explorer
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  Supports MP4, WebM, MOV video files. Automatically saved and previewed.
+                <h2 className="text-sm font-semibold text-white">Homepage Video Art Direction</h2>
+                <p className="text-xs text-gray-400">
+                  Serve distinct video cuts tailored for 16:9 widescreen desktops vs. 9:16 vertical mobile/tablet/iPad screens.
                 </p>
               </div>
-
-              <span className="inline-block text-[11px] font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
-                Max recommended size: 100MB · 1080p / 4K Cinematic
-              </span>
             </div>
 
-            {/* Upload Progress Bar */}
-            {uploading && (
-              <div className="p-4 rounded-xl bg-[#040810] border border-[#7DD3FC]/30 space-y-2 animate-in fade-in">
-                <div className="flex items-center justify-between text-xs font-mono text-gray-300">
-                  <span className="flex items-center gap-2">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#7DD3FC]" />
-                    <span>Uploading "{uploadedFileName}"...</span>
-                  </span>
-                  <span className="text-[#7DD3FC] font-bold">{uploadProgress}%</span>
+            <div className="flex items-center gap-1.5 p-1 bg-[#040810] border border-white/10 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setDeviceTab('desktop')}
+                className={`px-3.5 py-2 rounded-lg text-xs font-mono font-medium flex items-center gap-2 transition-all cursor-pointer ${
+                  deviceTab === 'desktop'
+                    ? 'bg-[#7DD3FC] text-[#040810] shadow-sm font-bold'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Monitor className="w-3.5 h-3.5" />
+                <span>Desktop (16:9)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeviceTab('mobile')}
+                className={`px-3.5 py-2 rounded-lg text-xs font-mono font-medium flex items-center gap-2 transition-all cursor-pointer ${
+                  deviceTab === 'mobile'
+                    ? 'bg-[#7DD3FC] text-[#040810] shadow-sm font-bold'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>Mobile / Reels (9:16)</span>
+                {videoMobileUrl ? (
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" title="Mobile video uploaded" />
+                ) : (
+                  <span className="text-[10px] text-gray-400 font-mono hidden sm:inline">(Inherits Desktop)</span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* VIEW A: DESKTOP VIDEO (16:9 LANDSCAPE) */}
+          {deviceTab === 'desktop' && (
+            <div className="space-y-6">
+              {/* Desktop Player Preview */}
+              <div className="bg-[#070E1C] border border-white/10 rounded-2xl overflow-hidden shadow-xl space-y-0">
+                <div className="p-4 px-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0B1528]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-2.5 w-2.5 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                      {hasUnsavedChanges ? 'Desktop Video Preview (Pending Save)' : 'Currently Live on Desktop Homepage'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={togglePlay}
+                      className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (videoRef.current) {
+                          videoRef.current.currentTime = 0
+                          videoRef.current.play()
+                          setIsPlaying(true)
+                        }
+                      }}
+                      className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                      title="Restart Video"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Restart</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#7DD3FC] to-sky-400 transition-all duration-200"
-                    style={{ width: `${uploadProgress}%` }}
+
+                <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden group">
+                  <video
+                    ref={videoRef}
+                    key={videoUrl}
+                    src={videoUrl}
+                    poster={videoThumb || undefined}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    controls
+                    className="w-full h-full object-cover"
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
                   />
+
+                  <div className="absolute bottom-4 left-4 pointer-events-none bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 text-[11px] font-mono text-gray-300 max-w-[80%] truncate">
+                    <span className="text-gray-400">Source: </span>
+                    <span className="text-[#7DD3FC] font-semibold">{videoUrl || '(No video set)'}</span>
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
-        )}
 
-        {/* Tab 2: URL Input */}
-        {uploadMode === 'url' && (
-          <div className="space-y-4 animate-in fade-in duration-150">
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2 font-medium">
-                Video Stream URL or Local Path
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={customUrlInput}
-                  onChange={(e) => setCustomUrlInput(e.target.value)}
-                  placeholder="e.g. /videos/home-page.mp4 or https://..."
-                  className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
-                />
+              {/* Desktop Video Upload Controls */}
+              <div className="bg-[#070E1C] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
+                <div>
+                  <h3 className="text-base font-semibold text-white tracking-wide">
+                    Change Desktop Video (16:9 Landscape)
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    High-resolution widescreen cut (1080p or 4K) served to desktop visitors.
+                  </p>
+                </div>
+
+                {/* Switcher Tabs */}
+                <div className="flex border-b border-white/10 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('upload')}
+                    className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                      uploadMode === 'upload'
+                        ? 'border-[#7DD3FC] text-[#7DD3FC]'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <HardDrive className="w-4 h-4" />
+                    <span>Upload from Computer (Explorer)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('url')}
+                    className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                      uploadMode === 'url'
+                        ? 'border-[#7DD3FC] text-[#7DD3FC]'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <LinkIcon className="w-4 h-4" />
+                    <span>Enter Video URL Directly</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLibraryTarget('video')}
+                    className="pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 border-transparent text-gray-400 hover:text-[#7DD3FC] transition-all cursor-pointer"
+                  >
+                    <FolderOpen className="w-4 h-4 text-[#7DD3FC]" />
+                    <span>From Library</span>
+                  </button>
+                </div>
+
+                {/* Direct File Upload */}
+                {uploadMode === 'upload' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime,video/m4v"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      id="homepage-video-file-input"
+                    />
+
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-white/20 hover:border-[#7DD3FC]/70 bg-[#040810] hover:bg-[#040810]/80 rounded-2xl p-8 text-center cursor-pointer transition-all space-y-3 group"
+                    >
+                      <div className="w-14 h-14 mx-auto rounded-xl bg-white/5 border border-white/10 group-hover:border-[#7DD3FC]/40 group-hover:bg-[#7DD3FC]/10 flex items-center justify-center transition-all">
+                        <UploadCloud className="w-7 h-7 text-gray-400 group-hover:text-[#7DD3FC] transition-colors" />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-semibold text-white group-hover:text-[#7DD3FC] transition-colors">
+                          Click to select desktop video from your File Explorer
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Supports MP4, WebM, MOV video files. Automatically saved and previewed.
+                        </p>
+                      </div>
+
+                      <span className="inline-block text-[11px] font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+                        Max recommended size: 100MB · 1080p / 4K Cinematic
+                      </span>
+                    </div>
+
+                    {uploading && (
+                      <div className="p-4 rounded-xl bg-[#040810] border border-[#7DD3FC]/30 space-y-2 animate-in fade-in">
+                        <div className="flex items-center justify-between text-xs font-mono text-gray-300">
+                          <span className="flex items-center gap-2">
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#7DD3FC]" />
+                            <span>Uploading &quot;{uploadedFileName}&quot;...</span>
+                          </span>
+                          <span className="text-[#7DD3FC] font-bold">{uploadProgress}%</span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#7DD3FC] to-sky-400 transition-all duration-200"
+                            style={{ width: `${uploadProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* URL Input */}
+                {uploadMode === 'url' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <div>
+                      <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2 font-medium">
+                        Desktop Video Stream URL or Local Path
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={customUrlInput}
+                          onChange={(e) => setCustomUrlInput(e.target.value)}
+                          placeholder="e.g. /videos/home-page.mp4 or https://..."
+                          className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyUrl}
+                          className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
+                        >
+                          Preview Video
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Desktop Poster */}
+                <div className="pt-6 border-t border-white/10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="text-xs font-semibold text-white block">
+                        Desktop Video Poster / Thumbnail (Shown while video loads)
+                      </label>
+                      <p className="text-[11px] text-gray-400">
+                        Recommended 1920x1080 static frame.
+                      </p>
+                    </div>
+
+                    <input
+                      ref={thumbInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleThumbUpload}
+                      className="hidden"
+                      id="homepage-thumb-file-input"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={uploadingThumb}
+                        onClick={() => thumbInputRef.current?.click()}
+                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                        <span>{uploadingThumb ? 'Uploading...' : 'Upload Image'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={uploadingThumb}
+                        onClick={() => setLibraryTarget('thumb')}
+                        className="px-3 py-1.5 rounded-lg bg-[#0B1528] hover:bg-[#11203B] border border-white/15 text-xs text-gray-200 font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                        <span>From Library</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {videoThumb && (
+                      <div className="w-16 h-10 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={videoThumb} alt="Poster preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={videoThumb}
+                      onChange={(e) => setVideoThumb(e.target.value)}
+                      placeholder="/images/hero-thumb.jpg"
+                      className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW B: MOBILE / REELS VIDEO (9:16 PORTRAIT) */}
+          {deviceTab === 'mobile' && (
+            <div className="space-y-6">
+              {/* Mobile Phone Mockup Player Preview */}
+              <div className="bg-[#070E1C] border border-white/10 rounded-2xl overflow-hidden shadow-xl space-y-0">
+                <div className="p-4 px-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0B1528]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-2.5 w-2.5 relative">
+                      <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${videoMobileUrl ? 'bg-emerald-400' : 'bg-sky-400'}`}></span>
+                      <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${videoMobileUrl ? 'bg-emerald-500' : 'bg-sky-500'}`}></span>
+                    </span>
+                    <span className="text-xs font-mono uppercase tracking-wider font-bold text-white">
+                      {videoMobileUrl
+                        ? (hasUnsavedChanges ? 'Mobile Video Preview (Pending Save)' : 'Currently Live on Mobile & Tablet Homepage')
+                        : 'No Mobile Video Set (Falling Back to Desktop Video)'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {videoMobileUrl && (
+                      <>
+                        <button
+                          onClick={toggleMobilePlay}
+                          className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          {isMobilePlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                          <span>{isMobilePlaying ? 'Pause' : 'Play'}</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (mobileVideoRef.current) {
+                              mobileVideoRef.current.currentTime = 0
+                              mobileVideoRef.current.play()
+                              setIsMobilePlaying(true)
+                            }
+                          }}
+                          className="p-1.5 px-3 rounded-md bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                          title="Restart Video"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Restart</span>
+                        </button>
+                        <button
+                          onClick={handleClearMobileVideo}
+                          className="p-1.5 px-3 rounded-md bg-red-500/10 hover:bg-red-500/20 text-xs text-red-300 font-mono flex items-center gap-1.5 transition-colors cursor-pointer border border-red-500/30"
+                          title="Remove mobile video and fall back to desktop video"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Mobile</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Smartphone Mockup Container */}
+                <div className="py-8 px-4 bg-gradient-to-b from-[#040810] to-[#0A1220] flex flex-col items-center justify-center">
+                  <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-[9/16] rounded-[38px] border-[5px] border-white/20 bg-black shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col">
+                    {/* Phone Notch/Island */}
+                    <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-black rounded-full z-20 border border-white/10 flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-white/10 ml-auto mr-3" />
+                    </div>
+
+                    {videoMobileUrl ? (
+                      <video
+                        ref={mobileVideoRef}
+                        key={videoMobileUrl}
+                        src={videoMobileUrl}
+                        poster={videoMobileThumb || undefined}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        className="w-full h-full object-cover"
+                        onPlay={() => setIsMobilePlaying(true)}
+                        onPause={() => setIsMobilePlaying(false)}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#070E1C] border border-dashed border-white/10 m-2 rounded-[30px]">
+                        <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 mb-4">
+                          <Smartphone className="w-6 h-6 text-[#7DD3FC]" />
+                        </div>
+                        <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider">
+                          Inheriting Desktop Video
+                        </h4>
+                        <p className="text-[11px] text-gray-400 mt-2 leading-relaxed">
+                          No dedicated mobile cut uploaded yet. Mobile visitors currently see the Desktop video.
+                        </p>
+                        <p className="text-[10px] text-[#7DD3FC] mt-3 font-mono">
+                          Upload a 9:16 Reels/Shorts video below for the perfect mobile experience!
+                        </p>
+                      </div>
+                    )}
+
+                    {videoMobileUrl && (
+                      <div className="absolute bottom-3 left-3 right-3 pointer-events-none bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 text-[10px] font-mono text-gray-300 truncate text-center">
+                        <span className="text-[#7DD3FC]">{videoMobileUrl}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-gray-500 font-mono mt-4">
+                    Phone, Tablet &amp; iPad Portrait Simulation (9:16 Aspect Ratio)
+                  </p>
+                </div>
+              </div>
+
+              {/* Mobile Video Upload Controls */}
+              <div className="bg-[#070E1C] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
+                <div>
+                  <h3 className="text-base font-semibold text-white tracking-wide">
+                    Change Mobile &amp; Tablet Video (9:16 Portrait)
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    Vertical video format (like Instagram Reels, TikTok, or YouTube Shorts). Ideal resolution: 1080x1920.
+                  </p>
+                </div>
+
+                {/* Switcher Tabs */}
+                <div className="flex border-b border-white/10 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setUploadModeMobile('upload')}
+                    className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                      uploadModeMobile === 'upload'
+                        ? 'border-[#7DD3FC] text-[#7DD3FC]'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <HardDrive className="w-4 h-4" />
+                    <span>Upload from Computer (Explorer)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadModeMobile('url')}
+                    className={`pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                      uploadModeMobile === 'url'
+                        ? 'border-[#7DD3FC] text-[#7DD3FC]'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <LinkIcon className="w-4 h-4" />
+                    <span>Enter Mobile Video URL</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLibraryTarget('mobileVideo')}
+                    className="pb-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 border-transparent text-gray-400 hover:text-[#7DD3FC] transition-all cursor-pointer"
+                  >
+                    <FolderOpen className="w-4 h-4 text-[#7DD3FC]" />
+                    <span>From Library</span>
+                  </button>
+                </div>
+
+                {/* Tab 1: Direct File Upload */}
+                {uploadModeMobile === 'upload' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <input
+                      ref={mobileFileInputRef}
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime,video/m4v"
+                      onChange={handleMobileFileUpload}
+                      className="hidden"
+                      id="homepage-mobile-video-file-input"
+                    />
+
+                    <div
+                      onClick={() => mobileFileInputRef.current?.click()}
+                      className="border-2 border-dashed border-white/20 hover:border-[#7DD3FC]/70 bg-[#040810] hover:bg-[#040810]/80 rounded-2xl p-8 text-center cursor-pointer transition-all space-y-3 group"
+                    >
+                      <div className="w-14 h-14 mx-auto rounded-xl bg-white/5 border border-white/10 group-hover:border-[#7DD3FC]/40 group-hover:bg-[#7DD3FC]/10 flex items-center justify-center transition-all">
+                        <UploadCloud className="w-7 h-7 text-gray-400 group-hover:text-[#7DD3FC] transition-colors" />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-semibold text-white group-hover:text-[#7DD3FC] transition-colors">
+                          Click to select vertical mobile video from File Explorer
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Supports MP4, WebM, MOV vertical video files. Automatically saved to Cloudflare R2.
+                        </p>
+                      </div>
+
+                      <span className="inline-block text-[11px] font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+                        Recommended: 1080x1920 (9:16 portrait) · Max 50MB
+                      </span>
+                    </div>
+
+                    {uploadingMobile && (
+                      <div className="p-4 rounded-xl bg-[#040810] border border-[#7DD3FC]/30 space-y-2 animate-in fade-in">
+                        <div className="flex items-center justify-between text-xs font-mono text-gray-300">
+                          <span className="flex items-center gap-2">
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#7DD3FC]" />
+                            <span>Uploading &quot;{uploadedMobileFileName}&quot;...</span>
+                          </span>
+                          <span className="text-[#7DD3FC] font-bold">{uploadProgressMobile}%</span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#7DD3FC] to-sky-400 transition-all duration-200"
+                            style={{ width: `${uploadProgressMobile}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Tab 2: URL Input */}
+                {uploadModeMobile === 'url' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <div>
+                      <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2 font-medium">
+                        Mobile Video Stream URL or Local Path
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={customMobileUrlInput}
+                          onChange={(e) => setCustomMobileUrlInput(e.target.value)}
+                          placeholder="e.g. /videos/home-mobile.mp4 or https://..."
+                          className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyMobileUrl}
+                          className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
+                        >
+                          Preview Mobile Video
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Mobile Poster */}
+                <div className="pt-6 border-t border-white/10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="text-xs font-semibold text-white block">
+                        Mobile Poster / Thumbnail (Optional)
+                      </label>
+                      <p className="text-[11px] text-gray-400">
+                        Recommended 1080x1920 vertical static image frame for phones and tablets.
+                      </p>
+                    </div>
+
+                    <input
+                      ref={mobileThumbInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleMobileThumbUpload}
+                      className="hidden"
+                      id="homepage-mobile-thumb-file-input"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={uploadingMobileThumb}
+                        onClick={() => mobileThumbInputRef.current?.click()}
+                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                        <span>{uploadingMobileThumb ? 'Uploading...' : 'Upload Image'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={uploadingMobileThumb}
+                        onClick={() => setLibraryTarget('mobileThumb')}
+                        className="px-3 py-1.5 rounded-lg bg-[#0B1528] hover:bg-[#11203B] border border-white/15 text-xs text-gray-200 font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                        <span>From Library</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {videoMobileThumb && (
+                      <div className="w-10 h-14 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={videoMobileThumb} alt="Mobile poster preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={videoMobileThumb}
+                      onChange={(e) => setVideoMobileThumb(e.target.value)}
+                      placeholder="/images/hero-mobile-thumb.jpg"
+                      className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Unified Action Button Bar for Hero Media */}
+          <div className="bg-[#070E1C] border border-white/10 rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-xl">
+            <div className="text-xs text-gray-400">
+              {hasUnsavedChanges ? (
+                <span className="text-amber-300 font-semibold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span>Changes ready to publish to live homepage</span>
+                </span>
+              ) : (
+                <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span>Currently in sync with live homepage</span>
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              {hasUnsavedChanges && (
                 <button
                   type="button"
-                  onClick={handleApplyUrl}
-                  className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
+                  onClick={handleDiscard}
+                  className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300 hover:text-white transition-colors cursor-pointer"
                 >
-                  Preview Video
+                  Discard Changes
                 </button>
-              </div>
-              <p className="text-[11px] text-gray-400 mt-2">
-                You can specify any video file hosted in <code className="text-[#7DD3FC]">/videos/</code> or an external CDN/S3/R2 URL.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* SECTION 3: POSTER / THUMBNAIL (OPTIONAL) */}
-        <div className="pt-6 border-t border-white/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <label className="text-xs font-semibold text-white block">
-                Video Poster / Thumbnail (Shown while video loads)
-              </label>
-              <p className="text-[11px] text-gray-400">
-                Recommended 1920x1080 static frame.
-              </p>
-            </div>
-
-            <input
-              ref={thumbInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleThumbUpload}
-              className="hidden"
-              id="homepage-thumb-file-input"
-            />
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={uploadingThumb}
-                onClick={() => thumbInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-[#7DD3FC]" />
-                <span>{uploadingThumb ? 'Uploading...' : 'Upload Image'}</span>
-              </button>
-              <button
-                type="button"
-                disabled={uploadingThumb}
-                onClick={() => setLibraryTarget('thumb')}
-                className="px-3 py-1.5 rounded-lg bg-[#0B1528] hover:bg-[#11203B] border border-white/15 text-xs text-gray-200 font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <FolderOpen className="w-3.5 h-3.5 text-[#7DD3FC]" />
-                <span>From Library</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {videoThumb && (
-              <div className="w-16 h-10 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={videoThumb} alt="Poster preview" className="w-full h-full object-cover" />
-              </div>
-            )}
-            <input
-              type="text"
-              value={videoThumb}
-              onChange={(e) => setVideoThumb(e.target.value)}
-              placeholder="/images/hero-thumb.jpg"
-              className="flex-1 bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] font-mono"
-            />
-          </div>
-        </div>
-
-        {/* Action Button Bar */}
-        <div className="pt-6 border-t border-white/10 flex items-center justify-between">
-          <div className="text-xs text-gray-400">
-            {hasUnsavedChanges ? (
-              <span className="text-amber-300 font-semibold">● Changes ready to publish</span>
-            ) : (
-              <span className="text-emerald-400 font-semibold">✓ Currently in sync with homepage</span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            {hasUnsavedChanges && (
-              <button
-                type="button"
-                onClick={handleDiscard}
-                className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300 hover:text-white transition-colors cursor-pointer"
-              >
-                Discard Changes
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving || !hasUnsavedChanges}
-              className="px-6 py-2.5 rounded-lg bg-[#7DD3FC] hover:bg-white text-[#040810] text-xs font-bold tracking-wide flex items-center gap-2 shadow-[0_0_20px_rgba(125,211,252,0.25)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {saving ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Publishing Changes...</span>
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Save & Publish to Homepage</span>
-                </>
               )}
-            </button>
+
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving || !hasUnsavedChanges}
+                className="px-6 py-2.5 rounded-lg bg-[#7DD3FC] hover:bg-white text-[#040810] text-xs font-bold tracking-wide flex items-center gap-2 shadow-[0_0_20px_rgba(125,211,252,0.25)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {saving ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Publishing Changes...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Save &amp; Publish to Homepage</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-      </>
-    )}
+      )}
 
       {/* SECTION 2: EDITORIAL CONTENT & HEADINGS */}
       {activeTab === 'sections' && (
@@ -1275,17 +1759,26 @@ export default function HomepageVideoClient({
         open={libraryTarget !== null}
         title={
           libraryTarget === 'video'
-            ? 'Choose Homepage Hero Video from Library'
-            : 'Choose Homepage Poster Thumbnail from Library'
+            ? 'Choose Homepage Desktop Video from Library'
+            : libraryTarget === 'mobileVideo'
+            ? 'Choose Homepage Mobile Video (9:16) from Library'
+            : libraryTarget === 'mobileThumb'
+            ? 'Choose Mobile Poster Thumbnail from Library'
+            : 'Choose Homepage Desktop Poster from Library'
         }
         initialFolder="homepage"
-        acceptFilter={libraryTarget === 'thumb' ? 'image' : 'video'}
+        acceptFilter={libraryTarget === 'thumb' || libraryTarget === 'mobileThumb' ? 'image' : 'video'}
         onSelect={(url) => {
           if (libraryTarget === 'video') {
             setVideoUrl(url)
             setCustomUrlInput(url)
           } else if (libraryTarget === 'thumb') {
             setVideoThumb(url)
+          } else if (libraryTarget === 'mobileVideo') {
+            setVideoMobileUrl(url)
+            setCustomMobileUrlInput(url)
+          } else if (libraryTarget === 'mobileThumb') {
+            setVideoMobileThumb(url)
           }
           setLibraryTarget(null)
         }}

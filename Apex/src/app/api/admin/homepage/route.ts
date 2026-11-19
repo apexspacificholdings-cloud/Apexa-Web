@@ -34,6 +34,8 @@ const HOMEPAGE_TEXT_FIELDS = [
 const HOMEPAGE_MEDIA_FIELDS = [
   'heroVideoUrl',
   'heroVideoThumb',
+  'heroVideoMobileUrl',
+  'heroVideoMobileThumb',
   'oneTeamVideoUrl',
   'advisoryVideoUrl',
 ] as const
@@ -68,6 +70,8 @@ export async function GET(request: NextRequest) {
           data: {
             heroVideoUrl: null,
             heroVideoThumb: null,
+            heroVideoMobileUrl: null,
+            heroVideoMobileThumb: null,
             unveilHeading: null,
             unveilSubtext: null,
             oneTeamVideoUrl: null,
@@ -75,7 +79,7 @@ export async function GET(request: NextRequest) {
           },
         })
       } catch {
-        content = { id: 'fallback', heroVideoUrl: null, heroVideoThumb: null }
+        content = { id: 'fallback', heroVideoUrl: null, heroVideoThumb: null, heroVideoMobileUrl: null, heroVideoMobileThumb: null }
       }
     }
     return NextResponse.json(content)
@@ -148,6 +152,7 @@ export async function PATCH(request: NextRequest) {
       metadata: {
         updatedFields: Object.keys(patchData),
         heroVideoUrl: content.heroVideoUrl,
+        heroVideoMobileUrl: content.heroVideoMobileUrl,
         oneTeamVideoUrl: content.oneTeamVideoUrl,
         advisoryVideoUrl: content.advisoryVideoUrl,
       },

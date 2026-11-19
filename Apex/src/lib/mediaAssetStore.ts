@@ -331,6 +331,8 @@ export async function findMediaAssetReferences(r2Key: string): Promise<string[]>
         OR: [
           containsKeyOrAsset('heroVideoUrl'),
           containsKeyOrAsset('heroVideoThumb'),
+          containsKeyOrAsset('heroVideoMobileUrl'),
+          containsKeyOrAsset('heroVideoMobileThumb'),
           containsKeyOrAsset('oneTeamVideoUrl'),
           containsKeyOrAsset('advisoryVideoUrl'),
         ],

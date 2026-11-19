@@ -508,6 +508,8 @@ model HomepageContent {
   id                    String   @id @default(cuid())
   heroVideoUrl          String?
   heroVideoThumb        String?
+  heroVideoMobileUrl    String?
+  heroVideoMobileThumb  String?
   unveilLabel           String?
   unveilHeading         String?
   unveilSubtext         String?

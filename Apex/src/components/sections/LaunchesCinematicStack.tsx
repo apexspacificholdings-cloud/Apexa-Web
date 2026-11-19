@@ -64,6 +64,8 @@ export interface CollectionCountry {
 export interface HomepageContentProps {
   heroVideoUrl?: string | null
   heroVideoThumb?: string | null
+  heroVideoMobileUrl?: string | null
+  heroVideoMobileThumb?: string | null
   unveilLabel?: string | null
   unveilHeading?: string | null
   unveilSubtext?: string | null
@@ -293,12 +295,33 @@ export function LaunchesCinematicStack({
   const colSteppedInGestureRef = useRef(false)
   const hasDraggedColRef = useRef(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [isMobileDevice, setIsMobileDevice] = useState(false)
+
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+      setIsMobileDevice(window.innerWidth <= 1024)
+    }
     handleResize()
     window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    window.addEventListener('orientationchange', handleResize)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('orientationchange', handleResize)
+    }
   }, [])
+
+  // Art-direction video resolution: mobile video for phones, tablets & iPads, desktop video for wider screens
+  const activeHeroVideoUrl =
+    (isMobileDevice && homepageContent?.heroVideoMobileUrl)
+      ? homepageContent.heroVideoMobileUrl
+      : (homepageContent?.heroVideoUrl || homepageContent?.heroVideoMobileUrl || '')
+
+  const activeHeroVideoThumb =
+    (isMobileDevice && homepageContent?.heroVideoMobileThumb)
+      ? homepageContent.heroVideoMobileThumb
+      : (homepageContent?.heroVideoThumb || homepageContent?.heroVideoMobileThumb || '')
+
   const [mounted, setMounted] = useState(false)
   const [isGsapReady, setIsGsapReady] = useState(false)
   const [isPageReady, setIsPageReady] = useState(false)
@@ -310,11 +333,11 @@ export function LaunchesCinematicStack({
 
   // Mark homepage ready when GSAP is initialized and hero video (if configured) has loaded
   useEffect(() => {
-    if (isGsapReady && (videoLoaded || !homepageContent?.heroVideoUrl)) {
+    if (isGsapReady && (videoLoaded || !activeHeroVideoUrl)) {
       console.log('[Apex Lifecycle] Homepage ready. Dismissing loader.')
       setIsPageReady(true)
     }
-  }, [isGsapReady, videoLoaded, homepageContent?.heroVideoUrl])
+  }, [isGsapReady, videoLoaded, activeHeroVideoUrl])
 
   // Safety fallback timer ensuring loading overlay dismisses cleanly after at most 2500ms
   useEffect(() => {
@@ -1149,11 +1172,12 @@ export function LaunchesCinematicStack({
             onClick={togglePlayPause}
             className="absolute inset-0 overflow-hidden cursor-pointer"
           >
-            {homepageContent?.heroVideoUrl ? (
+            {activeHeroVideoUrl ? (
               <video
                 ref={heroVideoRef}
-                src={encodeURI(homepageContent.heroVideoUrl)}
-                poster={homepageContent.heroVideoThumb || undefined}
+                key={activeHeroVideoUrl}
+                src={encodeURI(activeHeroVideoUrl)}
+                poster={activeHeroVideoThumb || undefined}
                 autoPlay
                 muted
                 loop
@@ -1182,9 +1206,9 @@ export function LaunchesCinematicStack({
                   opacity: 1,
                 }}
               />
-            ) : homepageContent?.heroVideoThumb ? (
+            ) : activeHeroVideoThumb ? (
               <img
-                src={homepageContent.heroVideoThumb}
+                src={activeHeroVideoThumb}
                 alt="Apex Pacific Holdings"
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />

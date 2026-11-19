@@ -29,12 +29,14 @@ export default async function AdminHomepageContentPage() {
         data: {
           heroVideoUrl: null,
           heroVideoThumb: null,
+          heroVideoMobileUrl: null,
+          heroVideoMobileThumb: null,
           unveilHeading: null,
           unveilSubtext: null,
         },
       })
     } catch {
-      content = { id: 'fallback', heroVideoUrl: null, heroVideoThumb: null }
+      content = { id: 'fallback', heroVideoUrl: null, heroVideoThumb: null, heroVideoMobileUrl: null, heroVideoMobileThumb: null }
     }
   }
 
