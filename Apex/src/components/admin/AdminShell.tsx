@@ -29,6 +29,7 @@ import {
   Orbit,
   FolderOpen,
   Briefcase,
+  ChevronDown,
 } from 'lucide-react'
 
 interface AdminProfile {
@@ -98,6 +99,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const NAV_GROUPS = [
     {
       title: 'Portfolio',
+      icon: Building2,
       items: [
         { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
         { label: 'Add Project', href: '/admin/properties/new', icon: PlusCircle, badge: 'New' },
@@ -108,6 +110,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     },
     {
       title: 'Website CMS',
+      icon: Globe,
       items: [
         { label: 'Homepage Video', href: '/admin/homepage-video', icon: Film },
         { label: 'Homepage Copy', href: '/admin/homepage', icon: FileText },
@@ -122,6 +125,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     },
     {
       title: 'Operations',
+      icon: Settings,
       items: [
         { label: 'Messages / Contact', href: '/admin/messages', icon: Mail },
         { label: 'Team Management', href: '/admin/users', icon: Users },
@@ -212,6 +216,54 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       return pathname === '/admin/settings'
     }
     return pathname === item.href
+  }
+
+  // Collapsible dropdown states for sidebar sections
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const isOps =
+      pathname === '/admin/messages' ||
+      pathname.startsWith('/admin/enquiries') ||
+      pathname === '/admin/users' ||
+      pathname.startsWith('/admin/users/') ||
+      pathname === '/admin/team' ||
+      pathname === '/admin/account' ||
+      pathname === '/admin/settings'
+
+    const isCms =
+      pathname.startsWith('/admin/homepage') ||
+      pathname.startsWith('/admin/one-team') ||
+      pathname.startsWith('/admin/collection-media') ||
+      pathname.startsWith('/admin/countries') ||
+      pathname.startsWith('/admin/services') ||
+      pathname.startsWith('/admin/launches') ||
+      pathname.startsWith('/admin/space-in-round') ||
+      pathname.startsWith('/admin/media')
+
+    return {
+      'Portfolio': !isOps && !isCms,
+      'Website CMS': isCms,
+      'Operations': isOps,
+    }
+  })
+
+  // Auto-expand section containing the active item upon navigation
+  useEffect(() => {
+    NAV_GROUPS.forEach((group) => {
+      const hasActive = group.items.some((item) => isNavItemActive(item))
+      if (hasActive) {
+        setOpenGroups((prev) => ({
+          ...prev,
+          [group.title]: true,
+        }))
+      }
+    })
+  }, [pathname, currentTab])
+
+  const toggleGroup = (title: string) => {
+    setOpenGroups((prev) => ({
+      ...prev,
+      [title]: !prev[title],
+    }))
   }
 
   return (
@@ -307,44 +359,82 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
 
-        {/* Navigation Section: CATEGORIZED COMPREHENSIVE SIDEBAR */}
-        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-4 scrollbar-thin scrollbar-thumb-black/10">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.title} className="space-y-1">
-              <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#0E2A47]/80 font-bold flex items-center justify-between">
-                <span>{group.title}</span>
-                <span className="text-[9px] text-[#0E2A47]/40 font-mono">({group.items.length})</span>
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon
-                  const active = isNavItemActive(item)
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
-                        active
-                          ? 'bg-white text-[#0B1320] border border-black/15 shadow-sm font-semibold'
-                          : 'text-[#1E293B] hover:text-[#0B1320] hover:bg-white/40 border border-transparent'
+        {/* Navigation Section: COLLAPSIBLE DROPDOWN ACCORDION SIDEBAR */}
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2 scrollbar-thin scrollbar-thumb-black/10">
+          {NAV_GROUPS.map((group) => {
+            const GroupIcon = group.icon
+            const isOpen = !!openGroups[group.title]
+            const hasActiveChild = group.items.some((item) => isNavItemActive(item))
+
+            return (
+              <div
+                key={group.title}
+                className="rounded-xl overflow-hidden bg-black/[0.04] border border-black/10 shadow-xs transition-all"
+              >
+                {/* Collapsible Section Header / Dropdown Toggle Button */}
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.title)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-semibold tracking-wide transition-all duration-150 cursor-pointer select-none ${
+                    hasActiveChild
+                      ? 'bg-white/70 text-[#0B1320] shadow-xs'
+                      : 'text-[#0E2A47]/85 hover:bg-white/40 hover:text-[#0B1320]'
+                  }`}
+                  aria-expanded={isOpen}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <GroupIcon className={`w-4 h-4 ${hasActiveChild ? 'text-[#0B1320]' : 'text-[#0E2A47]/70'}`} />
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider">{group.title}</span>
+                    {hasActiveChild && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block" title="Active section" />
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-black/10 text-[#0E2A47] font-semibold">
+                      {group.items.length}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#0E2A47] transition-transform duration-200 transform ${
+                        isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#0B1320]' : 'text-[#334155]'}`} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-800 font-mono font-semibold uppercase border border-emerald-600/30">
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  )
-                })}
+                    />
+                  </div>
+                </button>
+
+                {/* Dropdown Sub-Items */}
+                {isOpen && (
+                  <div className="px-2 py-1.5 space-y-0.5 border-t border-black/5 bg-black/[0.02] animate-in fade-in slide-in-from-top-1 duration-150">
+                    {group.items.map((item) => {
+                      const Icon = item.icon
+                      const active = isNavItemActive(item)
+                      return (
+                        <Link
+                          key={item.label}
+                          href={item.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
+                            active
+                              ? 'bg-white text-[#0B1320] border border-black/15 shadow-sm font-semibold'
+                              : 'text-[#1E293B] hover:text-[#0B1320] hover:bg-white/50 border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#0B1320]' : 'text-[#334155]'}`} />
+                            <span>{item.label}</span>
+                          </div>
+                          {item.badge && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-800 font-mono font-semibold uppercase border border-emerald-600/30">
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            )
+          })}
         </nav>
 
         {/* Footer Actions */}
