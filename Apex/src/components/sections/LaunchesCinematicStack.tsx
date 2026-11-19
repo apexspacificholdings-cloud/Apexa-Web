@@ -992,12 +992,6 @@ export function LaunchesCinematicStack({
         { yPercent: 0, duration: 3.5, ease: 'none' },
         64.0
       )
-      // Fade out l7 smoothly as l8 rises to prevent mobile GPU compositor stutter and texture memory spikes
-      tl.to(
-        l7,
-        { opacity: 0, duration: 2.0, ease: 'power1.in' },
-        65.0
-      )
 
       // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (67.5 to 73.5, duration 6.0) ───
       // Generous hold allowing interactive exploration of 3D rotating carousel
@@ -1012,12 +1006,6 @@ export function LaunchesCinematicStack({
         l9,
         { yPercent: 0, duration: 3.5, ease: 'none' },
         73.5
-      )
-      // Fade out l8 as l9 slides in so 3D perspective cards never bleed or visually overlap through l9
-      tl.to(
-        l8,
-        { opacity: 0, duration: 2.0, ease: 'power1.in' },
-        75.0
       )
 
       // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (77.0 to 83.0, duration 6.0) ───
@@ -1910,7 +1898,6 @@ export function LaunchesCinematicStack({
 
           {/* 2. Centered Interactive Country Carousel with Infinite Looping */}
           <div
-            data-lenis-prevent
             onPointerDown={handleColPointerDown}
             onPointerMove={handleColPointerMove}
             onPointerUp={handleColPointerEnd}
@@ -1922,7 +1909,7 @@ export function LaunchesCinematicStack({
             }}
             onWheel={(e) => {
               // Support trackpad horizontal 2-finger swipe to navigate collections
-              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) {
+              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 10) {
                 e.stopPropagation()
                 if (e.deltaX > 0) handleNextCol()
                 else handlePrevCol()

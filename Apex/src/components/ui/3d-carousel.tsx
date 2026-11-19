@@ -122,19 +122,19 @@ const CarouselCard = memo(
     const angleBase = index * (360 / faceCount)
 
     // Calculate dynamic visibility and opacity based on angle from camera
-    // Any card whose angle is > 85 deg or < -85 deg is facing away and completely culled
+    // Front hemisphere cards stay 100% visible, smoothly fading as they rotate towards the back (> 80 deg)
     const cardOpacity = useTransform(rotation, (rot: number) => {
       let angle = (angleBase + rot) % 360
       if (angle > 180) angle -= 360
       if (angle < -180) angle += 360
       const absAngle = Math.abs(angle)
-      if (absAngle >= 84) return 0
-      if (absAngle <= 65) return 1
-      return (84 - absAngle) / 19
+      if (absAngle >= 96) return 0
+      if (absAngle <= 80) return 1
+      return (96 - absAngle) / 16
     })
 
     const pointerEvents = useTransform(cardOpacity, (op: number) =>
-      op > 0.4 ? "auto" : "none"
+      op > 0.3 ? "auto" : "none"
     )
 
     return (
@@ -188,11 +188,11 @@ const Carousel = memo(
     }, [])
     const isScreenSizeSm = useMediaQuery("(max-width: 640px)")
     const effectiveScreenSizeSm = isMounted ? isScreenSizeSm : false
-    // Tuned cylinder widths: on mobile 880px allows 3 cards (~146px each) to fit cleanly without edge clipping
-    const cylinderWidth = effectiveScreenSizeSm ? 880 : 1500
-    const faceCount = Math.max(cards.length, 1)
-    const faceWidth = cylinderWidth / faceCount
-    const radius = cylinderWidth / (2 * Math.PI)
+    // Consistent card geometry: cards maintain luxury proportions across any number of items
+    const faceCount = Math.max(cards.length, 6)
+    const faceWidth = effectiveScreenSizeSm ? 175 : 270
+    const radius = Math.round(faceWidth / (2 * Math.tan(Math.PI / faceCount)))
+    const cylinderWidth = faceWidth * faceCount
     const rotation = useMotionValue(0)
     const transform = useTransform(
       rotation,

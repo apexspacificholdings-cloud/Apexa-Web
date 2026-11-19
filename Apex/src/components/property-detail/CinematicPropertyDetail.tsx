@@ -412,9 +412,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: 'easeOut' }}
-              className="absolute left-3 right-3 sm:left-8 md:left-12 lg:left-16 bottom-[calc(env(safe-area-inset-bottom)+84px)] sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
+              className="absolute left-3 right-3 sm:left-8 md:left-12 lg:left-16 bottom-[calc(env(safe-area-inset-bottom)+102px)] sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
             >
-              <div className={cn("rounded-2xl p-3.5 sm:p-5 transition-all duration-300", themeTokens.propertyDetail.heroCard(isLight))}>
+              <div className={cn("rounded-2xl p-3 sm:p-5 transition-all duration-300", themeTokens.propertyDetail.heroCard(isLight))}>
                 {/* Architectural Style Tag */}
                 <div className="flex items-center gap-2 mb-1">
                   <span className={cn("w-3.5 h-px transition-colors duration-300", themeTokens.propertyDetail.heroCardTagLine(isLight))} />
@@ -424,7 +424,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                 </div>
 
                 {/* Curated Editorial Description */}
-                <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-2.5 line-clamp-2 sm:line-clamp-3 transition-colors duration-300", themeTokens.propertyDetail.heroCardDesc(isLight))}>
+                <p className={cn("font-sans text-[11px] sm:text-sm font-light leading-relaxed mb-2 sm:mb-2.5 line-clamp-2 sm:line-clamp-3 transition-colors duration-300", themeTokens.propertyDetail.heroCardDesc(isLight))}>
                   {property.shortDescription || property.tagline || 'Sculptural architectural landmark elevated with private terraces, infinity horizons, and bespoke finishes.'}
                 </p>
 
@@ -447,7 +447,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                       }
                     }}
                     className={cn(
-                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
+                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
                       themeTokens.propertyDetail.heroCardButton1(isLight)
                     )}
                   >
@@ -469,7 +469,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
+                      "w-full inline-flex items-center justify-between gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-all duration-300 shadow-md group cursor-pointer",
                       themeTokens.propertyDetail.heroCardButton2(isLight)
                     )}
                   >
