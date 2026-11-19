@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
   LayoutDashboard,
@@ -218,8 +219,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-5 py-4 border-b border-black/10 bg-[#8FA0B2] sticky top-0 z-40 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded border border-black/15 flex items-center justify-center bg-[#A3B4C4] shadow-sm">
-            <span className="font-display font-bold text-sm text-[#0B1320]">A</span>
+          <div className="w-9 h-9 rounded-md border border-black/15 flex items-center justify-center bg-[#070E1C] shadow-sm p-1 overflow-hidden shrink-0">
+            <Image
+              src="/apex-logo-icon.png"
+              alt="Apex Pacific Holdings"
+              width={28}
+              height={28}
+              className="w-full h-full object-contain"
+              priority
+            />
           </div>
           <div>
             <h1 className="text-xs uppercase tracking-[0.2em] font-medium text-[#0B1320]">Apex Pacific</h1>
@@ -245,8 +253,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <div className="p-5 border-b border-black/10 bg-[#8FA0B2] shrink-0">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-md border border-black/15 flex items-center justify-center bg-[#A3B4C4] shadow-sm">
-                <span className="font-display font-bold text-base text-[#0B1320]">A</span>
+              <div className="w-10 h-10 rounded-md border border-black/15 flex items-center justify-center bg-[#070E1C] shadow-sm p-1.5 overflow-hidden shrink-0">
+                <Image
+                  src="/apex-logo-icon.png"
+                  alt="Apex Pacific Holdings"
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-contain"
+                  priority
+                />
               </div>
               <div>
                 <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#0B1320] block">

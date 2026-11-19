@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, Eye, EyeOff } from 'lucide-react'
 
@@ -52,8 +53,15 @@ export default function AdminLoginPage() {
         <div className="bg-[#070E1C] border border-white/10 rounded-xl p-8 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl">
           {/* Header Brand */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg bg-[#0B1528] border border-[#7DD3FC]/30 mb-4 shadow-[0_0_20px_rgba(125,211,252,0.15)]">
-              <span className="font-display font-bold text-2xl text-[#7DD3FC]">A</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-[#0B1528] border border-[#7DD3FC]/30 mb-4 shadow-[0_0_25px_rgba(125,211,252,0.2)] p-2.5 overflow-hidden">
+              <Image
+                src="/apex-logo-icon.png"
+                alt="Apex Pacific Holdings"
+                width={52}
+                height={52}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
             <h1 className="text-xl font-medium tracking-tight text-white mb-1">
               Apex Pacific Holdings
