@@ -47,11 +47,27 @@ function cleanOptionalString(val: unknown): string | null | undefined {
   return trimmed ? trimmed : null
 }
 
+let columnsEnsured = false
+async function ensureMobileColumnsExist() {
+  if (columnsEnsured) return
+  try {
+    await db.$executeRawUnsafe(`
+      ALTER TABLE "HomepageContent"
+        ADD COLUMN IF NOT EXISTS "heroVideoMobileUrl" TEXT,
+        ADD COLUMN IF NOT EXISTS "heroVideoMobileThumb" TEXT;
+    `)
+    columnsEnsured = true
+  } catch {
+    // Continue cleanly if already exists or restricted
+  }
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requirePermission(request, PERMISSIONS.CONTENT_READ)
   if (auth instanceof Response) return auth
 
   try {
+    await ensureMobileColumnsExist()
     let content: any = null
     try {
       const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
@@ -90,6 +106,7 @@ export async function PATCH(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
+    await ensureMobileColumnsExist()
     const body = await request.json()
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
