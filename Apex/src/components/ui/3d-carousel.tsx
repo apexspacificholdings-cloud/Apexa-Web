@@ -161,7 +161,6 @@ const CarouselCard = memo(
             layoutId={`img-${imgUrl}`}
             className="pointer-events-none w-full rounded-xl object-cover aspect-square shadow-xl select-none"
             initial={{ filter: "blur(4px)" }}
-            layout="position"
             animate={{ filter: "blur(0px)" }}
             transition={transition}
           />
@@ -416,7 +415,7 @@ function ThreeDPhotoCarousel({
   }
 
   return (
-    <motion.div layout className={`relative w-full ${className || ""}`}>
+    <div className={`relative w-full ${className || ""}`}>
       <AnimatePresence mode="sync">
         {activeImg && enableLightbox && (
           <motion.div
@@ -424,7 +423,6 @@ function ThreeDPhotoCarousel({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0 }}
             layoutId={`img-container-${activeImg}`}
-            layout="position"
             onClick={handleClose}
             className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 m-5 md:m-36 lg:mx-[19rem] rounded-3xl cursor-pointer"
             style={{ willChange: "opacity" }}
@@ -495,7 +493,7 @@ function ThreeDPhotoCarousel({
           </button>
         </div>
       )}
-    </motion.div>
+    </div>
   )
 }
 

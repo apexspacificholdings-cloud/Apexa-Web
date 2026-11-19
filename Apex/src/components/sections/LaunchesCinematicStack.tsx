@@ -236,18 +236,7 @@ export function LaunchesCinematicStack({
   const advisoryVideoRef = useRef<HTMLVideoElement>(null)
   const [advisoryVideoLoaded, setAdvisoryVideoLoaded] = useState(false)
 
-  // Spaces in the round: 3D rotating cylinder state & refs
-  const stageRoundRef = useRef<HTMLDivElement>(null)
-  const roundRotationRef = useRef<number>(0)
-  const [roundRotation, setRoundRotation] = useState<number>(0)
-  const isDraggingRoundRef = useRef<boolean>(false)
-  const [isDraggingRound, setIsDraggingRound] = useState<boolean>(false)
-  const isHoveredRoundRef = useRef<boolean>(false)
-  const startXRoundRef = useRef<number>(0)
-  const startYRoundRef = useRef<number>(0)
-  const startRotationRoundRef = useRef<number>(0)
-  const hasMovedRoundRef = useRef<boolean>(false)
-  const isTouchVerticalRoundRef = useRef<boolean | null>(null)
+  // Spaces in the round: Tap tracking ref for mobile navigation
   const roundCardTouchRef = useRef<{ x: number; y: number; time: number } | null>(null)
 
   const roundCarouselCards: CarouselCardItem[] = useMemo(() => {
@@ -598,90 +587,7 @@ export function LaunchesCinematicStack({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [handlePrevCol, handleNextCol])
 
-  // Spaces in the round: Continuous smooth clockwise auto-rotation (1 full rev every ~26s)
-  useEffect(() => {
-    let animId: number
-    let lastTime: number | null = null
-
-    // ~360 degrees in 26 seconds = 13.85 deg/sec
-    const baseSpeed = 13.85
-
-    const autoRotate = (now: number) => {
-      if (lastTime === null) lastTime = now
-      const deltaSec = Math.min((now - lastTime) / 1000, 0.1) // clamp delta to prevent jumps on tab switch
-      lastTime = now
-
-      // Clockwise rotation around central axis (angle increases continuously)
-      if (!isDraggingRoundRef.current) {
-        const speedMult = isHoveredRoundRef.current ? 0.35 : 1.0
-        const deltaDeg = baseSpeed * deltaSec * speedMult
-        roundRotationRef.current = (roundRotationRef.current + deltaDeg) % 360
-        setRoundRotation(roundRotationRef.current)
-      }
-
-      animId = requestAnimationFrame(autoRotate)
-    }
-
-    animId = requestAnimationFrame(autoRotate)
-    return () => cancelAnimationFrame(animId)
-  }, [])
-
-  // Unified Pointer Drag Handlers: bidirectional dragging with smooth continuation
-  const handleRoundPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    isDraggingRoundRef.current = true
-    setIsDraggingRound(true)
-    startXRoundRef.current = e.clientX
-    startRotationRoundRef.current = roundRotationRef.current
-    hasMovedRoundRef.current = false
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch {
-      // safe fallback
-    }
-  }
-
-  const handleRoundPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRoundRef.current) return
-    const deltaX = e.clientX - startXRoundRef.current
-    if (Math.abs(deltaX) > 10) {
-      hasMovedRoundRef.current = true
-    }
-    // Dragging right increases rotation (clockwise movement to right)
-    // Dragging left decreases rotation (counter-clockwise movement to left)
-    const sensitivity = isMobile ? 0.32 : 0.24
-    const newAngle = (startRotationRoundRef.current + deltaX * sensitivity) % 360
-    roundRotationRef.current = newAngle
-    setRoundRotation(newAngle)
-  }
-
-  const handleRoundPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRoundRef.current) return
-    isDraggingRoundRef.current = false
-    setIsDraggingRound(false)
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId)
-      }
-    } catch {
-      // safe fallback
-    }
-  }
-
-  const handleRoundPrev = () => {
-    const count = Math.max(PERSPECTIVE_GALLERY_PROPERTIES.length, 1)
-    const step = 360 / count
-    roundRotationRef.current = (roundRotationRef.current - step) % 360
-    setRoundRotation(roundRotationRef.current)
-  }
-
-  const handleRoundNext = () => {
-    const count = Math.max(PERSPECTIVE_GALLERY_PROPERTIES.length, 1)
-    const step = 360 / count
-    roundRotationRef.current = (roundRotationRef.current + step) % 360
-    setRoundRotation(roundRotationRef.current)
-  }
-
-  const handleVisitButtonClick = (e: React.MouseEvent, href: string) => {
+  const handleVisitButtonClick = useCallback((e: React.MouseEvent, href: string) => {
     e.preventDefault()
     e.stopPropagation()
     if (!href) return
@@ -689,20 +595,106 @@ export function LaunchesCinematicStack({
     console.log('[Apex Navigation] Visiting round property:', targetHref)
     setRoundVisitingHref(targetHref)
     router.push(targetHref)
-  }
+  }, [router])
 
-  const handleRoundCardClick = (cardIndex: number, prop: PropertyItem, relAngle: number) => {
-    // If user dragged more than 10px, treat as rotation gesture
-    if (hasMovedRoundRef.current) return
+  const renderRoundCard = useCallback(
+    (item: CarouselCardItem) => (
+      <div
+        role="button"
+        tabIndex={0}
+        className={cn(
+          "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer",
+          themeTokens.spacesInTheRound.cardBorder(isLight)
+        )}
+        style={{
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
+        }}
+        onClick={(e) => {
+          if (item.href) {
+            e.stopPropagation()
+            const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
+            setRoundVisitingHref(targetHref)
+            router.push(targetHref)
+          }
+        }}
+        onTouchStart={(e) => {
+          const t = e.touches[0]
+          roundCardTouchRef.current = { x: t.clientX, y: t.clientY, time: Date.now() }
+        }}
+        onTouchEnd={(e) => {
+          if (!roundCardTouchRef.current) return
+          const t = e.changedTouches[0]
+          const dx = Math.abs(t.clientX - roundCardTouchRef.current.x)
+          const dy = Math.abs(t.clientY - roundCardTouchRef.current.y)
+          const dt = Date.now() - roundCardTouchRef.current.time
+          // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
+          if (dx < 12 && dy < 12 && dt < 400 && item.href) {
+            e.stopPropagation()
+            const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
+            setRoundVisitingHref(targetHref)
+            router.push(targetHref)
+          }
+        }}
+      >
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={item.title || 'Property'}
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full bg-[#070E1C]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
 
-    // Clicking any card directly navigates to that property's details page with ?from=spaces
-    if (prop?.href) {
-      const targetHref = prop.href.includes('?') ? prop.href : `${prop.href}?from=spaces`
-      console.log('[Apex Navigation] Clicked round card:', targetHref)
-      setRoundVisitingHref(targetHref)
-      router.push(targetHref)
-    }
-  }
+        <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4 flex items-center justify-between gap-1 sm:gap-2 z-20">
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white font-medium drop-shadow-md truncate">
+              {item.title}
+            </span>
+            {item.subtitle && (
+              <span className={cn(
+                "font-mono text-[7px] sm:text-[9px] uppercase tracking-wider truncate",
+                isLight ? "text-neutral-300" : "text-[#7DD3FC]/80"
+              )}>
+                {item.subtitle}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (item.href) handleVisitButtonClick(e, item.href)
+            }}
+            disabled={roundVisitingHref === item.href}
+            className={cn(
+              "pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-mono text-[7px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 cursor-pointer shrink-0",
+              roundVisitingHref === item.href
+                ? "bg-sky-400 text-black border-sky-400 font-semibold shadow-[0_0_15px_rgba(56,189,248,0.5)] cursor-wait"
+                : themeTokens.spacesInTheRound.visitButton(isLight)
+            )}
+            aria-label={`Visit ${item.title}`}
+          >
+            {roundVisitingHref === item.href ? (
+              <>
+                <OrbitalLoader size="xs" className="w-3 h-3" />
+                <span>ENTERING...</span>
+              </>
+            ) : (
+              <>
+                <span>VISIT</span>
+                <ArrowUpRight size={10} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    ),
+    [isLight, roundVisitingHref, router, handleVisitButtonClick]
+  )
 
   // GSAP ScrollTrigger Master Pinned Stack
   // Pinned sequence:
@@ -744,8 +736,8 @@ export function LaunchesCinematicStack({
       const isMob = window.innerWidth < 768
 
       // Initial States:
-      gsap.set(l0, { yPercent: 0, opacity: 1 })
-      gsap.set([l1, l2, l3, l4, l5, l6, l7, l8, l9], { yPercent: 100, opacity: 1 })
+      gsap.set(l0, { yPercent: 0, opacity: 1, visibility: 'inherit' })
+      gsap.set([l1, l2, l3, l4, l5, l6, l7, l8, l9], { yPercent: 100, opacity: 1, visibility: 'inherit' })
       if (apexText && apexText.style.visibility !== 'hidden') gsap.set(apexText, { y: 0, scale: 1.0, opacity: 0.95 })
       if (topTiles) gsap.set(topTiles, { yPercent: isMob ? -160 : -140, opacity: 0 })
       if (bottomTiles) gsap.set(bottomTiles, { yPercent: isMob ? 160 : 140, opacity: 0 })
@@ -761,7 +753,6 @@ export function LaunchesCinematicStack({
           pinSpacing: true,
           scrub: isMob ? 0.45 : 0.85,
           anticipatePin: 1,
-          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress
             if (typeof window !== 'undefined') {
@@ -872,6 +863,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 1 HOLD: NEW LAUNCHES PINNED (6.0 to 10.5, duration 4.5) ───
+      tl.set(l0, { visibility: 'hidden' }, 6.0)
       tl.to(
         l1,
         { yPercent: 0, duration: 4.5, ease: 'none' },
@@ -886,6 +878,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 2 HOLD: VIDEO 1 PINNED (14.0 to 18.5, duration 4.5) ───
+      tl.set(l1, { visibility: 'hidden' }, 14.0)
       tl.to(
         l2,
         { yPercent: 0, duration: 4.5, ease: 'none' },
@@ -900,6 +893,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 3 HOLD: VIDEO 2 PINNED (22.0 to 26.5, duration 4.5) ───
+      tl.set(l2, { visibility: 'hidden' }, 22.0)
       tl.to(
         l3,
         { yPercent: 0, duration: 4.5, ease: 'none' },
@@ -914,6 +908,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 4 HOLD: VIDEO 3 PINNED (30.0 to 34.5, duration 4.5) ───
+      tl.set(l3, { visibility: 'hidden' }, 30.0)
       tl.to(
         l4,
         { yPercent: 0, duration: 4.5, ease: 'none' },
@@ -929,6 +924,7 @@ export function LaunchesCinematicStack({
 
       // ─── STAGE 5 HOLD: THE COLLECTION PINNED (38.0 to 44.0, duration 6.0) ───
       // Generous hold allowing full browsing of destination cards & filters
+      tl.set(l4, { visibility: 'hidden' }, 38.0)
       tl.to(
         l5,
         { yPercent: 0, duration: 6.0, ease: 'none' },
@@ -943,6 +939,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 6 HOLD: TEXT PAGE (47.5 to 52.5, duration 5.0) ───
+      tl.set(l5, { visibility: 'hidden' }, 47.5)
       tl.to(
         l6,
         { yPercent: 0, duration: 5.0, ease: 'none' },
@@ -957,6 +954,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (55.0 to 57.5, duration 2.5) ───
+      tl.set(l6, { visibility: 'hidden' }, 55.0)
       tl.to(
         l7,
         { yPercent: 0, duration: 2.5, ease: 'none' },
@@ -995,6 +993,7 @@ export function LaunchesCinematicStack({
 
       // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (67.5 to 73.5, duration 6.0) ───
       // Generous hold allowing interactive exploration of 3D rotating carousel
+      tl.set(l7, { visibility: 'hidden' }, 67.5)
       tl.to(
         l8,
         { yPercent: 0, duration: 6.0, ease: 'none' },
@@ -1010,6 +1009,7 @@ export function LaunchesCinematicStack({
 
       // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (77.0 to 83.0, duration 6.0) ───
       // Generous hold allowing full appreciation of advisory invitation before natural footer unpin
+      tl.set(l8, { visibility: 'hidden' }, 77.0)
       tl.to(
         l9,
         { yPercent: 0, duration: 6.0, ease: 'none' },
@@ -1811,7 +1811,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer5Ref}
           data-section="collection"
-          style={{ zIndex: 60 }}
+          style={{ zIndex: 60, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[60] flex flex-col justify-between pt-[calc(env(safe-area-inset-top)+84px)] sm:pt-24 md:pt-28 px-4 sm:px-8 md:px-12 pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-8 border-t overflow-hidden transition-colors duration-300",
             themeTokens.collection.container(isLight)
@@ -2100,7 +2100,7 @@ export function LaunchesCinematicStack({
            ══════════════════════════════════════════════════════════════════ */}
         <div
           ref={layer6Ref}
-          style={{ zIndex: 70 }}
+          style={{ zIndex: 70, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[70] flex flex-col items-center justify-center text-center px-6 sm:px-12 border-t overflow-hidden transition-colors duration-300",
             themeTokens.oneTeam.container(isLight)
@@ -2153,7 +2153,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer7Ref}
           data-section="services"
-          style={{ zIndex: 80 }}
+          style={{ zIndex: 80, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[80] flex flex-col justify-center items-center px-3 sm:px-6 md:px-8 lg:px-12 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-8 pt-4 sm:pt-6 overflow-hidden border-t transition-colors duration-300",
             themeTokens.oneTeam.container(isLight)
@@ -2456,9 +2456,9 @@ export function LaunchesCinematicStack({
            ══════════════════════════════════════════════════════════════════ */}
         <div
           ref={layer8Ref}
-          style={{ zIndex: 90 }}
+          style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] isolate flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >
@@ -2511,101 +2511,7 @@ export function LaunchesCinematicStack({
                     router.push(targetHref)
                   }
                 }}
-                renderItem={(item) => (
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className={cn(
-                      "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer",
-                      themeTokens.spacesInTheRound.cardBorder(isLight)
-                    )}
-                    style={{
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                    onClick={(e) => {
-                      if (item.href) {
-                        e.stopPropagation()
-                        const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
-                        setRoundVisitingHref(targetHref)
-                        router.push(targetHref)
-                      }
-                    }}
-                    onTouchStart={(e) => {
-                      const t = e.touches[0]
-                      roundCardTouchRef.current = { x: t.clientX, y: t.clientY, time: Date.now() }
-                    }}
-                    onTouchEnd={(e) => {
-                      if (!roundCardTouchRef.current) return
-                      const t = e.changedTouches[0]
-                      const dx = Math.abs(t.clientX - roundCardTouchRef.current.x)
-                      const dy = Math.abs(t.clientY - roundCardTouchRef.current.y)
-                      const dt = Date.now() - roundCardTouchRef.current.time
-                      // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
-                      if (dx < 12 && dy < 12 && dt < 400 && item.href) {
-                        e.stopPropagation()
-                        const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
-                        setRoundVisitingHref(targetHref)
-                        router.push(targetHref)
-                      }
-                    }}
-                  >
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.title || 'Property'}
-                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[#070E1C]" />
-                    )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
-
-                  <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4 flex items-center justify-between gap-1 sm:gap-2 z-20">
-                    <div className="flex flex-col min-w-0 flex-1">
-                      <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white font-medium drop-shadow-md truncate">
-                        {item.title}
-                      </span>
-                      {item.subtitle && (
-                        <span className={cn(
-                          "font-mono text-[7px] sm:text-[9px] uppercase tracking-wider truncate",
-                          isLight ? "text-neutral-300" : "text-[#7DD3FC]/80"
-                        )}>
-                          {item.subtitle}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (item.href) handleVisitButtonClick(e, item.href)
-                      }}
-                      disabled={roundVisitingHref === item.href}
-                      className={cn(
-                        "pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-mono text-[7px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 cursor-pointer shrink-0",
-                        roundVisitingHref === item.href
-                          ? "bg-sky-400 text-black border-sky-400 font-semibold shadow-[0_0_15px_rgba(56,189,248,0.5)] cursor-wait"
-                          : themeTokens.spacesInTheRound.visitButton(isLight)
-                      )}
-                      aria-label={`Visit ${item.title}`}
-                    >
-                      {roundVisitingHref === item.href ? (
-                        <>
-                          <OrbitalLoader size="xs" className="w-3 h-3" />
-                          <span>ENTERING...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>VISIT</span>
-                          <ArrowUpRight size={10} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
+                renderItem={renderRoundCard}
               />
             )}
           </div>
@@ -2619,7 +2525,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer9Ref}
           data-section="speak-with-us"
-          style={{ zIndex: 100 }}
+          style={{ zIndex: 100, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[100] flex flex-col items-center justify-center text-center px-6 sm:px-12 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-0 border-t overflow-hidden select-none pointer-events-auto transition-colors duration-300",
             themeTokens.privateAdvisory.container(isLight)
