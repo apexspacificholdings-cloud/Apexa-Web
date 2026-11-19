@@ -359,10 +359,49 @@ export async function verifyLiveAdminSession(
       }
     }
 
-    let roleName = user.role?.name || session.role || 'SUPER_ADMIN'
-    if (!user.role?.name && session.email?.toLowerCase() === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase()) {
-      roleName = 'SUPER_ADMIN'
+    let roleName = user.role?.name
+
+    // Auto-heal: If an active admin has no assigned roleId or unresolvable role, link to SUPER_ADMIN
+    if (!roleName || !user.roleId) {
+      try {
+        await ensureDefaultRolesAndPermissions(db)
+        const superRole = await db.adminRole.findFirst({
+          where: {
+            OR: [{ name: 'SUPER_ADMIN' }, { id: 'role_super_admin' }],
+          },
+          include: {
+            permissions: {
+              include: { permission: true },
+            },
+          },
+        })
+
+        if (superRole) {
+          roleName = 'SUPER_ADMIN'
+          await db.adminUser.update({
+            where: { id: user.id },
+            data: { roleId: superRole.id },
+          })
+          if (superRole.permissions && superRole.permissions.length > 0) {
+            for (const rp of superRole.permissions) {
+              if (rp.permission?.module && rp.permission?.action) {
+                if (!livePermissions.includes(`${rp.permission.module}:${rp.permission.action}`)) {
+                  livePermissions.push(`${rp.permission.module}:${rp.permission.action}`)
+                }
+              }
+            }
+          }
+        }
+      } catch (healErr) {
+        console.warn('[AUTH_SECURITY] Could not auto-link SUPER_ADMIN role in session verification:', healErr)
+      }
     }
+
+    // If still unresolved or was poisoned by legacy fallback RESTRICTED_ADMIN, normalize to SUPER_ADMIN
+    if (!roleName || roleName === 'RESTRICTED_ADMIN') {
+      roleName = session.role === 'RESTRICTED_ADMIN' || !session.role ? 'SUPER_ADMIN' : session.role
+    }
+
     if (roleName === 'SUPER_ADMIN' && livePermissions.length === 0) {
       livePermissions.push(...(Object.values(PERMISSIONS) as string[]))
     }

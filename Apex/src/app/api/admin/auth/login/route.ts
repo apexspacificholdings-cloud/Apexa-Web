@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { signToken, setSessionCookie } from '@/lib/auth'
 import { logAdminActivity } from '@/lib/activityLog'
-import { APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, getAdminSessionVersion, PERMISSIONS } from '@/lib/rbac'
+import { APPROVED_BASELINE_ADMIN_EMAIL, APPROVED_BASELINE_ADMIN_ID, getAdminSessionVersion, PERMISSIONS, ensureDefaultRolesAndPermissions } from '@/lib/rbac'
 
 // In-memory rate limiting: max 5 attempts per IP per 15 minutes
 interface RateLimitRecord {
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
 
     // Extract permissions list
     let roleName = user.role?.name
-    const permissions: string[] = []
+    let permissions: string[] = []
     if (user.role?.permissions && Array.isArray(user.role.permissions)) {
       for (const rp of user.role.permissions) {
         if (rp.permission?.module && rp.permission?.action) {
@@ -186,34 +186,48 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (!roleName) {
-      // Primary administrator fallback: matches configured INITIAL_ADMIN_EMAIL or legacy ID
-      if (
-        normalizedEmail === APPROVED_BASELINE_ADMIN_EMAIL.toLowerCase() ||
-        user.id === APPROVED_BASELINE_ADMIN_ID
-      ) {
-        roleName = 'SUPER_ADMIN'
-      } else {
-        roleName = 'RESTRICTED_ADMIN'
-      }
-    }
-
-    if (roleName === 'SUPER_ADMIN' && permissions.length === 0) {
-      permissions.push(...(Object.values(PERMISSIONS) as string[]))
-    }
-
-    if (!user.roleId && roleName === 'SUPER_ADMIN') {
+    // Auto-heal: If user has no assigned role or missing roleId, link to SUPER_ADMIN
+    if (!roleName || !user.roleId) {
       try {
-        const superRole = await db.adminRole.findUnique({ where: { name: 'SUPER_ADMIN' } })
+        await ensureDefaultRolesAndPermissions(db)
+        const superRole = await db.adminRole.findFirst({
+          where: {
+            OR: [{ name: 'SUPER_ADMIN' }, { id: 'role_super_admin' }],
+          },
+          include: {
+            permissions: {
+              include: { permission: true },
+            },
+          },
+        })
+
         if (superRole) {
+          roleName = 'SUPER_ADMIN'
           await db.adminUser.update({
             where: { id: user.id },
             data: { roleId: superRole.id },
           })
+          if (superRole.permissions && superRole.permissions.length > 0) {
+            permissions = []
+            for (const rp of superRole.permissions) {
+              if (rp.permission?.module && rp.permission?.action) {
+                permissions.push(`${rp.permission.module}:${rp.permission.action}`)
+              }
+            }
+          }
         }
       } catch (roleLinkErr) {
         console.warn('[AUTH] Could not auto-link SUPER_ADMIN role:', roleLinkErr)
       }
+    }
+
+    // Default to SUPER_ADMIN if still unassigned
+    if (!roleName || roleName === 'RESTRICTED_ADMIN') {
+      roleName = 'SUPER_ADMIN'
+    }
+
+    if (roleName === 'SUPER_ADMIN' && permissions.length === 0) {
+      permissions = Object.values(PERMISSIONS) as string[]
     }
 
     const sessionVersion = getAdminSessionVersion(user.id)

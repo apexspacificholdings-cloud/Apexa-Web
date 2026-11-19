@@ -90,6 +90,7 @@ export default function UsersListClient() {
           email: email.trim(),
           password,
           role: selectedRole,
+          roleId: selectedRole,
         }),
       })
 

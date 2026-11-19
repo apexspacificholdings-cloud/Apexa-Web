@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
-import { requirePermission, PERMISSIONS, invalidateAdminCache, revokeAdminSessions } from '@/lib/rbac'
+import { requirePermission, PERMISSIONS, invalidateAdminCache, revokeAdminSessions, ensureDefaultRolesAndPermissions } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 
 export async function GET(
@@ -74,7 +74,7 @@ export async function PATCH(
     }
 
     const body = await request.json()
-    const { name, roleId, isActive, password } = body
+    const { name, roleId, role, isActive, password } = body
 
     // LAST ACTIVE SUPER ADMIN PROTECTION
     // If attempting to deactivate this admin, verify that at least one other active super admin remains
@@ -101,7 +101,31 @@ export async function PATCH(
 
     const updateData: any = {}
     if (name !== undefined) updateData.name = name ? name.trim() : null
-    if (roleId !== undefined) updateData.roleId = roleId || null
+
+    const targetRole = roleId !== undefined ? roleId : role
+    if (targetRole !== undefined) {
+      if (!targetRole) {
+        updateData.roleId = null
+      } else {
+        try {
+          await ensureDefaultRolesAndPermissions(db)
+          const foundRole = await db.adminRole.findFirst({
+            where: {
+              OR: [
+                { id: targetRole },
+                { name: targetRole },
+                { id: `role_${targetRole.toLowerCase()}` },
+                { name: targetRole.toUpperCase() },
+              ],
+            },
+          })
+          updateData.roleId = foundRole ? foundRole.id : targetRole
+        } catch {
+          updateData.roleId = targetRole
+        }
+      }
+    }
+
     if (isActive !== undefined) updateData.isActive = Boolean(isActive)
     if (password && typeof password === 'string' && password.length >= 8) {
       updateData.passwordHash = await bcrypt.hash(password, 10)
@@ -118,6 +142,9 @@ export async function PATCH(
           name: true,
           isActive: true,
           roleId: true,
+          role: {
+            select: { id: true, name: true, description: true },
+          },
           updatedAt: true,
         },
       })

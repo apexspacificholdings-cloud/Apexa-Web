@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
-import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { requirePermission, PERMISSIONS, ensureDefaultRolesAndPermissions } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 
 export async function GET(request: NextRequest) {
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { email, password, name, roleId } = body
+    const { email, password, name, roleId, role } = body
 
     if (!email || typeof email !== 'string' || !email.includes('@')) {
       return NextResponse.json({ error: 'Valid email address is required.' }, { status: 400 })
@@ -90,6 +90,43 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Resolve roleId from passed role or roleId
+    let resolvedRoleId: string | null = null
+    const targetRole = roleId || role
+
+    try {
+      await ensureDefaultRolesAndPermissions(db)
+      if (targetRole) {
+        const foundRole = await db.adminRole.findFirst({
+          where: {
+            OR: [
+              { id: targetRole },
+              { name: targetRole },
+              { id: `role_${targetRole.toLowerCase()}` },
+              { name: targetRole.toUpperCase() },
+            ],
+          },
+        })
+        if (foundRole) {
+          resolvedRoleId = foundRole.id
+        }
+      }
+
+      // If still unresolved, default to SUPER_ADMIN
+      if (!resolvedRoleId) {
+        const superRole = await db.adminRole.findFirst({
+          where: {
+            OR: [{ name: 'SUPER_ADMIN' }, { id: 'role_super_admin' }],
+          },
+        })
+        if (superRole) {
+          resolvedRoleId = superRole.id
+        }
+      }
+    } catch (roleErr) {
+      console.warn('[USERS_API] Role resolution warning:', roleErr)
+    }
+
     const passwordHash = await bcrypt.hash(password, 10)
 
     let newUser: any = null
@@ -99,7 +136,7 @@ export async function POST(request: NextRequest) {
           email: normalizedEmail,
           passwordHash,
           name: name ? name.trim() : null,
-          roleId: roleId || null,
+          roleId: resolvedRoleId,
           isActive: true,
         },
         select: {
@@ -108,6 +145,9 @@ export async function POST(request: NextRequest) {
           name: true,
           isActive: true,
           roleId: true,
+          role: {
+            select: { id: true, name: true, description: true },
+          },
           createdAt: true,
         },
       })
