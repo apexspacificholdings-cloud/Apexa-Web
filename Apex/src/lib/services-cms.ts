@@ -17,6 +17,12 @@ export interface ServiceItem {
   heroDescription: string
   image: string
   videoUrl?: string | null
+  deliverablesVideoUrl?: string | null
+  deliverablesImageUrl?: string | null
+  deliverablesSubtitle?: string | null
+  deliverablesBannerHeading?: string | null
+  deliverablesBannerSubtext?: string | null
+  deliverablesBannerEyebrow?: string | null
   iconType: 'villa' | 'sky' | 'commercial'
   route: string
   architecturalFocus: string[]
@@ -66,6 +72,12 @@ export function mapDbServiceToItem(row: {
   heroDescription: string | null
   image: string | null
   videoUrl?: string | null
+  deliverablesVideoUrl?: string | null
+  deliverablesImageUrl?: string | null
+  deliverablesSubtitle?: string | null
+  deliverablesBannerHeading?: string | null
+  deliverablesBannerSubtext?: string | null
+  deliverablesBannerEyebrow?: string | null
   displayOrder: number
   architecturalFocus?: unknown
   deliverables?: unknown
@@ -82,6 +94,12 @@ export function mapDbServiceToItem(row: {
     heroDescription: row.heroDescription || row.description || '',
     image: row.image || '',
     videoUrl: row.videoUrl || null,
+    deliverablesVideoUrl: (row as any).deliverablesVideoUrl || null,
+    deliverablesImageUrl: (row as any).deliverablesImageUrl || null,
+    deliverablesSubtitle: (row as any).deliverablesSubtitle || 'Four pillars. One uncompromising standard.',
+    deliverablesBannerHeading: (row as any).deliverablesBannerHeading || 'Architecture is only the beginning.',
+    deliverablesBannerSubtext: (row as any).deliverablesBannerSubtext || 'Discover our approach to luxury residences.',
+    deliverablesBannerEyebrow: (row as any).deliverablesBannerEyebrow || 'BEYOND THE ORDINARY',
     iconType: inferServiceIconType(row.slug),
     route: `/services/${row.slug}`,
     architecturalFocus: normalizeFocusList(row.architecturalFocus),
@@ -94,113 +112,33 @@ export async function fetchPublishedServicesFromDb(): Promise<ServiceItem[]> {
     const rows = await db.serviceCategory.findMany({
       where: { isPublished: true },
       orderBy: { displayOrder: 'asc' },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        subtitle: true,
-        tagline: true,
-        description: true,
-        heroDescription: true,
-        image: true,
-        videoUrl: true,
-        displayOrder: true,
-        architecturalFocus: true,
-        deliverables: true,
-      },
     })
-    return rows.map((row, idx) => mapDbServiceToItem(row, idx))
+    return rows.map((row, idx) => mapDbServiceToItem(row as any, idx))
   } catch (error) {
-    if (!isMissingCmsExtensionError(error)) {
-      console.error('Failed to load published services:', error)
-      return []
-    }
-    try {
-      const rows = await db.serviceCategory.findMany({
-        where: { isPublished: true },
-        orderBy: { displayOrder: 'asc' },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          subtitle: true,
-          tagline: true,
-          description: true,
-          heroDescription: true,
-          image: true,
-          videoUrl: true,
-          displayOrder: true,
-        },
-      })
-      return rows.map((row, idx) => mapDbServiceToItem(row, idx))
-    } catch (innerError) {
-      console.error('Failed to load base published services:', innerError)
-      return []
-    }
+    console.error('Failed to load published services:', error)
+    return []
   }
 }
 
 export async function fetchServiceBySlugFromDb(slug: string) {
-  const includeProperties = {
-    properties: {
-      include: {
-        property: {
-          include: {
-            images: { orderBy: { order: 'asc' as const } },
-            country: true,
-          },
-        },
-      },
-    },
-  }
-
   try {
     return await db.serviceCategory.findUnique({
       where: { slug },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        subtitle: true,
-        tagline: true,
-        description: true,
-        heroDescription: true,
-        image: true,
-        videoUrl: true,
-        displayOrder: true,
-        isPublished: true,
-        architecturalFocus: true,
-        deliverables: true,
-        ...includeProperties,
+      include: {
+        properties: {
+          include: {
+            property: {
+              include: {
+                images: { orderBy: { order: 'asc' as const } },
+                country: true,
+              },
+            },
+          },
+        },
       },
     })
   } catch (error) {
-    if (!isMissingCmsExtensionError(error)) {
-      console.error(`Failed to load service "${slug}":`, error)
-      return null
-    }
-    try {
-      const row = await db.serviceCategory.findUnique({
-        where: { slug },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          subtitle: true,
-          tagline: true,
-          description: true,
-          heroDescription: true,
-          image: true,
-          videoUrl: true,
-          displayOrder: true,
-          isPublished: true,
-          ...includeProperties,
-        },
-      })
-      return row ? { ...row, architecturalFocus: null, deliverables: null } : null
-    } catch (innerError) {
-      console.error(`Failed to load base service "${slug}":`, innerError)
-      return null
-    }
+    console.error(`Failed to load service "${slug}":`, error)
+    return null
   }
 }

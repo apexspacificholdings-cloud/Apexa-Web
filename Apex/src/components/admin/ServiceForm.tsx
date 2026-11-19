@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Save, Trash2, AlertCircle, CheckCircle2, X } from 'lucide-react'
+import { ArrowLeft, Save, Trash2, AlertCircle, CheckCircle2, X, Film, Sparkles, Layout } from 'lucide-react'
 import MediaField from './MediaField'
 
 interface ServiceFormProps {
@@ -23,6 +23,24 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
   const [heroDescription, setHeroDescription] = useState(initialService?.heroDescription || '')
   const [image, setImage] = useState(initialService?.image || '')
   const [videoUrl, setVideoUrl] = useState(initialService?.videoUrl || '')
+  const [deliverablesVideoUrl, setDeliverablesVideoUrl] = useState(
+    initialService?.deliverablesVideoUrl || ''
+  )
+  const [deliverablesImageUrl, setDeliverablesImageUrl] = useState(
+    initialService?.deliverablesImageUrl || ''
+  )
+  const [deliverablesSubtitle, setDeliverablesSubtitle] = useState(
+    initialService?.deliverablesSubtitle || 'Four pillars. One uncompromising standard.'
+  )
+  const [deliverablesBannerEyebrow, setDeliverablesBannerEyebrow] = useState(
+    initialService?.deliverablesBannerEyebrow || 'BEYOND THE ORDINARY'
+  )
+  const [deliverablesBannerHeading, setDeliverablesBannerHeading] = useState(
+    initialService?.deliverablesBannerHeading || 'Architecture is only the beginning.'
+  )
+  const [deliverablesBannerSubtext, setDeliverablesBannerSubtext] = useState(
+    initialService?.deliverablesBannerSubtext || 'Discover our approach to luxury residences.'
+  )
   const [architecturalFocusText, setArchitecturalFocusText] = useState(
     Array.isArray(initialService?.architecturalFocus)
       ? initialService.architecturalFocus.join('\n')
@@ -67,6 +85,12 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
       heroDescription,
       image,
       videoUrl,
+      deliverablesVideoUrl,
+      deliverablesImageUrl,
+      deliverablesSubtitle,
+      deliverablesBannerHeading,
+      deliverablesBannerSubtext,
+      deliverablesBannerEyebrow,
       architecturalFocus: architecturalFocusText
         .split('\n')
         .map((line: string) => line.trim())
@@ -329,17 +353,161 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
         </div>
 
         {/* Architectural Focus & Deliverables */}
-        <div className="bg-[#070E1C] border border-white/10 rounded-xl p-6 space-y-5">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC]">
-            Editorial Architecture & Deliverables
-          </h2>
+        <div className="bg-[#070E1C] border border-white/10 rounded-xl p-6 space-y-6">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC] flex items-center gap-2">
+                <Layout className="w-4 h-4 text-[#7DD3FC]" />
+                <span>Editorial Architecture & Structured Deliverables</span>
+              </h2>
+              <p className="text-[11px] text-gray-400 mt-1">
+                Configure the dedicated Structured Deliverables visual box, architectural pillars, and closing banner shown on the service page.
+              </p>
+            </div>
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#0B1528] border border-white/10 text-gray-300">
+              Interactive Section 3
+            </span>
+          </div>
 
-          <div>
+          {/* Section 3 Media: Deliverables Visual / Video */}
+          <div className="space-y-4">
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+              <Film className="w-3.5 h-3.5 text-sky-400" />
+              <span>Deliverables Section Media (Large Visual / Video Box)</span>
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <MediaField
+                label="Deliverables Video (Looping Reel)"
+                value={deliverablesVideoUrl}
+                onChange={setDeliverablesVideoUrl}
+                folder="services"
+                accept="video/mp4"
+                placeholder="https://.../video.mp4"
+              />
+
+              <MediaField
+                label="Deliverables Poster / Fallback Image"
+                value={deliverablesImageUrl}
+                onChange={setDeliverablesImageUrl}
+                folder="services"
+                accept="image/*"
+                placeholder="https://.../image.jpg"
+              />
+            </div>
+
+            {/* Live Visual Preview Container matching Mockup */}
+            <div className="bg-[#040810] border border-white/10 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-gray-400">
+                  Visual Box Live Preview
+                </span>
+                <span className="text-[10px] font-mono text-[#7DD3FC]">
+                  {deliverablesVideoUrl ? 'Video Stream Active' : deliverablesImageUrl ? 'Static Image Active' : 'Placeholder Mode'}
+                </span>
+              </div>
+              <div className="relative w-full h-36 sm:h-44 rounded-lg overflow-hidden border border-white/10 bg-[#0B1528] flex items-center justify-center">
+                {deliverablesVideoUrl ? (
+                  <video
+                    key={deliverablesVideoUrl}
+                    src={deliverablesVideoUrl}
+                    poster={deliverablesImageUrl || undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : deliverablesImageUrl ? (
+                  <img
+                    src={deliverablesImageUrl}
+                    alt="Deliverables preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-2 text-center p-4">
+                    <Film className="w-7 h-7 text-sky-400/50" />
+                    <span className="text-xs font-sans text-gray-400 uppercase tracking-wider">
+                      Large architectural visual / video
+                    </span>
+                    <span className="text-[10px] font-mono text-gray-500">
+                      Upload an MP4 video or high-res image above to replace this placeholder.
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Deliverables Section Text & Banners */}
+          <div className="space-y-4 pt-2 border-t border-white/10">
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>Deliverables Section Copy & Banner</span>
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-xs font-mono text-gray-300 mb-1.5">
+                  Deliverables Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={deliverablesSubtitle}
+                  onChange={(e) => setDeliverablesSubtitle(e.target.value)}
+                  placeholder="Four pillars. One uncompromising standard."
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono text-gray-300 mb-1.5">
+                  Bottom Banner Eyebrow Tag
+                </label>
+                <input
+                  type="text"
+                  value={deliverablesBannerEyebrow}
+                  onChange={(e) => setDeliverablesBannerEyebrow(e.target.value)}
+                  placeholder="BEYOND THE ORDINARY"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono text-gray-300 mb-1.5">
+                  Bottom Banner Heading
+                </label>
+                <input
+                  type="text"
+                  value={deliverablesBannerHeading}
+                  onChange={(e) => setDeliverablesBannerHeading(e.target.value)}
+                  placeholder="Architecture is only the beginning."
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-mono text-gray-300 mb-1.5">
+                  Bottom Banner Subtext
+                </label>
+                <input
+                  type="text"
+                  value={deliverablesBannerSubtext}
+                  onChange={(e) => setDeliverablesBannerSubtext(e.target.value)}
+                  placeholder="Discover our approach to luxury residences."
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Architectural Focus Points */}
+          <div className="pt-2 border-t border-white/10">
             <label className="block text-xs font-mono text-gray-300 mb-1.5">
               Architectural Focus Points (one per line)
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={architecturalFocusText}
               onChange={(e) => setArchitecturalFocusText(e.target.value)}
               placeholder={'Bespoke Masterplanning\nInfinity Horizon Engineering\nPrivate Dock & Helipad Provision'}
@@ -347,11 +515,17 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
             />
           </div>
 
-          <div className="space-y-3">
+          {/* Structured Deliverables 4 Pillars List */}
+          <div className="space-y-3 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-mono text-gray-300">
-                Service Deliverables
-              </label>
+              <div>
+                <label className="block text-xs font-mono text-gray-300">
+                  Four Delivery Framework Pillars
+                </label>
+                <p className="text-[10px] text-gray-400 font-mono">
+                  Configures the 2x2 grid cards displayed under the visual box.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setDeliverables((prev) => [...prev, { title: '', description: '' }])}
@@ -368,7 +542,10 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
             ) : (
               <div className="space-y-2.5">
                 {deliverables.map((item, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-[#040810] p-3 rounded-lg border border-white/10">
+                  <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-[#040810] p-3 rounded-lg border border-white/10 items-center">
+                    <span className="md:col-span-1 text-[11px] font-mono text-[#7DD3FC] font-semibold text-center">
+                      0{idx + 1}
+                    </span>
                     <input
                       type="text"
                       value={item.title}
@@ -377,7 +554,7 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
                           prev.map((row, i) => (i === idx ? { ...row, title: e.target.value } : row))
                         )
                       }
-                      placeholder="Deliverable title"
+                      placeholder="Pillar title (e.g. Architectural Curation)"
                       className="md:col-span-4 bg-[#070E1C] border border-white/10 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
                     />
                     <input
@@ -388,8 +565,8 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
                           prev.map((row, i) => (i === idx ? { ...row, description: e.target.value } : row))
                         )
                       }
-                      placeholder="Brief deliverable description"
-                      className="md:col-span-7 bg-[#070E1C] border border-white/10 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
+                      placeholder="Framework detail (e.g. PILLAR / DELIVERY FRAMEWORK)"
+                      className="md:col-span-6 bg-[#070E1C] border border-white/10 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
                     />
                     <button
                       type="button"

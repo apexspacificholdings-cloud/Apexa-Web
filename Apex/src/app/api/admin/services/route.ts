@@ -3,6 +3,21 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { revalidateOneTeamAndServices } from '@/lib/revalidate'
 
+async function ensureServiceDeliverablesColumnsExist() {
+  try {
+    await db.$executeRawUnsafe(`
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesVideoUrl" TEXT;
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesImageUrl" TEXT;
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesSubtitle" TEXT;
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerHeading" TEXT;
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerSubtext" TEXT;
+      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerEyebrow" TEXT;
+    `)
+  } catch (err) {
+    console.warn('[ServiceCategory] ensureServiceDeliverablesColumnsExist notice:', err)
+  }
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requirePermission(request, PERMISSIONS.CONTENT_READ)
   if (auth instanceof Response) return auth
@@ -38,6 +53,8 @@ export async function POST(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
+    await ensureServiceDeliverablesColumnsExist()
+
     const body = await request.json()
     const {
       name,
@@ -48,13 +65,19 @@ export async function POST(request: NextRequest) {
       heroDescription,
       image,
       videoUrl,
+      deliverablesVideoUrl,
+      deliverablesImageUrl,
+      deliverablesSubtitle,
+      deliverablesBannerHeading,
+      deliverablesBannerSubtext,
+      deliverablesBannerEyebrow,
       architecturalFocus,
       deliverables,
       displayOrder,
       isPublished,
     } = body
 
-    if ([image, videoUrl].some((u) => typeof u === 'string' && u.trim().startsWith('/uploads/'))) {
+    if ([image, videoUrl, deliverablesVideoUrl, deliverablesImageUrl].some((u) => typeof u === 'string' && u.trim().startsWith('/uploads/'))) {
       return NextResponse.json(
         { error: 'Local /uploads/ storage is disabled. Upload media to Cloudflare R2.' },
         { status: 400 }
@@ -88,22 +111,69 @@ export async function POST(request: NextRequest) {
           }))
       : undefined
 
-    const service = await db.serviceCategory.create({
-      data: {
-        name: name.trim(),
-        slug: cleanSlug,
-        subtitle: subtitle || null,
-        tagline: tagline || null,
-        description: description || null,
-        heroDescription: heroDescription || null,
-        image: image || null,
-        videoUrl: videoUrl || null,
-        architecturalFocus: parsedFocus,
-        ...(parsedDeliverables !== undefined ? { deliverables: parsedDeliverables } : {}),
-        displayOrder: displayOrder !== undefined && displayOrder !== '' ? parseInt(displayOrder, 10) : 0,
-        isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
-      },
-    })
+    let service
+    try {
+      service = await db.serviceCategory.create({
+        data: {
+          name: name.trim(),
+          slug: cleanSlug,
+          subtitle: subtitle || null,
+          tagline: tagline || null,
+          description: description || null,
+          heroDescription: heroDescription || null,
+          image: image || null,
+          videoUrl: videoUrl || null,
+          deliverablesVideoUrl: deliverablesVideoUrl || null,
+          deliverablesImageUrl: deliverablesImageUrl || null,
+          deliverablesSubtitle: deliverablesSubtitle || null,
+          deliverablesBannerHeading: deliverablesBannerHeading || null,
+          deliverablesBannerSubtext: deliverablesBannerSubtext || null,
+          deliverablesBannerEyebrow: deliverablesBannerEyebrow || null,
+          architecturalFocus: parsedFocus,
+          ...(parsedDeliverables !== undefined ? { deliverables: parsedDeliverables } : {}),
+          displayOrder: displayOrder !== undefined && displayOrder !== '' ? parseInt(displayOrder, 10) : 0,
+          isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
+        } as any,
+      })
+    } catch (createErr: any) {
+      if (createErr?.message?.includes('deliverables') || createErr?.name === 'PrismaClientValidationError') {
+        service = await db.serviceCategory.create({
+          data: {
+            name: name.trim(),
+            slug: cleanSlug,
+            subtitle: subtitle || null,
+            tagline: tagline || null,
+            description: description || null,
+            heroDescription: heroDescription || null,
+            image: image || null,
+            videoUrl: videoUrl || null,
+            architecturalFocus: parsedFocus,
+            ...(parsedDeliverables !== undefined ? { deliverables: parsedDeliverables } : {}),
+            displayOrder: displayOrder !== undefined && displayOrder !== '' ? parseInt(displayOrder, 10) : 0,
+            isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
+          },
+        })
+        await db.$executeRawUnsafe(
+          `UPDATE "ServiceCategory" SET 
+            "deliverablesVideoUrl" = $1, 
+            "deliverablesImageUrl" = $2, 
+            "deliverablesSubtitle" = $3,
+            "deliverablesBannerHeading" = $4,
+            "deliverablesBannerSubtext" = $5,
+            "deliverablesBannerEyebrow" = $6
+           WHERE "id" = $7`,
+          deliverablesVideoUrl || null,
+          deliverablesImageUrl || null,
+          deliverablesSubtitle || null,
+          deliverablesBannerHeading || null,
+          deliverablesBannerSubtext || null,
+          deliverablesBannerEyebrow || null,
+          service.id
+        )
+      } else {
+        throw createErr
+      }
+    }
 
     revalidateOneTeamAndServices([service.slug])
 

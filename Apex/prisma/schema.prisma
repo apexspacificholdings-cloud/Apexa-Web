@@ -123,6 +123,12 @@ model ServiceCategory {
   videoUrl           String?
   architecturalFocus String[]          @default([])
   deliverables       Json?
+  deliverablesVideoUrl      String?
+  deliverablesImageUrl      String?
+  deliverablesSubtitle      String?
+  deliverablesBannerHeading String?
+  deliverablesBannerSubtext String?
+  deliverablesBannerEyebrow String?
   displayOrder       Int               @default(0)
   isPublished        Boolean           @default(true)
   properties         PropertyService[]

@@ -329,7 +329,12 @@ export async function findMediaAssetReferences(r2Key: string): Promise<string[]>
     }),
     db.serviceCategory.count({
       where: {
-        OR: [containsKeyOrAsset('image'), containsKeyOrAsset('videoUrl')],
+        OR: [
+          containsKeyOrAsset('image'),
+          containsKeyOrAsset('videoUrl'),
+          containsKeyOrAsset('deliverablesVideoUrl'),
+          containsKeyOrAsset('deliverablesImageUrl'),
+        ],
       },
     }),
     db.homepageContent.count({

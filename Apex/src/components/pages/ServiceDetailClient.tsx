@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Sparkles, Compass } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Sparkles, Compass, Film } from "lucide-react"
 import type { ServiceItem } from "@/lib/services-cms"
 import { ScrollingProjectItem } from "@/components/ui/images-scrolling-animation"
 import { useTheme } from "@/components/providers/ThemeProvider"
@@ -529,13 +529,13 @@ export function ServiceDetailClient({
 
         {/* ════════════════════════════════════════════════════════════════
             PAGE 3 / SECTION 3: STRUCTURED DELIVERABLES + ENQUIRE + NEXT
-            (Overlays Section 2; 100dvh Single Page, Clean & Compact)
+            (Overlays Section 2; Large Visual/Video, 4 Pillars, Banner)
            ════════════════════════════════════════════════════════════════ */}
         <section
           ref={section3Ref}
           style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
-            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+88px)] sm:pb-8 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-hidden select-auto transition-colors duration-300",
+            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+88px)] sm:pb-8 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto select-auto transition-colors duration-300 gap-3 sm:gap-4 no-scrollbar",
             themeTokens.serviceDetail.deliverablesSection(isLight)
           )}
         >
@@ -548,89 +548,155 @@ export function ServiceDetailClient({
             <h2 className={cn("font-serif text-xl sm:text-2xl lg:text-3xl font-light tracking-tight mb-1 transition-colors", themeTokens.serviceDetail.heading(isLight))}>
               Structured Deliverables
             </h2>
-            <p className={cn("font-sans text-[11px] sm:text-xs leading-relaxed font-light line-clamp-2 transition-colors", themeTokens.serviceDetail.description(isLight))}>
-              Every Apex residence is conceived through an uncompromising delivery framework, balancing creative liberty with rigorous architectural accountability.
+            <p className={cn("font-sans text-[11px] sm:text-xs leading-relaxed font-light transition-colors", themeTokens.serviceDetail.description(isLight))}>
+              {service.deliverablesSubtitle || "Four pillars. One uncompromising standard."}
             </p>
           </div>
 
-          {/* 4 Pillars Grid (Compact 2x2 on mobile, 4 columns on large screens) */}
+          {/* Large Architectural Visual / Video Container (Directly matches wireframe) */}
+          <div className={cn(
+            "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-2xl shrink-0 aspect-[16/7] sm:aspect-[21/8] max-h-[220px] sm:max-h-[260px] md:max-h-[300px]",
+            isLight
+              ? "bg-[#F3EFEA] border-[#0B1325]/15"
+              : "bg-[#070E1C] border-white/15 shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
+          )}>
+            {service.deliverablesVideoUrl ? (
+              <video
+                key={service.deliverablesVideoUrl}
+                src={service.deliverablesVideoUrl}
+                poster={service.deliverablesImageUrl || undefined}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                className="w-full h-full object-cover"
+              />
+            ) : service.deliverablesImageUrl ? (
+              <img
+                src={service.deliverablesImageUrl}
+                alt={service.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center p-6 select-none">
+                <div className={cn(
+                  "w-12 h-12 rounded-xl border flex items-center justify-center transition-colors",
+                  isLight ? "border-[#0B1325]/20 text-[#0B1325]/60 bg-white/40" : "border-white/20 text-[#7DD3FC]/70 bg-white/5"
+                )}>
+                  <Film className="w-6 h-6" />
+                </div>
+                <span className={cn(
+                  "font-sans text-xs tracking-wider uppercase transition-colors font-medium",
+                  isLight ? "text-[#0B1325]/70" : "text-gray-300"
+                )}>
+                  Large architectural visual / video
+                </span>
+                <span className={cn(
+                  "font-mono text-[9px] tracking-widest uppercase opacity-60",
+                  isLight ? "text-[#0B1325]" : "text-gray-400"
+                )}>
+                  Configure video or image in Admin Panel
+                </span>
+              </div>
+            )}
+            {/* Cinematic subtle vignette overlay */}
+            <div className={cn(
+              "absolute inset-0 pointer-events-none transition-colors",
+              isLight
+                ? "bg-gradient-to-t from-[#FBF9F6]/30 via-transparent to-transparent"
+                : "bg-gradient-to-t from-[#040810]/70 via-black/10 to-transparent"
+            )} />
+          </div>
+
+          {/* 4 Pillars Grid (2x2 on all viewports, exactly matching wireframe) */}
           {service.deliverables.length === 0 ? (
-            <div className="my-auto py-4 text-center text-xs opacity-60">
+            <div className="py-4 text-center text-xs opacity-60">
               Deliverable pillars configured through the Admin Panel.
             </div>
           ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 my-auto py-1">
-            {service.deliverables.slice(0, 4).map((item, index) => (
-              <div
-                key={index}
-                className={cn(
-                  "p-2.5 sm:p-4 rounded-xl transition-all duration-300 group flex flex-col justify-between min-h-[85px] sm:min-h-[120px]",
-                  themeTokens.serviceDetail.deliverableCard(isLight)
-                )}
-              >
-                <div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5 shrink-0">
+              {service.deliverables.slice(0, 4).map((item, index) => (
+                <div
+                  key={index}
+                  className={cn(
+                    "p-3 sm:p-4 rounded-xl transition-all duration-300 border flex flex-col justify-between min-h-[75px] sm:min-h-[90px]",
+                    isLight
+                      ? "bg-white/80 border-[#0B1325]/10 shadow-sm hover:border-[#0B1325]/25"
+                      : "bg-[#070E1C]/80 border-white/10 hover:border-[#7DD3FC]/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
+                  )}
+                >
                   <div className="flex items-center justify-between mb-1">
-                    <span className={cn("font-mono text-[10px] sm:text-xs tracking-widest font-semibold transition-colors", themeTokens.serviceDetail.tag(isLight))}>
+                    <span className={cn("font-mono text-[11px] sm:text-xs tracking-widest font-semibold transition-colors", isLight ? "text-[#6B6661]" : "text-[#7DD3FC]")}>
                       0{index + 1}
                     </span>
-                    <span className={cn("text-[7px] sm:text-[8px] font-mono tracking-widest uppercase transition-colors", themeTokens.serviceDetail.deliverablePillarLabel(isLight))}>
-                      Pillar
-                    </span>
                   </div>
-                  <h3 className={cn("font-serif text-xs sm:text-sm lg:text-base font-light mb-1 transition-colors leading-tight", themeTokens.serviceDetail.heading(isLight))}>
+                  <h3 className={cn("font-serif text-xs sm:text-sm lg:text-base font-light mb-1 transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
                     {item.title}
                   </h3>
+                  <p className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.2em] transition-colors leading-relaxed", isLight ? "text-[#6B6661]" : "text-sky-300/80")}>
+                    {item.detail || "PILLAR / DELIVERY FRAMEWORK"}
+                  </p>
                 </div>
-                <p className={cn("font-sans text-[9px] sm:text-[11px] leading-relaxed font-light line-clamp-2 sm:line-clamp-3 transition-colors", themeTokens.serviceDetail.deliverableDetail(isLight))}>
-                  {item.detail}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           )}
 
-          {/* Bottom Bar: All Services, Enquire Button & Next Service Navigation */}
-          <div className={cn("shrink-0 pt-2.5 border-t flex items-center justify-between gap-2 sm:gap-3 transition-colors", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
-            {/* Left: Back / Services Hub link */}
-            <button
-              onClick={handleBackToServices}
-              className={cn(
-                "inline-flex items-center gap-1.5 text-[10px] sm:text-xs uppercase tracking-[0.2em] transition-colors font-sans cursor-pointer py-1",
-                themeTokens.serviceDetail.backButton(isLight)
-              )}
-            >
-              <ArrowLeft size={12} />
-              <span className="hidden sm:inline">All Services</span>
-              <span className="sm:hidden">Services</span>
-            </button>
+          {/* Bottom Banner Card (Matching Wireframe: "BEYOND THE ORDINARY" + Actions) */}
+          <div className={cn(
+            "shrink-0 p-3.5 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4",
+            isLight
+              ? "bg-white/90 border-[#0B1325]/15 shadow-md"
+              : "bg-[#070E1C]/90 border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.7)]"
+          )}>
+            <div className="max-w-xl">
+              <span className={cn("inline-block font-mono text-[9px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 sm:mb-1 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]")}>
+                {service.deliverablesBannerEyebrow || "BEYOND THE ORDINARY"}
+              </span>
+              <h4 className={cn("font-serif text-sm sm:text-lg font-light tracking-tight transition-colors", isLight ? "text-[#0B1325]" : "text-white")}>
+                {service.deliverablesBannerHeading || "Architecture is only the beginning."}
+              </h4>
+              <p className={cn("font-sans text-[10px] sm:text-xs font-light transition-colors mt-0.5", isLight ? "text-[#6B6661]" : "text-gray-400")}>
+                {service.deliverablesBannerSubtext || "Discover our approach to luxury residences."}
+              </p>
+            </div>
 
-            {/* Right: Direct Enquire Button & Next Service Navigation */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Direct Enquire Button */}
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <button
+                onClick={handleBackToServices}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs uppercase tracking-[0.18em] transition-colors font-sans cursor-pointer rounded-full border",
+                  isLight ? "border-[#0B1325]/20 text-[#0B1325] hover:bg-[#0B1325]/5" : "border-white/20 text-gray-300 hover:text-white hover:border-white/40"
+                )}
+              >
+                <ArrowLeft size={12} />
+                <span>All Services</span>
+              </button>
+
               <Link
                 href="/contact"
                 className={cn(
-                  "inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 font-semibold text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-sans rounded-full transition-all duration-300 hover:scale-[1.03] cursor-pointer",
+                  "inline-flex items-center justify-center px-4 sm:px-6 py-1.5 sm:py-2 font-semibold text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-sans rounded-full transition-all duration-300 hover:scale-[1.03] cursor-pointer",
                   themeTokens.serviceDetail.enquireButton(isLight)
                 )}
               >
                 <span>ENQUIRE</span>
               </Link>
 
-              {/* Next Service Link */}
               {nextService && (
-              <Link
-                href={nextService.route}
-                className={cn(
-                  "inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.18em] transition-all font-sans group cursor-pointer",
-                  themeTokens.serviceDetail.nextButton(isLight)
-                )}
-              >
-                <span>Next: {nextService.title}</span>
-                <div className={cn("w-4 h-4 sm:w-5 sm:h-5 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-sky-400/40 text-sky-400")}>
-                  <ArrowRight size={10} />
-                </div>
-              </Link>
+                <Link
+                  href={nextService.route}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.18em] transition-all font-sans group cursor-pointer",
+                    themeTokens.serviceDetail.nextButton(isLight)
+                  )}
+                >
+                  <span className="hidden sm:inline">Next: {nextService.title}</span>
+                  <span className="sm:hidden">Next</span>
+                  <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-sky-400/40 text-sky-400")}>
+                    <ArrowRight size={10} />
+                  </div>
+                </Link>
               )}
             </div>
           </div>
