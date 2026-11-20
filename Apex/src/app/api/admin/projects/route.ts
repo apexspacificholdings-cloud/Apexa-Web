@@ -278,7 +278,7 @@ export async function POST(request: NextRequest) {
                 })),
               }
             : undefined,
-        },
+        } as any,
         include: {
           country: true,
           images: true,
