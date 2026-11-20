@@ -341,7 +341,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   const priceDisplay = property.price ? String(property.price).trim() : ''
 
   return (
-    <div className={cn("relative selection:bg-[#7DD3FC]/20 selection:text-white transition-colors duration-300", themeTokens.propertyDetail.pageBg(isLight))}>
+    <div className={cn("relative w-full max-w-[100vw] overflow-x-hidden selection:bg-[#7DD3FC]/20 selection:text-white transition-colors duration-300", themeTokens.propertyDetail.pageBg(isLight))}>
       {/* Top Fixed Navigation */}
       <Navigation />
 
@@ -354,7 +354,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           - Section 3: Architectural Spaces & Finishes (Overlay card rising from bottom, pinned)
           - Section 4: Enquiry About This Property (Overlay card rising from bottom, pinned)
       ========================================================================= */}
-      <div ref={containerRef} className="relative w-full">
+      <div ref={containerRef} className="relative w-full overflow-x-hidden">
         <div
           ref={pinRef}
           className={cn("relative w-full h-screen overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}
@@ -517,7 +517,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 px-4 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 px-4 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
@@ -606,7 +606,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-images-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 overflow-y-auto sm:overflow-hidden flex flex-col justify-center items-center py-6 sm:py-10 px-4 sm:px-8 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col justify-center items-center py-6 sm:py-10 px-4 sm:px-8 transition-colors duration-300",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
           >
@@ -677,7 +677,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-enquiry-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >

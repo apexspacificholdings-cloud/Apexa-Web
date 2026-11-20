@@ -37,6 +37,8 @@ export interface CircularTestimonialsProps {
 }
 
 function calculateGap(width: number) {
+  if (width < 640) return 16;
+  if (width < 768) return 24;
   const minWidth = 1024;
   const maxWidth = 1456;
   const minGap = 50;
@@ -194,14 +196,14 @@ export const CircularTestimonials = ({
 
   return (
     <div
-      className="w-full max-w-6xl px-4 sm:px-6 py-4 sm:py-8 mx-auto"
+      className="w-full max-w-6xl px-4 sm:px-6 py-4 sm:py-8 mx-auto overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 md:gap-16 items-center">
         {/* Images 3D Container with Touch Swiping and Mobile Floating Arrow Controls */}
         <div
-          className="relative w-full h-[15rem] sm:h-[22rem] md:h-[28rem] [perspective:1000px] touch-pan-x"
+          className="relative w-full h-[15rem] sm:h-[22rem] md:h-[28rem] [perspective:1000px] touch-pan-y"
           ref={imageContainerRef}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0].clientX;
@@ -231,7 +233,7 @@ export const CircularTestimonials = ({
           ))}
 
           {/* Mobile Direct Floating Arrows on Left & Right Edges */}
-          <div className="md:hidden absolute inset-y-0 -left-2 -right-2 flex items-center justify-between pointer-events-none z-20 px-1">
+          <div className="md:hidden absolute inset-y-0 left-1 right-1 flex items-center justify-between pointer-events-none z-20 px-1">
             <button
               type="button"
               onClick={(e) => {
@@ -321,8 +323,8 @@ export const CircularTestimonials = ({
             </motion.div>
           </AnimatePresence>
 
-          {/* Navigation Arrows */}
-          <div className="flex items-center gap-3.5 pt-4 sm:pt-6">
+          {/* Desktop Navigation Arrows */}
+          <div className="hidden md:flex items-center gap-3.5 pt-4 sm:pt-6">
             <button
               type="button"
               className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 border hover:scale-105 shadow-sm"

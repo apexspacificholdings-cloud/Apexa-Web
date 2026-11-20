@@ -272,8 +272,8 @@ export function ServiceDetailClient({
                   playsInline
                   preload="auto"
                   className={cn(
-                    "w-full h-full object-cover filter contrast-[1.08] transition-opacity duration-700",
-                    isLight ? "opacity-75" : "opacity-85"
+                    "w-full h-full object-cover filter contrast-[1.12] brightness-[1.02] transition-opacity duration-700",
+                    isLight ? "opacity-90" : "opacity-95"
                   )}
                 />
               ) : service.image ? (
@@ -281,27 +281,27 @@ export function ServiceDetailClient({
                   src={service.image}
                   alt={service.title}
                   className={cn(
-                    "w-full h-full object-cover filter contrast-[1.08] transition-opacity duration-700",
-                    isLight ? "opacity-75" : "opacity-85"
+                    "w-full h-full object-cover filter contrast-[1.12] brightness-[1.02] transition-opacity duration-700",
+                    isLight ? "opacity-90" : "opacity-95"
                   )}
                 />
               ) : null}
-              {/* Vertical soft gradient so text stands out while video shines through */}
+              {/* Vertical soft gradient so text stands out while video shines through clearly */}
               <div
                 className={cn(
-                  "absolute inset-0 transition-colors duration-500",
+                  "absolute inset-0 transition-colors duration-500 pointer-events-none",
                   isLight
-                    ? "bg-gradient-to-t from-[#FBF9F6] via-[#FBF9F6]/55 to-[#FBF9F6]/40"
-                    : "bg-gradient-to-t from-[#040810] via-[#040810]/55 to-[#040810]/45"
+                    ? "bg-gradient-to-t from-[#FBF9F6] via-[#FBF9F6]/25 to-transparent"
+                    : "bg-gradient-to-t from-[#040810] via-[#040810]/30 to-transparent"
                 )}
               />
-              {/* Left-edge scrim so editorial text is ultra crisp */}
+              {/* Left-edge scrim so editorial text is ultra crisp without obscuring the background video */}
               <div
                 className={cn(
                   "absolute inset-0 pointer-events-none transition-colors duration-500",
                   isLight
-                    ? "bg-gradient-to-r from-[#FBF9F6]/90 via-[#FBF9F6]/60 to-transparent"
-                    : "bg-gradient-to-r from-[#040810]/90 via-[#040810]/60 to-transparent"
+                    ? "bg-gradient-to-r from-[#FBF9F6]/75 via-[#FBF9F6]/30 to-transparent"
+                    : "bg-gradient-to-r from-[#040810]/75 via-[#040810]/30 to-transparent"
                 )}
               />
             </div>
