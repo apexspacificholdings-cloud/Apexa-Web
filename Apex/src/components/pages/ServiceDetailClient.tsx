@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Sparkles, Compass, Film } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, ArrowDown, CheckCircle2, Sparkles, Compass, Film } from "lucide-react"
 import type { ServiceItem } from "@/lib/services-cms"
 import { ScrollingProjectItem } from "@/components/ui/images-scrolling-animation"
 import { useTheme } from "@/components/providers/ThemeProvider"
@@ -37,6 +37,7 @@ export function ServiceDetailClient({
   const section2Ref = useRef<HTMLElement>(null)
   const section3Ref = useRef<HTMLElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  const timelineRef = useRef<gsap.core.Timeline | null>(null)
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     setMounted(true)
@@ -55,6 +56,31 @@ export function ServiceDetailClient({
     e.preventDefault()
     if (typeof window !== "undefined") {
       router.push('/#services')
+    }
+  }
+
+  // Dynamic label for exploring signature residences of this specific service discipline
+  const exploreLabel = `Explore Signature ${service.title.replace(/^Luxury\s+/i, '')}`
+
+  const handleExploreSignature = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (typeof window === 'undefined') return
+    const tl = timelineRef.current
+    if (tl?.scrollTrigger) {
+      const st = tl.scrollTrigger
+      // In our timeline, 'stage2' begins at 0.15 and completes at 0.95 duration.
+      // At duration 0.95, section 2 is fully visible at yPercent: 0
+      const totalDur = tl.totalDuration() || 1
+      const progress = 0.95 / totalDur
+      const targetScroll = st.start + (st.end - st.start) * progress + 10
+      window.scrollTo({ top: targetScroll, behavior: 'smooth' })
+    } else {
+      const target = section2Ref.current || document.getElementById('signature-properties')
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' })
+      } else {
+        window.scrollTo({ top: window.innerHeight * 0.9, behavior: 'smooth' })
+      }
     }
   }
 
@@ -114,6 +140,7 @@ export function ServiceDetailClient({
           invalidateOnRefresh: true,
         },
       })
+      timelineRef.current = tl
 
       // ─── STAGE 1: Hero Section holds briefly ───
       tl.to({}, { duration: 0.15 })
@@ -200,7 +227,10 @@ export function ServiceDetailClient({
       setIsGsapReady(true)
     }, container)
 
-    return () => ctx.revert()
+    return () => {
+      timelineRef.current = null
+      ctx.revert()
+    }
   }, [properties.length])
 
   return (
@@ -230,23 +260,48 @@ export function ServiceDetailClient({
           )}
         >
           {/* Ambient Service Video (from CMS) */}
-          {service.videoUrl && (
+          {(service.videoUrl || service.image) && (
             <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0">
-              <video
-                src={service.videoUrl}
-                poster={service.image || undefined}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover opacity-20 filter contrast-105"
-              />
+              {service.videoUrl ? (
+                <video
+                  src={service.videoUrl}
+                  poster={service.image || undefined}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className={cn(
+                    "w-full h-full object-cover filter contrast-[1.08] transition-opacity duration-700",
+                    isLight ? "opacity-75" : "opacity-85"
+                  )}
+                />
+              ) : service.image ? (
+                <img
+                  src={service.image}
+                  alt={service.title}
+                  className={cn(
+                    "w-full h-full object-cover filter contrast-[1.08] transition-opacity duration-700",
+                    isLight ? "opacity-75" : "opacity-85"
+                  )}
+                />
+              ) : null}
+              {/* Vertical soft gradient so text stands out while video shines through */}
               <div
                 className={cn(
-                  "absolute inset-0",
+                  "absolute inset-0 transition-colors duration-500",
                   isLight
-                    ? "bg-gradient-to-t from-[#FBF9F6] via-[#FBF9F6]/85 to-[#FBF9F6]/70"
-                    : "bg-gradient-to-t from-[#040810] via-[#040810]/85 to-[#040810]/70"
+                    ? "bg-gradient-to-t from-[#FBF9F6] via-[#FBF9F6]/55 to-[#FBF9F6]/40"
+                    : "bg-gradient-to-t from-[#040810] via-[#040810]/55 to-[#040810]/45"
+                )}
+              />
+              {/* Left-edge scrim so editorial text is ultra crisp */}
+              <div
+                className={cn(
+                  "absolute inset-0 pointer-events-none transition-colors duration-500",
+                  isLight
+                    ? "bg-gradient-to-r from-[#FBF9F6]/90 via-[#FBF9F6]/60 to-transparent"
+                    : "bg-gradient-to-r from-[#040810]/90 via-[#040810]/60 to-transparent"
                 )}
               />
             </div>
@@ -307,16 +362,17 @@ export function ServiceDetailClient({
                 >
                   Schedule Consultation
                 </Link>
-                <Link
-                  href="/collection"
+                <button
+                  type="button"
+                  onClick={handleExploreSignature}
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-sans font-medium rounded-full transition-all duration-300 cursor-pointer",
+                    "inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-sans font-medium rounded-full transition-all duration-300 cursor-pointer group",
                     themeTokens.serviceDetail.exploreButton(isLight)
                   )}
                 >
-                  <span>Explore Portfolio</span>
-                  <ArrowUpRight size={13} />
-                </Link>
+                  <span>{exploreLabel}</span>
+                  <ArrowDown size={13} className="transition-transform group-hover:translate-y-0.5" />
+                </button>
               </div>
             </div>
 
@@ -384,6 +440,7 @@ export function ServiceDetailClient({
            ════════════════════════════════════════════════════════════════ */}
         <section
           ref={section2Ref}
+          id="signature-properties"
           style={{ backgroundColor: isLight ? '#FBF9F6' : '#030712' }}
           className={cn(
             "absolute inset-0 w-full h-full z-20 flex flex-col justify-between pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-6 px-4 sm:px-8 max-w-[1440px] mx-auto overflow-hidden select-auto transition-colors duration-300",

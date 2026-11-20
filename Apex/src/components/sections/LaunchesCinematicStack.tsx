@@ -526,27 +526,22 @@ export function LaunchesCinematicStack({
     colLastStepXRef.current = e.clientX
     colSteppedInGestureRef.current = false
     hasDraggedColRef.current = false
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // safe fallback
+    }
   }
 
   const handleColPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingColRef.current) return
+    e.stopPropagation()
     const totalDeltaX = e.clientX - colDragStartXRef.current
-    const totalDeltaY = e.clientY - colDragStartYRef.current
-
-    // If gesture is horizontal, claim the event and prevent propagation to Lenis / GSAP page scroll
-    if (Math.abs(totalDeltaX) > 8 && Math.abs(totalDeltaX) > Math.abs(totalDeltaY)) {
-      e.stopPropagation()
+    if (Math.abs(totalDeltaX) > 4) {
       hasDraggedColRef.current = true
-      try {
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.setPointerCapture(e.pointerId)
-        }
-      } catch {
-        // safe fallback
-      }
     }
 
-    const stepThreshold = isMobile ? 55 : 85
+    const stepThreshold = isMobile ? 45 : 70
     const stepDelta = e.clientX - colLastStepXRef.current
     if (stepDelta <= -stepThreshold) {
       handleNextCol()
@@ -572,10 +567,10 @@ export function LaunchesCinematicStack({
 
     const totalDelta = e.clientX - colDragStartXRef.current
     if (!colSteppedInGestureRef.current) {
-      if (totalDelta < -30) {
+      if (totalDelta < -20) {
         handleNextCol()
         hasDraggedColRef.current = true
-      } else if (totalDelta > 30) {
+      } else if (totalDelta > 20) {
         handlePrevCol()
         hasDraggedColRef.current = true
       }
@@ -584,7 +579,7 @@ export function LaunchesCinematicStack({
     if (hasDraggedColRef.current) {
       setTimeout(() => {
         hasDraggedColRef.current = false
-      }, 80)
+      }, 100)
     }
   }
 
@@ -1966,15 +1961,55 @@ export function LaunchesCinematicStack({
             }}
             onWheel={(e) => {
               // Support trackpad horizontal 2-finger swipe to navigate collections
-              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 10) {
+              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
                 e.stopPropagation()
                 if (e.deltaX > 0) handleNextCol()
                 else handlePrevCol()
               }
             }}
-            style={{ touchAction: 'pan-y' }}
+            style={{ touchAction: 'none' }}
+            data-lenis-prevent
             className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing"
           >
+            {/* Left / Right Floating Chevrons for effortless 1-click circular rotation */}
+            {totalItems > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous destination"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handlePrevCol()
+                  }}
+                  className={cn(
+                    "absolute left-2 sm:left-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
+                    isLight
+                      ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
+                      : "bg-[#0B1528]/85 border-white/20 text-white hover:bg-[#0B1528] hover:border-[#7DD3FC]/50 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                  )}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+
+                <button
+                  type="button"
+                  aria-label="Next destination"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleNextCol()
+                  }}
+                  className={cn(
+                    "absolute right-2 sm:right-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
+                    isLight
+                      ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
+                      : "bg-[#0B1528]/85 border-white/20 text-white hover:bg-[#0B1528] hover:border-[#7DD3FC]/50 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                  )}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </>
+            )}
+
             <div className="relative w-full h-[185px] sm:h-[260px] md:h-[320px] lg:h-[360px] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">

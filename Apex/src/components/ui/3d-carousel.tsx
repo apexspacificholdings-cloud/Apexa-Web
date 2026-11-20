@@ -242,11 +242,12 @@ const Carousel = memo(
       <div
         suppressHydrationWarning
         data-lenis-prevent
-        className="flex h-full items-center justify-center bg-transparent touch-pan-y"
+        className="flex h-full items-center justify-center bg-transparent touch-none"
         style={{
           perspective: effectiveScreenSizeSm ? "850px" : "1200px",
           transformStyle: "preserve-3d",
           willChange: "transform",
+          touchAction: "none",
         }}
         onMouseEnter={() => {
           isHoveredRef.current = true
