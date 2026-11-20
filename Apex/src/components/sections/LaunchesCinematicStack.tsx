@@ -563,7 +563,100 @@ export function LaunchesCinematicStack({
     }
   }, [handleNextCol, handlePrevCol])
 
+  // Native touch listener for mobile:
+  // - Cleanly isolates horizontal carousel swiping from vertical page scrolling.
+  // - Calls e.preventDefault() exclusively on horizontal swipes, preventing reverse/downward scroll jumps in Lenis!
+  // - Leaves vertical touch swipes 100% untouched so the page scrolls with natural native momentum.
+  useEffect(() => {
+    const el = colStageRef.current
+    if (!el) return
+
+    let touchStartX = 0
+    let touchStartY = 0
+    let touchLastStepX = 0
+    let touchSteppedInGesture = false
+    let touchGestureLock: 'idle' | 'undecided' | 'horizontal' | 'vertical' = 'idle'
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return
+      const t = e.touches[0]
+      touchStartX = t.clientX
+      touchStartY = t.clientY
+      touchLastStepX = t.clientX
+      touchSteppedInGesture = false
+      touchGestureLock = 'undecided'
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchGestureLock === 'idle' || e.touches.length !== 1) return
+      const t = e.touches[0]
+      const deltaX = t.clientX - touchStartX
+      const deltaY = t.clientY - touchStartY
+      const absX = Math.abs(deltaX)
+      const absY = Math.abs(deltaY)
+
+      if (touchGestureLock === 'undecided') {
+        if (absX < 8 && absY < 8) return // wait for gesture intent
+        if (absY >= absX) {
+          // Vertical swipe intent: let browser & Lenis scroll natively without interference
+          touchGestureLock = 'vertical'
+          return
+        } else {
+          // Horizontal swipe intent: lock to carousel rotation!
+          touchGestureLock = 'horizontal'
+        }
+      }
+
+      if (touchGestureLock === 'horizontal') {
+        // Prevent default cancels the browser's native vertical scrolling AND stops window scroll!
+        if (e.cancelable) e.preventDefault()
+        e.stopPropagation()
+
+        const stepThreshold = 42
+        const stepDelta = t.clientX - touchLastStepX
+        if (stepDelta <= -stepThreshold) {
+          handleNextCol()
+          touchLastStepX = t.clientX
+          touchSteppedInGesture = true
+        } else if (stepDelta >= stepThreshold) {
+          handlePrevCol()
+          touchLastStepX = t.clientX
+          touchSteppedInGesture = true
+        }
+      }
+    }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (touchGestureLock === 'horizontal') {
+        const t = e.changedTouches[0]
+        if (t && !touchSteppedInGesture) {
+          const totalDelta = t.clientX - touchStartX
+          if (totalDelta < -20) {
+            handleNextCol()
+          } else if (totalDelta > 20) {
+            handlePrevCol()
+          }
+        }
+      }
+      touchGestureLock = 'idle'
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [handleNextCol, handlePrevCol])
+
   const handleColPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Native touch listener handles mobile touches; pointer events handle mouse & pen
+    if (e.pointerType === 'touch') return
     if (totalItems <= 1) return
     const target = e.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
@@ -577,10 +670,10 @@ export function LaunchesCinematicStack({
     colPointerIdRef.current = e.pointerId
     colGestureLockRef.current = 'undecided'
     isDraggingColRef.current = true
-    // NOTE: We deliberately do NOT call setPointerCapture here so that mobile vertical scroll is not blocked
   }
 
   const handleColPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return
     if (!isDraggingColRef.current) return
     if (colPointerIdRef.current !== null && e.pointerId !== colPointerIdRef.current) return
 
@@ -591,15 +684,13 @@ export function LaunchesCinematicStack({
 
     // Gesture arbitration: determine if the user intends a vertical page scroll or horizontal card rotate
     if (colGestureLockRef.current === 'undecided') {
-      if (absX < 8 && absY < 8) return // Movement is too small to determine intent
+      if (absX < 8 && absY < 8) return
 
       if (absY >= absX) {
-        // User is scrolling the page vertically! Yield control completely to native/Lenis scroll.
         colGestureLockRef.current = 'vertical'
         isDraggingColRef.current = false
         return
       } else {
-        // User is swiping horizontally to rotate cards! Lock to horizontal.
         colGestureLockRef.current = 'horizontal'
         try {
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -630,6 +721,7 @@ export function LaunchesCinematicStack({
   }
 
   const handleColPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return
     if (!isDraggingColRef.current && colGestureLockRef.current !== 'horizontal') {
       colGestureLockRef.current = 'idle'
       colPointerIdRef.current = null
@@ -2037,6 +2129,7 @@ export function LaunchesCinematicStack({
           {/* 2. Centered Interactive Country Carousel with Infinite Looping */}
           <div
             ref={colStageRef}
+            data-lenis-prevent-horizontal
             onPointerDown={handleColPointerDown}
             onPointerMove={handleColPointerMove}
             onPointerUp={handleColPointerEnd}

@@ -264,6 +264,7 @@ const Carousel = memo(
       <div
         ref={containerRef}
         suppressHydrationWarning
+        data-lenis-prevent-horizontal
         className="flex h-full items-center justify-center bg-transparent touch-pan-y"
         style={{
           perspective: effectiveScreenSizeSm ? "850px" : "1200px",

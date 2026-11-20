@@ -145,7 +145,8 @@ html.lenis body {
 
 .lenis.lenis-smooth [data-lenis-prevent],
 .lenis.lenis-smooth [data-lenis-prevent-wheel],
-.lenis.lenis-smooth [data-lenis-prevent-touch] {
+.lenis.lenis-smooth [data-lenis-prevent-touch],
+.lenis.lenis-smooth [data-lenis-prevent-horizontal] {
   overscroll-behavior: contain;
 }
 
