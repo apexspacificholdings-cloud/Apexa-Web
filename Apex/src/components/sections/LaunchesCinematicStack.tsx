@@ -533,8 +533,8 @@ export function LaunchesCinematicStack({
       const absX = Math.abs(e.deltaX)
       const absY = Math.abs(e.deltaY)
 
-      // If user swipes horizontally on trackpad
-      if (absX > absY && absX > 6) {
+      // If user swipes horizontally on trackpad (explicit horizontal intent)
+      if (absX > absY * 1.5 && absX > 8) {
         e.preventDefault()
         e.stopPropagation()
 
@@ -552,7 +552,8 @@ export function LaunchesCinematicStack({
           lastStepTime = now
         }
       } else {
-        // Vertical wheel / scroll: reset horizontal accumulator and let Lenis/GSAP scroll naturally!
+        // Vertical wheel / scroll: do NOT preventDefault, do NOT stopPropagation!
+        // Reset horizontal accumulator and let Lenis/GSAP scroll naturally!
         wheelAccX = 0
       }
     }
@@ -563,10 +564,10 @@ export function LaunchesCinematicStack({
     }
   }, [handleNextCol, handlePrevCol])
 
-  // Native touch listener for mobile:
-  // - Cleanly isolates horizontal carousel swiping from vertical page scrolling.
-  // - Calls e.preventDefault() exclusively on horizontal swipes, preventing reverse/downward scroll jumps in Lenis!
-  // - Leaves vertical touch swipes 100% untouched so the page scrolls with natural native momentum.
+  // Precision native touch listener for mobile:
+  // - Cleanly isolates horizontal carousel swiping from vertical page scrolling with high-confidence angle arbitration (ratio >= 1.4, dist >= 10px).
+  // - Calls e.preventDefault() exclusively on horizontal swipes and pauses Lenis, preventing reverse/downward scroll jumps!
+  // - Leaves vertical & diagonal touch swipes 100% untouched so the page scrolls with natural native momentum.
   useEffect(() => {
     const el = colStageRef.current
     if (!el) return
@@ -596,16 +597,18 @@ export function LaunchesCinematicStack({
       const absY = Math.abs(deltaY)
 
       if (touchGestureLock === 'undecided') {
-        if (absX < 6 && absY < 6) return // wait for gesture intent
-        if (absY >= absX) {
-          // Vertical swipe intent: let browser & Lenis scroll natively without interference
-          touchGestureLock = 'vertical'
-          return
-        } else {
+        const dist = Math.hypot(deltaX, deltaY)
+        if (dist < 10) return // wait for gesture intent
+
+        if (absX > absY * 1.4) {
           // Horizontal swipe intent: lock to carousel rotation!
           touchGestureLock = 'horizontal'
           const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
           lenis?.stop()
+        } else {
+          // Vertical swipe intent: let browser & Lenis scroll natively without interference
+          touchGestureLock = 'vertical'
+          return
         }
       }
 
@@ -639,10 +642,8 @@ export function LaunchesCinematicStack({
             handlePrevCol()
           }
         }
-        setTimeout(() => {
-          const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-          lenis?.start()
-        }, 80)
+        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+        lenis?.start()
       }
       touchGestureLock = 'idle'
     }
@@ -690,13 +691,10 @@ export function LaunchesCinematicStack({
 
     // Gesture arbitration: determine if the user intends a vertical page scroll or horizontal card rotate
     if (colGestureLockRef.current === 'undecided') {
-      if (absX < 8 && absY < 8) return
+      const dist = Math.hypot(deltaX, deltaY)
+      if (dist < 10) return
 
-      if (absY >= absX) {
-        colGestureLockRef.current = 'vertical'
-        isDraggingColRef.current = false
-        return
-      } else {
+      if (absX > absY * 1.3) {
         colGestureLockRef.current = 'horizontal'
         const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
         lenis?.stop()
@@ -705,6 +703,10 @@ export function LaunchesCinematicStack({
         } catch {
           // safe fallback
         }
+      } else {
+        colGestureLockRef.current = 'vertical'
+        isDraggingColRef.current = false
+        return
       }
     }
 
@@ -2142,7 +2144,6 @@ export function LaunchesCinematicStack({
           {/* 2. Centered Interactive Country Carousel with Infinite Looping */}
           <div
             ref={colStageRef}
-            data-lenis-prevent-horizontal
             onPointerDown={handleColPointerDown}
             onPointerMove={handleColPointerMove}
             onPointerUp={handleColPointerEnd}

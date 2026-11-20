@@ -113,11 +113,11 @@ export function ServiceDetailClient({
       gsap.set(s3, { yPercent: 100 })
 
       // Initial state of cards inside Section 2
-      // Card 0 is in center; subsequent cards start stacked just beneath with compact offset (no large gap!)
+      // Card 0 is in center; subsequent cards start completely off-screen below viewport (zero peeking!)
       if (cardElements.length > 0) {
         gsap.set(cardElements[0], { yPercent: 0, scale: 1, opacity: 1 })
         for (let i = 1; i < cardElements.length; i++) {
-          gsap.set(cardElements[i], { yPercent: 75, scale: 0.96, opacity: 0.4 })
+          gsap.set(cardElements[i], { yPercent: 125, scale: 0.95, opacity: 0 })
         }
       }
 
@@ -457,7 +457,7 @@ export function ServiceDetailClient({
               Signature Properties in {service.title}
             </h2>
             <p className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.2em] mt-0.5 transition-colors", themeTokens.serviceDetail.scrollPrompt(isLight))}>
-              {properties.length} Architectural Masterworks Recorded · Scroll To Stack
+              {properties.length} Architectural Masterworks Recorded
             </p>
           </div>
 
@@ -576,11 +576,6 @@ export function ServiceDetailClient({
               )
             })
             )}
-          </div>
-
-          {/* Bottom Card Counter / Stack Hint */}
-          <div className={cn("shrink-0 text-center text-[8px] sm:text-[9px] font-mono uppercase tracking-widest pb-0.5 transition-colors", themeTokens.serviceDetail.scrollPrompt(isLight))}>
-            <span>Scroll to stack residences &amp; reveal deliverables ↓</span>
           </div>
         </section>
 

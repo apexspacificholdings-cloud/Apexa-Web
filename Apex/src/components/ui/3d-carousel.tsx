@@ -240,18 +240,23 @@ const Carousel = memo(
 
     const containerRef = useRef<HTMLDivElement | null>(null)
 
-    // Non-passive wheel listener: horizontal swipe rotates cylinder & prevents diagonal page jump;
+    // Non-passive wheel listener: horizontal trackpad swipe rotates cylinder & prevents diagonal page jump;
     // vertical wheel scrolls flow freely to Lenis/GSAP so the page never gets stuck.
     useEffect(() => {
       const el = containerRef.current
       if (!el) return
 
       const handleWheel = (e: WheelEvent) => {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
+        const absX = Math.abs(e.deltaX)
+        const absY = Math.abs(e.deltaY)
+        // If trackpad 2-finger swipe has clear horizontal intent, rotate the 3D cylinder
+        if (absX > absY * 1.5 && absX > 6) {
           e.preventDefault()
           e.stopPropagation()
           rotation.set(rotation.get() - e.deltaX * 0.22)
         }
+        // Vertical wheel (absY >= absX): do NOT prevent or stop propagation!
+        // Bubbles up to window & Lenis for silky smooth page transitions.
       }
 
       el.addEventListener("wheel", handleWheel, { passive: false })
@@ -260,53 +265,68 @@ const Carousel = memo(
       }
     }, [rotation])
 
-    // Native touch listener for mobile:
-    // - On horizontal drag intent: pauses Lenis so the pinned 3D perspective gallery never moves or triggers Private Advisory.
-    // - Cancels native scroll (e.preventDefault) during horizontal drag.
-    // - Leaves vertical swipes untouched so page scrolls with smooth momentum.
+    // Precision mobile touch arbitration:
+    // - Locks to horizontal rotation only on clear lateral swipes (ratio >= 1.4, dist >= 10px).
+    // - Immediately pauses Lenis & calls e.preventDefault() during horizontal rotation so the pinned section NEVER jumps back or forward!
+    // - Passes vertical & diagonal swipes directly to native scroll so the page moves with buttery smooth momentum.
     useEffect(() => {
       const el = containerRef.current
       if (!el) return
 
       let startX = 0
       let startY = 0
-      let isHorizontalSwipe = false
+      let lastTouchX = 0
+      let gestureState: 'undecided' | 'horizontal' | 'vertical' = 'undecided'
 
       const onTouchStart = (e: TouchEvent) => {
         if (e.touches.length !== 1) return
-        startX = e.touches[0].clientX
-        startY = e.touches[0].clientY
-        isHorizontalSwipe = false
+        const t = e.touches[0]
+        startX = t.clientX
+        startY = t.clientY
+        lastTouchX = t.clientX
+        gestureState = 'undecided'
       }
 
       const onTouchMove = (e: TouchEvent) => {
-        if (e.touches.length !== 1) return
-        const dx = Math.abs(e.touches[0].clientX - startX)
-        const dy = Math.abs(e.touches[0].clientY - startY)
+        if (gestureState === 'vertical' || e.touches.length !== 1) return
+        const t = e.touches[0]
+        const dx = t.clientX - startX
+        const dy = t.clientY - startY
+        const absX = Math.abs(dx)
+        const absY = Math.abs(dy)
 
-        if (!isHorizontalSwipe) {
-          if (dx < 6 && dy < 6) return
-          if (dx > dy) {
-            isHorizontalSwipe = true
+        if (gestureState === 'undecided') {
+          const dist = Math.hypot(dx, dy)
+          if (dist < 10) return
+
+          if (absX > absY * 1.4) {
+            // Intentional horizontal rotation
+            gestureState = 'horizontal'
             const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
             lenis?.stop()
+          } else {
+            // Vertical or diagonal: user wants to scroll page
+            gestureState = 'vertical'
+            return
           }
         }
 
-        if (isHorizontalSwipe) {
+        if (gestureState === 'horizontal') {
           if (e.cancelable) e.preventDefault()
           e.stopPropagation()
+
+          const deltaX = t.clientX - lastTouchX
+          lastTouchX = t.clientX
+          rotation.set(rotation.get() + deltaX * 0.35)
         }
       }
 
       const onTouchEnd = () => {
-        if (isHorizontalSwipe) {
-          isHorizontalSwipe = false
-          setTimeout(() => {
-            const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-            lenis?.start()
-          }, 80)
+        if (gestureState === 'horizontal') {
+          const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+          lenis?.start()
         }
+        gestureState = 'undecided'
       }
 
       el.addEventListener('touchstart', onTouchStart, { passive: true })
@@ -320,13 +340,12 @@ const Carousel = memo(
         el.removeEventListener('touchend', onTouchEnd)
         el.removeEventListener('touchcancel', onTouchEnd)
       }
-    }, [])
+    }, [rotation])
 
     return (
       <div
         ref={containerRef}
         suppressHydrationWarning
-        data-lenis-prevent-horizontal
         className="flex h-full items-center justify-center bg-transparent touch-pan-y"
         style={{
           perspective: effectiveScreenSizeSm ? "850px" : "1200px",
@@ -343,7 +362,8 @@ const Carousel = memo(
       >
         <motion.div
           drag={isCarouselActive ? "x" : false}
-          dragPropagation={false}
+          dragDirectionLock={true}
+          dragPropagation={true}
           className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing touch-pan-y select-none"
           style={{
             transform,
