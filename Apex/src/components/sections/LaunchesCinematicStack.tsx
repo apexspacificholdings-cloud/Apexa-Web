@@ -596,7 +596,7 @@ export function LaunchesCinematicStack({
       const absY = Math.abs(deltaY)
 
       if (touchGestureLock === 'undecided') {
-        if (absX < 8 && absY < 8) return // wait for gesture intent
+        if (absX < 6 && absY < 6) return // wait for gesture intent
         if (absY >= absX) {
           // Vertical swipe intent: let browser & Lenis scroll natively without interference
           touchGestureLock = 'vertical'
@@ -604,6 +604,8 @@ export function LaunchesCinematicStack({
         } else {
           // Horizontal swipe intent: lock to carousel rotation!
           touchGestureLock = 'horizontal'
+          const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
+          lenis?.stop()
         }
       }
 
@@ -612,7 +614,7 @@ export function LaunchesCinematicStack({
         if (e.cancelable) e.preventDefault()
         e.stopPropagation()
 
-        const stepThreshold = 42
+        const stepThreshold = 38
         const stepDelta = t.clientX - touchLastStepX
         if (stepDelta <= -stepThreshold) {
           handleNextCol()
@@ -631,12 +633,16 @@ export function LaunchesCinematicStack({
         const t = e.changedTouches[0]
         if (t && !touchSteppedInGesture) {
           const totalDelta = t.clientX - touchStartX
-          if (totalDelta < -20) {
+          if (totalDelta < -18) {
             handleNextCol()
-          } else if (totalDelta > 20) {
+          } else if (totalDelta > 18) {
             handlePrevCol()
           }
         }
+        setTimeout(() => {
+          const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+          lenis?.start()
+        }, 80)
       }
       touchGestureLock = 'idle'
     }
@@ -692,6 +698,8 @@ export function LaunchesCinematicStack({
         return
       } else {
         colGestureLockRef.current = 'horizontal'
+        const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
+        lenis?.stop()
         try {
           e.currentTarget.setPointerCapture(e.pointerId)
         } catch {
@@ -758,6 +766,11 @@ export function LaunchesCinematicStack({
           hasDraggedColRef.current = false
         }, 120)
       }
+
+      setTimeout(() => {
+        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+        lenis?.start()
+      }, 80)
     }
   }
 

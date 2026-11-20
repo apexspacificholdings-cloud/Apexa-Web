@@ -260,6 +260,68 @@ const Carousel = memo(
       }
     }, [rotation])
 
+    // Native touch listener for mobile:
+    // - On horizontal drag intent: pauses Lenis so the pinned 3D perspective gallery never moves or triggers Private Advisory.
+    // - Cancels native scroll (e.preventDefault) during horizontal drag.
+    // - Leaves vertical swipes untouched so page scrolls with smooth momentum.
+    useEffect(() => {
+      const el = containerRef.current
+      if (!el) return
+
+      let startX = 0
+      let startY = 0
+      let isHorizontalSwipe = false
+
+      const onTouchStart = (e: TouchEvent) => {
+        if (e.touches.length !== 1) return
+        startX = e.touches[0].clientX
+        startY = e.touches[0].clientY
+        isHorizontalSwipe = false
+      }
+
+      const onTouchMove = (e: TouchEvent) => {
+        if (e.touches.length !== 1) return
+        const dx = Math.abs(e.touches[0].clientX - startX)
+        const dy = Math.abs(e.touches[0].clientY - startY)
+
+        if (!isHorizontalSwipe) {
+          if (dx < 6 && dy < 6) return
+          if (dx > dy) {
+            isHorizontalSwipe = true
+            const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
+            lenis?.stop()
+          }
+        }
+
+        if (isHorizontalSwipe) {
+          if (e.cancelable) e.preventDefault()
+          e.stopPropagation()
+        }
+      }
+
+      const onTouchEnd = () => {
+        if (isHorizontalSwipe) {
+          isHorizontalSwipe = false
+          setTimeout(() => {
+            const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+            lenis?.start()
+          }, 80)
+        }
+      }
+
+      el.addEventListener('touchstart', onTouchStart, { passive: true })
+      el.addEventListener('touchmove', onTouchMove, { passive: false })
+      el.addEventListener('touchend', onTouchEnd, { passive: true })
+      el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+
+      return () => {
+        el.removeEventListener('touchstart', onTouchStart)
+        el.removeEventListener('touchmove', onTouchMove)
+        el.removeEventListener('touchend', onTouchEnd)
+        el.removeEventListener('touchcancel', onTouchEnd)
+      }
+    }, [])
+
     return (
       <div
         ref={containerRef}
@@ -291,6 +353,8 @@ const Carousel = memo(
           onDragStart={() => {
             isDraggingRef.current = true
             dragStartRotRef.current = rotation.get()
+            const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
+            lenis?.stop()
           }}
           onDrag={(_, info) => {
             if (isCarouselActive) {
@@ -301,6 +365,8 @@ const Carousel = memo(
           onDragEnd={(_, info) => {
             setTimeout(() => {
               isDraggingRef.current = false
+              const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+              lenis?.start()
             }, 100)
             if (isCarouselActive) {
               const currentRot = rotation.get()
