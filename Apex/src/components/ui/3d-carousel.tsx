@@ -238,16 +238,38 @@ const Carousel = memo(
       return () => cancelAnimationFrame(animId)
     }, [autoRotateSpeed, rotation])
 
+    const containerRef = useRef<HTMLDivElement | null>(null)
+
+    // Non-passive wheel listener: horizontal swipe rotates cylinder & prevents diagonal page jump;
+    // vertical wheel scrolls flow freely to Lenis/GSAP so the page never gets stuck.
+    useEffect(() => {
+      const el = containerRef.current
+      if (!el) return
+
+      const handleWheel = (e: WheelEvent) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
+          e.preventDefault()
+          e.stopPropagation()
+          rotation.set(rotation.get() - e.deltaX * 0.22)
+        }
+      }
+
+      el.addEventListener("wheel", handleWheel, { passive: false })
+      return () => {
+        el.removeEventListener("wheel", handleWheel)
+      }
+    }, [rotation])
+
     return (
       <div
+        ref={containerRef}
         suppressHydrationWarning
-        data-lenis-prevent
-        className="flex h-full items-center justify-center bg-transparent touch-none"
+        className="flex h-full items-center justify-center bg-transparent touch-pan-y"
         style={{
           perspective: effectiveScreenSizeSm ? "850px" : "1200px",
           transformStyle: "preserve-3d",
           willChange: "transform",
-          touchAction: "none",
+          touchAction: "pan-y",
         }}
         onMouseEnter={() => {
           isHoveredRef.current = true
@@ -255,19 +277,11 @@ const Carousel = memo(
         onMouseLeave={() => {
           isHoveredRef.current = false
         }}
-        onWheel={(e) => {
-          // If user performs a horizontal trackpad swipe over the carousel, rotate the 3D ring
-          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
-            e.stopPropagation()
-            rotation.set(rotation.get() - e.deltaX * 0.22)
-          }
-          // Vertical wheel scrolls pass through naturally to Lenis/GSAP so user never gets stuck!
-        }}
       >
         <motion.div
           drag={isCarouselActive ? "x" : false}
           dragPropagation={false}
-          className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing touch-none select-none"
+          className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing touch-pan-y select-none"
           style={{
             transform,
             width: cylinderWidth,

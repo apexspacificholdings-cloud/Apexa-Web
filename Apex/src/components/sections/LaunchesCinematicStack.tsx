@@ -296,6 +296,9 @@ export function LaunchesCinematicStack({
   const colLastStepXRef = useRef(0)
   const colSteppedInGestureRef = useRef(false)
   const hasDraggedColRef = useRef(false)
+  const colStageRef = useRef<HTMLDivElement | null>(null)
+  const colGestureLockRef = useRef<'idle' | 'undecided' | 'horizontal' | 'vertical'>('idle')
+  const colPointerIdRef = useRef<number | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isMobileDevice, setIsMobileDevice] = useState(false)
 
@@ -516,47 +519,128 @@ export function LaunchesCinematicStack({
     setActiveColIndex((prev) => ((prev + 1) % totalItems + totalItems) % totalItems)
   }, [totalItems])
 
+  // Non-passive wheel listener for The Collection:
+  // - Trackpad 2-finger horizontal swipe rotates destination cards and blocks diagonal page jitter.
+  // - Mouse wheel & vertical trackpad scroll pass straight through to Lenis/GSAP so the page never gets stuck.
+  useEffect(() => {
+    const el = colStageRef.current
+    if (!el) return
+
+    let wheelAccX = 0
+    let lastStepTime = 0
+
+    const onNativeWheel = (e: WheelEvent) => {
+      const absX = Math.abs(e.deltaX)
+      const absY = Math.abs(e.deltaY)
+
+      // If user swipes horizontally on trackpad
+      if (absX > absY && absX > 6) {
+        e.preventDefault()
+        e.stopPropagation()
+
+        const now = Date.now()
+        wheelAccX += e.deltaX
+
+        // 1 step per swipe gesture with 300ms cooldown for crisp, premium responsiveness
+        if (now - lastStepTime > 300 && Math.abs(wheelAccX) > 25) {
+          if (wheelAccX > 0) {
+            handleNextCol()
+          } else {
+            handlePrevCol()
+          }
+          wheelAccX = 0
+          lastStepTime = now
+        }
+      } else {
+        // Vertical wheel / scroll: reset horizontal accumulator and let Lenis/GSAP scroll naturally!
+        wheelAccX = 0
+      }
+    }
+
+    el.addEventListener('wheel', onNativeWheel, { passive: false })
+    return () => {
+      el.removeEventListener('wheel', onNativeWheel)
+    }
+  }, [handleNextCol, handlePrevCol])
+
   const handleColPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (totalItems <= 1) return
     const target = e.target as HTMLElement | null
     if (target?.closest('button, a, input')) return
-    isDraggingColRef.current = true
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+
     colDragStartXRef.current = e.clientX
     colDragStartYRef.current = e.clientY
     colLastStepXRef.current = e.clientX
     colSteppedInGestureRef.current = false
     hasDraggedColRef.current = false
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch {
-      // safe fallback
-    }
+    colPointerIdRef.current = e.pointerId
+    colGestureLockRef.current = 'undecided'
+    isDraggingColRef.current = true
+    // NOTE: We deliberately do NOT call setPointerCapture here so that mobile vertical scroll is not blocked
   }
 
   const handleColPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingColRef.current) return
-    e.stopPropagation()
-    const totalDeltaX = e.clientX - colDragStartXRef.current
-    if (Math.abs(totalDeltaX) > 4) {
-      hasDraggedColRef.current = true
+    if (colPointerIdRef.current !== null && e.pointerId !== colPointerIdRef.current) return
+
+    const deltaX = e.clientX - colDragStartXRef.current
+    const deltaY = e.clientY - colDragStartYRef.current
+    const absX = Math.abs(deltaX)
+    const absY = Math.abs(deltaY)
+
+    // Gesture arbitration: determine if the user intends a vertical page scroll or horizontal card rotate
+    if (colGestureLockRef.current === 'undecided') {
+      if (absX < 8 && absY < 8) return // Movement is too small to determine intent
+
+      if (absY >= absX) {
+        // User is scrolling the page vertically! Yield control completely to native/Lenis scroll.
+        colGestureLockRef.current = 'vertical'
+        isDraggingColRef.current = false
+        return
+      } else {
+        // User is swiping horizontally to rotate cards! Lock to horizontal.
+        colGestureLockRef.current = 'horizontal'
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          // safe fallback
+        }
+      }
     }
 
-    const stepThreshold = isMobile ? 45 : 70
-    const stepDelta = e.clientX - colLastStepXRef.current
-    if (stepDelta <= -stepThreshold) {
-      handleNextCol()
-      colLastStepXRef.current = e.clientX
-      colSteppedInGestureRef.current = true
-    } else if (stepDelta >= stepThreshold) {
-      handlePrevCol()
-      colLastStepXRef.current = e.clientX
-      colSteppedInGestureRef.current = true
+    if (colGestureLockRef.current === 'horizontal') {
+      e.stopPropagation()
+      if (absX > 6) {
+        hasDraggedColRef.current = true
+      }
+
+      const stepThreshold = isMobile ? 45 : 70
+      const stepDelta = e.clientX - colLastStepXRef.current
+      if (stepDelta <= -stepThreshold) {
+        handleNextCol()
+        colLastStepXRef.current = e.clientX
+        colSteppedInGestureRef.current = true
+      } else if (stepDelta >= stepThreshold) {
+        handlePrevCol()
+        colLastStepXRef.current = e.clientX
+        colSteppedInGestureRef.current = true
+      }
     }
   }
 
   const handleColPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingColRef.current) return
+    if (!isDraggingColRef.current && colGestureLockRef.current !== 'horizontal') {
+      colGestureLockRef.current = 'idle'
+      colPointerIdRef.current = null
+      return
+    }
+
+    const wasHorizontal = colGestureLockRef.current === 'horizontal'
     isDraggingColRef.current = false
+    colGestureLockRef.current = 'idle'
+    colPointerIdRef.current = null
+
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId)
@@ -565,21 +649,23 @@ export function LaunchesCinematicStack({
       // safe fallback
     }
 
-    const totalDelta = e.clientX - colDragStartXRef.current
-    if (!colSteppedInGestureRef.current) {
-      if (totalDelta < -20) {
-        handleNextCol()
-        hasDraggedColRef.current = true
-      } else if (totalDelta > 20) {
-        handlePrevCol()
-        hasDraggedColRef.current = true
+    if (wasHorizontal) {
+      const totalDelta = e.clientX - colDragStartXRef.current
+      if (!colSteppedInGestureRef.current) {
+        if (totalDelta < -20) {
+          handleNextCol()
+          hasDraggedColRef.current = true
+        } else if (totalDelta > 20) {
+          handlePrevCol()
+          hasDraggedColRef.current = true
+        }
       }
-    }
 
-    if (hasDraggedColRef.current) {
-      setTimeout(() => {
-        hasDraggedColRef.current = false
-      }, 100)
+      if (hasDraggedColRef.current) {
+        setTimeout(() => {
+          hasDraggedColRef.current = false
+        }, 120)
+      }
     }
   }
 
@@ -1950,26 +2036,19 @@ export function LaunchesCinematicStack({
 
           {/* 2. Centered Interactive Country Carousel with Infinite Looping */}
           <div
+            ref={colStageRef}
             onPointerDown={handleColPointerDown}
             onPointerMove={handleColPointerMove}
             onPointerUp={handleColPointerEnd}
             onPointerCancel={handleColPointerEnd}
             onPointerLeave={() => {
-              if (!hasDraggedColRef.current) {
+              if (colGestureLockRef.current !== 'horizontal') {
                 isDraggingColRef.current = false
+                colGestureLockRef.current = 'idle'
               }
             }}
-            onWheel={(e) => {
-              // Support trackpad horizontal 2-finger swipe to navigate collections
-              if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
-                e.stopPropagation()
-                if (e.deltaX > 0) handleNextCol()
-                else handlePrevCol()
-              }
-            }}
-            style={{ touchAction: 'none' }}
-            data-lenis-prevent
-            className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing"
+            style={{ touchAction: 'pan-y' }}
+            className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* Left / Right Floating Chevrons for effortless 1-click circular rotation */}
             {totalItems > 1 && (
