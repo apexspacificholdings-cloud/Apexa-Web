@@ -618,3 +618,36 @@ nextjs-portal,
   border-color: #10B981 !important;
 }
 
+/* Amber / Gold badges, warnings, and priority indicators in Admin Portal */
+.admin-portal .text-amber-200,
+.admin-portal .text-amber-200\/90,
+.admin-portal .text-amber-300,
+.admin-portal .text-amber-400,
+.admin-portal .text-amber-500 {
+  color: #78350F !important; /* Deep dark amber/brown: WCAG AAA */
+  font-weight: 600 !important;
+}
+
+.admin-portal .bg-amber-500\/5,
+.admin-portal .bg-amber-500\/10,
+.admin-portal .bg-amber-500\/15,
+.admin-portal .bg-amber-500\/20,
+.admin-portal .bg-amber-950\/85 {
+  background-color: #FEF3C7 !important; /* Rich warm amber/cream surface */
+  border-color: #D97706 !important;
+  color: #78350F !important;
+}
+
+.admin-portal .border-amber-400\/40,
+.admin-portal .border-amber-500\/20,
+.admin-portal .border-amber-500\/30,
+.admin-portal .border-amber-500\/40,
+.admin-portal .border-amber-500\/50 {
+  border-color: #D97706 !important;
+}
+
+.admin-portal .text-\[\#7DD3FC\] {
+  color: #0E2A47 !important;
+  font-weight: 600 !important;
+}
+

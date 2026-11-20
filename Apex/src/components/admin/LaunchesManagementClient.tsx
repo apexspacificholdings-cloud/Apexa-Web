@@ -133,21 +133,21 @@ export default function LaunchesManagementClient({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#7DD3FC]">
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#0E2A47] font-bold">
               Curated Showcase
             </span>
           </div>
           <h1 className="text-2xl font-display font-medium text-white tracking-wide">
             Latest Launches (Homepage Stack)
           </h1>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-400 mt-1 font-medium">
             The top 3 properties ordered by launch sequence appear directly on the homepage cinematic stack.
           </p>
         </div>
 
         <button
           onClick={() => setShowDrawer(true)}
-          className="px-4 py-2.5 rounded-lg bg-[#CBD5E1] hover:bg-white text-[#040810] text-xs font-medium tracking-wide flex items-center gap-2 shadow-[0_0_15px_rgba(203,213,225,0.15)] transition-all cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-lg bg-[#CBD5E1] hover:bg-white text-[#040810] text-xs font-semibold tracking-wide flex items-center gap-2 shadow-[0_0_15px_rgba(203,213,225,0.15)] transition-all cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Mark Property as Launch</span>
@@ -155,15 +155,15 @@ export default function LaunchesManagementClient({
       </div>
 
       {/* Info Callout */}
-      <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
-        <Sparkles className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-200/90 leading-relaxed">
-          <strong>Homepage Rule:</strong> Only the <strong>top 3 items</strong> in this sequence are displayed in the master pinned scroll stack on the homepage. Use the Up/Down buttons below to prioritize the flagship residences.
+      <div className="p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-start gap-3 shadow-sm">
+        <Sparkles className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="text-xs text-amber-950 leading-relaxed font-medium">
+          <strong className="text-amber-900 font-bold">Homepage Rule:</strong> Only the <strong className="text-amber-900 font-bold">top 3 items</strong> in this sequence are displayed in the master pinned scroll stack on the homepage. Use the Up/Down buttons below to prioritize the flagship residences.
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-[#070E1C] border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-[#070E1C] border border-white/10 rounded-xl overflow-hidden shadow-sm">
         {launches.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Flame className="w-8 h-8 text-gray-600 mx-auto" />
@@ -174,14 +174,14 @@ export default function LaunchesManagementClient({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#040810]/70 text-gray-400 font-mono uppercase text-[10px] tracking-wider border-b border-white/5">
+              <thead className="bg-[#040810]/70 text-[#0E2A47] font-mono uppercase text-[10px] tracking-wider border-b border-white/5 font-semibold">
                 <tr>
-                  <th className="py-3 px-5">Priority & Order</th>
-                  <th className="py-3 px-5">Property Name</th>
-                  <th className="py-3 px-5">Destination</th>
-                  <th className="py-3 px-5">Launch Date</th>
-                  <th className="py-3 px-5">Visibility</th>
-                  <th className="py-3 px-5 text-right">Reorder & Actions</th>
+                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Priority & Order</th>
+                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Property Name</th>
+                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Destination</th>
+                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Launch Date</th>
+                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Visibility</th>
+                  <th className="py-3 px-5 text-right text-[#0E2A47] font-semibold">Reorder & Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -200,20 +200,20 @@ export default function LaunchesManagementClient({
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-semibold ${
+                            className={`w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-bold ${
                               isTop3
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                ? 'bg-amber-500/20 text-amber-950 border border-amber-600/40 shadow-sm'
                                 : 'bg-[#040810] text-gray-500 border border-white/10'
                             }`}
                           >
                             #{idx + 1}
                           </span>
                           {isTop3 ? (
-                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-950 border border-amber-600/30 font-bold">
                               Homepage Hero
                             </span>
                           ) : (
-                            <span className="text-[10px] font-mono text-gray-500">
+                            <span className="text-[10px] font-mono text-gray-600 font-medium">
                               Queue ({idx + 1})
                             </span>
                           )}
@@ -236,7 +236,7 @@ export default function LaunchesManagementClient({
                       <td className="py-4 px-5">
                         <button
                           onClick={() => handleToggleLaunch(l)}
-                          className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase border bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500/30 transition-all cursor-pointer"
+                          className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase border bg-amber-500/20 text-amber-950 border-amber-600/40 hover:bg-rose-500/15 hover:text-rose-900 hover:border-rose-600/40 transition-all cursor-pointer font-semibold"
                           title="Click to remove from launches"
                         >
                           Featured (Active)

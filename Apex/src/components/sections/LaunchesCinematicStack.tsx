@@ -841,12 +841,13 @@ export function LaunchesCinematicStack({
         role="button"
         tabIndex={0}
         className={cn(
-          "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer",
+          "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
           themeTokens.spacesInTheRound.cardBorder(isLight)
         )}
         style={{
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
+          touchAction: 'pan-y',
         }}
         onClick={(e) => {
           if (item.href) {

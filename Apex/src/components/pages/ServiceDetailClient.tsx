@@ -585,9 +585,15 @@ export function ServiceDetailClient({
            ════════════════════════════════════════════════════════════════ */}
         <section
           ref={section3Ref}
-          style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          data-lenis-prevent="true"
+          style={{
+            backgroundColor: isLight ? '#FBF9F6' : '#040810',
+            WebkitOverflowScrolling: 'touch',
+            overscrollBehaviorY: 'contain',
+            touchAction: 'pan-y',
+          }}
           className={cn(
-            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+88px)] sm:pb-8 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto select-auto transition-colors duration-300 gap-3 sm:gap-4 no-scrollbar",
+            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+100px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto select-auto transition-colors duration-300 gap-2 sm:gap-4 touch-pan-y",
             themeTokens.serviceDetail.deliverablesSection(isLight)
           )}
         >
@@ -607,7 +613,7 @@ export function ServiceDetailClient({
 
           {/* Large Architectural Visual / Video Container (Directly matches wireframe) */}
           <div className={cn(
-            "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-2xl shrink-0 aspect-[16/7] sm:aspect-[21/8] max-h-[220px] sm:max-h-[260px] md:max-h-[300px]",
+            "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-xl shrink-0 aspect-[16/8] sm:aspect-[21/8] max-h-[130px] sm:max-h-[220px] md:max-h-[280px]",
             isLight
               ? "bg-[#F3EFEA] border-[#0B1325]/15"
               : "bg-[#070E1C] border-white/15 shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
@@ -667,26 +673,26 @@ export function ServiceDetailClient({
               Deliverable pillars configured through the Admin Panel.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5 shrink-0">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3.5 shrink-0">
               {service.deliverables.slice(0, 4).map((item, index) => (
                 <div
                   key={index}
                   className={cn(
-                    "p-3 sm:p-4 rounded-xl transition-all duration-300 border flex flex-col justify-between min-h-[75px] sm:min-h-[90px]",
+                    "p-2 sm:p-4 rounded-xl transition-all duration-300 border flex flex-col justify-between min-h-[64px] sm:min-h-[85px]",
                     isLight
                       ? "bg-white/80 border-[#0B1325]/10 shadow-sm hover:border-[#0B1325]/25"
                       : "bg-[#070E1C]/80 border-white/10 hover:border-[#7DD3FC]/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
                   )}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className={cn("font-mono text-[11px] sm:text-xs tracking-widest font-semibold transition-colors", isLight ? "text-[#6B6661]" : "text-[#7DD3FC]")}>
+                  <div className="flex items-center justify-between mb-0.5 sm:mb-1">
+                    <span className={cn("font-mono text-[9px] sm:text-xs tracking-widest font-semibold transition-colors", isLight ? "text-[#6B6661]" : "text-[#7DD3FC]")}>
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className={cn("font-serif text-xs sm:text-sm lg:text-base font-light mb-1 transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
+                  <h3 className={cn("font-serif text-[11px] sm:text-sm lg:text-base font-normal sm:font-light mb-0.5 sm:mb-1 transition-colors leading-snug line-clamp-1 sm:line-clamp-none", isLight ? "text-[#0B1325]" : "text-white")}>
                     {item.title}
                   </h3>
-                  <p className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.2em] transition-colors leading-relaxed", isLight ? "text-[#6B6661]" : "text-sky-300/80")}>
+                  <p className={cn("font-mono text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-colors leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-sky-300/80")}>
                     {item.detail || "PILLAR / DELIVERY FRAMEWORK"}
                   </p>
                 </div>
@@ -696,39 +702,39 @@ export function ServiceDetailClient({
 
           {/* Bottom Banner Card (Matching Wireframe: "BEYOND THE ORDINARY" + Actions) */}
           <div className={cn(
-            "shrink-0 p-3.5 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4",
+            "shrink-0 p-3 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-4",
             isLight
               ? "bg-white/90 border-[#0B1325]/15 shadow-md"
               : "bg-[#070E1C]/90 border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.7)]"
           )}>
             <div className="max-w-xl">
-              <span className={cn("inline-block font-mono text-[9px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 sm:mb-1 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]")}>
+              <span className={cn("inline-block font-mono text-[8.5px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]")}>
                 {service.deliverablesBannerEyebrow || "BEYOND THE ORDINARY"}
               </span>
-              <h4 className={cn("font-serif text-sm sm:text-lg font-light tracking-tight transition-colors", isLight ? "text-[#0B1325]" : "text-white")}>
+              <h4 className={cn("font-serif text-xs sm:text-lg font-normal sm:font-light tracking-tight transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
                 {service.deliverablesBannerHeading || "Architecture is only the beginning."}
               </h4>
-              <p className={cn("font-sans text-[10px] sm:text-xs font-light transition-colors mt-0.5", isLight ? "text-[#6B6661]" : "text-gray-400")}>
+              <p className={cn("font-sans text-[9px] sm:text-xs font-light transition-colors mt-0.5 line-clamp-1 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-gray-400")}>
                 {service.deliverablesBannerSubtext || "Discover our approach to luxury residences."}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap pt-0.5">
               <button
                 onClick={handleBackToServices}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs uppercase tracking-[0.18em] transition-colors font-sans cursor-pointer rounded-full border",
+                  "inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[9px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.18em] transition-colors font-sans cursor-pointer rounded-full border",
                   isLight ? "border-[#0B1325]/20 text-[#0B1325] hover:bg-[#0B1325]/5" : "border-white/20 text-gray-300 hover:text-white hover:border-white/40"
                 )}
               >
-                <ArrowLeft size={12} />
+                <ArrowLeft size={11} />
                 <span>All Services</span>
               </button>
 
               <Link
                 href="/contact"
                 className={cn(
-                  "inline-flex items-center justify-center px-4 sm:px-6 py-1.5 sm:py-2 font-semibold text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-sans rounded-full transition-all duration-300 hover:scale-[1.03] cursor-pointer",
+                  "inline-flex items-center justify-center px-3.5 sm:px-6 py-1.5 sm:py-2 font-semibold text-[9.5px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.2em] font-sans rounded-full transition-all duration-300 hover:scale-[1.03] cursor-pointer",
                   themeTokens.serviceDetail.enquireButton(isLight)
                 )}
               >
@@ -739,14 +745,14 @@ export function ServiceDetailClient({
                 <Link
                   href={nextService.route}
                   className={cn(
-                    "inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.18em] transition-all font-sans group cursor-pointer",
+                    "inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[9px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] transition-all font-sans group cursor-pointer",
                     themeTokens.serviceDetail.nextButton(isLight)
                   )}
                 >
                   <span className="hidden sm:inline">Next: {nextService.title}</span>
                   <span className="sm:hidden">Next</span>
-                  <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-sky-400/40 text-sky-400")}>
-                    <ArrowRight size={10} />
+                  <div className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-sky-400/40 text-sky-400")}>
+                    <ArrowRight size={9} />
                   </div>
                 </Link>
               )}

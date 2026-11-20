@@ -141,7 +141,7 @@ const CarouselCard = memo(
       <motion.div
         suppressHydrationWarning
         key={`key-${imgUrl}-${index}`}
-        className="absolute flex h-full origin-center items-center justify-center rounded-xl p-1 sm:p-2"
+        className="absolute flex h-full origin-center items-center justify-center rounded-xl p-1 sm:p-2 touch-pan-y"
         style={{
           width: `${faceWidth}px`,
           transform: `rotateY(${angleBase}deg) translateZ(${radius}px)`,
@@ -149,6 +149,7 @@ const CarouselCard = memo(
           WebkitBackfaceVisibility: "hidden",
           opacity: cardOpacity,
           pointerEvents,
+          touchAction: "pan-y",
         }}
         onClick={() => handleClick(imgUrl, index, itemObj)}
       >
@@ -268,7 +269,7 @@ const Carousel = memo(
     // Precision mobile touch arbitration:
     // - Locks to horizontal rotation only on clear lateral swipes (ratio >= 1.4, dist >= 10px).
     // - Immediately pauses Lenis & calls e.preventDefault() during horizontal rotation so the pinned section NEVER jumps back or forward!
-    // - Passes vertical & diagonal swipes directly to native scroll so the page moves with buttery smooth momentum.
+    // - Leaves vertical & diagonal swipes 100% untouched so the browser/Lenis scroll naturally without freeze or pointer-capture!
     useEffect(() => {
       const el = containerRef.current
       if (!el) return
@@ -276,6 +277,8 @@ const Carousel = memo(
       let startX = 0
       let startY = 0
       let lastTouchX = 0
+      let touchVelocityX = 0
+      let lastTouchTime = 0
       let gestureState: 'undecided' | 'horizontal' | 'vertical' = 'undecided'
 
       const onTouchStart = (e: TouchEvent) => {
@@ -284,6 +287,8 @@ const Carousel = memo(
         startX = t.clientX
         startY = t.clientY
         lastTouchX = t.clientX
+        touchVelocityX = 0
+        lastTouchTime = performance.now()
         gestureState = 'undecided'
       }
 
@@ -302,6 +307,7 @@ const Carousel = memo(
           if (absX > absY * 1.4) {
             // Intentional horizontal rotation
             gestureState = 'horizontal'
+            isDraggingRef.current = true
             const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
             lenis?.stop()
           } else {
@@ -315,16 +321,31 @@ const Carousel = memo(
           if (e.cancelable) e.preventDefault()
           e.stopPropagation()
 
+          const now = performance.now()
+          const dt = Math.max(1, now - lastTouchTime)
           const deltaX = t.clientX - lastTouchX
+          touchVelocityX = deltaX / dt
           lastTouchX = t.clientX
+          lastTouchTime = now
           rotation.set(rotation.get() + deltaX * 0.35)
         }
       }
 
       const onTouchEnd = () => {
         if (gestureState === 'horizontal') {
-          const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-          lenis?.start()
+          setTimeout(() => {
+            isDraggingRef.current = false
+            const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+            lenis?.start()
+          }, 100)
+
+          const targetRot = rotation.get() + touchVelocityX * 80
+          animate(rotation, targetRot, {
+            type: "spring",
+            stiffness: 120,
+            damping: 24,
+            mass: 0.15,
+          })
         }
         gestureState = 'undecided'
       }
@@ -341,6 +362,62 @@ const Carousel = memo(
         el.removeEventListener('touchcancel', onTouchEnd)
       }
     }, [rotation])
+
+    // Desktop mouse pointer drag (mouse only, ignoring touches so native vertical scroll never freezes)
+    const isMouseDraggingRef = useRef(false)
+    const mouseStartXRef = useRef(0)
+    const mouseLastXRef = useRef(0)
+    const mouseVelocityXRef = useRef(0)
+    const mouseLastTimeRef = useRef(0)
+    const mouseStartRotRef = useRef(0)
+
+    const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'touch') return // Let touch listeners handle touch without pointer capture!
+      if (e.button !== 0) return
+      isMouseDraggingRef.current = true
+      isDraggingRef.current = true
+      mouseStartXRef.current = e.clientX
+      mouseLastXRef.current = e.clientX
+      mouseStartRotRef.current = rotation.get()
+      mouseVelocityXRef.current = 0
+      mouseLastTimeRef.current = performance.now()
+      try {
+        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+      } catch {}
+      const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
+      lenis?.stop()
+    }
+
+    const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!isMouseDraggingRef.current || e.pointerType === 'touch') return
+      const now = performance.now()
+      const dt = Math.max(1, now - mouseLastTimeRef.current)
+      const dx = e.clientX - mouseStartXRef.current
+      mouseVelocityXRef.current = (e.clientX - mouseLastXRef.current) / dt
+      mouseLastXRef.current = e.clientX
+      mouseLastTimeRef.current = now
+      rotation.set(mouseStartRotRef.current + dx * 0.22)
+    }
+
+    const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!isMouseDraggingRef.current || e.pointerType === 'touch') return
+      isMouseDraggingRef.current = false
+      try {
+        ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+      } catch {}
+      setTimeout(() => {
+        isDraggingRef.current = false
+        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
+        lenis?.start()
+      }, 100)
+      const targetRot = rotation.get() + mouseVelocityXRef.current * 100
+      animate(rotation, targetRot, {
+        type: "spring",
+        stiffness: 100,
+        damping: 22,
+        mass: 0.15,
+      })
+    }
 
     return (
       <div
@@ -361,43 +438,16 @@ const Carousel = memo(
         }}
       >
         <motion.div
-          drag={isCarouselActive ? "x" : false}
-          dragDirectionLock={true}
-          dragPropagation={true}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
           className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing touch-pan-y select-none"
           style={{
             transform,
             width: cylinderWidth,
             transformStyle: "preserve-3d",
-          }}
-          onDragStart={() => {
-            isDraggingRef.current = true
-            dragStartRotRef.current = rotation.get()
-            const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
-            lenis?.stop()
-          }}
-          onDrag={(_, info) => {
-            if (isCarouselActive) {
-              // Direct 1:1 responsive rotation tracking finger/cursor position
-              rotation.set(dragStartRotRef.current + info.offset.x * 0.22)
-            }
-          }}
-          onDragEnd={(_, info) => {
-            setTimeout(() => {
-              isDraggingRef.current = false
-              const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-              lenis?.start()
-            }, 100)
-            if (isCarouselActive) {
-              const currentRot = rotation.get()
-              const targetRot = currentRot + info.velocity.x * 0.12
-              animate(rotation, targetRot, {
-                type: "spring",
-                stiffness: 100,
-                damping: 22,
-                mass: 0.15,
-              })
-            }
+            touchAction: "pan-y",
           }}
           animate={controls}
         >
