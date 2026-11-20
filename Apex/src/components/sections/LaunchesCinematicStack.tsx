@@ -2394,20 +2394,20 @@ export function LaunchesCinematicStack({
             }}
           />
 
-          <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-            {/* Eyebrow */}
-            <div className="flex items-center justify-center gap-3 mb-4 sm:mb-6">
-              <span className={cn("w-8 h-px transition-colors duration-300", themeTokens.oneTeam.eyebrowLine(isLight))} />
-              <span className={cn("font-mono text-xs sm:text-sm tracking-[0.32em] uppercase font-medium transition-colors duration-300", themeTokens.oneTeam.eyebrow(isLight))}>
+          <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center px-4 sm:px-6">
+            {/* Eyebrow / Top Sub-headline with fine teal-blue horizontal divider lines */}
+            <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3.5 sm:mb-6">
+              <span className={cn("w-8 sm:w-14 h-px transition-all duration-300", themeTokens.oneTeam.eyebrowLine(isLight))} />
+              <span className={cn("font-sans text-[11px] sm:text-xs md:text-sm tracking-[0.28em] sm:tracking-[0.32em] uppercase font-semibold transition-colors duration-300", themeTokens.oneTeam.eyebrow(isLight))}>
                 {oneTeamContent?.sectionEyebrow || 'WHAT WE DO'}
               </span>
-              <span className={cn("w-8 h-px transition-colors duration-300", themeTokens.oneTeam.eyebrowLine(isLight))} />
+              <span className={cn("w-8 sm:w-14 h-px transition-all duration-300", themeTokens.oneTeam.eyebrowLine(isLight))} />
             </div>
 
-            {/* Main Title */}
+            {/* Main Title: Bold contemporary sans-serif with increased line-height */}
             <h2
-              className={cn("heading-display font-light tracking-tight leading-[1.08] mb-5 sm:mb-7 text-balance transition-colors duration-300", themeTokens.oneTeam.title(isLight))}
-              style={{ fontSize: 'clamp(2.4rem, 6vw, 4.8rem)' }}
+              className={cn("heading-display font-semibold sm:font-bold tracking-tight leading-[1.18] sm:leading-[1.12] mb-4 sm:mb-6 text-balance transition-colors duration-300", themeTokens.oneTeam.title(isLight))}
+              style={{ fontSize: 'clamp(2.1rem, 5.5vw, 4.4rem)' }}
             >
               {renderSplitHeading(
                 oneTeamContent?.sectionHeading || 'One team, end to end',
@@ -2415,8 +2415,8 @@ export function LaunchesCinematicStack({
               )}
             </h2>
 
-            {/* Description */}
-            <p className={cn("font-sans text-xs sm:text-base md:text-lg font-light max-w-xl mx-auto leading-relaxed text-pretty transition-colors duration-300", themeTokens.oneTeam.description(isLight))}>
+            {/* Description: Clean open sans-serif, soft off-white, generous line-height and natural padding */}
+            <p className={cn("font-sans text-xs sm:text-sm md:text-base font-normal max-w-2xl mx-auto leading-[1.68] sm:leading-[1.74] px-2 sm:px-4 text-pretty transition-colors duration-300", themeTokens.oneTeam.description(isLight))}>
               {oneTeamContent?.sectionDescription ||
                 'Development, design and advice from a single studio, so nothing is lost between the drawing board and the front door.'}
             </p>

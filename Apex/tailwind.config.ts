@@ -80,11 +80,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['var(--font-display)', 'Poppins', 'sans-serif'],
-        heading: ['var(--font-heading)', 'Poppins', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Poppins', 'sans-serif'],
-        sans: ['var(--font-sans)', 'Lato', 'system-ui', 'sans-serif'],
-        body: ['var(--font-body)', 'Lato', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif'],
+        heading: ['var(--font-heading)', 'var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif'],
+        serif: ['var(--font-serif)', 'var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
+        sans: ['var(--font-sans)', 'var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'system-ui', 'sans-serif'],
+        body: ['var(--font-body)', 'var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'DM Mono', 'monospace'],
       },
       fontSize: {

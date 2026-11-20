@@ -428,14 +428,17 @@ export function Navigation({
               setActiveBottomNav('home')
               navigateToSection(e, 'home')
             }}
-            className={`flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'home'
-                ? (isLight ? 'text-[#0B1325] font-semibold' : 'text-sky-400 font-medium')
-                : (isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-white')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
             }`}
           >
-            <Home size={18} strokeWidth={activeBottomNav === 'home' ? 2 : 1.5} />
-            <span className="text-[9px] font-mono tracking-wider uppercase mt-1">HOME</span>
+            <Home size={19} strokeWidth={activeBottomNav === 'home' ? 2.1 : 1.6} />
+            <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">HOME</span>
+            {activeBottomNav === 'home' && (
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+            )}
           </Link>
 
           {/* 2. LAUNCHES */}
@@ -445,14 +448,17 @@ export function Navigation({
               setActiveBottomNav('launches')
               navigateToSection(e, 'launches')
             }}
-            className={`flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'launches'
-                ? (isLight ? 'text-[#0B1325] font-semibold' : 'text-sky-400 font-medium')
-                : (isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-white')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
             }`}
           >
-            <Sparkles size={18} strokeWidth={activeBottomNav === 'launches' ? 2 : 1.5} />
-            <span className="text-[9px] font-mono tracking-wider uppercase mt-1">LAUNCHES</span>
+            <Sparkles size={19} strokeWidth={activeBottomNav === 'launches' ? 2.1 : 1.6} />
+            <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">LAUNCHES</span>
+            {activeBottomNav === 'launches' && (
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+            )}
           </Link>
 
           {/* 3. RESIDENCES (Takes user directly to /#collection) */}
@@ -462,14 +468,17 @@ export function Navigation({
               setActiveBottomNav('residences')
               navigateToSection(e, 'collection')
             }}
-            className={`flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'residences'
-                ? (isLight ? 'text-[#0B1325] font-semibold' : 'text-sky-400 font-medium')
-                : (isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-white')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
             }`}
           >
-            <Building2 size={18} strokeWidth={activeBottomNav === 'residences' ? 2 : 1.5} />
-            <span className="text-[9px] font-mono tracking-wider uppercase mt-1">RESIDENCES</span>
+            <Building2 size={19} strokeWidth={activeBottomNav === 'residences' ? 2.1 : 1.6} />
+            <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">RESIDENCES</span>
+            {activeBottomNav === 'residences' && (
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+            )}
           </Link>
 
           {/* 4. ENQUIRY */}
@@ -479,14 +488,17 @@ export function Navigation({
               setActiveBottomNav('enquiry')
               navigateToSection(e, 'contact')
             }}
-            className={`flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'enquiry'
-                ? (isLight ? 'text-[#0B1325] font-semibold' : 'text-sky-400 font-medium')
-                : (isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-white')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
             }`}
           >
-            <MessageSquare size={18} strokeWidth={activeBottomNav === 'enquiry' ? 2 : 1.5} />
-            <span className="text-[9px] font-mono tracking-wider uppercase mt-1">ENQUIRE</span>
+            <MessageSquare size={19} strokeWidth={activeBottomNav === 'enquiry' ? 2.1 : 1.6} />
+            <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">ENQUIRE</span>
+            {activeBottomNav === 'enquiry' && (
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+            )}
           </button>
 
           {/* 5. MORE (Opens Full-Screen Menu) */}
@@ -494,12 +506,12 @@ export function Navigation({
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open full-screen menu"
-            className={`flex flex-col items-center justify-center py-1 transition-colors focus:outline-none cursor-pointer ${
-              isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-white'
+            className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 focus:outline-none cursor-pointer ${
+              isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
-            <Grid2X2 size={18} strokeWidth={1.5} />
-            <span className="text-[9px] font-mono tracking-wider uppercase mt-1">MORE</span>
+            <Grid2X2 size={19} strokeWidth={1.6} />
+            <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">MORE</span>
           </button>
         </div>
       </nav>

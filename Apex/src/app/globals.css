@@ -8,13 +8,17 @@
    ============================================ */
 
 :root {
-  /* Fonts: Self-hosted via next/font/google with native fallbacks */
-  --font-display: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: var(--font-lato), 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body: var(--font-lato), 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Fonts: Contemporary Geometric Sans System (Apple SF Pro Display/Text, Inter, Montserrat) */
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-serif: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-dm-mono), 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Aliases for legacy CSS variables */
+  --font-poppins: var(--font-display);
+  --font-lato: var(--font-sans);
 
   /* Default Dark Surfaces */
   --bg-primary: #040810;
@@ -195,10 +199,11 @@ p, span, a, div, em, i, cite, blockquote,
   font-style: normal !important;
 }
 
-/* All HTML headings: Poppins */
+/* All HTML headings: Crisp modern geometric sans (SF Pro Display / Inter Bold) */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), 'Poppins', sans-serif;
+  font-family: var(--font-heading);
   font-style: normal !important;
+  letter-spacing: -0.022em;
 }
 
 .text-balance {
@@ -209,40 +214,42 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: pretty;
 }
 
-/* Display headings: always use Poppins font */
+/* Display headings: modern contemporary bold sans-serif */
 .heading-display {
-  font-family: var(--font-display), 'Poppins', sans-serif;
+  font-family: var(--font-display);
   font-style: normal !important;
+  letter-spacing: -0.025em;
 }
 
 /* Editorial emphasis */
 .italic-serif {
-  font-family: var(--font-display), 'Poppins', sans-serif;
+  font-family: var(--font-display);
   font-style: normal !important;
 }
 
 /* Universal heading & body class mappings */
 .font-serif {
-  font-family: var(--font-heading), 'Poppins', sans-serif !important;
+  font-family: var(--font-heading) !important;
   font-style: normal !important;
 }
 
 .font-display {
-  font-family: var(--font-heading), 'Poppins', sans-serif !important;
+  font-family: var(--font-heading) !important;
   font-style: normal !important;
 }
 
 .font-sans {
-  font-family: var(--font-sans), 'Lato', sans-serif !important;
+  font-family: var(--font-sans) !important;
   font-style: normal !important;
+  line-height: 1.62;
 }
 
 /* Uppercase label */
 .label {
-  font-family: var(--font-sans), 'Lato', system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-muted);
 }

@@ -192,17 +192,17 @@ export const themeTokens = {
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
         : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
     eyebrow: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#0284C7] font-semibold tracking-[0.28em]' : 'text-[#7DD3FC] font-semibold tracking-[0.28em]',
     eyebrowLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-sky-400/60',
+      isLight ? 'bg-sky-600/40' : 'bg-[#38BDF8]/60 shadow-[0_0_8px_rgba(56,189,248,0.4)]',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325] font-bold' : 'text-[#F8FAFC] font-bold',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-sky-200',
+      isLight ? 'text-[#0B1325]/80 font-medium' : 'text-[#BAE6FD]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#334155]' : 'text-[#CBD5E1]',
     scrollCue: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#64748B]',
+      isLight ? 'text-[#64748B]' : 'text-[#94A3B8]',
     scrollLine: (isLight: boolean) =>
       isLight
         ? 'bg-gradient-to-b from-[#0B1325]/40 to-transparent'

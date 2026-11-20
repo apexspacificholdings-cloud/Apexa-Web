@@ -1,9 +1,22 @@
 import type { Metadata } from 'next'
-import { Lato, Poppins, DM_Mono } from 'next/font/google'
+import { Inter, Montserrat, DM_Mono, Poppins, Lato } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CookieConsentBanner } from '@/components/ui/CookieConsentBanner'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-montserrat',
+  display: 'swap',
+})
 
 const lato = Lato({
   subsets: ['latin'],
@@ -53,7 +66,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${lato.variable} ${dmMono.variable}`}
+      className={`${inter.variable} ${montserrat.variable} ${poppins.variable} ${lato.variable} ${dmMono.variable}`}
     >
       <body className="font-sans antialiased">
         <ThemeProvider>
