@@ -27,13 +27,6 @@ function InstagramIcon({ className }: { className?: string }) {
   )
 }
 
-function YouTubeIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-    </svg>
-  )
-}
 
 export interface FooterItemSummary {
   id: string
@@ -285,45 +278,59 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
           </div>
         </div>
 
-        {/* Social Connect */}
+        {/* Social Connect & Direct Contact */}
         <div className={cn(
-          "flex flex-col sm:flex-row items-center justify-between gap-3 py-4 border-t border-b transition-colors duration-300",
+          "flex flex-col gap-3 py-4 border-t border-b transition-colors duration-300",
           themeTokens.footer.divider(isLight)
         )}>
-          <span className={cn(
-            "font-mono text-[9px] sm:text-[10px] tracking-[0.24em] uppercase transition-colors duration-300",
-            themeTokens.footer.colHeading(isLight)
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className={cn(
+              "font-mono text-[9px] sm:text-[10px] tracking-[0.24em] uppercase transition-colors duration-300",
+              themeTokens.footer.colHeading(isLight)
+            )}>
+              Connect With Us
+            </span>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://www.linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+              >
+                <LinkedInIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+              >
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Direct Email Contacts */}
+          <div className={cn(
+            "flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-6 pt-1 text-[10px] sm:text-[11px] font-mono tracking-wider transition-colors duration-300",
+            themeTokens.footer.colList(isLight)
           )}>
-            Connect With Us
-          </span>
-          <div className="flex items-center gap-4">
             <a
-              href="#"
-              aria-label="LinkedIn"
-              className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+              href="mailto:enquiry@apexpacificholdings.com"
+              className={cn("inline-flex items-center gap-1.5 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
             >
-              <LinkedInIcon className="w-4 h-4" />
+              <Mail className="w-3.5 h-3.5 opacity-70 shrink-0" />
+              <span>enquiry@apexpacificholdings.com</span>
             </a>
+            <span className={cn("hidden sm:inline opacity-30", themeTokens.footer.legalDot(isLight))}>·</span>
             <a
-              href="#"
-              aria-label="Instagram"
-              className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+              href="mailto:md@apexpacificholdings.com"
+              className={cn("inline-flex items-center gap-1.5 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
             >
-              <InstagramIcon className="w-4 h-4" />
-            </a>
-            <a
-              href="#"
-              aria-label="YouTube"
-              className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
-            >
-              <YouTubeIcon className="w-4 h-4" />
-            </a>
-            <a
-              href="mailto:apexspacificholdings@gmail.com"
-              aria-label="Email"
-              className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
-            >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-3.5 h-3.5 opacity-70 shrink-0" />
+              <span>md@apexpacificholdings.com</span>
             </a>
           </div>
         </div>
