@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import CinematicThemeSwitcher from '@/components/ui/cinematic-theme-switcher'
 import { useTheme } from '@/components/providers/ThemeProvider'
+import { cn } from '@/lib/utils'
 
 // Primary links matching luxury editorial layout
 const primaryNavLinks = [
@@ -42,6 +43,7 @@ export interface NavigationProps {
   initialServices?: NavItemSummary[]
   initialCountries?: NavItemSummary[]
   whatsappNumber?: string | null
+  initialCmsData?: any
 }
 
 export function Navigation({
@@ -49,6 +51,7 @@ export function Navigation({
   initialServices,
   initialCountries,
   whatsappNumber,
+  initialCmsData,
 }: NavigationProps = {}) {
   const pathname = usePathname()
   const router = useRouter()
@@ -61,33 +64,160 @@ export function Navigation({
   const [services, setServices] = useState<NavItemSummary[]>(initialServices || [])
   const [countries, setCountries] = useState<NavItemSummary[]>(initialCountries || [])
   const [waNumber, setWaNumber] = useState<string | null>(whatsappNumber || null)
+  const [cmsData, setCmsData] = useState<any>(initialCmsData || null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const isHoveredDesktopRef = useRef(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (initialServices && initialServices.length > 0) setServices(initialServices)
     if (initialCountries && initialCountries.length > 0) setCountries(initialCountries)
     if (whatsappNumber !== undefined) setWaNumber(whatsappNumber)
-  }, [initialServices, initialCountries, whatsappNumber])
+    if (initialCmsData) setCmsData(initialCmsData)
+  }, [initialServices, initialCountries, whatsappNumber, initialCmsData])
 
   useEffect(() => {
-    if ((!initialServices || initialServices.length === 0) || (!initialCountries || initialCountries.length === 0)) {
-      fetch('/api/public/homepage')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!data) return
-          if (data.services && (!initialServices || initialServices.length === 0)) {
-            setServices(data.services.map((s: any) => ({ id: s.id, slug: s.slug, name: s.name })))
-          }
-          if (data.countries && (!initialCountries || initialCountries.length === 0)) {
-            setCountries(data.countries.map((c: any) => ({ id: c.id, slug: c.slug, name: c.name, displayName: c.displayName })))
-          }
-          if (data.contactWhatsappNumber && !whatsappNumber) {
-            setWaNumber(data.contactWhatsappNumber)
-          }
-        })
-        .catch(() => {})
-    }
+    fetch('/api/public/homepage')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return
+        setCmsData(data)
+        if (data.services && (!initialServices || initialServices.length === 0)) {
+          setServices(data.services.map((s: any) => ({ id: s.id, slug: s.slug, name: s.name })))
+        }
+        if (data.countries && (!initialCountries || initialCountries.length === 0)) {
+          setCountries(data.countries.map((c: any) => ({ id: c.id, slug: c.slug, name: c.name, displayName: c.displayName })))
+        }
+        if (data.contactWhatsappNumber && !whatsappNumber) {
+          setWaNumber(data.contactWhatsappNumber)
+        }
+      })
+      .catch(() => {})
   }, [initialServices, initialCountries, whatsappNumber])
+
+  // Dynamic editorial preview items sourced directly from CMS without hardcoding
+  const previewItems = useMemo(() => {
+    const launchItem = cmsData?.featuredLaunch
+    const spaceItem = cmsData?.spaceInRound
+    const servicesList = cmsData?.services || services
+    const countriesList = cmsData?.countries || countries
+    const oneTeamData = cmsData?.oneTeam
+
+    const firstService = servicesList[0]
+    const firstCountry = countriesList[0]
+
+    return [
+      {
+        id: 'home',
+        number: '01',
+        label: 'Home',
+        eyebrow: cmsData?.unveilLabel || 'PORTFOLIO DIRECTORY',
+        title: cmsData?.unveilHeading || 'Private Architecture & Estates',
+        description: cmsData?.unveilSubtext || 'Ultra-prime architectural residences and strategic property advisory across world-class territories.',
+        mediaType: (cmsData?.heroVideoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: cmsData?.heroVideoUrl || cmsData?.heroVideoThumb || '/images/skyResidenceImage.png',
+        poster: cmsData?.heroVideoThumb || '/images/skyResidenceImage.png',
+        href: '/#home',
+        actionLabel: 'Enter Portfolio',
+      },
+      {
+        id: 'launches',
+        number: '02',
+        label: 'New Launches',
+        eyebrow: launchItem?.location
+          ? `FLAGSHIP LAUNCH · ${launchItem.location.toUpperCase()}`
+          : 'CURATED SHOWCASE',
+        title: launchItem?.name || 'Latest Curated Launches',
+        description: launchItem?.shortDescription || (launchItem?.price ? `${launchItem.location || 'Prime Address'} · ${launchItem.price}` : 'Flagship releases positioned across prime global economic corridors.'),
+        mediaType: (launchItem?.videoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: launchItem?.videoUrl || launchItem?.image || '/videos/VID02.mp4',
+        poster: launchItem?.image || undefined,
+        href: launchItem?.href || '/#launches',
+        actionLabel: 'Explore Launch',
+      },
+      {
+        id: 'collection',
+        number: '03',
+        label: 'Residences',
+        eyebrow: cmsData?.collectionEyebrow || 'SIGNATURE RESIDENCES',
+        title: cmsData?.collectionHeading || 'The Collection',
+        description: cmsData?.collectionDescription || (countriesList.length > 0 ? countriesList.map((c: any) => c.displayName || c.name).join(' · ') : 'Five addresses, each designed around its site.'),
+        mediaType: (firstCountry?.heroVideoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: firstCountry?.cardImage || firstCountry?.heroVideoUrl || '/images/laxuryVillaImage.png',
+        poster: firstCountry?.cardImage || undefined,
+        href: '/#collection',
+        actionLabel: 'View Residences',
+      },
+      {
+        id: 'services',
+        number: '04',
+        label: 'Services',
+        eyebrow: 'DISCIPLINED PRACTICE',
+        title: firstService?.name ? `${firstService.name} & Advisory` : 'Specialized Practice',
+        description: (servicesList.length > 0 ? servicesList.map((s: any) => s.name).join(' · ') : null) || 'End-to-end luxury development, architectural curation, and private advisory.',
+        mediaType: (firstService?.videoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: firstService?.image || firstService?.videoUrl || '/images/commercialimage.png',
+        poster: firstService?.image || undefined,
+        href: firstService?.slug ? `/services/${firstService.slug}` : '/#services',
+        actionLabel: 'Discover Services',
+      },
+      {
+        id: 'spaces',
+        number: '05',
+        label: 'Spaces in the Round',
+        eyebrow: 'CIRCULAR PERSPECTIVES',
+        title: cmsData?.spacesHeading || spaceItem?.name || 'Spaces in the round',
+        description: cmsData?.spacesDescription || spaceItem?.shortDescription || 'Exteriors and interiors from across the portfolio. Drag the ring to turn it.',
+        mediaType: (spaceItem?.videoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: spaceItem?.image || spaceItem?.videoUrl || '/images/skyResidenceImage.png',
+        poster: spaceItem?.image || undefined,
+        href: spaceItem?.href || '/#spaces',
+        actionLabel: 'Explore Gallery',
+      },
+      {
+        id: 'about',
+        number: '06',
+        label: 'About Apex',
+        eyebrow: oneTeamData?.sectionEyebrow || 'ONE VISION · ONE TEAM',
+        title: oneTeamData?.sectionHeading || 'From Vision to Reality, Every Detail Matters',
+        description: oneTeamData?.sectionDescription || 'Architecture, interiors, development management, and private client advisory under one roof.',
+        mediaType: ((oneTeamData?.centerVideoUrl || cmsData?.oneTeamVideoUrl) ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: oneTeamData?.centerVideoUrl || cmsData?.oneTeamVideoUrl || oneTeamData?.luxuryVillasImageUrl || '/videos/VID01.mp4',
+        poster: oneTeamData?.luxuryVillasImageUrl || undefined,
+        href: '/#about',
+        actionLabel: 'Our Practice',
+      },
+      {
+        id: 'contact',
+        number: '07',
+        label: 'Contact',
+        eyebrow: cmsData?.contactEyebrow || 'PRIVATE ADVISORY',
+        title: cmsData?.contactHeading || 'Begin your conversation',
+        description: cmsData?.contactDescription || 'Confidential advisory, private acquisitions, and bespoke consultations across all territories.',
+        mediaType: (cmsData?.advisoryVideoUrl ? 'video' : 'image') as 'video' | 'image',
+        mediaUrl: cmsData?.advisoryVideoUrl || '/images/waterFrontResidenceImage.png',
+        poster: cmsData?.heroVideoThumb || undefined,
+        href: '/#contact',
+        actionLabel: 'Schedule Advisory',
+      },
+    ]
+  }, [cmsData, services, countries])
+
+  // Mobile & desktop idle auto-rotation timer (smoothly switches previews every 4.5 seconds)
+  useEffect(() => {
+    if (!menuOpen) return
+    const isReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (isReduced) return
+
+    const timer = setInterval(() => {
+      if (!isHoveredDesktopRef.current) {
+        setActiveIndex((prev) => (prev + 1) % previewItems.length)
+      }
+    }, 4500)
+
+    return () => clearInterval(timer)
+  }, [menuOpen, previewItems.length])
 
   const displayServices = services.length > 0 ? services : [
     { id: '1', slug: 'luxury-villas', name: 'Luxury Villas' },
@@ -516,252 +646,288 @@ export function Navigation({
         </div>
       </nav>
 
-      {/* ─── FULL-SCREEN NAVIGATION OVERLAY ───────────────────────────────── */}
+      {/* ─── FULL-SCREEN LUXURY EDITORIAL SPLIT NAVIGATION OVERLAY ────────────────── */}
       {menuOpen && mounted && createPortal(
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Navigation Menu"
+          aria-label="Apex Pacific Holdings Luxury Editorial Navigation Menu"
           data-lenis-prevent
-          className={`fixed inset-0 z-[200] flex flex-col overflow-y-auto overscroll-contain animate-in fade-in duration-150 transition-colors ${
+          className={cn(
+            "fixed inset-0 z-[200] flex flex-col h-[100dvh] max-h-[100dvh] overflow-hidden select-none transition-colors duration-500",
             isLight
-              ? 'bg-[#FBF9F6] text-[#0B1325]'
-              : 'bg-[#040810] text-[#F8FAFC]'
-          }`}
+              ? "bg-[#FBF9F6] text-[#0B1325]"
+              : "bg-[#040810] text-[#F8FAFC]"
+          )}
           style={{
-            WebkitOverflowScrolling: 'touch',
-            touchAction: 'pan-y',
+            background: isLight
+              ? "radial-gradient(ellipse at 85% 15%, rgba(223, 186, 115, 0.12) 0%, rgba(251, 249, 246, 0.98) 60%), #FBF9F6"
+              : "radial-gradient(ellipse at 85% 15%, rgba(223, 186, 115, 0.08) 0%, rgba(4, 8, 16, 0.98) 65%), #040810",
           }}
         >
           {/* Top Bar */}
-          <div className={`flex items-center justify-between px-6 sm:px-12 py-6 border-b shrink-0 transition-colors ${
-            isLight ? 'border-[#0B1325]/10' : 'border-white/10'
-          }`}>
-            <span className={`font-serif font-light tracking-[0.28em] text-sm uppercase ${
-              isLight ? 'text-[#0B1325]' : 'text-white'
-            }`}>
-              APEX PACIFIC HOLDINGS
-            </span>
+          <div className={cn(
+            "flex items-center justify-between px-3.5 sm:px-8 lg:px-12 py-3 sm:py-5 border-b shrink-0 transition-colors",
+            isLight ? "border-[#0B1325]/10" : "border-white/10"
+          )}>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.8)]" />
+              <span className={cn(
+                "font-serif font-light tracking-[0.24em] sm:tracking-[0.32em] text-[11px] sm:text-sm uppercase select-none truncate",
+                isLight ? "text-[#0B1325]" : "text-white"
+              )}>
+                APEX PACIFIC HOLDINGS
+              </span>
+            </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <CinematicThemeSwitcher />
               <button
                 ref={closeRef}
                 onClick={closeMenu}
                 aria-label="Close navigation menu"
-                className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                className={cn(
+                  "w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all duration-300 cursor-pointer",
                   isLight
-                    ? 'border-[#0B1325]/20 hover:border-[#0B1325] text-[#0B1325] hover:bg-[#0B1325]/5'
-                    : 'border-white/20 hover:border-white text-white hover:bg-white/5'
-                }`}
+                    ? "border-[#9E7B44]/30 hover:border-[#9E7B44] text-[#0B1325] hover:bg-[#9E7B44]/10"
+                    : "border-[#DFBA73]/40 hover:border-[#DFBA73] text-white hover:bg-[#DFBA73]/15 shadow-[0_0_15px_rgba(223,186,115,0.15)]"
+                )}
               >
-                <X size={18} />
+                <X size={16} className="sm:w-[18px] sm:h-[18px]" />
               </button>
             </div>
           </div>
 
-          {/* Menu Body */}
-          <div className="flex-1 max-w-5xl w-full mx-auto px-6 sm:px-12 py-8 sm:py-10 flex flex-col justify-between">
-            {/* Primary Nav List (Home, New Launches, Residences, Services, Spaces in the Round, About Apex, Contact) */}
-            <nav
-              aria-label="Main Navigation Menu"
-              className={`divide-y mb-8 sm:mb-10 transition-colors ${
-                isLight ? 'divide-[#0B1325]/[0.08]' : 'divide-white/[0.08]'
-              }`}
-            >
-              {primaryNavLinks.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => {
-                    if (item.id) {
-                      navigateToSection(e, item.id)
-                    } else {
-                      closeMenu()
-                    }
-                  }}
-                  className={`group flex items-center justify-between py-3 sm:py-4 transition-colors cursor-pointer ${
-                    isLight
-                      ? 'text-[#0B1325] hover:text-[#1D263B]'
-                      : 'text-white hover:text-sky-300'
-                  }`}
-                >
-                  <span className="font-serif text-xl sm:text-3xl md:text-4xl font-light tracking-tight">
-                    {item.label}
+          {/* Main Editorial Split-Screen Grid (Desktop & Mobile side-by-side) */}
+          <div className="flex-1 w-full max-w-7xl mx-auto flex flex-row items-stretch overflow-hidden px-3 sm:px-8 lg:px-12 py-2 sm:py-6 gap-2.5 sm:gap-6 lg:gap-10">
+            {/* ─── LEFT COLUMN: Main Navigation Links ─── */}
+            <div className="w-[47%] sm:w-[47%] lg:w-[45%] flex flex-col justify-between pr-2 sm:pr-6 lg:pr-10 overflow-y-auto no-scrollbar">
+              {/* Directory Tag */}
+              <div className="shrink-0 mb-1 sm:mb-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="w-2.5 sm:w-4 h-px bg-[#DFBA73]" />
+                  <span className="font-mono text-[8px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#DFBA73] font-semibold">
+                    01 — 07 DIRECTORY
                   </span>
-                  <ChevronRight
-                    size={20}
-                    className={`transition-all group-hover:translate-x-1.5 ${
-                      isLight
-                        ? 'text-[#6B6661] group-hover:text-[#0B1325]'
-                        : 'text-[#64748B] group-hover:text-sky-300'
-                    }`}
-                  />
-                </Link>
-              ))}
-            </nav>
+                </div>
+              </div>
 
-            {/* 3 Secondary Columns: EXPLORE, ABOUT, CONNECT */}
-            <div className={`grid grid-cols-1 sm:grid-cols-3 gap-8 py-8 border-t transition-colors ${
-              isLight ? 'border-[#0B1325]/10' : 'border-white/10'
-            }`}>
-              {/* EXPLORE */}
-              <div className="flex flex-col gap-3">
-                <span className={`font-mono text-[11px] tracking-[0.25em] uppercase font-semibold ${
-                  isLight ? 'text-[#6B6661]' : 'text-[#64748B]'
-                }`}>
-                  EXPLORE
-                </span>
-                <div className={`flex flex-col gap-2 text-xs sm:text-sm font-light ${
-                  isLight ? 'text-[#1D263B]' : 'text-[#CBD5E1]'
-                }`}>
-                  <Link href="/#launches" onClick={(e) => navigateToSection(e, 'launches')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    New launches
-                  </Link>
-                  <Link href="/#collection" onClick={(e) => navigateToSection(e, 'collection')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Residences
-                  </Link>
-                  <Link href="/#services" onClick={(e) => navigateToSection(e, 'services')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Services
-                  </Link>
-                  <Link href="/#spaces" onClick={(e) => navigateToSection(e, 'spaces')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Spaces in the Round
-                  </Link>
-                  {displayServices.map((svc) => (
-                    <Link
-                      key={svc.id || svc.slug}
-                      href={`/services/${svc.slug}`}
-                      onClick={closeMenu}
-                      className={`transition-colors cursor-pointer ${
-                        isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                      }`}
+              {/* 7 Links */}
+              <nav aria-label="Editorial Main Navigation" className="flex flex-col justify-center my-auto space-y-1.5 sm:space-y-2.5 lg:space-y-3.5">
+                {previewItems.map((item, idx) => {
+                  const isActive = activeIndex === idx
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => {
+                        isHoveredDesktopRef.current = true
+                        setActiveIndex(idx)
+                      }}
+                      onMouseLeave={() => {
+                        isHoveredDesktopRef.current = false
+                      }}
+                      onFocus={() => {
+                        setActiveIndex(idx)
+                      }}
+                      onClick={(e) => navigateToSection(e, item.id)}
+                      className={cn(
+                        "group relative flex items-center w-full py-1 sm:py-2 lg:py-2.5 text-left transition-all duration-300 cursor-pointer focus:outline-none rounded-lg",
+                        isActive ? "translate-x-1 sm:translate-x-2" : "hover:translate-x-0.5 sm:hover:translate-x-1"
+                      )}
                     >
-                      {svc.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+                      {/* Number in Champagne-Gold */}
+                      <span className={cn(
+                        "font-mono text-[10px] sm:text-xs tracking-wider transition-colors duration-300 mr-2 sm:mr-3.5 shrink-0 font-medium",
+                        isActive
+                          ? (isLight ? "text-[#9E7B44] font-bold" : "text-[#DFBA73] font-bold")
+                          : (isLight ? "text-[#9E7B44]/50 group-hover:text-[#9E7B44]" : "text-[#C5A880]/50 group-hover:text-[#DFBA73]")
+                      )}>
+                        {item.number}
+                      </span>
 
-              {/* ABOUT */}
-              <div className="flex flex-col gap-3">
-                <span className={`font-mono text-[11px] tracking-[0.25em] uppercase font-semibold ${
-                  isLight ? 'text-[#6B6661]' : 'text-[#64748B]'
-                }`}>
-                  ABOUT
-                </span>
-                <div className={`flex flex-col gap-2 text-xs sm:text-sm font-light ${
-                  isLight ? 'text-[#1D263B]' : 'text-[#CBD5E1]'
-                }`}>
-                  <Link href="/#about" onClick={(e) => navigateToSection(e, 'about')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Who we are
-                  </Link>
-                  <Link href="/#about" onClick={(e) => navigateToSection(e, 'about')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Heritage &amp; Craft
-                  </Link>
-                  <Link href="/#portfolio" onClick={(e) => navigateToSection(e, 'portfolio')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Disciplined Practice
-                  </Link>
-                  <Link href="/#collection" onClick={(e) => navigateToSection(e, 'collection')} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Global Footprint
-                  </Link>
-                  <button type="button" onClick={(e) => openContactModal(e)} className={`text-left transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Confidential Advisory
-                  </button>
-                </div>
-              </div>
+                      {/* Label in Luxury Serif */}
+                      <span className={cn(
+                        "font-serif text-[14.5px] sm:text-xl md:text-2xl lg:text-3xl tracking-tight transition-all duration-300 truncate leading-snug",
+                        isActive
+                          ? (isLight ? "text-[#9E7B44] font-normal" : "text-[#DFBA73] font-normal")
+                          : (isLight ? "text-[#0B1325]/85 group-hover:text-[#0B1325] font-light" : "text-[#F8FAFC]/85 group-hover:text-white font-light")
+                      )}>
+                        {item.label}
+                      </span>
 
-              {/* CONNECT */}
-              <div className="flex flex-col gap-3">
-                <span className={`font-mono text-[11px] tracking-[0.25em] uppercase font-semibold ${
-                  isLight ? 'text-[#6B6661]' : 'text-[#64748B]'
-                }`}>
-                  CONNECT
-                </span>
-                <div className={`flex flex-col gap-2 text-xs sm:text-sm font-light ${
-                  isLight ? 'text-[#1D263B]' : 'text-[#CBD5E1]'
-                }`}>
-                  <button type="button" onClick={(e) => openContactModal(e)} className={`text-left transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Get in touch
-                  </button>
-                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className={`transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    WhatsApp Advisory
+                      {/* Subtle active indicator dot */}
+                      {isActive && (
+                        <span className={cn(
+                          "w-1.5 h-1.5 rounded-full ml-1.5 sm:ml-2.5 shrink-0 animate-pulse",
+                          isLight ? "bg-[#9E7B44]" : "bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.9)]"
+                        )} />
+                      )}
+                    </button>
+                  )
+                })}
+              </nav>
+
+              {/* Left Column Bottom: Footer row */}
+              <div className={cn(
+                "shrink-0 pt-2 sm:pt-4 border-t flex flex-col gap-1 sm:gap-2 transition-colors",
+                isLight ? "border-[#0B1325]/10" : "border-white/10"
+              )}>
+                {/* Desktop: Countries + Advisory */}
+                <div className="hidden lg:flex items-center justify-between text-[10.5px] font-mono tracking-widest text-[#C5A880] uppercase">
+                  <span className="truncate">{countryStripText}</span>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#DFBA73] transition-colors"
+                  >
+                    WHATSAPP ADVISORY ↗
                   </a>
-                  <button type="button" onClick={(e) => openContactModal(e)} className={`text-left transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Client Advisory
+                </div>
+
+                {/* Mobile / Tablet Compact Row */}
+                <div className="lg:hidden flex items-center justify-between gap-1 text-[8px] sm:text-[9.5px] font-mono tracking-wider text-[#C5A880] uppercase">
+                  <button
+                    type="button"
+                    onClick={(e) => openContactModal(e)}
+                    className="hover:text-[#DFBA73] transition-colors truncate"
+                  >
+                    ADVISORY
                   </button>
-                  <button type="button" onClick={(e) => openContactModal(e)} className={`text-left transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Concierge Support
-                  </button>
-                  <button type="button" onClick={(e) => openContactModal(e)} className={`text-left transition-colors cursor-pointer ${
-                    isLight ? 'hover:text-[#0B1325]' : 'hover:text-sky-300'
-                  }`}>
-                    Contact Us
-                  </button>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#DFBA73] font-semibold shrink-0"
+                  >
+                    WHATSAPP ↗
+                  </a>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Box: EXPLORE ALL OF APEX PACIFIC HOLDINGS */}
-            <div className={`pt-6 border-t transition-colors ${
-              isLight ? 'border-[#0B1325]/10' : 'border-white/10'
-            }`}>
-              <Link
-                href="/#collection"
-                onClick={(e) => navigateToSection(e, 'collection')}
-                className={`w-full flex items-center justify-between p-4 sm:p-5 rounded-lg transition-all group cursor-pointer ${
-                  isLight
-                    ? 'border border-[#0B1325]/15 bg-white text-[#0B1325] hover:border-[#0B1325]/40 hover:bg-[#FDFCFB] shadow-sm'
-                    : 'border border-sky-400/30 hover:border-sky-400 bg-sky-400/[0.04] hover:bg-sky-400/10 text-white'
-                }`}
-              >
-                <span className={`font-mono text-xs sm:text-sm tracking-[0.2em] uppercase ${
-                  isLight ? 'text-[#0B1325]' : 'text-white group-hover:text-sky-200'
-                }`}>
-                  EXPLORE ALL OF APEX PACIFIC HOLDINGS
-                </span>
-                <ArrowRight
-                  size={16}
-                  className={`transition-transform group-hover:translate-x-1 ${
-                    isLight ? 'text-[#0B1325]' : 'text-sky-400'
-                  }`}
-                />
-              </Link>
-            </div>
+            {/* ─── RIGHT COLUMN: Dynamic Visual Preview Showcase ─── */}
+            <div className={cn(
+              "w-[53%] sm:w-[53%] lg:w-[55%] flex flex-col justify-center pl-2.5 sm:pl-6 lg:pl-10 border-l transition-colors overflow-hidden",
+              isLight ? "border-[#0B1325]/10" : "border-white/10"
+            )}>
+              <div className={cn(
+                "relative w-full max-w-[560px] mx-auto rounded-xl sm:rounded-2xl border transition-all duration-500 p-2.5 sm:p-4 lg:p-5 flex flex-col justify-between max-h-[96%]",
+                isLight
+                  ? "bg-white/90 border-[#9E7B44]/25 shadow-[0_15px_40px_rgba(11,19,37,0.08)]"
+                  : "bg-[#070E1C]/90 border-[#DFBA73]/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md"
+              )}>
+                {/* Architectural Media Box */}
+                <div className={cn(
+                  "relative w-full rounded-lg sm:rounded-xl overflow-hidden aspect-[4/3] sm:aspect-[16/9] border transition-colors shrink-0",
+                  isLight ? "border-[#0B1325]/10 bg-[#FAF8F5]" : "border-white/10 bg-[#040810]"
+                )}>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={previewItems[activeIndex]?.id + (previewItems[activeIndex]?.mediaUrl || '')}
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 1.02 }}
+                      transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+                      className="w-full h-full relative"
+                    >
+                      {previewItems[activeIndex]?.mediaType === 'video' ? (
+                        <video
+                          ref={videoRef}
+                          key={previewItems[activeIndex]?.mediaUrl}
+                          src={previewItems[activeIndex]?.mediaUrl}
+                          poster={previewItems[activeIndex]?.poster}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={previewItems[activeIndex]?.mediaUrl}
+                          alt={previewItems[activeIndex]?.title || 'Preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      {/* Vignette Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
-            {/* Sub-footer details */}
-            <div className={`mt-6 pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-mono tracking-widest uppercase transition-colors ${
-              isLight
-                ? 'border-[#0B1325]/10 text-[#6B6661]'
-                : 'border-white/[0.06] text-[#64748B]'
-            }`}>
-              <span>{countryStripText}</span>
-              <span>CONFIDENTIAL ADVISORY</span>
+                      {/* Number Tag in Top Corner */}
+                      <div className="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFBA73]/35 flex items-center gap-1 font-mono text-[7.5px] sm:text-[9px] tracking-[0.2em] text-[#DFBA73]">
+                        <span>{previewItems[activeIndex]?.number}</span>
+                        <span className="opacity-50">/</span>
+                        <span className="opacity-70">07</span>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Content Block Below Media */}
+                <div className="mt-2 sm:mt-3 flex-1 flex flex-col justify-between min-h-0">
+                  <div>
+                    {/* Eyebrow in Champagne-Gold */}
+                    <div className="font-mono text-[7.5px] sm:text-[9.5px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-[#DFBA73] font-medium truncate">
+                      {previewItems[activeIndex]?.eyebrow}
+                    </div>
+
+                    {/* Section Title */}
+                    <h3 className={cn(
+                      "font-serif text-[13px] sm:text-base lg:text-xl font-light tracking-tight leading-snug line-clamp-1 mt-0.5 transition-colors",
+                      isLight ? "text-[#0B1325]" : "text-[#F8FAFC]"
+                    )}>
+                      {previewItems[activeIndex]?.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className={cn(
+                      "font-sans text-[8.5px] sm:text-xs leading-snug sm:leading-relaxed font-light line-clamp-2 sm:line-clamp-3 mt-0.5 sm:mt-1 transition-colors",
+                      isLight ? "text-[#4A5568]" : "text-gray-300"
+                    )}>
+                      {previewItems[activeIndex]?.description}
+                    </p>
+                  </div>
+
+                  {/* Bottom: Rotation Progress Indicator + Explore Link */}
+                  <div className="flex items-center justify-between gap-1 pt-1.5 sm:pt-3 mt-1 sm:mt-2 border-t border-white/[0.08] dark:border-white/[0.08] light:border-black/[0.08]">
+                    {/* 7 Auto-rotation Indicator Ticks */}
+                    <div className="flex items-center gap-1 sm:gap-1.5" aria-hidden="true">
+                      {previewItems.map((_, dotIdx) => (
+                        <button
+                          key={dotIdx}
+                          type="button"
+                          onClick={() => {
+                            isHoveredDesktopRef.current = true
+                            setActiveIndex(dotIdx)
+                          }}
+                          aria-label={`Show ${previewItems[dotIdx]?.label} preview`}
+                          className={cn(
+                            "h-1 sm:h-1.5 rounded-full transition-all duration-300 cursor-pointer",
+                            activeIndex === dotIdx
+                              ? (isLight ? "w-3.5 sm:w-5 bg-[#9E7B44]" : "w-3.5 sm:w-5 bg-[#DFBA73] shadow-[0_0_6px_rgba(223,186,115,0.7)]")
+                              : (isLight ? "w-1 sm:w-1.5 bg-black/15 hover:bg-black/30" : "w-1 sm:w-1.5 bg-white/20 hover:bg-white/40")
+                          )}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Direct Explore CTA Button */}
+                    <button
+                      type="button"
+                      onClick={(e) => navigateToSection(e, previewItems[activeIndex]?.id || 'home')}
+                      className={cn(
+                        "inline-flex items-center gap-1 text-[8px] sm:text-[10px] font-mono tracking-[0.18em] uppercase transition-all duration-300 font-semibold cursor-pointer group hover:translate-x-0.5",
+                        isLight ? "text-[#9E7B44] hover:text-[#0B1325]" : "text-[#DFBA73] hover:text-white"
+                      )}
+                    >
+                      <span className="truncate">{previewItems[activeIndex]?.actionLabel || 'EXPLORE'}</span>
+                      <ArrowRight size={10} className="transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>,

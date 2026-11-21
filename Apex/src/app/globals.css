@@ -458,20 +458,20 @@ nextjs-portal,
   border-color: rgba(11, 19, 37, 0.12) !important;
 }
 
-/* Cards & containers: Frosted Glass / Clean Surfaces */
+/* Cards & containers: Solid Crisp White Surfaces with high contrast */
 .admin-portal .bg-\[\#070E1C\],
 .admin-portal .bg-\[\#070E1C\]\/80,
 .admin-portal .bg-\[\#0B1528\],
 .admin-portal .bg-\[\#0B1528\]\/80,
 .admin-portal .bg-\[\#24363B\],
 .admin-portal .bg-\[\#2A3E43\] {
-  background-color: rgba(255, 255, 255, 0.78) !important;
-  backdrop-filter: blur(12px) !important;
-  border-color: rgba(11, 19, 37, 0.12) !important;
-  color: #0B1320 !important;
+  background-color: #FFFFFF !important;
+  border-color: rgba(11, 19, 37, 0.16) !important;
+  color: #0F172A !important;
+  box-shadow: 0 4px 20px -2px rgba(11, 19, 37, 0.08) !important;
 }
 
-/* Deep insets & input fields */
+/* Deep insets, table headers & input fields */
 .admin-portal .bg-\[\#040810\],
 .admin-portal .bg-\[\#040810\]\/50,
 .admin-portal .bg-\[\#040810\]\/70,
@@ -479,9 +479,9 @@ nextjs-portal,
 .admin-portal .bg-\[\#040810\]\/90,
 .admin-portal .bg-\[\#182528\],
 .admin-portal .bg-\[\#1F2F33\] {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(11, 19, 37, 0.15) !important;
-  color: #0B1320 !important;
+  background-color: #F8FAFC !important;
+  border-color: rgba(11, 19, 37, 0.14) !important;
+  color: #0F172A !important;
 }
 
 /* Text color contrast adaptations */

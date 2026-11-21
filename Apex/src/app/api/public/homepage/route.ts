@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   try {
-    const [homepage, services, countries] = await Promise.all([
+    const [homepage, services, countries, featuredLaunch, spaceInRound] = await Promise.all([
       db.homepageContent.findFirst(),
       db.serviceCategory.findMany({
         where: { isPublished: true },
@@ -24,6 +24,71 @@ export async function GET() {
           region: true,
           cities: true,
           tagline: true,
+          cardImage: true,
+          heroVideoUrl: true,
+          heroVideoThumb: true,
+        },
+      }),
+      db.property.findFirst({
+        where: {
+          isPublished: true,
+          isPubliclyVisible: true,
+          isArchived: false,
+          isFeaturedLaunch: true,
+        },
+        orderBy: [
+          { launchOrder: 'asc' },
+          { launchDate: 'desc' },
+          { createdAt: 'desc' },
+        ],
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          price: true,
+          shortDescription: true,
+          tagline: true,
+          locationLine: true,
+          cityName: true,
+          mainImage: true,
+          mainVideoUrl: true,
+          country: {
+            select: {
+              slug: true,
+              displayName: true,
+              name: true,
+            },
+          },
+        },
+      }),
+      db.property.findFirst({
+        where: {
+          isPublished: true,
+          isPubliclyVisible: true,
+          isArchived: false,
+          isSpaceInRound: true,
+        },
+        orderBy: {
+          spaceOrder: 'asc',
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          cardLabel: true,
+          shortDescription: true,
+          tagline: true,
+          cityName: true,
+          spaceRoundImage: true,
+          mainImage: true,
+          mainVideoUrl: true,
+          country: {
+            select: {
+              slug: true,
+              displayName: true,
+              name: true,
+            },
+          },
         },
       }),
     ])
@@ -82,6 +147,27 @@ export async function GET() {
       },
       services,
       countries,
+      featuredLaunch: featuredLaunch ? {
+        id: featuredLaunch.id,
+        name: featuredLaunch.name,
+        slug: featuredLaunch.slug,
+        price: featuredLaunch.price,
+        shortDescription: featuredLaunch.shortDescription || featuredLaunch.tagline || null,
+        location: featuredLaunch.locationLine || featuredLaunch.cityName || featuredLaunch.country?.displayName || null,
+        image: featuredLaunch.mainImage || null,
+        videoUrl: featuredLaunch.mainVideoUrl || null,
+        href: `/collection/${featuredLaunch.country?.slug || 'dubai'}/${featuredLaunch.slug}`,
+      } : null,
+      spaceInRound: spaceInRound ? {
+        id: spaceInRound.id,
+        name: spaceInRound.cardLabel || spaceInRound.name,
+        slug: spaceInRound.slug,
+        shortDescription: spaceInRound.shortDescription || spaceInRound.tagline || null,
+        location: spaceInRound.cityName || spaceInRound.country?.displayName || null,
+        image: spaceInRound.spaceRoundImage || spaceInRound.mainImage || null,
+        videoUrl: spaceInRound.mainVideoUrl || null,
+        href: `/collection/${spaceInRound.country?.slug || 'dubai'}/${spaceInRound.slug}`,
+      } : null,
     })
   } catch (error) {
     console.error('Error in /api/public/homepage:', error)

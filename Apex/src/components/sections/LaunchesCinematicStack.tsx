@@ -598,16 +598,20 @@ export function LaunchesCinematicStack({
 
       if (touchGestureLock === 'undecided') {
         const dist = Math.hypot(deltaX, deltaY)
-        if (dist < 10) return // wait for gesture intent
+        if (dist < 5) return // wait for gesture intent
 
-        if (absX > absY * 1.4) {
+        if (absX >= absY) {
           // Horizontal swipe intent: lock to carousel rotation!
           touchGestureLock = 'horizontal'
-          const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
-          lenis?.stop()
+          try {
+            ;(window as any).__lenis?.stop()
+          } catch {}
         } else {
           // Vertical swipe intent: let browser & Lenis scroll natively without interference
           touchGestureLock = 'vertical'
+          try {
+            ;(window as any).__lenis?.start()
+          } catch {}
           return
         }
       }
@@ -633,6 +637,9 @@ export function LaunchesCinematicStack({
 
     const onTouchEnd = (e: TouchEvent) => {
       if (touchGestureLock === 'horizontal') {
+        try {
+          ;(window as any).__lenis?.start()
+        } catch {}
         const t = e.changedTouches[0]
         if (t && !touchSteppedInGesture) {
           const totalDelta = t.clientX - touchStartX
@@ -642,8 +649,6 @@ export function LaunchesCinematicStack({
             handlePrevCol()
           }
         }
-        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-        lenis?.start()
       }
       touchGestureLock = 'idle'
     }
@@ -658,6 +663,9 @@ export function LaunchesCinematicStack({
       el.removeEventListener('touchmove', onTouchMove)
       el.removeEventListener('touchend', onTouchEnd)
       el.removeEventListener('touchcancel', onTouchEnd)
+      try {
+        ;(window as any).__lenis?.start()
+      } catch {}
     }
   }, [handleNextCol, handlePrevCol])
 
@@ -696,8 +704,6 @@ export function LaunchesCinematicStack({
 
       if (absX > absY * 1.3) {
         colGestureLockRef.current = 'horizontal'
-        const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
-        lenis?.stop()
         try {
           e.currentTarget.setPointerCapture(e.pointerId)
         } catch {
@@ -768,11 +774,6 @@ export function LaunchesCinematicStack({
           hasDraggedColRef.current = false
         }, 120)
       }
-
-      setTimeout(() => {
-        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-        lenis?.start()
-      }, 80)
     }
   }
 
@@ -976,7 +977,8 @@ export function LaunchesCinematicStack({
 
       // Initial States:
       gsap.set(l0, { yPercent: 0, opacity: 1, visibility: 'inherit' })
-      gsap.set([l1, l2, l3, l4, l5, l6, l7, l8, l9], { yPercent: 100, opacity: 1, visibility: 'inherit' })
+      gsap.set([l1, l2, l3, l4, l5, l6, l7, l8], { yPercent: 100, opacity: 1, visibility: 'inherit' })
+      gsap.set(l9, { yPercent: 100, opacity: 1, visibility: 'hidden' })
       if (apexText && apexText.style.visibility !== 'hidden') gsap.set(apexText, { y: 0, scale: 1.0, opacity: 0.95 })
       if (topTiles) gsap.set(topTiles, { yPercent: isMob ? -160 : -140, opacity: 0 })
       if (bottomTiles) gsap.set(bottomTiles, { yPercent: isMob ? 160 : 140, opacity: 0 })
@@ -987,10 +989,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 5.8 : 10.5))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 8.2 : 10.5))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.45 : 0.85,
+          scrub: isMob ? 0.6 : 0.85,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
@@ -1240,6 +1242,7 @@ export function LaunchesCinematicStack({
       )
 
       // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (73.5 to 77.0, duration 3.5) ───
+      tl.set(l9, { visibility: 'inherit' }, 73.0)
       tl.to(
         l9,
         { yPercent: 0, duration: 3.5, ease: 'none' },

@@ -163,7 +163,7 @@ export default function LaunchesManagementClient({
       </div>
 
       {/* Table */}
-      <div className="bg-[#070E1C] border border-white/10 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
         {launches.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Flame className="w-8 h-8 text-gray-600 mx-auto" />
@@ -174,17 +174,17 @@ export default function LaunchesManagementClient({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#040810]/70 text-[#0E2A47] font-mono uppercase text-[10px] tracking-wider border-b border-white/5 font-semibold">
+              <thead className="bg-slate-100/90 text-slate-800 font-mono uppercase text-[10px] tracking-wider border-b border-slate-200 font-bold">
                 <tr>
-                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Priority & Order</th>
-                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Property Name</th>
-                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Destination</th>
-                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Launch Date</th>
-                  <th className="py-3 px-5 text-[#0E2A47] font-semibold">Visibility</th>
-                  <th className="py-3 px-5 text-right text-[#0E2A47] font-semibold">Reorder & Actions</th>
+                  <th className="py-3 px-5 text-slate-800 font-bold">Priority & Order</th>
+                  <th className="py-3 px-5 text-slate-800 font-bold">Property Name</th>
+                  <th className="py-3 px-5 text-slate-800 font-bold">Destination</th>
+                  <th className="py-3 px-5 text-slate-800 font-bold">Launch Date</th>
+                  <th className="py-3 px-5 text-slate-800 font-bold">Visibility</th>
+                  <th className="py-3 px-5 text-right text-slate-800 font-bold">Reorder & Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-100">
                 {launches.map((l, idx) => {
                   const isTop3 = idx < 3
                   const countrySlug = l.country?.slug || 'dubai'
@@ -193,8 +193,8 @@ export default function LaunchesManagementClient({
                   return (
                     <tr
                       key={l.id}
-                      className={`hover:bg-white/[0.02] transition-colors ${
-                        isTop3 ? 'bg-amber-500/[0.02]' : ''
+                      className={`hover:bg-slate-50/80 transition-colors ${
+                        isTop3 ? 'bg-amber-50/40' : ''
                       }`}
                     >
                       <td className="py-4 px-5">
@@ -202,18 +202,18 @@ export default function LaunchesManagementClient({
                           <span
                             className={`w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-bold ${
                               isTop3
-                                ? 'bg-amber-500/20 text-amber-950 border border-amber-600/40 shadow-sm'
-                                : 'bg-[#040810] text-gray-500 border border-white/10'
+                                ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-xs'
+                                : 'bg-slate-100 text-slate-600 border border-slate-200'
                             }`}
                           >
                             #{idx + 1}
                           </span>
                           {isTop3 ? (
-                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-950 border border-amber-600/30 font-bold">
+                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
                               Homepage Hero
                             </span>
                           ) : (
-                            <span className="text-[10px] font-mono text-gray-600 font-medium">
+                            <span className="text-[10px] font-mono text-slate-500 font-medium">
                               Queue ({idx + 1})
                             </span>
                           )}
@@ -221,33 +221,33 @@ export default function LaunchesManagementClient({
                       </td>
 
                       <td className="py-4 px-5">
-                        <div className="font-medium text-white text-sm">{l.name}</div>
-                        <div className="text-[11px] text-gray-400 font-mono">{l.price || 'P.O.A.'}</div>
+                        <div className="font-semibold text-slate-900 text-sm">{l.name}</div>
+                        <div className="text-[11px] text-slate-500 font-mono font-medium">{l.price || 'P.O.A.'}</div>
                       </td>
 
-                      <td className="py-4 px-5 text-gray-300">
+                      <td className="py-4 px-5 text-slate-700 font-medium">
                         {l.country?.displayName || l.country?.name || 'N/A'}
                       </td>
 
-                      <td className="py-4 px-5 font-mono text-gray-400">
+                      <td className="py-4 px-5 font-mono text-slate-600 font-medium">
                         {l.launchDate ? new Date(l.launchDate).toLocaleDateString() : 'Immediate'}
                       </td>
 
                       <td className="py-4 px-5">
                         <button
                           onClick={() => handleToggleLaunch(l)}
-                          className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase border bg-amber-500/20 text-amber-950 border-amber-600/40 hover:bg-rose-500/15 hover:text-rose-900 hover:border-rose-600/40 transition-all cursor-pointer font-semibold"
+                          className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase border bg-amber-100 text-amber-900 border-amber-300 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 transition-all cursor-pointer font-bold shadow-xs"
                           title="Click to remove from launches"
                         >
                           Featured (Active)
                         </button>
                       </td>
 
-                      <td className="py-4 px-5 text-right space-x-1 whitespace-nowrap">
+                      <td className="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
                         <button
                           onClick={() => handleMove(idx, 'up')}
                           disabled={idx === 0}
-                          className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.04] disabled:opacity-20 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 disabled:opacity-20 cursor-pointer shadow-xs transition-colors"
                           title="Move Up"
                         >
                           <ArrowUp className="w-4 h-4" />
@@ -255,7 +255,7 @@ export default function LaunchesManagementClient({
                         <button
                           onClick={() => handleMove(idx, 'down')}
                           disabled={idx === launches.length - 1}
-                          className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.04] disabled:opacity-20 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 disabled:opacity-20 cursor-pointer shadow-xs transition-colors"
                           title="Move Down"
                         >
                           <ArrowDown className="w-4 h-4" />
@@ -264,14 +264,14 @@ export default function LaunchesManagementClient({
                           href={publicUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.04] inline-flex items-center"
+                          className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 inline-flex items-center shadow-xs transition-colors"
                           title="Preview Listing"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </Link>
                         <Link
                           href={`/admin/properties/${l.id}`}
-                          className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.04] inline-flex items-center"
+                          className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 inline-flex items-center shadow-xs transition-colors"
                           title="Edit Launch Details & Media"
                         >
                           <Edit className="w-4 h-4" />

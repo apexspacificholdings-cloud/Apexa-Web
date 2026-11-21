@@ -81,7 +81,7 @@ export default async function ServiceDetailPage({
   return (
     <>
       <Navigation />
-      <main className="min-h-screen bg-[var(--bg-primary)]">
+      <main className="min-h-screen bg-[var(--bg-primary)] overflow-x-hidden">
         <ServiceDetailClient
           service={service}
           nextService={nextService}

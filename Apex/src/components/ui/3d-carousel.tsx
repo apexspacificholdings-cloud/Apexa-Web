@@ -267,9 +267,9 @@ const Carousel = memo(
     }, [rotation])
 
     // Precision mobile touch arbitration:
-    // - Locks to horizontal rotation only on clear lateral swipes (ratio >= 1.4, dist >= 10px).
-    // - Immediately pauses Lenis & calls e.preventDefault() during horizontal rotation so the pinned section NEVER jumps back or forward!
-    // - Leaves vertical & diagonal swipes 100% untouched so the browser/Lenis scroll naturally without freeze or pointer-capture!
+    // - Locks to horizontal rotation on lateral swipes (absX >= absY, dist >= 5px).
+    // - Pauses Lenis during horizontal rotation and calls e.preventDefault() so the page NEVER jumps back or forward!
+    // - Leaves vertical swipes 100% untouched so the browser/Lenis scrolls naturally with full 120Hz momentum!
     useEffect(() => {
       const el = containerRef.current
       if (!el) return
@@ -302,17 +302,21 @@ const Carousel = memo(
 
         if (gestureState === 'undecided') {
           const dist = Math.hypot(dx, dy)
-          if (dist < 10) return
+          if (dist < 5) return
 
-          if (absX > absY * 1.4) {
+          if (absX >= absY) {
             // Intentional horizontal rotation
             gestureState = 'horizontal'
             isDraggingRef.current = true
-            const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
-            lenis?.stop()
+            try {
+              ;(window as any).__lenis?.stop()
+            } catch {}
           } else {
-            // Vertical or diagonal: user wants to scroll page
+            // Vertical or diagonal: user wants to scroll page naturally
             gestureState = 'vertical'
+            try {
+              ;(window as any).__lenis?.start()
+            } catch {}
             return
           }
         }
@@ -335,9 +339,10 @@ const Carousel = memo(
         if (gestureState === 'horizontal') {
           setTimeout(() => {
             isDraggingRef.current = false
-            const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-            lenis?.start()
           }, 100)
+          try {
+            ;(window as any).__lenis?.start()
+          } catch {}
 
           const targetRot = rotation.get() + touchVelocityX * 80
           animate(rotation, targetRot, {
@@ -360,6 +365,9 @@ const Carousel = memo(
         el.removeEventListener('touchmove', onTouchMove)
         el.removeEventListener('touchend', onTouchEnd)
         el.removeEventListener('touchcancel', onTouchEnd)
+        try {
+          ;(window as any).__lenis?.start()
+        } catch {}
       }
     }, [rotation])
 
@@ -384,8 +392,6 @@ const Carousel = memo(
       try {
         ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
       } catch {}
-      const lenis = (window as unknown as { __lenis?: { stop: () => void } }).__lenis
-      lenis?.stop()
     }
 
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -407,8 +413,6 @@ const Carousel = memo(
       } catch {}
       setTimeout(() => {
         isDraggingRef.current = false
-        const lenis = (window as unknown as { __lenis?: { start: () => void } }).__lenis
-        lenis?.start()
       }, 100)
       const targetRot = rotation.get() + mouseVelocityXRef.current * 100
       animate(rotation, targetRot, {

@@ -38,10 +38,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      syncTouch: true, // Smooth, controlled touch momentum on mobile screens
-      syncTouchLerp: 0.08, // Soft, cushioned deceleration on finger release
-      touchInertiaExponent: 1.25, // Natural touch inertia preventing explosive over-scroll
-      touchMultiplier: 0.9, // Balanced finger tracking distance
+      syncTouch: false, // Native 120Hz hardware touch momentum on mobile screens: prevents gesture fighting with carousels & sliders!
       wheelMultiplier: 0.85, // Softens notch-wheel steps on desktop mice
       infinite: false,
     })
