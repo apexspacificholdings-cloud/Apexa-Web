@@ -15,6 +15,17 @@ function getSecretKey(): Uint8Array {
 }
 
 export async function middleware(request: NextRequest) {
+  // -------------------------------------------------------------
+  // 0. SECURITY SCANNER & PROBE FILTERING
+  // Intercept malformed Next-Action headers (e.g. from vulnerability
+  // scanners probing "Next-Action: x") before Next.js internal server action
+  // router throws unhandled reference format errors in production logs.
+  // -------------------------------------------------------------
+  const nextAction = request.headers.get('next-action')
+  if (nextAction && (nextAction.length < 32 || !/^[a-zA-Z0-9_-]+$/.test(nextAction))) {
+    return new NextResponse('Invalid action identifier', { status: 400 })
+  }
+
   const { pathname } = request.nextUrl
 
   // -------------------------------------------------------------
@@ -56,40 +67,52 @@ export async function middleware(request: NextRequest) {
   // -------------------------------------------------------------
   // 2. ADMIN UI PAGE ROUTES (/admin/*)
   // -------------------------------------------------------------
-  if (pathname === '/admin/login') {
-    // If user is already authenticated and visits /admin/login, redirect to /admin
-    const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
-    if (token) {
-      try {
-        await jwtVerify(token, getSecretKey())
-        return NextResponse.redirect(new URL('/admin', request.url))
-      } catch {
-        // Invalid or expired token, proceed to login page
+  if (pathname.startsWith('/admin')) {
+    if (pathname === '/admin/login') {
+      // If user is already authenticated and visits /admin/login, redirect to /admin
+      const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
+      if (token) {
+        try {
+          await jwtVerify(token, getSecretKey())
+          return NextResponse.redirect(new URL('/admin', request.url))
+        } catch {
+          // Invalid or expired token, proceed to login page
+        }
       }
+      return NextResponse.next()
     }
-    return NextResponse.next()
+
+    // Check admin session for all other /admin routes
+    const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
+
+    if (!token) {
+      const loginUrl = new URL('/admin/login', request.url)
+      return NextResponse.redirect(loginUrl)
+    }
+
+    try {
+      await jwtVerify(token, getSecretKey())
+      return NextResponse.next()
+    } catch {
+      const loginUrl = new URL('/admin/login', request.url)
+      const response = NextResponse.redirect(loginUrl)
+      // Clear invalid cookie
+      response.cookies.delete(SESSION_COOKIE_NAME)
+      return response
+    }
   }
 
-  // Check admin session for all other /admin routes
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
-
-  if (!token) {
-    const loginUrl = new URL('/admin/login', request.url)
-    return NextResponse.redirect(loginUrl)
-  }
-
-  try {
-    await jwtVerify(token, getSecretKey())
-    return NextResponse.next()
-  } catch {
-    const loginUrl = new URL('/admin/login', request.url)
-    const response = NextResponse.redirect(loginUrl)
-    // Clear invalid cookie
-    response.cookies.delete(SESSION_COOKIE_NAME)
-    return response
-  }
+  return NextResponse.next()
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*'],
+  matcher: [
+    /*
+     * Match all request paths except:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico, sitemap.xml, robots.txt (metadata files)
+     */
+    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)',
+  ],
 }

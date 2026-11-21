@@ -91,15 +91,15 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 mb-14 sm:mb-20">
           <motion.h2
-            className="font-serif font-light text-white tracking-tight leading-[0.96]"
-            style={{ fontSize: 'clamp(2.4rem, 4.8vw, 4.4rem)' }}
+            className="font-serif font-bold text-white tracking-tight leading-[0.96]"
+            style={{ fontSize: 'clamp(3.0rem, 4.8vw, 5.3rem)' }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
             One team,{' '}
-            <span className="font-serif text-sky-200">
+            <span className="font-serif font-bold text-sky-200">
               end to end
             </span>
           </motion.h2>
@@ -175,7 +175,7 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
                   <span className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-sky-400/80 block mb-1.5 font-medium">
                     {service.subtitle}
                   </span>
-                  <h3 className="font-serif text-2xl text-white font-light tracking-tight group-hover:text-sky-200 transition-colors duration-300">
+                  <h3 className="font-serif text-4xl text-white font-bold tracking-tight group-hover:text-sky-200 transition-colors duration-300">
                     {service.title}
                   </h3>
                 </div>
@@ -230,7 +230,7 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[#94A3B8] block mb-1">
                     {activeMobileService.subtitle}
                   </span>
-                  <h3 className="font-serif text-2xl text-white font-light mb-3">
+                  <h3 className="font-serif text-4xl text-white font-bold mb-3">
                     {activeMobileService.title}
                   </h3>
                   <p className="font-sans text-xs text-[#CBD5E1] font-light leading-relaxed mb-6">

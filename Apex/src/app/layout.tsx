@@ -1,34 +1,21 @@
 import type { Metadata } from 'next'
-import { Inter, Montserrat, DM_Mono, Poppins, Lato } from 'next/font/google'
+import { Bodoni_Moda, Inter, DM_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CookieConsentBanner } from '@/components/ui/CookieConsentBanner'
 
+const bodoniModa = Bodoni_Moda({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif-display',
+  display: 'swap',
+})
+
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
-})
-
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  variable: '--font-montserrat',
-  display: 'swap',
-})
-
-const lato = Lato({
-  subsets: ['latin'],
-  weight: ['100', '300', '400', '700', '900'],
-  variable: '--font-lato',
-  display: 'swap',
-})
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-poppins',
   display: 'swap',
 })
 
@@ -66,7 +53,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${montserrat.variable} ${poppins.variable} ${lato.variable} ${dmMono.variable}`}
+      className={`${bodoniModa.variable} ${inter.variable} ${dmMono.variable}`}
     >
       <body className="font-sans antialiased">
         <ThemeProvider>

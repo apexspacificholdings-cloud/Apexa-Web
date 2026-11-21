@@ -122,11 +122,11 @@ export function ServiceDetailClient({
       }
 
       // Responsive, fluid scroll distance across mobile and desktop:
-      // Perfectly calibrated so each thumb swipe / wheel turn advances cleanly without sluggish friction
+      // Perfectly calibrated so each thumb swipe / wheel turn advances cleanly without sluggish friction or sticking
       const totalCards = Math.max(1, cardElements.length)
       const scrollDistance = isMob
-        ? 750 + totalCards * 280
-        : 1500 + totalCards * 450
+        ? 500 + totalCards * 220
+        : 1100 + totalCards * 360
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -135,7 +135,7 @@ export function ServiceDetailClient({
           end: `+=${scrollDistance}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.45 : 0.75,
+          scrub: isMob ? 0.35 : 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -148,17 +148,17 @@ export function ServiceDetailClient({
       // ─── STAGE 2: Section 2 (Signature Properties) slides up over Section 1 while Section 1 fades ───
       tl.to(s2, {
         yPercent: 0,
-        duration: 0.6,
-        ease: "power2.out",
+        duration: 0.5,
+        ease: "none",
       }, 'stage2')
       tl.to(s1, {
         opacity: 0,
-        duration: 0.4,
-        ease: "power1.out",
-      }, 'stage2+=0.2')
+        duration: 0.35,
+        ease: "none",
+      }, 'stage2+=0.1')
 
       // ─── STAGE 3: Card 0 holds briefly ───
-      tl.to({}, { duration: 0.15 })
+      tl.to({}, { duration: 0.1 })
 
       // ─── STAGE 4: Scroll-scrubbed stacked cards reveal with parallax & zero void ───
       for (let i = 1; i < cardElements.length; i++) {
@@ -170,8 +170,8 @@ export function ServiceDetailClient({
           yPercent: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.6,
-          ease: "power2.out",
+          duration: 0.5,
+          ease: "none",
         })
 
         // Previous card scales down and moves slightly up (parallax depth)
@@ -181,8 +181,8 @@ export function ServiceDetailClient({
             scale: 0.94,
             y: -14,
             opacity: 0.7,
-            duration: 0.6,
-            ease: "power2.out",
+            duration: 0.5,
+            ease: "none",
           },
           "<"
         )
@@ -195,35 +195,34 @@ export function ServiceDetailClient({
               scale: 0.88,
               y: -26,
               opacity: 0.45,
-              duration: 0.6,
-              ease: "power2.out",
+              duration: 0.5,
+              ease: "none",
             },
             "<"
           )
         }
 
-        // Brief hold per card so user can clearly view property
-        tl.to({}, { duration: 0.15 })
+        // Brief hold between cards only if there are more cards ahead
+        if (i < cardElements.length - 1) {
+          tl.to({}, { duration: 0.1 })
+        }
       }
 
-      // ─── STAGE 5: Hold all stacked cards briefly before Section 3 reveal ───
-      tl.to({}, { duration: 0.1 })
-
-      // ─── STAGE 6: Section 3 (Structured Deliverables) slides up over Section 2 while Section 2 fades ───
+      // ─── STAGE 5: Direct seamless transition to Section 3 (NO STICKING DEAD-ZONES!) ───
       tl.to(s3, {
         yPercent: 0,
-        duration: 0.6,
-        ease: "power2.out",
-      }, 'stage6')
+        duration: 0.55,
+        ease: "none",
+      }, 'stage5')
       tl.to(s2, {
         opacity: 0,
         duration: 0.4,
-        ease: "power1.out",
-      }, 'stage6+=0.2')
+        ease: "none",
+      }, 'stage5')
 
-      // ─── STAGE 7: Clean visibility lock & hold Section 3 pinned for reading & clicking ───
+      // ─── STAGE 6: Clean visibility lock & hold Section 3 pinned for reading & clicking ───
       tl.set(s2, { visibility: 'hidden' })
-      tl.to({}, { duration: 0.3 })
+      tl.to({}, { duration: 0.25 })
       ScrollTrigger.refresh()
       setIsGsapReady(true)
     }, container)
@@ -337,14 +336,14 @@ export function ServiceDetailClient({
               </div>
 
               <h1
-                className={cn("font-serif font-light tracking-tight leading-[0.96] mb-1.5 sm:mb-3 transition-colors", themeTokens.serviceDetail.heading(isLight))}
-                style={{ fontSize: "clamp(1.85rem, 5vw, 4.2rem)" }}
+                className={cn("font-serif font-bold tracking-tight leading-[0.96] mb-1.5 sm:mb-3 transition-colors", themeTokens.serviceDetail.heading(isLight))}
+                style={{ fontSize: "clamp(2.35rem, 5vw, 5.0rem)" }}
               >
                 {service.title}
               </h1>
 
               {service.tagline && (
-                <p className={cn("font-serif text-xs sm:text-base lg:text-xl font-light mb-1.5 sm:mb-3 leading-snug line-clamp-2 transition-colors", themeTokens.serviceDetail.subheading(isLight))}>
+                <p className={cn("font-serif text-xs sm:text-base lg:text-xl font-bold mb-1.5 sm:mb-3 leading-snug line-clamp-2 transition-colors", themeTokens.serviceDetail.subheading(isLight))}>
                   &ldquo;{service.tagline}&rdquo;
                 </p>
               )}
@@ -454,7 +453,7 @@ export function ServiceDetailClient({
               <Compass size={12} />
               <span>REPRESENTATIVE RESIDENCES</span>
             </div>
-            <h2 className={cn("font-serif text-lg sm:text-2xl lg:text-3xl font-light tracking-tight transition-colors", themeTokens.serviceDetail.heading(isLight))}>
+            <h2 className={cn("font-serif text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight transition-colors", themeTokens.serviceDetail.heading(isLight))}>
               Signature Properties in {service.title}
             </h2>
             <p className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.2em] mt-0.5 transition-colors", themeTokens.serviceDetail.scrollPrompt(isLight))}>
@@ -544,7 +543,7 @@ export function ServiceDetailClient({
                           <span className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.28em] block mb-0.5 transition-colors", isLight ? "text-white/80" : "text-[#7DD3FC]")}>
                             RESIDENCE 0{idx + 1}
                           </span>
-                          <h3 className="heading-display font-light text-lg sm:text-2xl md:text-3xl text-white tracking-tight leading-tight">
+                          <h3 className="heading-display font-bold text-2xl sm:text-4xl md:text-5xl text-white tracking-tight leading-tight">
                             {project.title}
                           </h3>
                           {(project.beds || project.price) && (
@@ -590,7 +589,7 @@ export function ServiceDetailClient({
             backgroundColor: isLight ? '#FBF9F6' : '#040810',
           }}
           className={cn(
-            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+72px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-hidden select-auto transition-colors duration-300 gap-2 sm:gap-4",
+            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+72px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto lg:overflow-hidden select-auto transition-colors duration-300 gap-2 sm:gap-4",
             themeTokens.serviceDetail.deliverablesSection(isLight)
           )}
         >
@@ -600,7 +599,7 @@ export function ServiceDetailClient({
               <span className={cn("w-4 sm:w-5 h-px transition-colors", themeTokens.serviceDetail.tagLine(isLight))} />
               <span>SCOPE OF ENGAGEMENT</span>
             </div>
-            <h2 className={cn("font-serif text-xl sm:text-2xl lg:text-3xl font-light tracking-tight mb-1 transition-colors", themeTokens.serviceDetail.heading(isLight))}>
+            <h2 className={cn("font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-1 transition-colors", themeTokens.serviceDetail.heading(isLight))}>
               Structured Deliverables
             </h2>
             <p className={cn("font-sans text-[11px] sm:text-xs leading-relaxed font-light transition-colors", themeTokens.serviceDetail.description(isLight))}>
@@ -610,7 +609,7 @@ export function ServiceDetailClient({
 
           {/* Large Architectural Visual / Video Container (Directly matches wireframe) */}
           <div className={cn(
-            "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-xl shrink-0 aspect-[16/8] sm:aspect-[21/8] max-h-[130px] sm:max-h-[220px] md:max-h-[280px]",
+            "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-xl shrink-0 aspect-[16/8] sm:aspect-[21/8] max-h-[110px] sm:max-h-[220px] md:max-h-[280px]",
             isLight
               ? "bg-[#F3EFEA] border-[#0B1325]/15"
               : "bg-[#070E1C] border-white/15 shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
@@ -634,24 +633,24 @@ export function ServiceDetailClient({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center p-6 select-none">
+              <div className="w-full h-full flex flex-col items-center justify-center gap-1 sm:gap-2 text-center p-2 sm:p-6 select-none">
                 <div className={cn(
-                  "w-12 h-12 rounded-xl border flex items-center justify-center transition-colors",
+                  "w-7 h-7 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl border flex items-center justify-center transition-colors",
                   isLight ? "border-[#0B1325]/20 text-[#0B1325]/60 bg-white/40" : "border-white/20 text-[#7DD3FC]/70 bg-white/5"
                 )}>
-                  <Film className="w-6 h-6" />
+                  <Film className="w-3.5 h-3.5 sm:w-6 sm:h-6" />
                 </div>
                 <span className={cn(
-                  "font-sans text-xs tracking-wider uppercase transition-colors font-medium",
+                  "font-sans text-[9px] sm:text-xs tracking-wider uppercase transition-colors font-medium leading-tight",
                   isLight ? "text-[#0B1325]/70" : "text-gray-300"
                 )}>
-                  Large architectural visual / video
+                  Architectural Deliverables Framework
                 </span>
                 <span className={cn(
-                  "font-mono text-[9px] tracking-widest uppercase opacity-60",
+                  "font-mono text-[7.5px] sm:text-[9px] tracking-widest uppercase opacity-60 leading-tight",
                   isLight ? "text-[#0B1325]" : "text-gray-400"
                 )}>
-                  Configure video or image in Admin Panel
+                  Configurable via Admin Panel &amp; CMS
                 </span>
               </div>
             )}
@@ -686,7 +685,7 @@ export function ServiceDetailClient({
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className={cn("font-serif text-[11px] sm:text-sm lg:text-base font-normal sm:font-light mb-0.5 sm:mb-1 transition-colors leading-snug line-clamp-1 sm:line-clamp-none", isLight ? "text-[#0B1325]" : "text-white")}>
+                  <h3 className={cn("font-serif text-sm sm:text-lg lg:text-xl font-bold mb-0.5 sm:mb-1 transition-colors leading-snug line-clamp-1 sm:line-clamp-none", isLight ? "text-[#0B1325]" : "text-white")}>
                     {item.title}
                   </h3>
                   <p className={cn("font-mono text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-colors leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-sky-300/80")}>
@@ -708,7 +707,7 @@ export function ServiceDetailClient({
               <span className={cn("inline-block font-mono text-[8.5px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]")}>
                 {service.deliverablesBannerEyebrow || "BEYOND THE ORDINARY"}
               </span>
-              <h4 className={cn("font-serif text-xs sm:text-lg font-normal sm:font-light tracking-tight transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
+              <h4 className={cn("font-serif text-sm sm:text-xl font-bold tracking-tight transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
                 {service.deliverablesBannerHeading || "Architecture is only the beginning."}
               </h4>
               <p className={cn("font-sans text-[9px] sm:text-xs font-light transition-colors mt-0.5 line-clamp-1 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-gray-400")}>

@@ -420,7 +420,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                 transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
                 className="max-w-5xl"
               >
-                <h1 className="font-serif font-light text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-white tracking-[0.03em] leading-tight drop-shadow-[0_4px_35px_rgba(0,0,0,0.95)]">
+                <h1 className="font-serif font-bold text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-white tracking-[0.03em] leading-tight drop-shadow-[0_4px_35px_rgba(0,0,0,0.95)]">
                   {property.name}
                 </h1>
               </motion.div>
@@ -568,7 +568,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
               {/* Price Display */}
               {priceDisplay && (
-                <h2 className={cn("heading-display text-3xl sm:text-5xl md:text-6xl font-light tracking-tight mb-4 sm:mb-6 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
+                <h2 className={cn("heading-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
                   {priceDisplay}
                 </h2>
               )}
@@ -628,7 +628,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                   Curated Residence Showcase
                 </span>
                 <h3 className={cn(
-                  "heading-display text-2xl sm:text-4xl font-light tracking-wide transition-colors duration-300",
+                  "heading-display text-2xl sm:text-4xl font-bold tracking-wide transition-colors duration-300",
                   themeTokens.propertyDetail.showcaseTitle(isLight)
                 )}>
                   Architectural Spaces &amp; Finishes
@@ -698,7 +698,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                   <span>Private Acquisition Desk</span>
                 </div>
                 <h2 className={cn(
-                  "heading-display text-2xl sm:text-4xl lg:text-5xl font-light tracking-tight mb-1 transition-colors duration-300",
+                  "heading-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-1 transition-colors duration-300",
                   themeTokens.propertyDetail.enquiryTitle(isLight)
                 )}>
                   Enquire About This Property
@@ -725,7 +725,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     <div className="w-16 h-16 rounded-full border border-sky-400 bg-sky-400/10 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(56,189,248,0.3)]">
                       <Check size={28} className="text-[#7DD3FC]" strokeWidth={2} />
                     </div>
-                    <h3 className={cn("heading-display text-2xl sm:text-3xl mb-2 transition-colors", themeTokens.propertyDetail.enquiryTitle(isLight))}>
+                    <h3 className={cn("heading-display text-2xl sm:text-3xl font-bold mb-2 transition-colors", themeTokens.propertyDetail.enquiryTitle(isLight))}>
                       Enquiry Registered Confidentially
                     </h3>
                     <p className={cn("text-sm max-w-md mx-auto mb-6 leading-relaxed transition-colors", themeTokens.propertyDetail.enquiryDesc(isLight))}>

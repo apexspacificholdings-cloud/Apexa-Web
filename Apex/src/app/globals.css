@@ -9,16 +9,12 @@
 
 :root {
   /* Fonts: Contemporary Geometric Sans System (Apple SF Pro Display/Text, Inter, Montserrat) */
-  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
-  --font-serif: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-display: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
+  --font-heading: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
+  --font-serif: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-dm-mono), 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  /* Aliases for legacy CSS variables */
-  --font-poppins: var(--font-display);
-  --font-lato: var(--font-sans);
 
   /* Default Dark Surfaces */
   --bg-primary: #040810;
@@ -164,7 +160,8 @@ html.lenis body {
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: var(--font-sans), 'Lato', system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
   transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: clip;
   padding-bottom: 72px;
@@ -179,29 +176,13 @@ body {
 
 /* ============================================
    TYPOGRAPHY UTILITIES
-   All headings & main headlines: Poppins (Clean, Upright, No Italics)
-   All body, UI text, descriptions: Lato (Clean, Upright, No Italics)
-   Strictly NO italics anywhere on the website
+   Editorial Bodoni 900 Italic display system
+   Clean, modern Inter body system
    ============================================ */
 
-*,
-*::before,
-*::after,
-h1, h2, h3, h4, h5, h6,
-p, span, a, div, em, i, cite, blockquote,
-.italic,
-.italic-serif,
-.heading-display,
-.font-serif,
-.font-display,
-.font-sans {
-  font-style: normal !important;
-}
-
-/* All HTML headings: Crisp modern geometric sans (SF Pro Display / Inter Bold) */
+/* All HTML headings */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  font-style: normal !important;
   letter-spacing: -0.022em;
 }
 
@@ -213,33 +194,37 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: pretty;
 }
 
-/* Display headings: modern contemporary bold sans-serif */
+/* Display headings: modern contemporary bold serif */
 .heading-display {
-  font-family: var(--font-display);
-  font-style: normal !important;
+  font-family: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  font-style: normal;
   letter-spacing: -0.025em;
 }
 
 /* Editorial emphasis */
 .italic-serif {
-  font-family: var(--font-display);
-  font-style: normal !important;
+  font-family: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  font-style: italic;
 }
 
 /* Universal heading & body class mappings */
 .font-serif {
-  font-family: var(--font-heading) !important;
-  font-style: normal !important;
+  font-family: var(--font-serif-display), 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  font-style: normal;
 }
 
 .font-display {
-  font-family: var(--font-heading) !important;
-  font-style: normal !important;
+  font-family: var(--font-heading);
+  font-style: normal;
 }
 
 .font-sans {
-  font-family: var(--font-sans) !important;
-  font-style: normal !important;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 400;
   line-height: 1.62;
 }
 

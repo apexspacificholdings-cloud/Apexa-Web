@@ -1,3 +1,5 @@
+'use client'
+
 import { OrbitalLoader } from '@/components/ui/orbital-loader'
 
 export default function Loading() {

@@ -505,7 +505,7 @@ export function Navigation({
             className="text-center transition-opacity hover:opacity-90 flex items-center"
           >
             <span
-              className={`block font-serif font-light tracking-[0.30em] uppercase select-none ${
+              className={`block font-serif font-bold tracking-[0.30em] uppercase select-none ${
                 isLight ? 'text-[#0B1325]' : 'text-white'
               }`}
               style={{ fontSize: 'clamp(0.75rem, 1.4vw, 0.95rem)' }}
@@ -673,7 +673,7 @@ export function Navigation({
             <div className="flex items-center gap-2 sm:gap-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.8)]" />
               <span className={cn(
-                "font-serif font-light tracking-[0.24em] sm:tracking-[0.32em] text-[11px] sm:text-sm uppercase select-none truncate",
+                "font-serif font-bold tracking-[0.24em] sm:tracking-[0.32em] text-[11px] sm:text-sm uppercase select-none truncate",
                 isLight ? "text-[#0B1325]" : "text-white"
               )}>
                 APEX PACIFIC HOLDINGS
@@ -699,21 +699,21 @@ export function Navigation({
           </div>
 
           {/* Main Editorial Split-Screen Grid (Desktop & Mobile side-by-side) */}
-          <div className="flex-1 w-full max-w-7xl mx-auto flex flex-row items-stretch overflow-hidden px-3 sm:px-8 lg:px-12 py-2 sm:py-6 gap-2.5 sm:gap-6 lg:gap-10">
+          <div className="flex-1 w-full max-w-6xl mx-auto flex flex-row items-stretch overflow-hidden px-2.5 sm:px-6 lg:px-10 py-2 sm:py-5 lg:py-8 gap-2 sm:gap-6 lg:gap-10">
             {/* ─── LEFT COLUMN: Main Navigation Links ─── */}
-            <div className="w-[47%] sm:w-[47%] lg:w-[45%] flex flex-col justify-between pr-2 sm:pr-6 lg:pr-10 overflow-y-auto no-scrollbar">
+            <div className="w-[47%] sm:w-[46%] lg:w-[46%] flex flex-col justify-between pr-1.5 sm:pr-5 lg:pr-8 overflow-y-auto no-scrollbar">
               {/* Directory Tag */}
               <div className="shrink-0 mb-1 sm:mb-2">
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <span className="w-2.5 sm:w-4 h-px bg-[#DFBA73]" />
-                  <span className="font-mono text-[8px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#DFBA73] font-semibold">
+                  <span className="font-mono text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#DFBA73] font-semibold">
                     01 — 07 DIRECTORY
                   </span>
                 </div>
               </div>
 
               {/* 7 Links */}
-              <nav aria-label="Editorial Main Navigation" className="flex flex-col justify-center my-auto space-y-1.5 sm:space-y-2.5 lg:space-y-3.5">
+              <nav aria-label="Editorial Main Navigation" className="flex flex-col justify-center my-auto space-y-2 sm:space-y-3 lg:space-y-3.5">
                 {previewItems.map((item, idx) => {
                   const isActive = activeIndex === idx
                   return (
@@ -732,13 +732,13 @@ export function Navigation({
                       }}
                       onClick={(e) => navigateToSection(e, item.id)}
                       className={cn(
-                        "group relative flex items-center w-full py-1 sm:py-2 lg:py-2.5 text-left transition-all duration-300 cursor-pointer focus:outline-none rounded-lg",
+                        "group relative flex items-center w-full py-1.5 sm:py-2 lg:py-2.5 text-left transition-all duration-300 cursor-pointer focus:outline-none rounded-lg",
                         isActive ? "translate-x-1 sm:translate-x-2" : "hover:translate-x-0.5 sm:hover:translate-x-1"
                       )}
                     >
                       {/* Number in Champagne-Gold */}
                       <span className={cn(
-                        "font-mono text-[10px] sm:text-xs tracking-wider transition-colors duration-300 mr-2 sm:mr-3.5 shrink-0 font-medium",
+                        "font-mono text-[11px] sm:text-xs lg:text-sm tracking-wider transition-colors duration-300 mr-2 sm:mr-3.5 shrink-0 font-medium",
                         isActive
                           ? (isLight ? "text-[#9E7B44] font-bold" : "text-[#DFBA73] font-bold")
                           : (isLight ? "text-[#9E7B44]/50 group-hover:text-[#9E7B44]" : "text-[#C5A880]/50 group-hover:text-[#DFBA73]")
@@ -748,10 +748,10 @@ export function Navigation({
 
                       {/* Label in Luxury Serif */}
                       <span className={cn(
-                        "font-serif text-[14.5px] sm:text-xl md:text-2xl lg:text-3xl tracking-tight transition-all duration-300 truncate leading-snug",
+                        "font-serif font-bold text-[17px] sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl tracking-tight transition-all duration-300 truncate leading-tight",
                         isActive
-                          ? (isLight ? "text-[#9E7B44] font-normal" : "text-[#DFBA73] font-normal")
-                          : (isLight ? "text-[#0B1325]/85 group-hover:text-[#0B1325] font-light" : "text-[#F8FAFC]/85 group-hover:text-white font-light")
+                          ? (isLight ? "text-[#9E7B44]" : "text-[#DFBA73]")
+                          : (isLight ? "text-[#0B1325]/85 group-hover:text-[#0B1325]" : "text-[#F8FAFC]/85 group-hover:text-white")
                       )}>
                         {item.label}
                       </span>
@@ -759,7 +759,7 @@ export function Navigation({
                       {/* Subtle active indicator dot */}
                       {isActive && (
                         <span className={cn(
-                          "w-1.5 h-1.5 rounded-full ml-1.5 sm:ml-2.5 shrink-0 animate-pulse",
+                          "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ml-1.5 sm:ml-2.5 shrink-0 animate-pulse",
                           isLight ? "bg-[#9E7B44]" : "bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.9)]"
                         )} />
                       )}
@@ -809,18 +809,18 @@ export function Navigation({
 
             {/* ─── RIGHT COLUMN: Dynamic Visual Preview Showcase ─── */}
             <div className={cn(
-              "w-[53%] sm:w-[53%] lg:w-[55%] flex flex-col justify-center pl-2.5 sm:pl-6 lg:pl-10 border-l transition-colors overflow-hidden",
+              "w-[53%] sm:w-[54%] lg:w-[54%] flex flex-col justify-center pl-2 sm:pl-5 lg:pl-8 border-l transition-colors overflow-hidden",
               isLight ? "border-[#0B1325]/10" : "border-white/10"
             )}>
               <div className={cn(
-                "relative w-full max-w-[560px] mx-auto rounded-xl sm:rounded-2xl border transition-all duration-500 p-2.5 sm:p-4 lg:p-5 flex flex-col justify-between max-h-[96%]",
+                "relative w-full max-w-[580px] mx-auto rounded-xl sm:rounded-2xl border transition-all duration-500 p-2 sm:p-4 lg:p-5 flex flex-col justify-between max-h-[96%]",
                 isLight
                   ? "bg-white/90 border-[#9E7B44]/25 shadow-[0_15px_40px_rgba(11,19,37,0.08)]"
                   : "bg-[#070E1C]/90 border-[#DFBA73]/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md"
               )}>
                 {/* Architectural Media Box */}
                 <div className={cn(
-                  "relative w-full rounded-lg sm:rounded-xl overflow-hidden aspect-[4/3] sm:aspect-[16/9] border transition-colors shrink-0",
+                  "relative w-full rounded-lg sm:rounded-xl overflow-hidden aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] border transition-colors shrink-0",
                   isLight ? "border-[#0B1325]/10 bg-[#FAF8F5]" : "border-white/10 bg-[#040810]"
                 )}>
                   <AnimatePresence mode="wait">
@@ -856,7 +856,7 @@ export function Navigation({
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
                       {/* Number Tag in Top Corner */}
-                      <div className="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFBA73]/35 flex items-center gap-1 font-mono text-[7.5px] sm:text-[9px] tracking-[0.2em] text-[#DFBA73]">
+                      <div className="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFBA73]/35 flex items-center gap-1 font-mono text-[8px] sm:text-[9.5px] tracking-[0.2em] text-[#DFBA73]">
                         <span>{previewItems[activeIndex]?.number}</span>
                         <span className="opacity-50">/</span>
                         <span className="opacity-70">07</span>
@@ -869,13 +869,13 @@ export function Navigation({
                 <div className="mt-2 sm:mt-3 flex-1 flex flex-col justify-between min-h-0">
                   <div>
                     {/* Eyebrow in Champagne-Gold */}
-                    <div className="font-mono text-[7.5px] sm:text-[9.5px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-[#DFBA73] font-medium truncate">
+                    <div className="font-mono text-[8px] sm:text-[9.5px] lg:text-[10.5px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-[#DFBA73] font-medium truncate">
                       {previewItems[activeIndex]?.eyebrow}
                     </div>
 
                     {/* Section Title */}
                     <h3 className={cn(
-                      "font-serif text-[13px] sm:text-base lg:text-xl font-light tracking-tight leading-snug line-clamp-1 mt-0.5 transition-colors",
+                      "font-serif text-[14px] sm:text-lg lg:text-2xl font-bold tracking-tight leading-snug line-clamp-1 mt-0.5 transition-colors",
                       isLight ? "text-[#0B1325]" : "text-[#F8FAFC]"
                     )}>
                       {previewItems[activeIndex]?.title}
@@ -883,7 +883,7 @@ export function Navigation({
 
                     {/* Description */}
                     <p className={cn(
-                      "font-sans text-[8.5px] sm:text-xs leading-snug sm:leading-relaxed font-light line-clamp-2 sm:line-clamp-3 mt-0.5 sm:mt-1 transition-colors",
+                      "font-sans text-[9px] sm:text-xs lg:text-sm leading-snug sm:leading-relaxed font-light line-clamp-2 sm:line-clamp-3 mt-0.5 sm:mt-1 transition-colors",
                       isLight ? "text-[#4A5568]" : "text-gray-300"
                     )}>
                       {previewItems[activeIndex]?.description}
@@ -918,7 +918,7 @@ export function Navigation({
                       type="button"
                       onClick={(e) => navigateToSection(e, previewItems[activeIndex]?.id || 'home')}
                       className={cn(
-                        "inline-flex items-center gap-1 text-[8px] sm:text-[10px] font-mono tracking-[0.18em] uppercase transition-all duration-300 font-semibold cursor-pointer group hover:translate-x-0.5",
+                        "inline-flex items-center gap-1 text-[8.5px] sm:text-[10px] lg:text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 font-semibold cursor-pointer group hover:translate-x-0.5",
                         isLight ? "text-[#9E7B44] hover:text-[#0B1325]" : "text-[#DFBA73] hover:text-white"
                       )}
                     >

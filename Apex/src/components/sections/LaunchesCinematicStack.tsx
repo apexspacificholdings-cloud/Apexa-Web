@@ -1635,10 +1635,10 @@ export function LaunchesCinematicStack({
             {/* Headline */}
             <h2
               className={cn(
-                "heading-display font-light tracking-tight leading-[1.08] mb-5 sm:mb-8 text-balance transition-colors",
+                "heading-display font-bold tracking-tight leading-[1.08] mb-5 sm:mb-8 text-balance transition-colors",
                 isLight ? "text-[#0B1325]" : "text-white"
               )}
-              style={{ fontSize: 'clamp(2.3rem, 5.8vw, 4.8rem)' }}
+              style={{ fontSize: 'clamp(2.8rem, 5.8vw, 5.6rem)' }}
             >
               {homepageContent?.unveilHeading ? (
                 renderSplitHeading(
@@ -2078,7 +2078,7 @@ export function LaunchesCinematicStack({
 
             {/* Title & Description Row */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 sm:gap-6">
-              <h2 className={cn("font-serif text-2xl sm:text-4xl md:text-5xl font-light tracking-tight leading-none transition-colors duration-300", themeTokens.collection.title(isLight))}>
+              <h2 className={cn("font-serif text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-none transition-colors duration-300", themeTokens.collection.title(isLight))}>
                 {renderSplitHeading(
                   homepageContent?.collectionHeading || 'The collection',
                   themeTokens.collection.titleAccent(isLight)
@@ -2333,7 +2333,7 @@ export function LaunchesCinematicStack({
                   DESTINATION · {activeColItem.countryKey}
                 </span>
                 <h3 className={cn(
-                  "font-serif text-xl sm:text-2xl md:text-3xl font-light tracking-wide truncate mt-0.5 transition-colors duration-300",
+                  "font-serif text-xl sm:text-3xl md:text-4xl font-bold tracking-wide truncate mt-0.5 transition-colors duration-300",
                   themeTokens.collection.bottomTitle(isLight)
                 )}>
                   {activeColItem.title}
@@ -2411,8 +2411,8 @@ export function LaunchesCinematicStack({
 
             {/* Main Title: Bold contemporary sans-serif with increased line-height */}
             <h2
-              className={cn("heading-display font-semibold sm:font-bold tracking-tight leading-[1.18] sm:leading-[1.12] mb-4 sm:mb-6 text-balance transition-colors duration-300", themeTokens.oneTeam.title(isLight))}
-              style={{ fontSize: 'clamp(2.1rem, 5.5vw, 4.4rem)' }}
+              className={cn("heading-display font-bold tracking-tight leading-[1.18] sm:leading-[1.12] mb-4 sm:mb-6 text-balance transition-colors duration-300", themeTokens.oneTeam.title(isLight))}
+              style={{ fontSize: 'clamp(2.6rem, 5.5vw, 5.2rem)' }}
             >
               {renderSplitHeading(
                 oneTeamContent?.sectionHeading || 'One team, end to end',
@@ -2483,7 +2483,7 @@ export function LaunchesCinematicStack({
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
                     <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-light text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
                       {luxuryVillasCard.title}
                     </span>
                   </div>
@@ -2541,7 +2541,7 @@ export function LaunchesCinematicStack({
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
                     <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-light text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
                       {commercialCard.title}
                     </span>
                   </div>
@@ -2602,7 +2602,7 @@ export function LaunchesCinematicStack({
                 <span className="font-mono text-[8px] sm:text-[10px] tracking-widest uppercase text-[#7DD3FC] block mb-0.5">
                   {oneTeamContent?.bannerLabel || 'APEX PACIFIC HOLDINGS'}
                 </span>
-                <p className="font-serif text-xs sm:text-base md:text-lg text-white font-light">
+                <p className="font-serif text-xs sm:text-base md:text-lg text-white font-bold">
                   {oneTeamContent?.bannerHeading || 'One team, end to end'}
                 </p>
               </div>
@@ -2648,7 +2648,7 @@ export function LaunchesCinematicStack({
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
                     <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-light text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
                       {skyResidencesCard.title}
                     </span>
                   </div>
@@ -2706,7 +2706,7 @@ export function LaunchesCinematicStack({
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
                     <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-light text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
                       {waterfrontCard.title}
                     </span>
                   </div>
@@ -2757,7 +2757,7 @@ export function LaunchesCinematicStack({
           {/* 1. Top Header: Exact Match to Reference Screenshot 4 */}
           <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 shrink-0 pointer-events-auto">
             <div>
-              <h2 className={cn("heading-display font-light text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
+              <h2 className={cn("heading-display font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
                 {renderSplitHeading(
                   homepageContent?.spacesHeading || 'Spaces in the round',
                   themeTokens.spacesInTheRound.titleAccent(isLight)
@@ -2866,7 +2866,7 @@ export function LaunchesCinematicStack({
 
             {/* Main Title */}
             <h2
-              className={cn("heading-display font-light tracking-tight leading-[1.08] mb-4 sm:mb-6 text-balance transition-colors duration-300", themeTokens.privateAdvisory.title(isLight))}
+              className={cn("heading-display font-bold tracking-tight leading-[1.08] mb-4 sm:mb-6 text-balance transition-colors duration-300", themeTokens.privateAdvisory.title(isLight))}
               style={{ fontSize: 'clamp(2.3rem, 5.2vw, 4.4rem)' }}
             >
               {renderSplitHeading(
