@@ -185,9 +185,9 @@ export const CircularTestimonials = ({
 
   // Framer Motion variants for quote
   const quoteVariants = {
-    initial: { opacity: 0, y: 16 },
+    initial: { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -16 },
+    exit: { opacity: 0, y: -10 },
   };
 
   if (!testimonials || testimonials.length === 0) {
@@ -196,14 +196,14 @@ export const CircularTestimonials = ({
 
   return (
     <div
-      className="w-full max-w-6xl px-4 sm:px-6 py-4 sm:py-8 mx-auto overflow-hidden"
+      className="w-full max-w-6xl px-4 sm:px-6 py-2 sm:py-6 mx-auto overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 md:gap-16 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-10 md:gap-16 items-center">
         {/* Images 3D Container with Touch Swiping and Mobile Floating Arrow Controls */}
         <div
-          className="relative w-full h-[15rem] sm:h-[22rem] md:h-[28rem] [perspective:1000px] touch-pan-y"
+          className="relative w-full h-[14rem] sm:h-[18rem] md:h-[28rem] [perspective:1000px] touch-pan-y"
           ref={imageContainerRef}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0].clientX;
@@ -270,7 +270,7 @@ export const CircularTestimonials = ({
         </div>
 
         {/* Content Details */}
-        <div className="flex flex-col justify-between min-h-[170px] md:min-h-[250px] text-left">
+        <div className="flex flex-col justify-between min-h-[140px] md:min-h-[250px] text-left">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeIndex}
@@ -278,7 +278,7 @@ export const CircularTestimonials = ({
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{ duration: 0.35, ease: "easeInOut" }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
             >
               <h3
                 className="heading-display font-light tracking-wide mb-1.5"
@@ -287,39 +287,17 @@ export const CircularTestimonials = ({
                 {activeTestimonial.name}
               </h3>
               <p
-                className="font-mono uppercase tracking-[0.2em] mb-4 font-medium"
+                className="font-mono uppercase tracking-[0.2em] mb-2 sm:mb-4 font-medium"
                 style={{ color: colorDesignation, fontSize: fontSizeDesignation }}
               >
                 {activeTestimonial.designation}
               </p>
-              <motion.p
+              <p
                 className="font-sans font-light leading-relaxed max-w-xl text-pretty"
                 style={{ color: colorTestimony, fontSize: fontSizeQuote }}
               >
-                {activeTestimonial.quote.split(" ").map((word, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{
-                      filter: "blur(6px)",
-                      opacity: 0,
-                      y: 4,
-                    }}
-                    animate={{
-                      filter: "blur(0px)",
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{
-                      duration: 0.2,
-                      ease: "easeInOut",
-                      delay: 0.02 * i,
-                    }}
-                    style={{ display: "inline-block" }}
-                  >
-                    {word}&nbsp;
-                  </motion.span>
-                ))}
-              </motion.p>
+                {activeTestimonial.quote || ''}
+              </p>
             </motion.div>
           </AnimatePresence>
 

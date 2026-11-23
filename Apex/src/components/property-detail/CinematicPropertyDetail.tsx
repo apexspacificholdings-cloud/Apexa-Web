@@ -204,11 +204,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
     return () => clearTimeout(timer)
   }, [])
 
-  // GSAP ScrollTrigger Master Pinned Overlay Stack
-  // Section 1: Hero Video (pinned at top: 0)
-  // Section 2: Property Details (slides up as card overlay over Section 1, pinned)
-  // Section 3: Architectural Spaces & Finishes (slides up as card overlay over Section 2, pinned)
-  // Section 4: Enquiry About This Property (slides up as card overlay over Section 3, pinned)
+  // GSAP ScrollTrigger Master Overlay Stack:
+  // - Desktop (>= 1024px): Full cinematic pinned overlay stack (Section 2, 3, 4 slide up as cards)
+  // - Mobile / Tablet (< 1024px): Natural continuous flowing layout so long descriptions, taglines,
+  //   spaces and forms can be read and interacted with cleanly without clipping or text going inside.
   useIsomorphicLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
     ScrollTrigger.config({ ignoreMobileResize: true })
@@ -226,61 +225,72 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
     }
 
     const ctx = gsap.context(() => {
-      const isMob = window.innerWidth < 768
-      const scrollDist = isMob ? 2400 : 3000
+      const mm = gsap.matchMedia()
 
-      // Set initial state
-      gsap.set(s1, { yPercent: 0, opacity: 1 })
-      gsap.set(s2, { yPercent: 100 })
-      gsap.set(s3, { yPercent: 100 })
-      gsap.set(s4, { yPercent: 100 })
+      // DESKTOP ONLY: >= 1024px -> Pinned cinematic stacked card overlay experience
+      mm.add("(min-width: 1024px)", () => {
+        const scrollDist = 3000
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: 'top top',
-          end: `+=${scrollDist}`,
-          pin: pinEl,
-          pinSpacing: true,
-          scrub: isMob ? 0.75 : 0.85,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
+        // Set initial state for desktop stacked cards
+        gsap.set(s1, { yPercent: 0, opacity: 1 })
+        gsap.set(s2, { yPercent: 100, opacity: 1 })
+        gsap.set(s3, { yPercent: 100, opacity: 1 })
+        gsap.set(s4, { yPercent: 100, opacity: 1 })
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: container,
+            start: 'top top',
+            end: `+=${scrollDist}`,
+            pin: pinEl,
+            pinSpacing: true,
+            scrub: 0.85,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        })
+
+        // STAGE 1: Section 2 (Property Specs, Price, Highlights) slides up over Section 1
+        tl.to(s2, {
+          yPercent: 0,
+          duration: 1.0,
+          ease: 'power2.out',
+        })
+        tl.to({}, { duration: 0.3 })
+
+        // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2 while Section 2 fades
+        tl.to(s3, {
+          yPercent: 0,
+          duration: 1.0,
+          ease: 'power2.out',
+        }, 'stage2')
+        tl.to(s2, {
+          opacity: 0,
+          duration: 0.5,
+          ease: 'power1.out',
+        }, 'stage2+=0.4')
+        tl.to({}, { duration: 0.35 })
+
+        // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3 while Section 3 fades
+        tl.to(s4, {
+          yPercent: 0,
+          duration: 1.0,
+          ease: 'power2.out',
+        }, 'stage3')
+        tl.to(s3, {
+          opacity: 0,
+          duration: 0.5,
+          ease: 'power1.out',
+        }, 'stage3+=0.4')
+        tl.to({}, { duration: 0.4 })
       })
 
-      // STAGE 1: Section 2 (Property Specs, Price, Highlights) slides up over Section 1
-      tl.to(s2, {
-        yPercent: 0,
-        duration: 1.0,
-        ease: 'power2.out',
+      // MOBILE & TABLET (< 1024px): Natural continuous flowing page
+      mm.add("(max-width: 1023px)", () => {
+        gsap.set([s1, s2, s3, s4], {
+          clearProps: 'transform,yPercent,opacity,visibility',
+        })
       })
-      tl.to({}, { duration: 0.3 })
-
-      // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2 while Section 2 fades
-      tl.to(s3, {
-        yPercent: 0,
-        duration: 1.0,
-        ease: 'power2.out',
-      }, 'stage2')
-      tl.to(s2, {
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power1.out',
-      }, 'stage2+=0.4')
-      tl.to({}, { duration: 0.35 })
-
-      // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3 while Section 3 fades
-      tl.to(s4, {
-        yPercent: 0,
-        duration: 1.0,
-        ease: 'power2.out',
-      }, 'stage3')
-      tl.to(s3, {
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power1.out',
-      }, 'stage3+=0.4')
-      tl.to({}, { duration: 0.4 })
 
       ScrollTrigger.refresh()
       setIsGsapReady(true)
@@ -357,7 +367,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       <div ref={containerRef} className="relative w-full overflow-x-hidden">
         <div
           ref={pinRef}
-          className={cn("relative w-full h-screen overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}
+          className={cn(
+            "relative w-full transition-colors duration-300",
+            "h-auto lg:h-screen lg:overflow-hidden",
+            isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+          )}
         >
           {/* =========================================================================
               SECTION 1: FULL-SCREEN PROPERTY VIDEO (PINNED HERO)
@@ -365,7 +379,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           <section
             ref={section1Ref}
             id="property-hero-video"
-            className="absolute inset-0 w-full h-full z-10 overflow-hidden bg-black flex items-center justify-center"
+            className="relative w-full h-[100dvh] min-h-[600px] lg:absolute lg:inset-0 lg:h-full z-10 overflow-hidden bg-black flex items-center justify-center"
           >
             {videoSrc ? (
               <video
@@ -453,9 +467,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                   <button
                     type="button"
                     onClick={() => {
-                      if (containerRef.current) {
-                        const isMob = window.innerWidth < 768
-                        const scrollDist = isMob ? 600 : 900
+                      if (window.innerWidth < 1024) {
+                        const s3 = document.getElementById('property-images-section')
+                        if (s3) {
+                          s3.scrollIntoView({ behavior: 'smooth' })
+                        }
+                      } else if (containerRef.current) {
+                        const scrollDist = 900
                         const targetY = containerRef.current.offsetTop + scrollDist * 0.63
                         const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { duration?: number }) => void } }).__lenis
                         if (lenis) {
@@ -504,12 +522,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           </section>
 
           {/* =========================================================================
-              SECTION 2: PROPERTY DETAILS SECTION (SLIDES UP OVER SECTION 1, PINNED)
-              - Format:
-                  3–4 Bedrooms BR · 4 Baths BA · 3,800 sq ft
-                  AED 8.2M
-                  Description paragraph
-                  Highlights bullet points
+              SECTION 2: PROPERTY DETAILS SECTION
+              - Desktop (>= 1024px): Pinned overlay sliding up over Section 1
+              - Mobile (< 1024px): Natural flowing section allowing comfortable reading
+                of long descriptions, taglines, and highlights without clipping.
               - Background animation: 21.dev GatewayFlow
           ========================================================================= */}
           <section
@@ -517,7 +533,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 px-4 transition-colors duration-300",
+              "w-full transition-colors duration-300",
+              "relative min-h-[100dvh] z-20 flex flex-col justify-start lg:justify-center items-center pt-24 pb-28 px-4",
+              "lg:absolute lg:inset-0 lg:h-full lg:overflow-y-auto lg:overflow-x-hidden no-scrollbar lg:pt-16 sm:lg:pt-20 lg:pb-8",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
@@ -549,7 +567,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             )} />
 
             {/* Centered Luxury Details Container */}
-            <div className="relative z-10 max-w-4xl w-full mx-auto px-4 sm:px-10 py-6 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
+            <div className="relative z-10 max-w-4xl w-full mx-auto px-4 sm:px-10 py-4 sm:py-8 lg:py-16 text-center flex flex-col items-center justify-center">
               {/* Location & Name Header */}
               <div className="flex items-center justify-center gap-3 mb-3 sm:mb-4">
                 <span className={cn("w-6 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
@@ -597,22 +615,25 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           </section>
 
           {/* =========================================================================
-              SECTION 3: ARCHITECTURAL SPACES & FINISHES (SLIDES UP OVER SECTION 2, PINNED)
-              - Occupies entire viewport
-              - Uses CircularTestimonials for 3D interactive image presentation
+              SECTION 3: ARCHITECTURAL SPACES & FINISHES
+              - Desktop (>= 1024px): Pinned overlay sliding up over Section 2
+              - Mobile (< 1024px): Natural flowing section, crisp header, 3D carousel
+                with fully visible space title and quote.
           ========================================================================= */}
           <section
             ref={section3Ref}
             id="property-images-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col justify-center items-center py-6 sm:py-10 px-4 sm:px-8 transition-colors duration-300",
+              "w-full transition-colors duration-300",
+              "relative min-h-[100dvh] z-30 flex flex-col justify-start lg:justify-center items-center pt-20 pb-28 px-4",
+              "lg:absolute lg:inset-0 lg:h-full lg:overflow-hidden lg:py-10 lg:px-8",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
           >
-            {/* Subtle Ambient Background Gradients */}
+            {/* Subtle Ambient Background Gradients — desktop only to prevent text masking on mobile */}
             <div className={cn(
-              "absolute top-0 inset-x-0 h-40 pointer-events-none transition-colors duration-300",
+              "hidden lg:block absolute top-0 inset-x-0 h-40 pointer-events-none transition-colors duration-300",
               isLight ? "bg-gradient-to-b from-[#FBF9F6] to-transparent" : "bg-gradient-to-b from-[#040810] to-transparent"
             )} />
             <div className="absolute -top-32 right-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -651,9 +672,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                       arrowBorder: isLight ? 'rgba(11, 19, 37, 0.2)' : 'rgba(255, 255, 255, 0.15)',
                     }}
                     fontSizes={{
-                      name: '1.75rem',
-                      designation: '0.8rem',
-                      quote: '0.95rem',
+                      name: isMobileDevice ? '1.35rem' : '1.75rem',
+                      designation: isMobileDevice ? '0.72rem' : '0.8rem',
+                      quote: isMobileDevice ? '0.85rem' : '0.95rem',
                     }}
                   />
                 ) : (
@@ -668,16 +689,19 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           </section>
 
           {/* =========================================================================
-              SECTION 4: ENQUIRY SECTION (SLIDES UP OVER SECTION 3, PINNED)
-              - Titled "Enquire About This Property"
-              - Saves to DB and sends notifications via /api/enquiries
+              SECTION 4: ENQUIRY SECTION
+              - Desktop (>= 1024px): Pinned overlay sliding up over Section 3
+              - Mobile (< 1024px): Natural flowing section with ample bottom spacing
+                above mobile navigation bar.
           ========================================================================= */}
           <section
             ref={section4Ref}
             id="property-enquiry-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
+              "w-full transition-colors duration-300",
+              "relative min-h-[100dvh] z-40 flex flex-col justify-start lg:justify-center items-center pt-20 pb-32 px-4",
+              "lg:absolute lg:inset-0 lg:h-full lg:overflow-y-auto lg:overflow-x-hidden no-scrollbar lg:pt-16 sm:lg:pt-20 lg:pb-8 lg:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
