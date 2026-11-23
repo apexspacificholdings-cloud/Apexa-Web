@@ -4,6 +4,7 @@ import { Navigation } from '@/components/layout/Navigation'
 import { Footer } from '@/components/layout/Footer'
 import { ServiceDetailClient } from '@/components/pages/ServiceDetailClient'
 import { ScrollingProjectItem } from '@/components/ui/images-scrolling-animation'
+import { getBreadcrumbSchema, getServiceSchema } from '@/lib/seo'
 import {
   fetchPublishedServicesFromDb,
   fetchServiceBySlugFromDb,
@@ -25,9 +26,43 @@ export async function generateMetadata({
     notFound()
   }
 
+  const title = dbService.name
+  const description =
+    dbService.heroDescription ||
+    dbService.description ||
+    dbService.tagline ||
+    `${dbService.name} architectural and advisory services by Apex Pacific Holdings.`
+  const canonicalUrl = `/services/${slug}`
+  const ogImage = dbService.image || '/opengraph-image.jpg'
+
   return {
-    title: `${dbService.name} — Apex Pacific Holdings`,
-    description: dbService.heroDescription || dbService.description || '',
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${title} | Apex Pacific Holdings`,
+      description,
+      url: `https://www.apexpacificholdings.com${canonicalUrl}`,
+      siteName: 'Apex Pacific Holdings',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: dbService.name,
+        },
+      ],
+      locale: 'en_US',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
   }
 }
 
@@ -78,8 +113,26 @@ export default async function ServiceDetailPage({
       }
     })
 
+  const jsonLd = [
+    getBreadcrumbSchema([
+      { name: 'Home', url: '/' },
+      { name: 'Services', url: '/services' },
+      { name: dbService.name, url: `/services/${slug}` },
+    ]),
+    getServiceSchema({
+      name: dbService.name,
+      description: dbService.description || dbService.heroDescription,
+      url: `/services/${slug}`,
+      image: dbService.image || undefined,
+    }),
+  ]
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navigation />
       <main className="min-h-screen bg-[var(--bg-primary)] overflow-x-hidden">
         <ServiceDetailClient

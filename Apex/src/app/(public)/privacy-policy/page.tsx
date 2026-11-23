@@ -5,9 +5,27 @@ import { Navigation } from '@/components/layout/Navigation'
 import { Footer } from '@/components/layout/Footer'
 
 export const metadata: Metadata = {
-  title: 'Privacy Notice — Apex Pacific Holdings',
+  title: 'Privacy Policy',
   description:
-    'Comprehensive privacy notice in accordance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and international data protection standards.',
+    'Comprehensive privacy notice and data protection statement in accordance with the Digital Personal Data Protection Act (DPDP) and international data standards.',
+  alternates: {
+    canonical: '/privacy-policy',
+  },
+  openGraph: {
+    title: 'Privacy Policy | Apex Pacific Holdings',
+    description:
+      'Comprehensive privacy notice and data protection statement in accordance with the Digital Personal Data Protection Act (DPDP) and international data standards.',
+    url: 'https://www.apexpacificholdings.com/privacy-policy',
+    siteName: 'Apex Pacific Holdings',
+    images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Apex Pacific Holdings Privacy Policy' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy | Apex Pacific Holdings',
+    description:
+      'Comprehensive privacy notice and data protection statement in accordance with the Digital Personal Data Protection Act (DPDP) and international data standards.',
+    images: ['/opengraph-image.jpg'],
+  },
 }
 
 export default function PrivacyPolicyPage() {

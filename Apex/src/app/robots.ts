@@ -1,8 +1,13 @@
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = 'https://www.apexpacificholdings.com'
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/admin/', '/api/'] },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://apexpacificholdings.com'}/sitemap.xml`,
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/admin/', '/api/', '/privacy'],
+    },
+    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }

@@ -2,7 +2,29 @@ import type { Metadata } from 'next'
 import { Navigation } from '@/components/layout/Navigation'
 import { Footer } from '@/components/layout/Footer'
 
-export const metadata: Metadata = { title: 'Terms of Service' }
+export const metadata: Metadata = {
+  title: 'Terms & Conditions',
+  description:
+    "Review the terms, conditions, and acceptable use policies governing engagement with Apex Pacific Holdings' digital real estate and advisory platform.",
+  alternates: {
+    canonical: '/terms',
+  },
+  openGraph: {
+    title: 'Terms & Conditions | Apex Pacific Holdings',
+    description:
+      "Review the terms, conditions, and acceptable use policies governing engagement with Apex Pacific Holdings' digital real estate and advisory platform.",
+    url: 'https://www.apexpacificholdings.com/terms',
+    siteName: 'Apex Pacific Holdings',
+    images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Apex Pacific Holdings Terms & Conditions' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms & Conditions | Apex Pacific Holdings',
+    description:
+      "Review the terms, conditions, and acceptable use policies governing engagement with Apex Pacific Holdings' digital real estate and advisory platform.",
+    images: ['/opengraph-image.jpg'],
+  },
+}
 
 export default function TermsPage() {
   return (

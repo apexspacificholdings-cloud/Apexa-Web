@@ -7,8 +7,27 @@ import { fetchPublishedServicesFromDb } from '@/lib/services-cms'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Our Practice — Apex Pacific Holdings',
-  description: 'Explore our integrated real-estate practice spanning Luxury Villas, Sky Residences, and Commercial Properties.',
+  title: 'Real Estate Advisory & Architectural Services',
+  description:
+    'Apex Pacific Holdings delivers integrated private advisory, architectural development, and international real estate acquisition services for discerning clients.',
+  alternates: {
+    canonical: '/services',
+  },
+  openGraph: {
+    title: 'Real Estate Advisory & Architectural Services | Apex Pacific Holdings',
+    description:
+      'Apex Pacific Holdings delivers integrated private advisory, architectural development, and international real estate acquisition services for discerning clients.',
+    url: 'https://www.apexpacificholdings.com/services',
+    siteName: 'Apex Pacific Holdings',
+    images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Apex Pacific Holdings Services' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Real Estate Advisory & Architectural Services | Apex Pacific Holdings',
+    description:
+      'Apex Pacific Holdings delivers integrated private advisory, architectural development, and international real estate acquisition services for discerning clients.',
+    images: ['/opengraph-image.jpg'],
+  },
 }
 
 export default async function ServicesIndexPage() {

@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
   },
   redirects: async () => [
     {
+      source: '/privacy',
+      destination: '/privacy-policy',
+      permanent: true,
+    },
+    {
       source: '/destinations/uae',
       destination: '/collection/dubai',
       permanent: true,

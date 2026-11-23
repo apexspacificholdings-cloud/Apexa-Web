@@ -1,1 +1,5 @@
-export { default, metadata } from '@/app/(public)/privacy-policy/page'
+import { redirect } from 'next/navigation'
+
+export default function PrivacyPage() {
+  redirect('/privacy-policy')
+}

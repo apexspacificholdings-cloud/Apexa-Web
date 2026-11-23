@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CinematicPropertyDetail } from '@/components/property-detail/CinematicPropertyDetail'
 import { db } from '@/lib/db'
+import { getBreadcrumbSchema, getRealEstateListingSchema } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ country: string; slug: string }>
 }): Promise<Metadata> {
-  const { slug } = await params
+  const { country, slug } = await params
   const resolvedSlug = SLUG_ALIASES[slug] || slug
 
   let dbProperty: any = null
@@ -33,7 +34,9 @@ export async function generateMetadata({
         description: true,
         shortDescription: true,
         mainImage: true,
+        price: true,
         images: { take: 1, select: { url: true } },
+        country: { select: { name: true, displayName: true, slug: true } },
       },
     })
     if (record && record.isPublished && record.isPubliclyVisible && !record.isArchived) {
@@ -47,19 +50,43 @@ export async function generateMetadata({
     notFound()
   }
 
-  const coverImg = dbProperty.mainImage || dbProperty.images[0]?.url
+  const countryName = dbProperty.country?.displayName || dbProperty.country?.name || country.toUpperCase()
+  const title = `${dbProperty.name} in ${countryName}`
+  const description =
+    dbProperty.shortDescription ||
+    dbProperty.description ||
+    `Explore ${dbProperty.name}, an ultra-prime residential landmark in ${countryName} presented exclusively by Apex Pacific Holdings.`
+  const canonicalUrl = `/collection/${country}/${resolvedSlug}`
+  const coverImg = dbProperty.mainImage || dbProperty.images[0]?.url || '/opengraph-image.jpg'
+
   return {
-    title: `${dbProperty.name}${dbProperty.cityName ? ` — ${dbProperty.cityName}` : ''} | Apex Pacific Holdings`,
-    description: dbProperty.description || dbProperty.shortDescription || '',
-    ...(coverImg
-      ? {
-          openGraph: {
-            title: `${dbProperty.name} | Apex Pacific Holdings`,
-            description: dbProperty.description || '',
-            images: [{ url: coverImg, width: 1200, height: 630 }],
-          },
-        }
-      : {}),
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${title} | Apex Pacific Holdings`,
+      description,
+      url: `https://www.apexpacificholdings.com${canonicalUrl}`,
+      siteName: 'Apex Pacific Holdings',
+      images: [
+        {
+          url: coverImg,
+          width: 1200,
+          height: 630,
+          alt: `${dbProperty.name} in ${countryName} — Apex Pacific Holdings`,
+        },
+      ],
+      locale: 'en_US',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [coverImg],
+    },
   }
 }
 
@@ -138,10 +165,45 @@ export default async function CollectionPropertyPage({
     services: dbProperty.services.map((ps: any) => ps.service),
   }
 
+  const countryName = dbProperty.country?.displayName || dbProperty.country?.name || country.toUpperCase()
+  const propertyUrl = `/collection/${country}/${resolvedSlug}`
+  const coverImg = dbProperty.mainImage || dbProperty.images[0]?.url || '/opengraph-image.jpg'
+
+  const realEstateSchema = getRealEstateListingSchema({
+    name: dbProperty.name,
+    description: dbProperty.description || dbProperty.shortDescription || '',
+    shortDescription: dbProperty.shortDescription || '',
+    url: propertyUrl,
+    image: coverImg,
+    askingPriceNumeric: dbProperty.price || undefined,
+    cityName: dbProperty.cityName || undefined,
+    countryName: countryName,
+    beds: dbProperty.beds || undefined,
+    baths: dbProperty.baths || undefined,
+    area: dbProperty.area || undefined,
+  })
+
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Portfolio', url: '/collection' },
+    { name: `Real Estate in ${countryName}`, url: `/collection/${country}` },
+    { name: dbProperty.name, url: propertyUrl },
+  ])
+
   return (
-    <CinematicPropertyDetail
-      property={property}
-      backHref={`/collection/${country}`}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <CinematicPropertyDetail
+        property={property}
+        backHref={`/collection/${country}`}
+      />
+    </>
   )
 }

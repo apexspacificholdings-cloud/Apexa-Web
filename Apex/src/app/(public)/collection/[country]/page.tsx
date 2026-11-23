@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { db } from '@/lib/db'
 import { isMissingCmsExtensionError } from '@/lib/mediaAssetStore'
 import { CollectionCountryClient, CountryData, CountryProjectData } from '@/components/pages/CollectionCountryClient'
+import { getBreadcrumbSchema } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,14 +27,42 @@ export async function generateMetadata({
   }
 
   const titleName = country.displayName || country.name || countrySlug.toUpperCase()
+  const title = `Real Estate in ${titleName}`
   const description =
     country.description ||
     country.tagline ||
-    `${titleName} Portfolio — Apex Pacific Holdings.`
+    `Explore ultra-prime luxury residential collections, architectural residences, and private capital opportunities in ${titleName} with Apex Pacific Holdings.`
+  const canonicalUrl = `/collection/${countrySlug}`
+  const ogImage = country.cardImage || country.heroVideoThumb || '/opengraph-image.jpg'
 
   return {
-    title: `${titleName} Collection — Apex Pacific Holdings`,
+    title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${title} | Apex Pacific Holdings`,
+      description,
+      url: `https://www.apexpacificholdings.com${canonicalUrl}`,
+      siteName: 'Apex Pacific Holdings',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `Prime Real Estate & Architecture in ${titleName} — Apex Pacific Holdings`,
+        },
+      ],
+      locale: 'en_US',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
   }
 }
 
@@ -117,10 +146,23 @@ export default async function CollectionCountryPage({
     cardImage: resolvedCoverImage,
   }
 
+  const titleName = country.displayName || country.name || countrySlug.toUpperCase()
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: 'Home', url: '/' },
+    { name: 'Portfolio', url: '/collection' },
+    { name: `Real Estate in ${titleName}`, url: `/collection/${countrySlug}` },
+  ])
+
   return (
-    <CollectionCountryClient
-      country={countryData}
-      projects={displayedProjects}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <CollectionCountryClient
+        country={countryData}
+        projects={displayedProjects}
+      />
+    </>
   )
 }

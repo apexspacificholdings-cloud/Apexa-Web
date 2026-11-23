@@ -27,20 +27,55 @@ const dmMono = DM_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.apexpacificholdings.com"),
+
   title: {
-    template: '%s | Apex Pacific Holdings',
-    default: 'Apex Pacific Holdings — Elevated Living, Globally',
+    default: "Apex Pacific Holdings | Real Estate & Investment",
+    template: "%s | Apex Pacific Holdings",
   },
+
   description:
-    'Premium residences, signature villas, and investment properties across UAE, Thailand, Malaysia, Australia, and Georgia.',
+    "Apex Pacific Holdings is a real estate and investment company focused on property opportunities and developments across international markets.",
+
+  alternates: {
+    canonical: "/",
+  },
+
   icons: {
     icon: '/icon.svg',
     shortcut: '/icon.svg',
     apple: '/icon.svg',
   },
+
   openGraph: {
-    type: 'website',
-    siteName: 'Apex Pacific Holdings',
+    title: "Apex Pacific Holdings | Real Estate & Investment",
+    description:
+      "Explore real estate and investment opportunities with Apex Pacific Holdings.",
+    url: "https://www.apexpacificholdings.com",
+    siteName: "Apex Pacific Holdings",
+    images: [
+      {
+        url: "/opengraph-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Apex Pacific Holdings",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Apex Pacific Holdings | Real Estate & Investment",
+    description:
+      "Explore real estate and investment opportunities with Apex Pacific Holdings.",
+    images: ["/opengraph-image.jpg"],
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 }
 

@@ -9,9 +9,29 @@ import { ContactForm } from './ContactForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Contact & Private Advisory — Apex Pacific Holdings',
+  title: {
+    absolute: 'Contact Apex Pacific Holdings | Private Advisory',
+  },
   description:
-    'Connect with our private advisory office for confidential acquisitions, bespoke villa commissions, and luxury portfolio management.',
+    'Connect with our private advisory office for confidential acquisitions, bespoke villa commissions, and luxury portfolio management across global hubs.',
+  alternates: {
+    canonical: '/contact',
+  },
+  openGraph: {
+    title: 'Contact Apex Pacific Holdings | Private Advisory',
+    description:
+      'Connect with our private advisory office for confidential acquisitions, bespoke villa commissions, and luxury portfolio management across global hubs.',
+    url: 'https://www.apexpacificholdings.com/contact',
+    siteName: 'Apex Pacific Holdings',
+    images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Contact Apex Pacific Holdings' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact Apex Pacific Holdings | Private Advisory',
+    description:
+      'Connect with our private advisory office for confidential acquisitions, bespoke villa commissions, and luxury portfolio management across global hubs.',
+    images: ['/opengraph-image.jpg'],
+  },
 }
 
 export default async function ContactPage() {

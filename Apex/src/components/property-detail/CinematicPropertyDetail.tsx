@@ -258,7 +258,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       tl.to({}, { duration: isMob ? 0.8 : 0.5 })
 
       // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2
-      // Section 2 smoothly dissolves away to eliminate awkward text collisions
+      // Section 2 stays solid until Section 3 covers it, preventing black video background leaks
       tl.to(s3, {
         yPercent: 0,
         duration: 1.0,
@@ -266,10 +266,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage2')
       tl.to(s2, {
         opacity: 0,
-        yPercent: -15,
-        duration: 0.6,
+        yPercent: -10,
+        duration: 0.4,
         ease: 'power1.out',
-      }, 'stage2')
+      }, 'stage2+=0.6')
       // Reading & interaction hold on Section 3 carousel
       tl.to({}, { duration: isMob ? 0.8 : 0.5 })
 
@@ -281,10 +281,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage3')
       tl.to(s3, {
         opacity: 0,
-        yPercent: -15,
-        duration: 0.6,
+        yPercent: -10,
+        duration: 0.4,
         ease: 'power1.out',
-      }, 'stage3')
+      }, 'stage3+=0.6')
       tl.to({}, { duration: 0.5 })
 
       ScrollTrigger.refresh()
