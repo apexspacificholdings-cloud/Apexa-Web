@@ -522,7 +522,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-start sm:justify-center items-center pt-20 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center pt-20 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
@@ -554,7 +554,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             )} />
 
             {/* Centered Luxury Details Container */}
-            <div className="relative z-10 max-w-4xl w-full mx-auto px-4 sm:px-10 py-3 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
+            <div className="relative z-10 max-w-4xl w-full mx-auto my-auto px-4 sm:px-10 py-4 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
               {/* Location & Name Header */}
               <div className="flex items-center justify-center gap-3 mb-2 sm:mb-4">
                 <span className={cn("w-6 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
@@ -611,7 +611,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-images-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col justify-start sm:justify-center items-center pt-16 sm:pt-20 pb-20 sm:pb-8 px-2 sm:px-8 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col items-center pt-16 sm:pt-20 pb-20 sm:pb-8 px-2 sm:px-8 transition-colors duration-300",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
           >
@@ -623,7 +623,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             <div className="absolute -top-32 right-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-32 left-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 w-full max-w-6xl mx-auto px-2 sm:px-8 flex flex-col items-center">
+            <div className="relative z-10 w-full max-w-6xl mx-auto my-auto px-2 sm:px-8 flex flex-col items-center">
               {/* Section Header */}
               <div className="text-center mb-2 sm:mb-8 max-w-2xl px-4">
                 <span className={cn(
@@ -682,7 +682,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-enquiry-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-start sm:justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
@@ -692,7 +692,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               isLight ? "opacity-0" : "bg-[radial-gradient(circle_at_50%_30%,rgba(56,189,248,0.06)_0%,transparent_70%)] opacity-100"
             )} />
 
-            <div className="relative z-10 max-w-3xl w-full mx-auto">
+            <div className="relative z-10 max-w-3xl w-full mx-auto my-auto">
               {/* Header */}
               <div className="text-center mb-4 sm:mb-6">
                 <div className={cn(
