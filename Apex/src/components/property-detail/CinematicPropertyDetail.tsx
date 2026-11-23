@@ -227,13 +227,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
-      const scrollDist = isMob ? 2400 : 3000
+      const scrollDist = isMob ? 2800 : 3200
 
       // Set initial state
       gsap.set(s1, { yPercent: 0, opacity: 1 })
-      gsap.set(s2, { yPercent: 100 })
-      gsap.set(s3, { yPercent: 100 })
-      gsap.set(s4, { yPercent: 100 })
+      gsap.set(s2, { yPercent: 100, opacity: 1 })
+      gsap.set(s3, { yPercent: 100, opacity: 1 })
+      gsap.set(s4, { yPercent: 100, opacity: 1 })
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -254,9 +254,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
         duration: 1.0,
         ease: 'power2.out',
       })
-      tl.to({}, { duration: 0.3 })
+      // Reading hold on Section 2 so mobile users can comfortably read specs & long description
+      tl.to({}, { duration: isMob ? 0.8 : 0.5 })
 
-      // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2 while Section 2 fades
+      // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2
+      // Section 2 smoothly dissolves away to eliminate awkward text collisions
       tl.to(s3, {
         yPercent: 0,
         duration: 1.0,
@@ -264,12 +266,14 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage2')
       tl.to(s2, {
         opacity: 0,
-        duration: 0.5,
+        yPercent: -15,
+        duration: 0.6,
         ease: 'power1.out',
-      }, 'stage2+=0.4')
-      tl.to({}, { duration: 0.35 })
+      }, 'stage2')
+      // Reading & interaction hold on Section 3 carousel
+      tl.to({}, { duration: isMob ? 0.8 : 0.5 })
 
-      // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3 while Section 3 fades
+      // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3
       tl.to(s4, {
         yPercent: 0,
         duration: 1.0,
@@ -277,10 +281,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage3')
       tl.to(s3, {
         opacity: 0,
-        duration: 0.5,
+        yPercent: -15,
+        duration: 0.6,
         ease: 'power1.out',
-      }, 'stage3+=0.4')
-      tl.to({}, { duration: 0.4 })
+      }, 'stage3')
+      tl.to({}, { duration: 0.5 })
 
       ScrollTrigger.refresh()
       setIsGsapReady(true)
@@ -517,7 +522,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 px-4 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-start sm:justify-center items-center pt-20 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
@@ -549,9 +554,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             )} />
 
             {/* Centered Luxury Details Container */}
-            <div className="relative z-10 max-w-4xl w-full mx-auto px-4 sm:px-10 py-6 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
+            <div className="relative z-10 max-w-4xl w-full mx-auto px-4 sm:px-10 py-3 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
               {/* Location & Name Header */}
-              <div className="flex items-center justify-center gap-3 mb-3 sm:mb-4">
+              <div className="flex items-center justify-center gap-3 mb-2 sm:mb-4">
                 <span className={cn("w-6 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
                 <span className={cn("font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] font-semibold transition-colors duration-300", themeTokens.propertyDetail.label(isLight))}>
                   {property.city ? `${property.city}, ` : ''}{property.country || 'UNITED ARAB EMIRATES'} · {property.name}
@@ -561,29 +566,29 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
               {/* Specs line */}
               {specsLine && (
-                <p className={cn("font-mono text-xs sm:text-sm md:text-base font-medium tracking-wider mb-2 transition-colors duration-300", themeTokens.propertyDetail.specs(isLight))}>
+                <p className={cn("font-mono text-xs sm:text-sm md:text-base font-medium tracking-wider mb-1.5 sm:mb-2 transition-colors duration-300", themeTokens.propertyDetail.specs(isLight))}>
                   {specsLine}
                 </p>
               )}
 
               {/* Price Display */}
               {priceDisplay && (
-                <h2 className={cn("heading-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
+                <h2 className={cn("heading-display text-2xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-3 sm:mb-6 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
                   {priceDisplay}
                 </h2>
               )}
 
               {/* Description paragraph */}
               {(property.description || property.shortDescription) && (
-                <p className={cn("font-sans text-xs sm:text-sm md:text-base font-normal leading-relaxed max-w-2xl mx-auto mb-6 sm:mb-8 text-pretty transition-colors duration-300", themeTokens.propertyDetail.description(isLight))}>
+                <p className={cn("font-sans text-xs sm:text-sm md:text-base font-normal leading-relaxed max-w-2xl mx-auto mb-4 sm:mb-8 text-pretty transition-colors duration-300", themeTokens.propertyDetail.description(isLight))}>
                   {property.description || property.shortDescription}
                 </p>
               )}
 
               {/* Highlights bullet points */}
               {highlights.length > 0 && (
-                <div className={cn("w-full max-w-2xl mx-auto pt-4 sm:pt-6 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 text-left">
+                <div className={cn("w-full max-w-2xl mx-auto pt-3 sm:pt-6 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 text-left">
                     {highlights.map((h, i) => (
                       <li key={i} className={cn("flex items-start gap-2.5 text-xs sm:text-[13px] font-light leading-snug transition-colors duration-300", themeTokens.propertyDetail.highlightItem(isLight))}>
                         <span className={cn("w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 transition-all duration-300", themeTokens.propertyDetail.highlightDot(isLight))} />
@@ -606,13 +611,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-images-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col justify-center items-center py-6 sm:py-10 px-4 sm:px-8 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col justify-start sm:justify-center items-center pt-16 sm:pt-20 pb-20 sm:pb-8 px-2 sm:px-8 transition-colors duration-300",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
           >
-            {/* Subtle Ambient Background Gradients */}
+            {/* Subtle Ambient Background Gradients (Desktop only to prevent masking mobile headings) */}
             <div className={cn(
-              "absolute top-0 inset-x-0 h-40 pointer-events-none transition-colors duration-300",
+              "hidden sm:block absolute top-0 inset-x-0 h-40 pointer-events-none transition-colors duration-300",
               isLight ? "bg-gradient-to-b from-[#FBF9F6] to-transparent" : "bg-gradient-to-b from-[#040810] to-transparent"
             )} />
             <div className="absolute -top-32 right-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -620,15 +625,15 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
             <div className="relative z-10 w-full max-w-6xl mx-auto px-2 sm:px-8 flex flex-col items-center">
               {/* Section Header */}
-              <div className="text-center mb-4 sm:mb-8">
+              <div className="text-center mb-2 sm:mb-8 max-w-2xl px-4">
                 <span className={cn(
-                  "font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] block mb-1 sm:mb-1.5 transition-colors duration-300",
+                  "font-mono text-[9px] sm:text-xs uppercase tracking-[0.25em] block mb-1 sm:mb-1.5 transition-colors duration-300",
                   themeTokens.propertyDetail.label(isLight)
                 )}>
                   Curated Residence Showcase
                 </span>
                 <h3 className={cn(
-                  "heading-display text-2xl sm:text-4xl font-bold tracking-wide transition-colors duration-300",
+                  "heading-display text-xl sm:text-3xl md:text-4xl font-bold tracking-wide transition-colors duration-300",
                   themeTokens.propertyDetail.showcaseTitle(isLight)
                 )}>
                   Architectural Spaces &amp; Finishes
@@ -677,7 +682,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-enquiry-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-start sm:justify-center items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
