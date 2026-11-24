@@ -27,7 +27,8 @@ const primaryNavLinks = [
   { label: 'Residences', href: '/#collection', id: 'collection' },
   { label: 'Services', href: '/#services', id: 'services' },
   { label: 'Spaces in the Round', href: '/#spaces', id: 'spaces' },
-  { label: 'About Apex', href: '/#about', id: 'about' },
+  { label: 'About Apex', href: '/about', id: 'about' },
+  { label: 'Insights', href: '/insights', id: 'insights' },
   { label: 'Contact', href: '/#contact', id: 'contact' },
 ]
 

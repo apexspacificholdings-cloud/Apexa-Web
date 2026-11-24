@@ -257,6 +257,22 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
             <ul className={cn("space-y-1 font-sans text-[11px] transition-colors duration-300", themeTokens.footer.colList(isLight))}>
               <li>
                 <Link
+                  href="/about"
+                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                >
+                  About Apex Pacific
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/insights"
+                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                >
+                  Insights &amp; Editorial
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/#contact"
                   onClick={(e) => handleLinkClick(e, '/#contact')}
                   className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
@@ -300,16 +316,7 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
             </span>
             <div className="flex items-center gap-4">
               <a
-                href="https://www.linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
-              >
-                <LinkedInIcon className="w-4 h-4" />
-              </a>
-              <a
-                href="https://www.instagram.com"
+                href="https://www.instagram.com/apexpacificholdings/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -318,7 +325,7 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://www.facebook.com"
+                href="https://www.facebook.com/apexpacificholdings"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"

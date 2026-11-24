@@ -7,9 +7,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let countries: Array<{ slug: string; updatedAt: Date }> = []
   let properties: Array<{ slug: string; updatedAt: Date; country: { slug: string } | null }> = []
   let services: Array<{ slug: string; updatedAt: Date }> = []
+  let articles: Array<{ slug: string; updatedAt: Date }> = []
 
   try {
-    const [dbCountries, dbProperties, dbServices] = await Promise.all([
+    const [dbCountries, dbProperties, dbServices, dbArticles] = await Promise.all([
       db.country.findMany({
         where: { isPublished: true },
         select: { slug: true, updatedAt: true },
@@ -22,10 +23,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         where: { isPublished: true },
         select: { slug: true, updatedAt: true },
       }),
+      (db as any).insightArticle?.findMany({
+        where: { isPublished: true },
+        select: { slug: true, updatedAt: true },
+      }).catch(() => []),
     ])
     countries = dbCountries
     properties = dbProperties
     services = dbServices
+    articles = dbArticles || []
   } catch (err) {
     console.error('[Sitemap] Database query failed, returning fallback static routes:', err)
   }
@@ -35,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/collection`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE_URL}/services`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/launches`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${BASE_URL}/insights`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.85 },
     { url: `${BASE_URL}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
@@ -65,10 +72,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }))
 
+  const articleEntries: MetadataRoute.Sitemap = articles.map((a) => ({
+    url: `${BASE_URL}/insights/${a.slug}`,
+    lastModified: a.updatedAt || new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
+
   return [
     ...staticEntries,
     ...countryEntries,
     ...propertyEntries,
     ...serviceEntries,
+    ...articleEntries,
   ]
 }

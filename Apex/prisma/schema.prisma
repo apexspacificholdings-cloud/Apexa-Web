@@ -591,3 +591,33 @@ model CollectionMedia {
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
 }
+
+// ==========================================
+// MODULE M: INSIGHTS & EDITORIAL CMS
+// ==========================================
+
+model InsightArticle {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  title           String
+  excerpt         String
+  content         String      @db.Text
+  coverImageUrl   String?
+  category        String      @default("Market Analysis")
+  authorName      String      @default("Apex Pacific Advisory")
+  authorRole      String?     @default("Senior Acquisition Partner")
+  readTime        String?     @default("5 min read")
+  isPublished     Boolean     @default(true)
+  isFeatured      Boolean     @default(false)
+  displayOrder    Int         @default(0)
+  publishedAt     DateTime    @default(now())
+  faqs            Json?
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@index([slug])
+}
+

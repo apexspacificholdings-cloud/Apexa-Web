@@ -29,6 +29,7 @@ import {
   Orbit,
   FolderOpen,
   Briefcase,
+  BookOpen,
   ChevronDown,
 } from 'lucide-react'
 
@@ -120,6 +121,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         { label: 'Services', href: '/admin/services', icon: Briefcase },
         { label: 'Featured Launches', href: '/admin/launches', icon: Sparkles },
         { label: 'Spaces in Round', href: '/admin/space-in-round', icon: Orbit },
+        { label: 'Insights & Articles', href: '/admin/insights', icon: BookOpen },
         { label: 'Media Library', href: '/admin/media', icon: FolderOpen },
       ],
     },
@@ -144,6 +146,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     pathname.startsWith('/admin/services') ||
     pathname.startsWith('/admin/launches') ||
     pathname.startsWith('/admin/space-in-round') ||
+    pathname.startsWith('/admin/insights') ||
     pathname.startsWith('/admin/media')
 
   const CMS_SUB_TABS = [
@@ -156,6 +159,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     { label: 'Services', href: '/admin/services' },
     { label: 'Launches', href: '/admin/launches' },
     { label: 'Spaces in Round', href: '/admin/space-in-round' },
+    { label: 'Insights', href: '/admin/insights' },
     { label: 'Media Library', href: '/admin/media' },
   ]
 
