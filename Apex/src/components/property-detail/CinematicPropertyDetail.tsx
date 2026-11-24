@@ -228,8 +228,8 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
-      // On mobile: 1350px total scroll distance allows exactly 1 natural swipe (~450px) per section transition
-      const scrollDist = isMob ? 1350 : 3000
+      // Calibrated scroll distance: 1800px on mobile allows ~1 to 1.5 natural fluid swipes per section transition
+      const scrollDist = isMob ? 1800 : 3000
 
       // Set initial state
       gsap.set(s1, { yPercent: 0, opacity: 1 })
@@ -244,30 +244,22 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           end: `+=${scrollDist}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.35 : 0.85,
-          snap: isMob
-            ? {
-                snapTo: [0, 0.3333, 0.6667, 1.0],
-                duration: { min: 0.2, max: 0.4 },
-                delay: 0.05,
-                ease: 'power2.out',
-              }
-            : undefined,
+          scrub: isMob ? 0.75 : 0.85,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
 
-      // STAGE 1: Section 2 (Property Specs, Price, Highlights) slides up over Section 1
-      // Spans timeline t = 0 to 1.0 (Progress: 0.0 -> 0.3333)
+      // STAGE 1: Section 2 (Property Specs, Price, Highlights) smoothly slides up over Section 1
       tl.to(s2, {
         yPercent: 0,
         duration: 1.0,
         ease: 'power2.out',
       })
+      // Gentle resting cushion so Section 2 sits comfortably while viewing
+      tl.to({}, { duration: 0.25 })
 
-      // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2
-      // Spans timeline t = 1.0 to 2.0 (Progress: 0.3333 -> 0.6667)
+      // STAGE 2: Section 3 (Architectural Spaces & Finishes) smoothly slides up over Section 2
       tl.to(s3, {
         yPercent: 0,
         duration: 1.0,
@@ -279,9 +271,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
         duration: 0.35,
         ease: 'power1.out',
       }, 'stage2+=0.65')
+      // Gentle resting cushion for Section 3
+      tl.to({}, { duration: 0.25 })
 
-      // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3
-      // Spans timeline t = 2.0 to 3.0 (Progress: 0.6667 -> 1.0000)
+      // STAGE 3: Section 4 (Enquiry Form) smoothly slides up over Section 3
       tl.to(s4, {
         yPercent: 0,
         duration: 1.0,
@@ -293,6 +286,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
         duration: 0.35,
         ease: 'power1.out',
       }, 'stage3+=0.65')
+      tl.to({}, { duration: 0.2 })
 
       ScrollTrigger.refresh()
       setIsGsapReady(true)
@@ -467,8 +461,8 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     onClick={() => {
                       if (containerRef.current) {
                         const isMob = window.innerWidth < 768
-                        const scrollDist = isMob ? 1350 : 3000
-                        const targetY = containerRef.current.offsetTop + scrollDist * (2 / 3)
+                        const scrollDist = isMob ? 1800 : 3000
+                        const targetY = containerRef.current.offsetTop + scrollDist * (1.25 / 3.7)
                         const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { duration?: number }) => void } }).__lenis
                         if (lenis) {
                           lenis.scrollTo(targetY, { duration: 1.0 })
@@ -533,7 +527,6 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
-            data-lenis-prevent
           >
             {/* 21.dev GatewayFlow Background Animation */}
             <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-300">
@@ -711,7 +704,6 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
-            data-lenis-prevent
           >
             {/* Ambient glow */}
             <div className={cn(
