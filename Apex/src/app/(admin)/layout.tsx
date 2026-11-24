@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import AdminShell from '@/components/admin/AdminShell'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export const metadata: Metadata = {
   title: 'Admin Portal | Apex Pacific Holdings',
   description: 'Apex Pacific Holdings Administration and Content Management Portal',
