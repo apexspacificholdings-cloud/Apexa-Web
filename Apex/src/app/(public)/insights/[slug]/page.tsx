@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { db } from '@/lib/db'
 import { fetchPublishedServicesFromDb } from '@/lib/services-cms'
 import { getBreadcrumbSchema, getFAQSchema } from '@/lib/seo'
-import { ensureInsightArticleTableExists } from '@/lib/insights-db'
+import { ensureInsightArticleTableExists, getInsightArticleBySlug } from '@/lib/insights-db'
 import {
   ArrowLeft,
   ArrowRight,
@@ -31,9 +31,7 @@ export async function generateMetadata({
 
   let article: any = null
   try {
-    article = await (db as any).insightArticle.findUnique({
-      where: { slug },
-    })
+    article = await getInsightArticleBySlug(slug)
   } catch {}
 
   if (!article || !article.isPublished) {
@@ -91,11 +89,7 @@ export default async function InsightArticlePage({
     db.homepageContent.findFirst().catch(() => null),
     fetchPublishedServicesFromDb().catch(() => []),
     db.country.findMany({ where: { isPublished: true }, orderBy: { displayOrder: 'asc' } }).catch(() => []),
-    (db as any).insightArticle
-      .findUnique({
-        where: { slug },
-      })
-      .catch(() => null),
+    getInsightArticleBySlug(slug).catch(() => null),
   ])
 
   if (!article || !article.isPublished) {

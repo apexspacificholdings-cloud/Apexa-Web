@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer'
 import { db } from '@/lib/db'
 import { fetchPublishedServicesFromDb } from '@/lib/services-cms'
 import { getBreadcrumbSchema } from '@/lib/seo'
-import { ensureInsightArticleTableExists } from '@/lib/insights-db'
+import { ensureInsightArticleTableExists, getPublishedArticles } from '@/lib/insights-db'
 import {
   BookOpen,
   ArrowRight,
@@ -50,16 +50,7 @@ export default async function InsightsPage() {
     db.homepageContent.findFirst().catch(() => null),
     fetchPublishedServicesFromDb().catch(() => []),
     db.country.findMany({ where: { isPublished: true }, orderBy: { displayOrder: 'asc' } }).catch(() => []),
-    (db as any).insightArticle
-      .findMany({
-        where: { isPublished: true },
-        orderBy: [
-          { isFeatured: 'desc' },
-          { displayOrder: 'asc' },
-          { publishedAt: 'desc' },
-        ],
-      })
-      .catch(() => []),
+    getPublishedArticles().catch(() => []),
   ])
 
   const breadcrumbSchema = getBreadcrumbSchema([

@@ -189,7 +189,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/insights"
-            className="p-2.5 rounded-xl bg-[#131E32] border border-slate-600 text-slate-200 hover:text-white hover:bg-[#1E2E48] transition-colors shadow-sm"
+            className="p-2.5 rounded-xl bg-white border-2 border-slate-300 text-slate-800 hover:text-black hover:bg-slate-100 transition-colors shadow-sm font-bold"
           >
             <ArrowLeft size={16} />
           </Link>
@@ -215,7 +215,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
               type="button"
               onClick={handleDelete}
               disabled={deleting || saving}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-red-500/40 bg-red-500/15 text-red-200 text-xs font-mono uppercase tracking-wider hover:bg-red-500/25 transition-colors font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-red-500/40 bg-red-500/20 text-red-100 text-xs font-mono uppercase tracking-wider hover:bg-red-500/30 transition-colors font-semibold"
             >
               <Trash2 size={13} />
               <span>{deleting ? 'Deleting...' : 'Delete'}</span>
@@ -224,7 +224,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-mono uppercase tracking-wider font-bold hover:bg-sky-300 transition-all shadow-lg shadow-sky-500/25 active:scale-98"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-mono uppercase tracking-wider font-bold hover:bg-sky-300 transition-all shadow-lg shadow-sky-500/30 active:scale-98"
           >
             <Save size={14} />
             <span>{saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Article'}</span>
@@ -235,10 +235,10 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
       {/* Toast Alert */}
       {toast && (
         <div
-          className={`p-4 rounded-xl border flex items-center gap-3 text-xs font-medium ${
+          className={`p-4 rounded-xl border-2 flex items-center gap-3 text-xs font-bold shadow-lg ${
             toast.type === 'success'
-              ? 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100'
-              : 'border-red-500/50 bg-red-950/90 text-red-100'
+              ? 'border-emerald-500 bg-emerald-950 text-emerald-100'
+              : 'border-red-500 bg-red-950 text-red-100'
           }`}
         >
           {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
@@ -262,7 +262,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={title}
                 onChange={handleTitleChange}
                 placeholder="e.g. The Complete Guide to Buying Ultra-Luxury Real Estate in Dubai as a Foreign Investor"
-                className="w-full px-4 py-3 text-base rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 focus:bg-[#25395A] focus:ring-2 focus:ring-sky-400/25 font-serif transition-colors shadow-inner"
+                className="w-full px-4 py-3 text-base rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-serif font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 shadow-sm transition-colors"
               />
             </div>
 
@@ -274,13 +274,13 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 <button
                   type="button"
                   onClick={() => setAutoSlug(!autoSlug)}
-                  className="text-xs font-mono text-sky-400 hover:text-sky-300 hover:underline font-semibold"
+                  className="text-xs font-mono text-sky-400 hover:text-sky-300 hover:underline font-bold"
                 >
                   {autoSlug ? 'Lock Slug' : 'Auto-Generate from Title'}
                 </button>
               </div>
-              <div className="flex items-center rounded-xl bg-[#1E2E48] border border-slate-500 overflow-hidden px-4 py-2.5 text-xs font-mono text-slate-200 shadow-inner">
-                <span className="text-slate-300 font-medium">/insights/</span>
+              <div className="flex items-center rounded-xl bg-white border-2 border-slate-300 overflow-hidden px-4 py-2.5 text-xs font-mono text-slate-900 shadow-sm">
+                <span className="text-slate-600 font-bold select-none">/insights/</span>
                 <input
                   type="text"
                   required
@@ -289,7 +289,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                     setAutoSlug(false)
                     setSlug(generateSlug(e.target.value))
                   }}
-                  className="flex-1 bg-transparent text-sky-300 font-bold focus:outline-none ml-1 placeholder-slate-400"
+                  className="flex-1 bg-transparent text-sky-700 font-bold focus:outline-none ml-1 placeholder-slate-400"
                 />
               </div>
             </div>
@@ -304,9 +304,9 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={excerpt}
                 onChange={(e) => setExcerpt(e.target.value)}
                 placeholder="A concise 2-3 sentence institutional summary of the publication. Appears on card previews and search engine snippets."
-                className="w-full px-4 py-3 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 focus:bg-[#25395A] focus:ring-2 focus:ring-sky-400/25 leading-relaxed font-sans transition-colors shadow-inner"
+                className="w-full px-4 py-3 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-medium placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 leading-relaxed font-sans shadow-sm transition-colors"
               />
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 mt-1.5 font-medium">
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-200 mt-1.5 font-bold">
                 <span>Optimal for Google: 140–160 characters</span>
                 <span className={excerpt.length >= 130 && excerpt.length <= 165 ? 'text-emerald-400 font-bold' : 'text-slate-200'}>
                   {excerpt.length} characters
@@ -326,7 +326,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                   Use <code className="text-sky-300 font-mono font-semibold">## Header</code> for main topics and <code className="text-sky-300 font-mono font-semibold">- bullet</code> for lists.
                 </span>
               </div>
-              <div className="text-xs font-mono px-3 py-1.5 rounded-lg bg-[#1E2E48] border border-slate-500 text-sky-200 font-bold self-start sm:self-auto shadow-inner">
+              <div className="text-xs font-mono px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 text-slate-950 font-bold self-start sm:self-auto shadow-sm">
                 {wordCount} words · {calculatedReadTime}
               </div>
             </div>
@@ -337,7 +337,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={`## 1. Executive Summary & Market Context\nProvide clear market context and asset classes.\n\n## 2. Key Foreign Investor Regulations\nExplain freehold zones, sovereign approvals, and tax treatments.\n\n## 3. Step-by-Step Acquisition Process\n1. Private Mandate & Title Verification\n2. Escrow Structuring\n3. Sovereign Registration`}
-              className="w-full px-4 py-3.5 text-xs font-mono rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 focus:bg-[#25395A] focus:ring-2 focus:ring-sky-400/25 leading-relaxed transition-colors shadow-inner"
+              className="w-full px-4 py-4 text-sm font-mono rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-medium placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 leading-relaxed shadow-sm transition-colors min-h-[420px]"
             />
 
             <div className="flex items-center justify-between pt-2 text-xs font-mono">
@@ -363,7 +363,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
               <button
                 type="button"
                 onClick={addFAQ}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-500 bg-[#1E2E48] text-xs font-mono uppercase tracking-wider text-slate-100 hover:text-white hover:bg-slate-700 transition-colors font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-mono uppercase tracking-wider text-slate-900 hover:bg-slate-100 transition-colors font-bold shadow-sm"
               >
                 <Plus size={12} />
                 <span>Add FAQ</span>
@@ -371,7 +371,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
             </div>
 
             {faqs.length === 0 ? (
-              <div className="p-6 rounded-xl border border-dashed border-slate-600 text-center text-xs text-slate-300 bg-[#1A263D]">
+              <div className="p-6 rounded-xl border-2 border-dashed border-slate-600 text-center text-xs text-slate-200 bg-[#1A263D]">
                 No FAQs added yet. Click &quot;+ Add FAQ&quot; to attach question/answer pairs for Google rich results.
               </div>
             ) : (
@@ -386,29 +386,29 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                       <button
                         type="button"
                         onClick={() => removeFAQ(idx)}
-                        className="text-red-300 hover:text-red-200 text-xs font-medium transition-colors"
+                        className="text-red-300 hover:text-red-200 text-xs font-bold transition-colors"
                       >
                         Remove
                       </button>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-mono text-slate-200 font-semibold mb-1">Question</label>
+                      <label className="block text-[11px] font-mono text-slate-200 font-bold mb-1">Question</label>
                       <input
                         type="text"
                         value={faq.question}
                         onChange={(e) => updateFAQ(idx, 'question', e.target.value)}
                         placeholder="e.g. Can foreigners own 100% freehold property in Dubai?"
-                        className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#223552] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 font-medium"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-white border-2 border-slate-300 text-slate-900 font-semibold placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-mono text-slate-200 font-semibold mb-1">Answer</label>
+                      <label className="block text-[11px] font-mono text-slate-200 font-bold mb-1">Answer</label>
                       <textarea
                         rows={2}
                         value={faq.answer}
                         onChange={(e) => updateFAQ(idx, 'answer', e.target.value)}
                         placeholder="e.g. Yes, foreigners of any nationality can purchase 100% freehold property in designated investment zones..."
-                        className="w-full px-3.5 py-2 text-xs rounded-lg bg-[#223552] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 font-medium"
+                        className="w-full px-3.5 py-2 text-sm rounded-lg bg-white border-2 border-slate-300 text-slate-900 font-semibold placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
                       />
                     </div>
                   </div>
@@ -427,10 +427,10 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
             </h3>
 
             <div>
-              <label className="flex items-center justify-between cursor-pointer p-2.5 rounded-xl bg-[#1E2E48] border border-slate-600/80 hover:bg-[#25395A] transition-colors">
+              <label className="flex items-center justify-between cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
                 <div>
-                  <span className="text-xs font-bold text-white block">Published Status</span>
-                  <span className="text-[11px] text-slate-200 block">
+                  <span className="text-xs font-bold text-slate-950 block">Published Status</span>
+                  <span className="text-[11px] text-slate-600 font-medium block">
                     {isPublished ? 'Visible on live website' : 'Saved as private draft'}
                   </span>
                 </div>
@@ -438,16 +438,16 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                   type="checkbox"
                   checked={isPublished}
                   onChange={(e) => setIsPublished(e.target.checked)}
-                  className="w-5 h-5 accent-sky-400 rounded cursor-pointer"
+                  className="w-5 h-5 accent-sky-500 rounded cursor-pointer"
                 />
               </label>
             </div>
 
             <div>
-              <label className="flex items-center justify-between cursor-pointer p-2.5 rounded-xl bg-[#1E2E48] border border-slate-600/80 hover:bg-[#25395A] transition-colors">
+              <label className="flex items-center justify-between cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
                 <div>
-                  <span className="text-xs font-bold text-white block">Featured Publication</span>
-                  <span className="text-[11px] text-slate-200 block">
+                  <span className="text-xs font-bold text-slate-950 block">Featured Publication</span>
+                  <span className="text-[11px] text-slate-600 font-medium block">
                     Pinned to the top of the insights journal
                   </span>
                 </div>
@@ -455,7 +455,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                   type="checkbox"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="w-5 h-5 accent-sky-400 rounded cursor-pointer"
+                  className="w-5 h-5 accent-sky-500 rounded cursor-pointer"
                 />
               </label>
             </div>
@@ -468,7 +468,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 type="date"
                 value={publishedAt}
                 onChange={(e) => setPublishedAt(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white focus:outline-none focus:border-sky-400 font-mono shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold focus:outline-none focus:border-sky-500 font-mono shadow-sm"
               />
             </div>
           </div>
@@ -486,10 +486,10 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white focus:outline-none focus:border-sky-400 font-sans shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold focus:outline-none focus:border-sky-500 font-sans shadow-sm"
               >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c} className="bg-[#1E2E48] text-white">
+                  <option key={c} value={c} className="bg-white text-slate-950">
                     {c}
                   </option>
                 ))}
@@ -505,7 +505,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={readTime}
                 onChange={(e) => setReadTime(e.target.value)}
                 placeholder="e.g. 6 min read"
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 font-mono shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 font-mono shadow-sm"
               />
             </div>
           </div>
@@ -525,7 +525,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="Apex Pacific Advisory"
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-sm"
               />
             </div>
 
@@ -538,7 +538,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={authorRole}
                 onChange={(e) => setAuthorRole(e.target.value)}
                 placeholder="Senior Acquisition Partner"
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-sm"
               />
             </div>
           </div>
@@ -555,7 +555,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                 value={coverImageUrl}
                 onChange={(e) => setCoverImageUrl(e.target.value)}
                 placeholder="https://... or /images/..."
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#1E2E48] border border-slate-500 text-white placeholder-slate-300 focus:outline-none focus:border-sky-400 font-mono shadow-inner"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white border-2 border-slate-300 text-slate-950 font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 font-mono shadow-sm"
               />
               <span className="text-xs text-slate-200 block mt-1.5 font-sans">
                 Paste URL from Media Library or image link.
@@ -563,7 +563,7 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
             </div>
 
             {coverImageUrl && (
-              <div className="rounded-xl overflow-hidden border border-slate-500 aspect-video bg-slate-900 relative shadow-md">
+              <div className="rounded-xl overflow-hidden border-2 border-slate-300 aspect-video bg-slate-900 relative shadow-md">
                 <img src={coverImageUrl} alt="Preview" className="w-full h-full object-cover" />
               </div>
             )}

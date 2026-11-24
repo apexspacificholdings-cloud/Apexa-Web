@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
-import { ensureInsightArticleTableExists } from '@/lib/insights-db'
+import {
+  getInsightArticleById,
+  isSlugTaken,
+  updateInsightArticle,
+  deleteInsightArticle,
+} from '@/lib/insights-db'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(
   request: NextRequest,
@@ -11,12 +17,8 @@ export async function GET(
   if (auth instanceof Response) return auth
 
   try {
-    await ensureInsightArticleTableExists()
     const { id } = await params
-
-    const article = await (db as any).insightArticle.findUnique({
-      where: { id },
-    })
+    const article = await getInsightArticleById(id)
 
     if (!article) {
       return NextResponse.json({ error: 'Article not found' }, { status: 404 })
@@ -37,7 +39,6 @@ export async function PUT(
   if (auth instanceof Response) return auth
 
   try {
-    await ensureInsightArticleTableExists()
     const { id } = await params
     const body = await request.json()
 
@@ -74,39 +75,31 @@ export async function PUT(
       .replace(/(^-|-$)+/g, '')
 
     // Check slug collision with other articles
-    const existing = await (db as any).insightArticle.findFirst({
-      where: {
-        slug: cleanSlug,
-        NOT: { id },
-      },
-    })
-    if (existing) {
+    const taken = await isSlugTaken(cleanSlug, id)
+    if (taken) {
       return NextResponse.json(
         { error: 'Another article is already using this URL slug.' },
         { status: 400 }
       )
     }
 
-    const updated = await (db as any).insightArticle.update({
-      where: { id },
-      data: {
-        title,
-        slug: cleanSlug,
-        excerpt,
-        content,
-        coverImageUrl: coverImageUrl || null,
-        category: category || 'Market Analysis',
-        authorName: authorName || 'Apex Pacific Advisory',
-        authorRole: authorRole || 'Senior Acquisition Partner',
-        readTime: readTime || '5 min read',
-        isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
-        isFeatured: Boolean(isFeatured),
-        displayOrder: Number(displayOrder) || 0,
-        publishedAt: publishedAt ? new Date(publishedAt) : undefined,
-        faqs: Array.isArray(faqs) ? faqs : [],
-        metaTitle: metaTitle || title,
-        metaDescription: metaDescription || excerpt,
-      },
+    const updated = await updateInsightArticle(id, {
+      title,
+      slug: cleanSlug,
+      excerpt,
+      content,
+      coverImageUrl: coverImageUrl || null,
+      category: category || 'Market Analysis',
+      authorName: authorName || 'Apex Pacific Advisory',
+      authorRole: authorRole || 'Senior Acquisition Partner',
+      readTime: readTime || '5 min read',
+      isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
+      isFeatured: Boolean(isFeatured),
+      displayOrder: Number(displayOrder) || 0,
+      publishedAt: publishedAt ? new Date(publishedAt) : undefined,
+      faqs: Array.isArray(faqs) ? faqs : [],
+      metaTitle: metaTitle || title,
+      metaDescription: metaDescription || excerpt,
     })
 
     return NextResponse.json(updated)
@@ -127,13 +120,8 @@ export async function DELETE(
   if (auth instanceof Response) return auth
 
   try {
-    await ensureInsightArticleTableExists()
     const { id } = await params
-
-    await (db as any).insightArticle.delete({
-      where: { id },
-    })
-
+    await deleteInsightArticle(id)
     return NextResponse.json({ success: true, message: 'Article deleted successfully' })
   } catch (error: any) {
     console.error('Error deleting insight article:', error)
