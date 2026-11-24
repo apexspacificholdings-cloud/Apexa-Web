@@ -5,7 +5,7 @@ import { ContactSection } from '@/components/sections/ContactSection'
 import { ScrollCornerNavigator } from '@/components/ui/ScrollCornerNavigator'
 import { Footer } from '@/components/layout/Footer'
 import { db } from '@/lib/db'
-import { getOrganizationSchema, getWebSiteSchema } from '@/lib/seo'
+import { getOrganizationSchema, getWebSiteSchema, getFAQSchema } from '@/lib/seo'
 
 export const revalidate = 60
 
@@ -62,6 +62,23 @@ export default async function Home() {
 
   const orgSchema = getOrganizationSchema()
   const websiteSchema = getWebSiteSchema()
+  const faqSchema = getFAQSchema([
+    {
+      question: 'What real estate advisory services does Apex Pacific Holdings provide?',
+      answer:
+        'Apex Pacific Holdings specializes in institutional-grade ultra-luxury real estate acquisitions, bespoke architectural developments, and private capital advisory for UHNWIs, family offices, and private investors across Dubai, Bangkok, Langkawi, Sydney, and Tbilisi.',
+    },
+    {
+      question: 'How do private confidential acquisitions work with Apex Pacific Holdings?',
+      answer:
+        'All client engagements operate under strict non-disclosure agreements (NDAs). Clients receive curated private dossiers, direct partner representation, off-market access, and end-to-end legal and financial transaction structuring.',
+    },
+    {
+      question: 'In which global cities does Apex Pacific Holdings represent luxury residences?',
+      answer:
+        'Our active residential portfolio covers premier addresses in Dubai (Palm Jumeirah, Downtown Dubai, Dubai Hills), Bangkok (Chao Phraya Riverfront), Langkawi (beachfront private estates), Sydney (prime coastal enclaves), and Tbilisi (boutique luxury developments).',
+    },
+  ])
 
   return (
     <>
@@ -72,6 +89,10 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <Navigation
         initialServices={initialServices}

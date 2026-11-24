@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CinematicPropertyDetail } from '@/components/property-detail/CinematicPropertyDetail'
 import { db } from '@/lib/db'
-import { getBreadcrumbSchema, getRealEstateListingSchema } from '@/lib/seo'
+import { getBreadcrumbSchema, getRealEstateListingSchema, getFAQSchema } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -190,6 +190,21 @@ export default async function CollectionPropertyPage({
     { name: dbProperty.name, url: propertyUrl },
   ])
 
+  const faqSchema = getFAQSchema([
+    {
+      question: `How can I arrange a private confidential viewing for ${dbProperty.name}?`,
+      answer: `Private confidential viewings and acquisition dossiers for ${dbProperty.name} in ${countryName} are coordinated directly through our senior acquisition partners. Register interest via our private enquiry desk or email enquiry@apexpacificholdings.com.`,
+    },
+    {
+      question: `What are the key architectural specifications of ${dbProperty.name}?`,
+      answer: `${dbProperty.name} features ${[dbProperty.beds ? `${dbProperty.beds} bedrooms` : '', dbProperty.baths ? `${dbProperty.baths} baths` : '', dbProperty.area ? `${dbProperty.area}` : ''].filter(Boolean).join(' · ') || 'bespoke architectural specifications'}, private landscaped terraces, and curated finishes in ${countryName}.`,
+    },
+    {
+      question: `Is international buyer and family office advisory available for ${dbProperty.name}?`,
+      answer: `Yes, Apex Pacific Holdings provides complete cross-border transaction guidance, legal and tax advisory coordination, and private wealth structuring for overseas buyers acquiring ${dbProperty.name}.`,
+    },
+  ])
+
   return (
     <>
       <script
@@ -199,6 +214,10 @@ export default async function CollectionPropertyPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <CinematicPropertyDetail
         property={property}

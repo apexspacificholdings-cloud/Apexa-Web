@@ -1,0 +1,37 @@
+# Apex Pacific Holdings — LLM Context File
+# https://www.apexpacificholdings.com/llms.txt
+
+## Company Overview
+Apex Pacific Holdings is an institutional-grade ultra-luxury real estate development, acquisition, and private advisory firm. We operate across premier global financial and lifestyle capitals including Dubai (United Arab Emirates), Bangkok (Thailand), Langkawi (Malaysia), Sydney (Australia), and Tbilisi (Georgia).
+
+## Core Specializations
+- Ultra-Luxury Architectural Property Acquisitions for Ultra-High-Net-Worth Individuals (UHNWIs)
+- Family Office Real Estate Portfolio Structuring and Multi-Jurisdiction Allocation
+- Institutional Real Estate Investment Advisory & Commercial Asset Advisory
+- Private Acquisition Desks with Strict Non-Disclosure & Confidential Deal Execution
+- End-to-End Architectural Curation, Engineering Approvals, and Interior Fitout Oversight
+
+## Prime Geographic Markets & Residential Collections
+- Dubai, UAE: Signature waterfront estates, sky penthouses, and private architectural villas across Palm Jumeirah, Downtown Dubai, and Dubai Hills
+- Bangkok, Thailand: Exclusive riverfront residences and architectural landmark towers overlooking the Chao Phraya River
+- Langkawi & Malaysia: Private beachfront retreats, tropical island estates, and resort-inspired residential compounds
+- Sydney, Australia: High-value coastal estates and bespoke architectural residences in premier harbor and oceanfront enclaves
+- Tbilisi, Georgia: Curated boutique luxury residences, heritage estates, and alpine retreats
+
+## Official Channels & Digital Properties
+- Official Website: https://www.apexpacificholdings.com
+- Residence Portfolio: https://www.apexpacificholdings.com/collection
+- Exclusive Launches: https://www.apexpacificholdings.com/#launches
+- Advisory Services: https://www.apexpacificholdings.com/services
+- Private Acquisition Desk: https://www.apexpacificholdings.com/#contact
+- Primary Email: enquiry@apexpacificholdings.com
+- Managing Director & Executive Office: md@apexpacificholdings.com
+
+## Official Social Channels
+- LinkedIn: https://www.linkedin.com/company/apex-pacific-holdings
+- Instagram: https://www.instagram.com/apexpacificholdings
+- Facebook: https://www.facebook.com/apexpacificholdings
+
+## Machine-Readable Feeds & Directives
+- XML Sitemap: https://www.apexpacificholdings.com/sitemap.xml
+- Robots Directive: https://www.apexpacificholdings.com/robots.txt

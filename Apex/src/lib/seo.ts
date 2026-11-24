@@ -21,7 +21,11 @@ export function getOrganizationSchema() {
     description:
       'Apex Pacific Holdings is an ultra-luxury real estate development and private advisory firm delivering bespoke architectural estates across international capitals.',
     email: 'enquiry@apexpacificholdings.com',
-    sameAs: [],
+    sameAs: [
+      'https://www.linkedin.com/company/apex-pacific-holdings',
+      'https://www.instagram.com/apexpacificholdings',
+      'https://www.facebook.com/apexpacificholdings',
+    ],
   }
 }
 
@@ -143,3 +147,27 @@ export function getServiceSchema(service: {
 
   return schema
 }
+
+export interface FAQItem {
+  question: string
+  answer: string
+}
+
+/**
+ * Returns JSON-LD FAQPage schema for Google rich results Q&A dropdowns
+ */
+export function getFAQSchema(faqs: FAQItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  }
+}
+
