@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CookieConsentBanner } from '@/components/ui/CookieConsentBanner'
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
@@ -91,6 +92,7 @@ export default function RootLayout({
       className={`${bodoniModa.variable} ${inter.variable} ${dmMono.variable}`}
     >
       <body className="font-sans antialiased">
+        <GoogleAnalytics />
         <ThemeProvider>
           <LenisProvider>
             {children}
