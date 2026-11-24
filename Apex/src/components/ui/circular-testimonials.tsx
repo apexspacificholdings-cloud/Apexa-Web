@@ -196,14 +196,14 @@ export const CircularTestimonials = ({
 
   return (
     <div
-      className="w-full max-w-6xl px-4 sm:px-6 py-2 sm:py-8 mx-auto overflow-hidden"
+      className="w-full max-w-6xl px-2 sm:px-6 py-1 sm:py-6 mx-auto overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-10 md:gap-16 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-8 md:gap-16 items-center">
         {/* Images 3D Container with Touch Swiping and Mobile Floating Arrow Controls */}
         <div
-          className="relative w-full h-[13.5rem] sm:h-[20rem] md:h-[28rem] [perspective:1000px] touch-pan-y"
+          className="relative w-full h-[11rem] xs:h-[12.5rem] sm:h-[18rem] md:h-[28rem] [perspective:1000px] touch-pan-y"
           ref={imageContainerRef}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0].clientX;
@@ -245,10 +245,10 @@ export const CircularTestimonials = ({
                 backgroundColor: colorArrowBg,
                 borderColor: colorArrowBorder,
               }}
-              className="w-10 h-10 rounded-full border flex items-center justify-center pointer-events-auto backdrop-blur-md active:scale-95 shadow-md cursor-pointer transition-colors"
+              className="w-9 h-9 rounded-full border flex items-center justify-center pointer-events-auto backdrop-blur-md active:scale-95 shadow-md cursor-pointer transition-colors"
               aria-label="Previous space image"
             >
-              <FaArrowLeft size={13} color={colorArrowFg} />
+              <FaArrowLeft size={12} color={colorArrowFg} />
             </button>
             <button
               type="button"
@@ -261,16 +261,16 @@ export const CircularTestimonials = ({
                 backgroundColor: colorArrowBg,
                 borderColor: colorArrowBorder,
               }}
-              className="w-10 h-10 rounded-full border flex items-center justify-center pointer-events-auto backdrop-blur-md active:scale-95 shadow-md cursor-pointer transition-colors"
+              className="w-9 h-9 rounded-full border flex items-center justify-center pointer-events-auto backdrop-blur-md active:scale-95 shadow-md cursor-pointer transition-colors"
               aria-label="Next space image"
             >
-              <FaArrowRight size={13} color={colorArrowFg} />
+              <FaArrowRight size={12} color={colorArrowFg} />
             </button>
           </div>
         </div>
 
         {/* Content Details */}
-        <div className="flex flex-col justify-between min-h-[120px] sm:min-h-[160px] md:min-h-[220px] text-left">
+        <div className="flex flex-col justify-between min-h-[75px] sm:min-h-[140px] md:min-h-[220px] text-left">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeIndex}
@@ -281,20 +281,20 @@ export const CircularTestimonials = ({
               transition={{ duration: 0.28, ease: "easeInOut" }}
             >
               <h3
-                className="heading-display font-light tracking-wide mb-1"
-                style={{ color: colorName, fontSize: fontSizeName }}
+                className="heading-display font-light tracking-wide mb-0.5 sm:mb-1 text-base sm:text-2xl md:text-3xl leading-snug line-clamp-1 sm:line-clamp-none"
+                style={{ color: colorName }}
               >
                 {activeTestimonial?.name || ''}
               </h3>
               <p
-                className="font-mono uppercase tracking-[0.2em] mb-2 sm:mb-4 font-medium"
-                style={{ color: colorDesignation, fontSize: fontSizeDesignation }}
+                className="font-mono uppercase tracking-[0.2em] mb-1 sm:mb-3 font-medium text-[10px] sm:text-xs"
+                style={{ color: colorDesignation }}
               >
                 {activeTestimonial?.designation || ''}
               </p>
               <p
-                className="font-sans font-light leading-relaxed max-w-xl text-pretty"
-                style={{ color: colorTestimony, fontSize: fontSizeQuote }}
+                className="font-sans font-light leading-relaxed max-w-xl text-pretty text-xs sm:text-sm line-clamp-3 sm:line-clamp-none"
+                style={{ color: colorTestimony }}
               >
                 {activeTestimonial?.quote || ''}
               </p>

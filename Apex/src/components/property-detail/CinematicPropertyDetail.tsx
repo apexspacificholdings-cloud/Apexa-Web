@@ -195,6 +195,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   }, [])
   const [isGsapReady, setIsGsapReady] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [isDescExpanded, setIsDescExpanded] = useState(false)
 
   // Safety fallback timer ensuring loading overlay always dismisses cleanly
   useEffect(() => {
@@ -227,7 +228,8 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
-      const scrollDist = isMob ? 2800 : 3200
+      // On mobile: 1350px total scroll distance allows exactly 1 natural swipe (~450px) per section transition
+      const scrollDist = isMob ? 1350 : 3000
 
       // Set initial state
       gsap.set(s1, { yPercent: 0, opacity: 1 })
@@ -242,23 +244,30 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           end: `+=${scrollDist}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.75 : 0.85,
+          scrub: isMob ? 0.35 : 0.85,
+          snap: isMob
+            ? {
+                snapTo: [0, 0.3333, 0.6667, 1.0],
+                duration: { min: 0.2, max: 0.4 },
+                delay: 0.05,
+                ease: 'power2.out',
+              }
+            : undefined,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
 
       // STAGE 1: Section 2 (Property Specs, Price, Highlights) slides up over Section 1
+      // Spans timeline t = 0 to 1.0 (Progress: 0.0 -> 0.3333)
       tl.to(s2, {
         yPercent: 0,
         duration: 1.0,
         ease: 'power2.out',
       })
-      // Reading hold on Section 2 so mobile users can comfortably read specs & long description
-      tl.to({}, { duration: isMob ? 0.8 : 0.5 })
 
       // STAGE 2: Section 3 (Architectural Spaces & Finishes) slides up over Section 2
-      // Section 2 stays solid until Section 3 covers it, preventing black video background leaks
+      // Spans timeline t = 1.0 to 2.0 (Progress: 0.3333 -> 0.6667)
       tl.to(s3, {
         yPercent: 0,
         duration: 1.0,
@@ -266,14 +275,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage2')
       tl.to(s2, {
         opacity: 0,
-        yPercent: -10,
-        duration: 0.4,
+        yPercent: -8,
+        duration: 0.35,
         ease: 'power1.out',
-      }, 'stage2+=0.6')
-      // Reading & interaction hold on Section 3 carousel
-      tl.to({}, { duration: isMob ? 0.8 : 0.5 })
+      }, 'stage2+=0.65')
 
       // STAGE 3: Section 4 (Enquiry Form) slides up over Section 3
+      // Spans timeline t = 2.0 to 3.0 (Progress: 0.6667 -> 1.0000)
       tl.to(s4, {
         yPercent: 0,
         duration: 1.0,
@@ -281,11 +289,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       }, 'stage3')
       tl.to(s3, {
         opacity: 0,
-        yPercent: -10,
-        duration: 0.4,
+        yPercent: -8,
+        duration: 0.35,
         ease: 'power1.out',
-      }, 'stage3+=0.6')
-      tl.to({}, { duration: 0.5 })
+      }, 'stage3+=0.65')
 
       ScrollTrigger.refresh()
       setIsGsapReady(true)
@@ -460,8 +467,8 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     onClick={() => {
                       if (containerRef.current) {
                         const isMob = window.innerWidth < 768
-                        const scrollDist = isMob ? 600 : 900
-                        const targetY = containerRef.current.offsetTop + scrollDist * 0.63
+                        const scrollDist = isMob ? 1350 : 3000
+                        const targetY = containerRef.current.offsetTop + scrollDist * (2 / 3)
                         const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { duration?: number }) => void } }).__lenis
                         if (lenis) {
                           lenis.scrollTo(targetY, { duration: 1.0 })
@@ -513,7 +520,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               - Format:
                   3–4 Bedrooms BR · 4 Baths BA · 3,800 sq ft
                   AED 8.2M
-                  Description paragraph
+                  Description paragraph (compact with luxury expand toggle on mobile)
                   Highlights bullet points
               - Background animation: 21.dev GatewayFlow
           ========================================================================= */}
@@ -522,9 +529,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center pt-20 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center transition-colors duration-300",
+              "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
+            data-lenis-prevent
           >
             {/* 21.dev GatewayFlow Background Animation */}
             <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-300">
@@ -554,45 +563,60 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             )} />
 
             {/* Centered Luxury Details Container */}
-            <div className="relative z-10 max-w-4xl w-full mx-auto my-auto px-4 sm:px-10 py-4 sm:py-12 md:py-16 text-center flex flex-col items-center justify-center">
+            <div className="relative z-10 max-w-3xl w-full mx-auto my-auto px-2 sm:px-8 py-2 sm:py-8 text-center flex flex-col items-center justify-center">
               {/* Location & Name Header */}
-              <div className="flex items-center justify-center gap-3 mb-2 sm:mb-4">
-                <span className={cn("w-6 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
-                <span className={cn("font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] font-semibold transition-colors duration-300", themeTokens.propertyDetail.label(isLight))}>
+              <div className="flex items-center justify-center gap-2 sm:gap-3 mb-1 sm:mb-3">
+                <span className={cn("w-4 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
+                <span className={cn("font-mono text-[9px] sm:text-xs uppercase tracking-[0.25em] sm:tracking-[0.3em] font-semibold transition-colors duration-300 truncate max-w-[85vw]", themeTokens.propertyDetail.label(isLight))}>
                   {property.city ? `${property.city}, ` : ''}{property.country || 'UNITED ARAB EMIRATES'} · {property.name}
                 </span>
-                <span className={cn("w-6 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
+                <span className={cn("w-4 sm:w-10 h-px transition-colors duration-300", themeTokens.propertyDetail.labelLine(isLight))} />
               </div>
 
               {/* Specs line */}
               {specsLine && (
-                <p className={cn("font-mono text-xs sm:text-sm md:text-base font-medium tracking-wider mb-1.5 sm:mb-2 transition-colors duration-300", themeTokens.propertyDetail.specs(isLight))}>
+                <p className={cn("font-mono text-[11px] sm:text-sm md:text-base font-medium tracking-wider mb-1 sm:mb-2 transition-colors duration-300", themeTokens.propertyDetail.specs(isLight))}>
                   {specsLine}
                 </p>
               )}
 
               {/* Price Display */}
               {priceDisplay && (
-                <h2 className={cn("heading-display text-2xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-3 sm:mb-6 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
+                <h2 className={cn("heading-display text-2xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-2 sm:mb-5 transition-colors duration-300", themeTokens.propertyDetail.price(isLight))}>
                   {priceDisplay}
                 </h2>
               )}
 
-              {/* Description paragraph */}
+              {/* Description paragraph with luxury toggle for long descriptions (e.g. Banyan Tree) */}
               {(property.description || property.shortDescription) && (
-                <p className={cn("font-sans text-xs sm:text-sm md:text-base font-normal leading-relaxed max-w-2xl mx-auto mb-4 sm:mb-8 text-pretty transition-colors duration-300", themeTokens.propertyDetail.description(isLight))}>
-                  {property.description || property.shortDescription}
-                </p>
+                <div className="max-w-2xl mx-auto mb-2.5 sm:mb-6">
+                  <p className={cn(
+                    "font-sans text-xs sm:text-sm md:text-base font-normal leading-relaxed text-pretty transition-colors duration-300",
+                    !isDescExpanded && "line-clamp-3 sm:line-clamp-none",
+                    themeTokens.propertyDetail.description(isLight)
+                  )}>
+                    {property.description || property.shortDescription}
+                  </p>
+                  {Boolean(property.description && property.description.length > 220) && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDescExpanded(!isDescExpanded)}
+                      className="sm:hidden mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC] hover:underline cursor-pointer"
+                    >
+                      <span>{isDescExpanded ? '− Show Less' : '+ Read Full Overview'}</span>
+                    </button>
+                  )}
+                </div>
               )}
 
               {/* Highlights bullet points */}
               {highlights.length > 0 && (
-                <div className={cn("w-full max-w-2xl mx-auto pt-3 sm:pt-6 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 text-left">
-                    {highlights.map((h, i) => (
-                      <li key={i} className={cn("flex items-start gap-2.5 text-xs sm:text-[13px] font-light leading-snug transition-colors duration-300", themeTokens.propertyDetail.highlightItem(isLight))}>
-                        <span className={cn("w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 transition-all duration-300", themeTokens.propertyDetail.highlightDot(isLight))} />
-                        <span>{h}</span>
+                <div className={cn("w-full max-w-2xl mx-auto pt-2 sm:pt-5 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-left">
+                    {highlights.slice(0, 4).map((h, i) => (
+                      <li key={i} className={cn("flex items-start gap-2 text-[11px] sm:text-[13px] font-light leading-snug transition-colors duration-300", themeTokens.propertyDetail.highlightItem(isLight))}>
+                        <span className={cn("w-1.5 h-1.5 rounded-full mt-1 flex-shrink-0 transition-all duration-300", themeTokens.propertyDetail.highlightDot(isLight))} />
+                        <span className="line-clamp-2 sm:line-clamp-none">{h}</span>
                       </li>
                     ))}
                   </ul>
@@ -611,7 +635,8 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-images-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 overflow-y-auto overflow-x-hidden sm:overflow-hidden flex flex-col items-center pt-16 sm:pt-20 pb-20 sm:pb-8 px-2 sm:px-8 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 flex flex-col items-center justify-center overflow-hidden px-2 sm:px-8 transition-colors duration-300",
+              "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)]",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
           >
@@ -623,17 +648,17 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             <div className="absolute -top-32 right-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-32 left-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 w-full max-w-6xl mx-auto my-auto px-2 sm:px-8 flex flex-col items-center">
+            <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center items-center px-1 sm:px-8 py-1 sm:py-4">
               {/* Section Header */}
-              <div className="text-center mb-2 sm:mb-8 max-w-2xl px-4">
+              <div className="text-center mb-1 sm:mb-6 max-w-2xl px-2">
                 <span className={cn(
-                  "font-mono text-[9px] sm:text-xs uppercase tracking-[0.25em] block mb-1 sm:mb-1.5 transition-colors duration-300",
+                  "font-mono text-[9px] sm:text-xs uppercase tracking-[0.25em] block mb-0.5 sm:mb-1.5 transition-colors duration-300",
                   themeTokens.propertyDetail.label(isLight)
                 )}>
                   Curated Residence Showcase
                 </span>
                 <h3 className={cn(
-                  "heading-display text-xl sm:text-3xl md:text-4xl font-bold tracking-wide transition-colors duration-300",
+                  "heading-display text-lg sm:text-3xl md:text-4xl font-bold tracking-wide leading-tight transition-colors duration-300",
                   themeTokens.propertyDetail.showcaseTitle(isLight)
                 )}>
                   Architectural Spaces &amp; Finishes
@@ -656,9 +681,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                       arrowBorder: isLight ? 'rgba(11, 19, 37, 0.2)' : 'rgba(255, 255, 255, 0.15)',
                     }}
                     fontSizes={{
-                      name: '1.75rem',
-                      designation: '0.8rem',
-                      quote: '0.95rem',
+                      name: '1.5rem',
+                      designation: '0.75rem',
+                      quote: '0.875rem',
                     }}
                   />
                 ) : (
@@ -682,9 +707,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-enquiry-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+85px)] sm:pb-8 px-4 sm:px-6 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center transition-colors duration-300",
+              "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
+            data-lenis-prevent
           >
             {/* Ambient glow */}
             <div className={cn(
@@ -692,24 +719,24 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               isLight ? "opacity-0" : "bg-[radial-gradient(circle_at_50%_30%,rgba(56,189,248,0.06)_0%,transparent_70%)] opacity-100"
             )} />
 
-            <div className="relative z-10 max-w-3xl w-full mx-auto my-auto">
+            <div className="relative z-10 max-w-2xl w-full mx-auto my-auto">
               {/* Header */}
-              <div className="text-center mb-4 sm:mb-6">
+              <div className="text-center mb-2 sm:mb-5">
                 <div className={cn(
-                  "inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono tracking-widest uppercase mb-2 transition-colors duration-300",
+                  "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-mono tracking-widest uppercase mb-1 sm:mb-2 transition-colors duration-300",
                   themeTokens.propertyDetail.enquiryBadge(isLight)
                 )}>
-                  <Sparkles size={12} />
+                  <Sparkles size={11} />
                   <span>Private Acquisition Desk</span>
                 </div>
                 <h2 className={cn(
-                  "heading-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-1 transition-colors duration-300",
+                  "heading-display text-xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-0.5 sm:mb-1 transition-colors duration-300",
                   themeTokens.propertyDetail.enquiryTitle(isLight)
                 )}>
                   Enquire About This Property
                 </h2>
                 <p className={cn(
-                  "font-sans text-xs sm:text-sm font-light max-w-lg mx-auto transition-colors duration-300",
+                  "font-sans text-[11px] sm:text-sm font-light max-w-lg mx-auto line-clamp-2 sm:line-clamp-none transition-colors duration-300",
                   themeTokens.propertyDetail.enquiryDesc(isLight)
                 )}>
                   Direct connection with our senior partners for {property.name}. Receive the comprehensive property dossier and confidential schedule of private viewings.
@@ -718,7 +745,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
               {/* Form Card */}
               <div className={cn(
-                "rounded-2xl p-4 sm:p-8 backdrop-blur-xl transition-all duration-300",
+                "rounded-2xl p-3 sm:p-7 backdrop-blur-xl transition-all duration-300 shadow-xl",
                 themeTokens.propertyDetail.enquiryCard(isLight)
               )}>
                 {formSubmitted ? (
@@ -747,7 +774,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     )}
                   </motion.div>
                 ) : (
-                  <form onSubmit={handleEnquirySubmit} className="space-y-3.5">
+                  <form onSubmit={handleEnquirySubmit} className="space-y-2 sm:space-y-3.5">
                     {/* Honeypot anti-spam */}
                     <input
                       type="text"
@@ -760,14 +787,14 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     />
 
                     {formError && (
-                      <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+                      <div className="p-2 sm:p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
                         {formError}
                       </div>
                     )}
 
                     {/* Row 1: Full Name */}
                     <div>
-                      <label className={cn("block text-[11px] font-mono tracking-wider uppercase mb-1.5 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                      <label className={cn("block text-[10px] sm:text-[11px] font-mono tracking-wider uppercase mb-1 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                         Full Name *
                       </label>
                       <input
@@ -777,16 +804,16 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="e.g. Lord Alexander Wright"
                         className={cn(
-                          "w-full px-3.5 py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
+                          "w-full px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
                           themeTokens.propertyDetail.formInput(isLight)
                         )}
                       />
                     </div>
 
                     {/* Row 2: Email & Phone */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3.5">
                       <div>
-                        <label className={cn("block text-[11px] font-mono tracking-wider uppercase mb-1.5 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                        <label className={cn("block text-[10px] sm:text-[11px] font-mono tracking-wider uppercase mb-1 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                           Email Address *
                         </label>
                         <input
@@ -796,14 +823,14 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                           onChange={(e) => setFormEmail(e.target.value)}
                           placeholder="name@example.com"
                           className={cn(
-                            "w-full px-3.5 py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
+                            "w-full px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
                             themeTokens.propertyDetail.formInput(isLight)
                           )}
                         />
                       </div>
 
                       <div>
-                        <label className={cn("block text-[11px] font-mono tracking-wider uppercase mb-1.5 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                        <label className={cn("block text-[10px] sm:text-[11px] font-mono tracking-wider uppercase mb-1 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                           Phone (+Country Code) *
                         </label>
                         <input
@@ -813,7 +840,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                           onChange={(e) => setFormPhone(e.target.value)}
                           placeholder="+971 50 123 4567"
                           className={cn(
-                            "w-full px-3.5 py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
+                            "w-full px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors",
                             themeTokens.propertyDetail.formInput(isLight)
                           )}
                         />
@@ -822,11 +849,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
                     {/* Target Residence Context */}
                     <div>
-                      <label className={cn("block text-[11px] font-mono tracking-wider uppercase mb-1.5 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                      <label className={cn("block text-[10px] sm:text-[11px] font-mono tracking-wider uppercase mb-1 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                         Target Residence
                       </label>
                       <div className={cn(
-                        "px-3.5 py-2.5 rounded-lg text-xs sm:text-sm flex items-center justify-between transition-colors",
+                        "px-3 py-1.5 sm:py-2.5 rounded-lg text-xs sm:text-sm flex items-center justify-between transition-colors",
                         themeTokens.propertyDetail.formTargetContext(isLight)
                       )}>
                         <span className="font-medium truncate">{property.name}</span>
@@ -841,7 +868,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
                     {/* Message */}
                     <div>
-                      <label className={cn("block text-[11px] font-mono tracking-wider uppercase mb-1.5 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                      <label className={cn("block text-[10px] sm:text-[11px] font-mono tracking-wider uppercase mb-1 transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                         Specific Requirements or Questions
                       </label>
                       <textarea
@@ -849,7 +876,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         value={formMessage}
                         onChange={(e) => setFormMessage(e.target.value)}
                         className={cn(
-                          "w-full px-3.5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors resize-none",
+                          "w-full px-3 py-1.5 sm:py-2.5 rounded-lg text-xs sm:text-sm focus:outline-none transition-colors resize-none",
                           themeTokens.propertyDetail.formInput(isLight)
                         )}
                       />
@@ -863,11 +890,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         checked={formConsent}
                         onChange={(e) => setFormConsent(e.target.checked)}
                         className={cn(
-                          "w-4 h-4 rounded cursor-pointer",
+                          "w-3.5 h-3.5 sm:w-4 sm:h-4 rounded cursor-pointer",
                           isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-[#7DD3FC] focus:ring-0"
                         )}
                       />
-                      <label htmlFor="property-enquiry-consent" className={cn("text-[11px] cursor-pointer transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
+                      <label htmlFor="property-enquiry-consent" className={cn("text-[10px] sm:text-[11px] cursor-pointer transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
                         I authorize Apex Pacific Holdings to contact me regarding this residence in accordance with privacy policies.
                       </label>
                     </div>
@@ -877,7 +904,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                       type="submit"
                       disabled={formLoading}
                       className={cn(
-                        "w-full py-3 sm:py-3.5 rounded-full font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 disabled:opacity-50 cursor-pointer",
+                        "w-full py-2.5 sm:py-3.5 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-widest font-semibold transition-all duration-300 disabled:opacity-50 cursor-pointer shadow-lg",
                         themeTokens.propertyDetail.formButton(isLight)
                       )}
                     >
