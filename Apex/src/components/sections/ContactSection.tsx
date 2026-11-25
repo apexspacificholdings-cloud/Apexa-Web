@@ -414,10 +414,16 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                   <span className="w-8 h-px bg-sky-400/60" />
                 </div>
 
-                <h2 className="heading-display text-2xl sm:text-3xl md:text-4xl text-white font-light mb-2">
+                <h2 className={cn(
+                  "heading-display text-2xl sm:text-3xl md:text-4xl font-light mb-2 transition-colors",
+                  isLight ? "text-[#0B1325]" : "text-white"
+                )}>
                   {cmsData?.contactHeading || cmsData?.contactFormHeading || 'Register Your Interest'}
                 </h2>
-                <p className="font-sans text-xs sm:text-sm text-[#94A3B8] font-light leading-relaxed">
+                <p className={cn(
+                  "font-sans text-xs sm:text-sm font-light leading-relaxed transition-colors",
+                  isLight ? "text-[#475569]" : "text-[#94A3B8]"
+                )}>
                   {cmsData?.contactDescription || cmsData?.contactFormSubtext || 'Please enter your requirements below. Our advisory team will review your enquiry confidentially and respond with a curated dossier.'}
                 </p>
               </div>
@@ -438,22 +444,38 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                       transition={{ duration: 0.5 }}
                       className="py-10 flex flex-col items-center text-center max-w-md mx-auto"
                     >
-                      <div className="w-16 h-16 rounded-full border border-sky-400 bg-sky-400/10 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(56,189,248,0.25)]">
-                        <Check size={28} className="text-[#7DD3FC]" strokeWidth={2} />
+                      <div className={cn(
+                        "w-16 h-16 rounded-full border flex items-center justify-center mb-6",
+                        isLight
+                          ? "border-[#0284C7]/40 bg-sky-500/10"
+                          : "border-sky-400 bg-sky-400/10 shadow-[0_0_30px_rgba(56,189,248,0.25)]"
+                      )}>
+                        <Check size={28} className={isLight ? "text-[#0284C7]" : "text-[#7DD3FC]"} strokeWidth={2} />
                       </div>
 
-                      <h3 className="heading-display text-2xl sm:text-3xl text-white mb-3">
+                      <h3 className={cn(
+                        "heading-display text-2xl sm:text-3xl mb-3",
+                        isLight ? "text-[#0B1325]" : "text-white"
+                      )}>
                         {cmsData?.contactSuccessHeading || 'Enquiry Received'}
                       </h3>
 
-                      <p className="text-[#94A3B8] font-light text-sm sm:text-base mb-6 leading-relaxed">
+                      <p className={cn(
+                        "font-light text-sm sm:text-base mb-6 leading-relaxed",
+                        isLight ? "text-[#475569]" : "text-[#94A3B8]"
+                      )}>
                         {cmsData?.contactSuccessSubtext || 'Thank you for registering your interest with Apex Pacific Holdings. Our team will review your requirements and follow up with a bespoke presentation.'}
                       </p>
 
                       {submissionId && (
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-xs text-white/70 mb-8">
-                          <span className="text-white/40 uppercase">Ref ID:</span>
-                          <span className="text-[#7DD3FC] font-semibold">{submissionId}</span>
+                        <div className={cn(
+                          "inline-flex items-center gap-2 px-4 py-2 rounded-lg border font-mono text-xs mb-8",
+                          isLight
+                            ? "bg-slate-100 border-slate-200 text-[#0B1325]"
+                            : "bg-white/[0.04] border-white/10 text-white/70"
+                        )}>
+                          <span className={isLight ? "text-slate-500 uppercase" : "text-white/40 uppercase"}>Ref ID:</span>
+                          <span className={isLight ? "text-[#0284C7] font-semibold" : "text-[#7DD3FC] font-semibold"}>{submissionId}</span>
                         </div>
                       )}
 
@@ -469,14 +491,24 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             setConsentGiven(false)
                             setSubmissionId(null)
                           }}
-                          className="px-6 py-3 rounded-full border border-sky-400/40 hover:border-sky-300 text-xs font-mono tracking-widest uppercase text-white hover:bg-sky-400/10 transition-colors"
+                          className={cn(
+                            "px-6 py-3 rounded-full border text-xs font-mono tracking-widest uppercase transition-colors cursor-pointer",
+                            isLight
+                              ? "border-[#0B1325]/30 hover:border-[#0B1325] text-[#0B1325] hover:bg-slate-100 font-semibold"
+                              : "border-sky-400/40 hover:border-sky-300 text-white hover:bg-sky-400/10"
+                          )}
                         >
                           Submit Another Enquiry
                         </button>
                         <button
                           type="button"
                           onClick={handleClose}
-                          className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-xs font-mono tracking-widest uppercase text-white transition-colors"
+                          className={cn(
+                            "px-6 py-3 rounded-full text-xs font-mono tracking-widest uppercase transition-colors cursor-pointer",
+                            isLight
+                              ? "bg-[#0B1325] hover:bg-slate-800 text-white font-semibold"
+                              : "bg-white/10 hover:bg-white/20 text-white"
+                          )}
                         >
                           Close Window
                         </button>

@@ -405,10 +405,10 @@ export async function sendConsentWithdrawalConfirmation(
 }
 
 /**
- * Alerts the Admin via email when a user withdraws consent (only non-PII reference IDs included)
+ * Alerts the Admin via email when a user withdraws consent (includes client name, mobile, and reference IDs)
  */
 export async function sendAdminConsentWithdrawalNotice(
-  enquiryRefs: string[],
+  withdrawnDetails: { enquiryRef: string; name: string; phone: string }[],
   withdrawnAt: Date
 ): Promise<void> {
   const adminEmail = (process.env.ADMIN_EMAIL || '').trim()
@@ -420,7 +420,22 @@ export async function sendAdminConsentWithdrawalNotice(
     const transporter = getTransporter()
     if (!transporter) return
 
-    const refsText = enquiryRefs.length > 0 ? enquiryRefs.map(escapeHtml).join(', ') : 'N/A'
+    const refsText =
+      withdrawnDetails.length > 0
+        ? withdrawnDetails.map((d) => escapeHtml(d.enquiryRef)).join(', ')
+        : 'N/A'
+
+    const detailsRows = withdrawnDetails
+      .map(
+        (d) => `
+          <div style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <strong>Ref:</strong> <span style="font-family: monospace; color: #FDA4AF;">${escapeHtml(d.enquiryRef)}</span><br />
+            <strong>Client Name:</strong> ${escapeHtml(d.name || 'N/A')}<br />
+            <strong>Mobile Number:</strong> <span style="font-family: monospace;">${escapeHtml(d.phone || 'N/A')}</span>
+          </div>
+        `
+      )
+      .join('')
 
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #040810; color: #F8FAFC; padding: 28px 24px; max-width: 600px; margin: 0 auto; border-radius: 8px;">
@@ -429,10 +444,12 @@ export async function sendAdminConsentWithdrawalNotice(
           A client has exercised their statutory right under the <strong>DPDP Act, 2023</strong> to withdraw consent and erase their personal data.
         </p>
         <div style="background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.3); padding: 14px; border-radius: 6px; margin: 16px 0; font-size: 13px;">
-          <strong>Affected Reference(s):</strong> <span style="font-family: monospace; color: #FDA4AF;">${refsText}</span><br />
-          <strong>Status Updated To:</strong> CONSENT_WITHDRAWN<br />
-          <strong>PII Status:</strong> Permanently erased from database<br />
-          <strong>Timestamp:</strong> ${escapeHtml(withdrawnAt.toUTCString())}
+          ${detailsRows}
+          <div style="padding-top: 8px;">
+            <strong>Status Updated To:</strong> CONSENT_WITHDRAWN<br />
+            <strong>Database PII Status:</strong> Permanently erased from database<br />
+            <strong>Timestamp:</strong> ${escapeHtml(withdrawnAt.toUTCString())}
+          </div>
         </div>
         <p style="font-size: 12px; color: #94A3B8;">
           These enquiries are now locked in your Admin Panel. Do not attempt to contact this individual.
@@ -443,7 +460,7 @@ export async function sendAdminConsentWithdrawalNotice(
     await transporter.sendMail({
       from,
       to: adminEmail,
-      subject: `[DPDP Alert] Consent Withdrawn — ${enquiryRefs.join(', ')}`,
+      subject: `[DPDP Alert] Consent Withdrawn — ${refsText}`,
       html: htmlBody,
     })
   } catch (error) {

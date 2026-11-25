@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         email: { equals: originalEmail, mode: 'insensitive' },
         status: { not: 'CONSENT_WITHDRAWN' },
       },
-      select: { id: true, enquiryRef: true },
+      select: { id: true, enquiryRef: true, name: true, phone: true },
     })
 
     if (matchingEnquiries.length === 0) {
@@ -84,6 +84,11 @@ export async function POST(request: NextRequest) {
     }
 
     const withdrawnRefs = matchingEnquiries.map((e) => e.enquiryRef)
+    const withdrawnDetails = matchingEnquiries.map((e) => ({
+      enquiryRef: e.enquiryRef,
+      name: e.name,
+      phone: e.phone,
+    }))
 
     // Atomically erase all PII from Enquiry records and log a DPDP audit note for Admin
     await db.$transaction(async (tx) => {
@@ -117,7 +122,7 @@ export async function POST(request: NextRequest) {
     // Send final confirmation email to user (while originalEmail is in memory) + alert Admin
     await Promise.allSettled([
       sendConsentWithdrawalConfirmation(originalEmail, withdrawnRefs, now),
-      sendAdminConsentWithdrawalNotice(withdrawnRefs, now),
+      sendAdminConsentWithdrawalNotice(withdrawnDetails, now),
     ])
 
     return NextResponse.json({
