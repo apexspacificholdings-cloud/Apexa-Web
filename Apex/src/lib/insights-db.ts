@@ -24,12 +24,16 @@ export async function ensureInsightArticleTableExists() {
         "metaDescription" TEXT,
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE INDEX IF NOT EXISTS "InsightArticle_isPublished_publishedAt_idx" ON "InsightArticle"("isPublished", "publishedAt" DESC);
-      CREATE INDEX IF NOT EXISTS "InsightArticle_slug_idx" ON "InsightArticle"("slug");
+      )
     `)
+    await db.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "InsightArticle_isPublished_publishedAt_idx" ON "InsightArticle"("isPublished", "publishedAt" DESC)`
+    )
+    await db.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "InsightArticle_slug_idx" ON "InsightArticle"("slug")`
+    )
   } catch (err) {
-    console.warn('[InsightArticle] ensureInsightArticleTableExists notice:', err)
+    console.error('[InsightArticle] ensureInsightArticleTableExists error:', err)
   }
 }
 
