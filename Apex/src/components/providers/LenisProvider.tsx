@@ -30,7 +30,21 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
-    // Initialize global Lenis with balanced, responsive cinematic momentum across mobile touch & desktop wheel
+    // On touch / mobile / low-power devices, use 100% pure native hardware scrolling
+    // without running a 60fps Lenis RAF loop alongside ScrollTrigger.
+    const isTouchOrMobile =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
+    if (isTouchOrMobile) {
+      gsap.ticker.lagSmoothing(500, 33)
+      const refreshTimer = setTimeout(() => {
+        ScrollTrigger.refresh()
+      }, 400)
+      return () => {
+        clearTimeout(refreshTimer)
+      }
+    }
+
+    // Desktop: Initialize global Lenis with balanced, responsive cinematic momentum
     const lenis = new Lenis({
       autoRaf: false, // Frame-locked to GSAP ticker below
       duration: 1.2,

@@ -989,17 +989,14 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 8.2 : 10.5))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 6.4 : 10.5))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.6 : 0.85,
+          scrub: isMob ? 0.2 : 0.75,
+          fastScrollEnd: true,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('hero-in-view', { detail: { isHero: p < 0.03 } }))
-              window.dispatchEvent(new CustomEvent('apex-step-change', { detail: { progress: p } }))
-            }
             let nextStep = 0
             if (p < 0.03) {
               nextStep = 0
@@ -1024,18 +1021,40 @@ export function LaunchesCinematicStack({
             }
 
             if (nextStep !== lastStepRef.current) {
+              const prevStep = lastStepRef.current
               lastStepRef.current = nextStep
-              if (nextStep === 0) playSafely(heroVideoRef.current)
-              else if (nextStep === 2) playSafely(launch1VideoRef.current)
-              else if (nextStep === 3) playSafely(launch2VideoRef.current)
-              else if (nextStep === 4) playSafely(launch3VideoRef.current)
-              else if (nextStep === 7) playSafely(oneTeamVideoRef.current)
-              else if (nextStep === 9) playSafely(advisoryVideoRef.current)
 
-              // When leaving Step 7, pause oneTeamVideo to free mobile GPU hardware decoding
-              if (nextStep !== 7 && oneTeamVideoRef.current && !oneTeamVideoRef.current.paused) {
-                try { oneTeamVideoRef.current.pause() } catch {}
+              if (typeof window !== 'undefined') {
+                if ((prevStep === 0) !== (nextStep === 0)) {
+                  window.dispatchEvent(new CustomEvent('hero-in-view', { detail: { isHero: nextStep === 0 } }))
+                }
+                window.dispatchEvent(new CustomEvent('apex-step-change', { detail: { progress: p, step: nextStep } }))
               }
+
+              // Play only the active step's video and pause all others to free mobile 30fps GPU/decoder bandwidth
+              const pauseIfPlaying = (v: HTMLVideoElement | null) => {
+                if (v && !v.paused) {
+                  try { v.pause() } catch {}
+                }
+              }
+
+              if (nextStep === 0) playSafely(heroVideoRef.current)
+              else pauseIfPlaying(heroVideoRef.current)
+
+              if (nextStep === 2) playSafely(launch1VideoRef.current)
+              else pauseIfPlaying(launch1VideoRef.current)
+
+              if (nextStep === 3) playSafely(launch2VideoRef.current)
+              else pauseIfPlaying(launch2VideoRef.current)
+
+              if (nextStep === 4) playSafely(launch3VideoRef.current)
+              else pauseIfPlaying(launch3VideoRef.current)
+
+              if (nextStep === 7) playSafely(oneTeamVideoRef.current)
+              else pauseIfPlaying(oneTeamVideoRef.current)
+
+              if (nextStep === 9) playSafely(advisoryVideoRef.current)
+              else pauseIfPlaying(advisoryVideoRef.current)
             }
           },
         },
@@ -1676,12 +1695,12 @@ export function LaunchesCinematicStack({
                   ref={launch1VideoRef}
                   src={launch1ActiveVideo}
                   poster={launch1ActiveThumb || undefined}
-                  autoPlay
+                  autoPlay={!isMobile}
                   loop
                   muted
                   playsInline
-                  preload="auto"
-                  onLoadedData={() => playSafely(launch1VideoRef.current)}
+                  preload={isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile) playSafely(launch1VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -1807,12 +1826,12 @@ export function LaunchesCinematicStack({
                   ref={launch2VideoRef}
                   src={launch2ActiveVideo}
                   poster={launch2ActiveThumb || undefined}
-                  autoPlay
+                  autoPlay={!isMobile}
                   loop
                   muted
                   playsInline
-                  preload="auto"
-                  onLoadedData={() => playSafely(launch2VideoRef.current)}
+                  preload={isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile) playSafely(launch2VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -1938,12 +1957,12 @@ export function LaunchesCinematicStack({
                   ref={launch3VideoRef}
                   src={launch3ActiveVideo}
                   poster={launch3ActiveThumb || undefined}
-                  autoPlay
+                  autoPlay={!isMobile}
                   loop
                   muted
                   playsInline
-                  preload="auto"
-                  onLoadedData={() => playSafely(launch3VideoRef.current)}
+                  preload={isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile) playSafely(launch3VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -2577,18 +2596,18 @@ export function LaunchesCinematicStack({
                 <video
                   ref={oneTeamVideoRef}
                   src={encodeURI(resolvedOneTeamVideoUrl)}
-                  autoPlay
+                  autoPlay={!isMobile}
                   muted
                   loop
                   playsInline
-                  preload="auto"
+                  preload={isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => {
                     setOneTeamVideoLoaded(true)
-                    playSafely(oneTeamVideoRef.current)
+                    if (!isMobile) playSafely(oneTeamVideoRef.current)
                   }}
                   onCanPlay={() => {
                     setOneTeamVideoLoaded(true)
-                    playSafely(oneTeamVideoRef.current)
+                    if (!isMobile) playSafely(oneTeamVideoRef.current)
                   }}
                   className="w-full h-full object-cover object-center pointer-events-none select-none"
                   style={{ opacity: 1 }}
@@ -2820,18 +2839,18 @@ export function LaunchesCinematicStack({
               <video
                 ref={advisoryVideoRef}
                 src={encodeURI(homepageContent.advisoryVideoUrl)}
-                autoPlay
+                autoPlay={!isMobile}
                 loop
                 muted
                 playsInline
-                preload="auto"
+                preload={isMobile ? 'none' : 'metadata'}
                 onLoadedData={() => {
                   setAdvisoryVideoLoaded(true)
-                  playSafely(advisoryVideoRef.current)
+                  if (!isMobile) playSafely(advisoryVideoRef.current)
                 }}
                 onCanPlay={() => {
                   setAdvisoryVideoLoaded(true)
-                  playSafely(advisoryVideoRef.current)
+                  if (!isMobile) playSafely(advisoryVideoRef.current)
                 }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
                 style={{
