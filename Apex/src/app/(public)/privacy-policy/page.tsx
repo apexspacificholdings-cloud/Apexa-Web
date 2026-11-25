@@ -209,6 +209,23 @@ export default function PrivacyPolicyPage() {
                   </p>
                 </div>
               </div>
+
+              <div className="p-5 rounded-xl bg-rose-500/[0.05] border border-rose-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-semibold text-[#0B1325] dark:text-white text-sm mb-1">
+                    Self-Service Consent Withdrawal &amp; Data Erasure
+                  </h3>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                    Withdraw your enquiry consent online at any time and permanently erase your personal details from our database.
+                  </p>
+                </div>
+                <Link
+                  href="/withdraw-consent"
+                  className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-mono uppercase tracking-wider font-semibold shrink-0 transition-colors"
+                >
+                  Withdraw Consent &rarr;
+                </Link>
+              </div>
             </section>
 
             {/* Section 6 */}

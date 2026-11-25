@@ -145,7 +145,8 @@ export async function POST(request: Request) {
       console.error('[EMAIL_NOTIFY_ERROR]', savedEnquiry.enquiryRef, err)
     })
 
-    sendEnquiryConfirmation(savedEnquiry.email, savedEnquiry.enquiryRef, savedEnquiry.name).catch(
+    const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+    sendEnquiryConfirmation(savedEnquiry.email, savedEnquiry.enquiryRef, savedEnquiry.name, requestOrigin).catch(
       (err) => {
         console.error('[EMAIL_CONFIRM_ERROR]', savedEnquiry.enquiryRef, err)
       }

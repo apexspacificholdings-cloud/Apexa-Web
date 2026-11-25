@@ -80,7 +80,7 @@ interface EnquiriesProps {
   admins?: AdminUser[]
 }
 
-type FilterStatus = 'ALL' | 'NEW' | 'READ' | 'IN_PROGRESS' | 'CLOSED'
+type FilterStatus = 'ALL' | 'NEW' | 'READ' | 'IN_PROGRESS' | 'CLOSED' | 'CONSENT_WITHDRAWN'
 
 export default function EnquiriesManagementClient({
   initialEnquiries,
@@ -173,6 +173,7 @@ ${contactPhone}
     read: enquiries.filter((e) => e.status?.toUpperCase() === 'READ').length,
     in_progress: enquiries.filter((e) => e.status?.toUpperCase() === 'IN_PROGRESS').length,
     closed: enquiries.filter((e) => e.status?.toUpperCase() === 'CLOSED').length,
+    withdrawn: enquiries.filter((e) => e.status?.toUpperCase() === 'CONSENT_WITHDRAWN').length,
   }
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
@@ -445,6 +446,16 @@ ${contactPhone}
         >
           Closed ({counts.closed})
         </button>
+        <button
+          onClick={() => setFilter('CONSENT_WITHDRAWN')}
+          className={`px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all ${
+            filter === 'CONSENT_WITHDRAWN'
+              ? 'bg-[#0B1528] text-rose-300 border border-rose-500/30 shadow-sm'
+              : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          Withdrawn ({counts.withdrawn})
+        </button>
       </div>
 
       {/* Enquiries Table */}
@@ -536,10 +547,12 @@ ${contactPhone}
                               ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                               : normStatus === 'IN_PROGRESS'
                               ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
+                              : normStatus === 'CONSENT_WITHDRAWN'
+                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/40 font-semibold'
                               : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                           }`}
                         >
-                          {normStatus}
+                          {normStatus === 'CONSENT_WITHDRAWN' ? 'CONSENT WITHDRAWN' : normStatus}
                         </span>
                       </td>
 
@@ -552,7 +565,7 @@ ${contactPhone}
                             Mark Read
                           </button>
                         )}
-                        {normStatus !== 'IN_PROGRESS' && normStatus !== 'CLOSED' && (
+                        {normStatus !== 'IN_PROGRESS' && normStatus !== 'CLOSED' && normStatus !== 'CONSENT_WITHDRAWN' && (
                           <button
                             onClick={() => handleUpdateStatus(enq.id, 'IN_PROGRESS')}
                             className="px-2 py-1 rounded bg-[#040810] hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-[10px] font-mono text-sky-300 cursor-pointer"
@@ -599,67 +612,79 @@ ${contactPhone}
                 </button>
               </div>
 
-              {/* Status & Lifecycle Controls */}
-              <div className="p-3.5 rounded-lg bg-[#040810] border border-white/5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400 font-mono">Status:</span>
-                  <div className="flex items-center gap-1.5">
-                    {(['NEW', 'READ', 'IN_PROGRESS'] as const).map((st) => (
-                      <button
-                        key={st}
-                        onClick={() => handleUpdateStatus(selectedEnquiry.id, st)}
-                        className={`px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
-                          selectedEnquiry.status?.toUpperCase() === st
-                            ? 'bg-[#7DD3FC]/20 text-[#7DD3FC] border border-[#7DD3FC]/40 font-semibold'
-                            : 'text-gray-400 hover:text-white bg-[#070E1C]'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                    {selectedEnquiry.status?.toUpperCase() === 'CLOSED' ? (
-                      <button
-                        onClick={handleReopenEnquiry}
-                        className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 cursor-pointer"
-                      >
-                        Reopen
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => setShowCloseModal(true)}
-                        className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 cursor-pointer"
-                      >
-                        Close
-                      </button>
-                    )}
+              {/* DPDP Consent Withdrawn Banner */}
+              {selectedEnquiry.status?.toUpperCase() === 'CONSENT_WITHDRAWN' ? (
+                <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs space-y-1.5">
+                  <div className="font-mono uppercase tracking-wider font-bold text-rose-300">
+                    Consent Withdrawn (DPDP Act, 2023)
                   </div>
+                  <p className="text-rose-200/90 leading-relaxed">
+                    The client withdrew their consent via self-service verification. All personal data (name, email, phone, message, IP) has been permanently erased from the database and outbound replies are locked.
+                  </p>
                 </div>
-
-                {/* Assignment Dropdown */}
-                {admins.length > 0 && (
-                  <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                    <span className="text-xs text-gray-400 font-mono flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5" /> Assigned:
-                    </span>
-                    <select
-                      value={selectedAdminId}
-                      onChange={(e) => {
-                        setSelectedAdminId(e.target.value)
-                        handleAssign(e.target.value)
-                      }}
-                      disabled={assigning}
-                      className="bg-[#070E1C] border border-white/10 rounded px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
-                    >
-                      <option value="">Unassigned</option>
-                      {admins.map((adm) => (
-                        <option key={adm.id} value={adm.id}>
-                          {adm.name || adm.email}
-                        </option>
+              ) : (
+                /* Status & Lifecycle Controls */
+                <div className="p-3.5 rounded-lg bg-[#040810] border border-white/5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-400 font-mono">Status:</span>
+                    <div className="flex items-center gap-1.5">
+                      {(['NEW', 'READ', 'IN_PROGRESS'] as const).map((st) => (
+                        <button
+                          key={st}
+                          onClick={() => handleUpdateStatus(selectedEnquiry.id, st)}
+                          className={`px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                            selectedEnquiry.status?.toUpperCase() === st
+                              ? 'bg-[#7DD3FC]/20 text-[#7DD3FC] border border-[#7DD3FC]/40 font-semibold'
+                              : 'text-gray-400 hover:text-white bg-[#070E1C]'
+                          }`}
+                        >
+                          {st}
+                        </button>
                       ))}
-                    </select>
+                      {selectedEnquiry.status?.toUpperCase() === 'CLOSED' ? (
+                        <button
+                          onClick={handleReopenEnquiry}
+                          className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 cursor-pointer"
+                        >
+                          Reopen
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setShowCloseModal(true)}
+                          className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
+
+                  {/* Assignment Dropdown */}
+                  {admins.length > 0 && (
+                    <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                      <span className="text-xs text-gray-400 font-mono flex items-center gap-1">
+                        <UserCheck className="w-3.5 h-3.5" /> Assigned:
+                      </span>
+                      <select
+                        value={selectedAdminId}
+                        onChange={(e) => {
+                          setSelectedAdminId(e.target.value)
+                          handleAssign(e.target.value)
+                        }}
+                        disabled={assigning}
+                        className="bg-[#070E1C] border border-white/10 rounded px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
+                      >
+                        <option value="">Unassigned</option>
+                        {admins.map((adm) => (
+                          <option key={adm.id} value={adm.id}>
+                            {adm.name || adm.email}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Client Info Grid */}
               <div className="p-4 rounded-lg bg-[#040810] border border-white/5 space-y-3 text-xs font-mono">
@@ -730,7 +755,8 @@ ${contactPhone}
                   </span>
                 </div>
 
-                {/* Reply Form */}
+                {/* Reply Form (Locked if Consent Withdrawn) */}
+                {selectedEnquiry.status?.toUpperCase() !== 'CONSENT_WITHDRAWN' && (
                 <form onSubmit={handleSendReply} className="space-y-2 pt-2 border-t border-white/5">
                   <input
                     type="text"
@@ -771,6 +797,7 @@ ${contactPhone}
                     </button>
                   </div>
                 </form>
+                )}
 
                 {/* Thread of replies */}
                 {selectedEnquiry.replies && selectedEnquiry.replies.length > 0 && (

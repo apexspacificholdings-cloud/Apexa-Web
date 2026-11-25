@@ -69,6 +69,16 @@ export async function POST(
       return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 })
     }
 
+    if (enquiry.status?.toUpperCase() === 'CONSENT_WITHDRAWN') {
+      return NextResponse.json(
+        {
+          error:
+            'Consent has been withdrawn under the DPDP Act, 2023. Outbound communication is permanently disabled and personal data has been erased.',
+        },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const { message, subject, channel = 'EMAIL', idempotencyKey } = body
 
