@@ -7,7 +7,8 @@ import { Footer } from '@/components/layout/Footer'
 import { db } from '@/lib/db'
 import { getOrganizationSchema, getWebSiteSchema, getFAQSchema } from '@/lib/seo'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: 'Apex Pacific Holdings | Real Estate & Investment',
