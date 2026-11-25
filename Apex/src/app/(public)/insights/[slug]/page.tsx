@@ -1,3 +1,4 @@
+import React from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -140,53 +141,71 @@ export default async function InsightArticlePage({
   const faqs = Array.isArray(article.faqs) ? article.faqs : []
   const faqSchema = faqs.length > 0 ? getFAQSchema(faqs) : null
 
+  // Parse inline **bold** markdown cleanly
+  const renderInline = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g)
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return (
+          <strong key={idx} className="font-semibold text-[#0B1325] dark:text-white">
+            {part.slice(2, -2)}
+          </strong>
+        )
+      }
+      return <React.Fragment key={idx}>{part}</React.Fragment>
+    })
+  }
+
   // Render markdown text lines simply and cleanly into headings, lists, paragraphs
   const renderContent = (rawText: string) => {
-    const paragraphs = rawText.split('\n\n').filter(Boolean)
+    const paragraphs = rawText.split(/\r?\n\r?\n/).filter(Boolean)
 
     return paragraphs.map((block, i) => {
       const trimmed = block.trim()
 
+      if (trimmed === '---' || trimmed === '***') {
+        return <hr key={i} className="my-8 border-black/10 dark:border-white/10" />
+      }
       if (trimmed.startsWith('### ')) {
         return (
-          <h3 key={i} className="font-serif text-lg sm:text-xl font-bold mt-8 mb-3 text-white">
-            {trimmed.replace('### ', '')}
+          <h3 key={i} className="font-serif text-lg sm:text-xl font-bold mt-8 mb-3 text-[#0B1325] dark:text-white">
+            {renderInline(trimmed.replace('### ', ''))}
           </h3>
         )
       }
       if (trimmed.startsWith('## ')) {
         return (
-          <h2 key={i} className="font-serif text-xl sm:text-2xl font-bold mt-10 mb-4 text-[#7DD3FC] border-b border-white/10 pb-2">
-            {trimmed.replace('## ', '')}
+          <h2 key={i} className="font-serif text-xl sm:text-2xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-[#7DD3FC] border-b border-black/10 dark:border-white/10 pb-2">
+            {renderInline(trimmed.replace('## ', ''))}
           </h2>
         )
       }
       if (trimmed.startsWith('# ')) {
         return (
-          <h1 key={i} className="font-serif text-2xl sm:text-3xl font-bold mt-10 mb-4 text-white">
-            {trimmed.replace('# ', '')}
+          <h1 key={i} className="font-serif text-2xl sm:text-3xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-white">
+            {renderInline(trimmed.replace('# ', ''))}
           </h1>
         )
       }
       if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        const items = trimmed.split('\n').filter(Boolean)
+        const items = trimmed.split(/\r?\n/).filter(Boolean)
         return (
-          <ul key={i} className="space-y-2 my-4 list-disc pl-5 text-neutral-300 text-sm font-light">
+          <ul key={i} className="space-y-2 my-4 list-disc pl-5 text-[#1E293B] dark:text-neutral-300 text-sm sm:text-base font-normal dark:font-light">
             {items.map((it, j) => (
               <li key={j} className="leading-relaxed">
-                {it.replace(/^[-*]\s+/, '')}
+                {renderInline(it.replace(/^[-*]\s+/, ''))}
               </li>
             ))}
           </ul>
         )
       }
       if (/^\d+\.\s/.test(trimmed)) {
-        const items = trimmed.split('\n').filter(Boolean)
+        const items = trimmed.split(/\r?\n/).filter(Boolean)
         return (
-          <ol key={i} className="space-y-2 my-4 list-decimal pl-5 text-neutral-300 text-sm font-light">
+          <ol key={i} className="space-y-2 my-4 list-decimal pl-5 text-[#1E293B] dark:text-neutral-300 text-sm sm:text-base font-normal dark:font-light">
             {items.map((it, j) => (
               <li key={j} className="leading-relaxed">
-                {it.replace(/^\d+\.\s+/, '')}
+                {renderInline(it.replace(/^\d+\.\s+/, ''))}
               </li>
             ))}
           </ol>
@@ -196,16 +215,16 @@ export default async function InsightArticlePage({
         return (
           <blockquote
             key={i}
-            className="my-6 p-4 rounded-xl border-l-4 border-[#7DD3FC] bg-sky-500/[0.04] text-neutral-200 italic text-sm leading-relaxed"
+            className="my-6 p-4 rounded-xl border-l-4 border-[#0284C7] dark:border-[#7DD3FC] bg-sky-500/[0.06] text-[#0B1325] dark:text-neutral-200 italic text-sm leading-relaxed"
           >
-            {trimmed.replace(/^>\s+/, '')}
+            {renderInline(trimmed.replace(/^>\s+/, ''))}
           </blockquote>
         )
       }
 
       return (
-        <p key={i} className="font-sans text-sm sm:text-base font-light leading-relaxed text-neutral-300 my-4">
-          {trimmed}
+        <p key={i} className="font-sans text-sm sm:text-base font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-neutral-300 my-4">
+          {renderInline(trimmed)}
         </p>
       )
     })
@@ -257,19 +276,19 @@ export default async function InsightArticlePage({
           </h1>
 
           {/* Lead Abstract / Excerpt */}
-          <p className="font-sans text-base sm:text-lg font-light leading-relaxed text-neutral-600 dark:text-neutral-300 mb-8 border-l-2 border-[#7DD3FC] pl-4 italic">
+          <p className="font-sans text-base sm:text-lg font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-neutral-300 mb-8 border-l-2 border-[#0284C7] dark:border-[#7DD3FC] pl-4 italic">
             {article.excerpt}
           </p>
 
           {/* Author & Meta Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-black/10 dark:border-white/10 mb-10 text-xs text-neutral-500 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-black/10 dark:border-white/10 mb-10 text-xs text-neutral-600 dark:text-neutral-400 font-mono">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-white/10 border border-white/10 flex items-center justify-center font-serif text-sm font-bold text-[#7DD3FC]">
+              <div className="w-9 h-9 rounded-full bg-[#0B1325]/5 dark:bg-white/10 border border-black/10 dark:border-white/10 flex items-center justify-center font-serif text-sm font-bold text-[#0B1325] dark:text-[#7DD3FC]">
                 AP
               </div>
               <div>
-                <span className="block font-medium text-neutral-300 font-sans">{article.authorName}</span>
-                <span className="block text-[11px] text-neutral-500">
+                <span className="block font-medium text-[#0B1325] dark:text-neutral-200 font-sans">{article.authorName}</span>
+                <span className="block text-[11px] text-neutral-600 dark:text-neutral-500">
                   {article.authorRole || 'Senior Advisory Partner'}
                 </span>
               </div>
@@ -301,7 +320,7 @@ export default async function InsightArticlePage({
           )}
 
           {/* Article Main Body */}
-          <div className="prose prose-invert max-w-none text-neutral-300 font-sans leading-relaxed">
+          <div className="max-w-none text-[#1E293B] dark:text-neutral-300 font-sans leading-relaxed">
             {renderContent(article.content)}
           </div>
 

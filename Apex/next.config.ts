@@ -146,7 +146,7 @@ const nextConfig: NextConfig = {
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
             "font-src 'self' https://cdn.jsdelivr.net data:",
             "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://images.unsplash.com https://*.cloudflare.com https://*.r2.cloudflarestorage.com https://*.r2.dev https://cdn.21st.dev https://cdn.jsdelivr.net",
-            "media-src 'self' data: blob: https://*.cloudflare.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
+            "media-src 'self' data: blob: https://images.unsplash.com https://*.cloudflare.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
             "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.r2.cloudflarestorage.com https://*.r2.dev https://cdn.jsdelivr.net",
             "worker-src 'self' blob:",
             "frame-src 'self' data: blob: about:",
