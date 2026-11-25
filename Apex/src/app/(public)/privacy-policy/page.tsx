@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowLeft, ShieldCheck, Mail, Phone, Lock, FileText, UserCheck, Clock } from 'lucide-react'
+import { ArrowLeft, ShieldCheck, Mail, Lock, FileText, UserCheck, Clock } from 'lucide-react'
 import { Navigation } from '@/components/layout/Navigation'
 import { Footer } from '@/components/layout/Footer'
 
@@ -238,18 +238,12 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="space-y-2 text-sm text-[#1E293B] dark:text-neutral-300 font-mono">
                 <p>
-                  <strong className="text-[#0B1325] dark:text-white font-sans font-semibold">Attention:</strong> Mohammed Ehsanullah (Founder · Apex Pacific Holdings)
+                  <strong className="text-[#0B1325] dark:text-white font-sans font-semibold">Attention:</strong> Grievance &amp; Data Protection Officer · Apex Pacific Holdings
                 </p>
                 <p className="flex items-center gap-2">
                   <Mail size={14} className="text-[#0284C7] dark:text-[#7DD3FC]" />
-                  <a href="mailto:mohammedehsanullah685@gmail.com" className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
-                    mohammedehsanullah685@gmail.com
-                  </a>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Phone size={14} className="text-[#0284C7] dark:text-[#7DD3FC]" />
-                  <a href="tel:+919110656326" className="text-[#0B1325] dark:text-white hover:text-[#0284C7] dark:hover:text-[#7DD3FC]">
-                    +91 91106 56326
+                  <a href="mailto:md@apexpacificholdings.com" className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
+                    md@apexpacificholdings.com
                   </a>
                 </p>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 pt-2 font-sans">
