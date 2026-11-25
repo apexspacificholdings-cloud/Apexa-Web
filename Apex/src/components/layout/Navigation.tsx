@@ -792,17 +792,16 @@ export function Navigation({
                 "shrink-0 pt-2 sm:pt-4 border-t flex flex-col gap-1 sm:gap-2 transition-colors",
                 isLight ? "border-[#0B1325]/10" : "border-white/10"
               )}>
-                {/* Desktop: Countries + Advisory */}
+                {/* Desktop: Countries + Privacy Policy */}
                 <div className="hidden lg:flex items-center justify-between text-[10.5px] font-mono tracking-widest text-[#C5A880] uppercase">
                   <span className="truncate">{countryStripText}</span>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#DFBA73] transition-colors"
+                  <Link
+                    href="/privacy-policy"
+                    onClick={closeMenu}
+                    className="hover:text-[#DFBA73] transition-colors shrink-0"
                   >
-                    WHATSAPP ADVISORY ↗
-                  </a>
+                    PRIVACY POLICY ↗
+                  </Link>
                 </div>
 
                 {/* Mobile / Tablet Compact Row */}
@@ -814,14 +813,13 @@ export function Navigation({
                   >
                     ADVISORY
                   </button>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href="/privacy-policy"
+                    onClick={closeMenu}
                     className="text-[#DFBA73] font-semibold shrink-0"
                   >
-                    WHATSAPP ↗
-                  </a>
+                    PRIVACY POLICY ↗
+                  </Link>
                 </div>
               </div>
             </div>
@@ -878,7 +876,7 @@ export function Navigation({
                       <div className="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFBA73]/35 flex items-center gap-1 font-mono text-[8px] sm:text-[9.5px] tracking-[0.2em] text-[#DFBA73]">
                         <span>{previewItems[activeIndex]?.number}</span>
                         <span className="opacity-50">/</span>
-                        <span className="opacity-70">07</span>
+                        <span className="opacity-70">{String(previewItems.length).padStart(2, '0')}</span>
                       </div>
                     </motion.div>
                   </AnimatePresence>
