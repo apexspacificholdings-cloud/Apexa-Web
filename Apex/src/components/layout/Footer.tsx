@@ -342,19 +342,11 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
             themeTokens.footer.colList(isLight)
           )}>
             <a
-              href="mailto:enquiry@apexpacificholdings.com"
+              href="mailto:contact@apexpacificholdings.com"
               className={cn("inline-flex items-center gap-1.5 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
             >
               <Mail className="w-3.5 h-3.5 opacity-70 shrink-0" />
-              <span>enquiry@apexpacificholdings.com</span>
-            </a>
-            <span className={cn("hidden sm:inline opacity-30", themeTokens.footer.legalDot(isLight))}>·</span>
-            <a
-              href="mailto:md@apexpacificholdings.com"
-              className={cn("inline-flex items-center gap-1.5 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
-            >
-              <Mail className="w-3.5 h-3.5 opacity-70 shrink-0" />
-              <span>md@apexpacificholdings.com</span>
+              <span>contact@apexpacificholdings.com</span>
             </a>
           </div>
         </div>

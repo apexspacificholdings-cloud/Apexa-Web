@@ -20,7 +20,7 @@ export function getOrganizationSchema() {
     logo: `${SITE_URL}/icon.svg`,
     description:
       'Apex Pacific Holdings is an ultra-luxury real estate development and private advisory firm delivering bespoke architectural estates across international capitals.',
-    email: 'enquiry@apexpacificholdings.com',
+    email: 'contact@apexpacificholdings.com',
     sameAs: [
       'https://www.instagram.com/apexpacificholdings/',
       'https://www.facebook.com/apexpacificholdings',

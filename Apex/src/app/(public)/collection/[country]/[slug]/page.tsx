@@ -193,7 +193,7 @@ export default async function CollectionPropertyPage({
   const faqSchema = getFAQSchema([
     {
       question: `How can I arrange a private confidential viewing for ${dbProperty.name}?`,
-      answer: `Private confidential viewings and acquisition dossiers for ${dbProperty.name} in ${countryName} are coordinated directly through our senior acquisition partners. Register interest via our private enquiry desk or email enquiry@apexpacificholdings.com.`,
+      answer: `Private confidential viewings and acquisition dossiers for ${dbProperty.name} in ${countryName} are coordinated directly through our senior acquisition partners. Register interest via our private enquiry desk or email contact@apexpacificholdings.com.`,
     },
     {
       question: `What are the key architectural specifications of ${dbProperty.name}?`,

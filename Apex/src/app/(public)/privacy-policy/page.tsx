@@ -242,8 +242,8 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className="flex items-center gap-2">
                   <Mail size={14} className="text-[#0284C7] dark:text-[#7DD3FC]" />
-                  <a href="mailto:md@apexpacificholdings.com" className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
-                    md@apexpacificholdings.com
+                  <a href="mailto:contact@apexpacificholdings.com" className="text-[#0284C7] dark:text-[#7DD3FC] hover:underline">
+                    contact@apexpacificholdings.com
                   </a>
                 </p>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 pt-2 font-sans">
