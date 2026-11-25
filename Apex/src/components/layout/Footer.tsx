@@ -260,7 +260,7 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
                   href="/about"
                   className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
                 >
-                  About Apex Pacific
+                  Firm Dossier &amp; Presence
                 </Link>
               </li>
               <li>

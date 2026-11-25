@@ -190,8 +190,21 @@ export function Navigation({
         actionLabel: 'Our Practice',
       },
       {
-        id: 'contact',
+        id: 'insights',
         number: '07',
+        label: 'Insights',
+        eyebrow: 'EDITORIAL & RESEARCH',
+        title: 'Market Intelligence & Insights',
+        description: 'Institutional research, foreign investor guides, and sovereign market analysis across all five territories.',
+        mediaType: 'image' as 'video' | 'image',
+        mediaUrl: '/images/waterFrontResidenceImage.png',
+        poster: undefined,
+        href: '/insights',
+        actionLabel: 'Read Insights',
+      },
+      {
+        id: 'contact',
+        number: '08',
         label: 'Contact',
         eyebrow: cmsData?.contactEyebrow || 'PRIVATE ADVISORY',
         title: cmsData?.contactHeading || 'Begin your conversation',
@@ -395,6 +408,11 @@ export function Navigation({
     e.preventDefault()
     e.stopPropagation()
     closeMenu()
+
+    if (id === 'insights') {
+      router.push('/insights')
+      return
+    }
 
     if (id === 'contact' || id === 'enquiry') {
       if (pathname === '/') {
@@ -708,7 +726,7 @@ export function Navigation({
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <span className="w-2.5 sm:w-4 h-px bg-[#DFBA73]" />
                   <span className="font-mono text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#DFBA73] font-semibold">
-                    01 — 07 DIRECTORY
+                    01 — 08 DIRECTORY
                   </span>
                 </div>
               </div>
