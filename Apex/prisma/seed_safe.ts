@@ -435,7 +435,7 @@ async function main() {
     {
       slug: 'marble-sanctuary',
       name: 'The Marble Sanctuary',
-      cardLabel: 'BATH',
+      cardLabel: 'THE MARBLE SANCTUARY',
       tagline: 'Hand-honed fluted stone, brushed brass accents, and serene illuminated volumes.',
       shortDescription: 'Master suite interior crafted in book-matched travertine and vertical ceramic tile.',
       description: 'Designed by Apex Design Studio in Brera, Milan, The Marble Sanctuary celebrates acoustic silence and tactile materiality.',

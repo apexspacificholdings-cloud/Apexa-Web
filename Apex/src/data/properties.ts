@@ -31,7 +31,6 @@ export const SLUG_ALIASES: Record<string, string> = {
   'sky-residence': 'the-meridian',
   'contemporary-interior': 'marble-sanctuary',
   'architectural-landmark': 'horizon-pavilion',
-  'bath': 'marble-sanctuary',
 }
 
 export function getPropertyBySlug(slug: string): PropertyItem | undefined {

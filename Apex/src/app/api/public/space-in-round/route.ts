@@ -43,11 +43,13 @@ export async function GET() {
       const countrySlug = p.country?.slug || 'dubai'
       const firstService = p.services[0]?.service
       const displayImage = p.spaceRoundImage || p.mainImage || p.images[0]?.url || ''
+      const rawLabel = (p.cardLabel || '').trim()
+      const cleanLabel = rawLabel && rawLabel.toUpperCase() !== 'BATH' ? rawLabel : p.name.toUpperCase()
       return {
         id: p.id,
         slug: p.slug,
         name: p.name,
-        cardLabel: p.cardLabel || p.name.toUpperCase(),
+        cardLabel: cleanLabel,
         tagline: p.tagline,
         shortDescription: p.shortDescription,
         description: p.description,

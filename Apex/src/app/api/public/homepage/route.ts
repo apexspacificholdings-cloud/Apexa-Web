@@ -160,7 +160,9 @@ export async function GET() {
       } : null,
       spaceInRound: spaceInRound ? {
         id: spaceInRound.id,
-        name: spaceInRound.cardLabel || spaceInRound.name,
+        name: spaceInRound.cardLabel && spaceInRound.cardLabel.trim().toUpperCase() !== 'BATH'
+          ? spaceInRound.cardLabel
+          : spaceInRound.name,
         slug: spaceInRound.slug,
         shortDescription: spaceInRound.shortDescription || spaceInRound.tagline || null,
         location: spaceInRound.cityName || spaceInRound.country?.displayName || null,
