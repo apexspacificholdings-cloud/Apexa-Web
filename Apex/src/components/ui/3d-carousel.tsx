@@ -148,7 +148,6 @@ const CarouselCard = memo(
           backfaceVisibility: "hidden",
           WebkitBackfaceVisibility: "hidden",
           opacity: cardOpacity,
-          pointerEvents,
           touchAction: "pan-y",
         }}
         onClick={() => handleClick(imgUrl, index, itemObj)}
@@ -373,7 +372,9 @@ const Carousel = memo(
 
     // Desktop mouse pointer drag (mouse only, ignoring touches so native vertical scroll never freezes)
     const isMouseDraggingRef = useRef(false)
+    const hasMovedRef = useRef(false)
     const mouseStartXRef = useRef(0)
+    const mouseStartYRef = useRef(0)
     const mouseLastXRef = useRef(0)
     const mouseVelocityXRef = useRef(0)
     const mouseLastTimeRef = useRef(0)
@@ -382,23 +383,41 @@ const Carousel = memo(
     const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.pointerType === 'touch') return // Let touch listeners handle touch without pointer capture!
       if (e.button !== 0) return
+      // If user clicked directly on a button, link, or interactive item, do NOT steal or capture the pointer!
+      const target = e.target as HTMLElement | null
+      if (target?.closest('button, a, [data-interactive="true"]')) {
+        return
+      }
       isMouseDraggingRef.current = true
-      isDraggingRef.current = true
+      hasMovedRef.current = false
       mouseStartXRef.current = e.clientX
+      mouseStartYRef.current = e.clientY
       mouseLastXRef.current = e.clientX
       mouseStartRotRef.current = rotation.get()
       mouseVelocityXRef.current = 0
       mouseLastTimeRef.current = performance.now()
-      try {
-        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-      } catch {}
     }
 
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       if (!isMouseDraggingRef.current || e.pointerType === 'touch') return
+      const dx = e.clientX - mouseStartXRef.current
+      const dy = e.clientY - mouseStartYRef.current
+
+      // Only initiate drag capture if movement exceeds threshold (5px)
+      if (!hasMovedRef.current) {
+        if (Math.hypot(dx, dy) >= 5) {
+          hasMovedRef.current = true
+          isDraggingRef.current = true
+          try {
+            ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+          } catch {}
+        } else {
+          return
+        }
+      }
+
       const now = performance.now()
       const dt = Math.max(1, now - mouseLastTimeRef.current)
-      const dx = e.clientX - mouseStartXRef.current
       mouseVelocityXRef.current = (e.clientX - mouseLastXRef.current) / dt
       mouseLastXRef.current = e.clientX
       mouseLastTimeRef.current = now
@@ -408,19 +427,25 @@ const Carousel = memo(
     const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
       if (!isMouseDraggingRef.current || e.pointerType === 'touch') return
       isMouseDraggingRef.current = false
-      try {
-        ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
-      } catch {}
-      setTimeout(() => {
+      if (hasMovedRef.current) {
+        try {
+          if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) {
+            (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+          }
+        } catch {}
+        setTimeout(() => {
+          isDraggingRef.current = false
+        }, 100)
+        const targetRot = rotation.get() + mouseVelocityXRef.current * 100
+        animate(rotation, targetRot, {
+          type: "spring",
+          stiffness: 100,
+          damping: 22,
+          mass: 0.15,
+        })
+      } else {
         isDraggingRef.current = false
-      }, 100)
-      const targetRot = rotation.get() + mouseVelocityXRef.current * 100
-      animate(rotation, targetRot, {
-        type: "spring",
-        stiffness: 100,
-        damping: 22,
-        mass: 0.15,
-      })
+      }
     }
 
     return (

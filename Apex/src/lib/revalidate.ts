@@ -21,6 +21,7 @@ export function revalidateHomepageCms() {
   safeRevalidate('/contact')
   safeRevalidate('/sitemap.xml')
   safeRevalidate('/api/public/homepage')
+  safeRevalidate('/api/public/launches')
   safeRevalidate('/admin/homepage-video')
   safeRevalidate('/admin/homepage')
   safeRevalidate('/admin/one-team')

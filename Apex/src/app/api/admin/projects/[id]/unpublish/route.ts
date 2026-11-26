@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
-import { revalidatePropertyCms } from '@/lib/revalidate'
+import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
 
 /**
  * POST /api/admin/projects/[id]/unpublish
@@ -67,6 +67,7 @@ export async function POST(
       slug: updated.slug,
       countrySlug: project.country?.slug,
     })
+    revalidateHomepageCms()
 
     return NextResponse.json({
       ok: true,

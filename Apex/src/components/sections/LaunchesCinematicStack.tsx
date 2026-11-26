@@ -852,103 +852,130 @@ export function LaunchesCinematicStack({
   }, [router])
 
   const renderRoundCard = useCallback(
-    (item: CarouselCardItem) => (
-      <div
-        role="button"
-        tabIndex={0}
-        className={cn(
-          "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
-          themeTokens.spacesInTheRound.cardBorder(isLight)
-        )}
-        style={{
-          backfaceVisibility: 'hidden',
-          WebkitBackfaceVisibility: 'hidden',
-          touchAction: 'pan-y',
-        }}
-        onClick={(e) => {
-          if (item.href) {
-            e.stopPropagation()
-            const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
-            setRoundVisitingHref(targetHref)
-            router.push(targetHref)
-          }
-        }}
-        onTouchStart={(e) => {
-          const t = e.touches[0]
-          roundCardTouchRef.current = { x: t.clientX, y: t.clientY, time: Date.now() }
-        }}
-        onTouchEnd={(e) => {
-          if (!roundCardTouchRef.current) return
-          const t = e.changedTouches[0]
-          const dx = Math.abs(t.clientX - roundCardTouchRef.current.x)
-          const dy = Math.abs(t.clientY - roundCardTouchRef.current.y)
-          const dt = Date.now() - roundCardTouchRef.current.time
-          // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
-          if (dx < 12 && dy < 12 && dt < 400 && item.href) {
-            e.stopPropagation()
-            const targetHref = item.href.includes('?') ? item.href : `${item.href}?from=spaces`
-            setRoundVisitingHref(targetHref)
-            router.push(targetHref)
-          }
-        }}
-      >
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={item.title || 'Property'}
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full bg-[#070E1C]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
+    (item: CarouselCardItem) => {
+      const targetHref = item.href ? (item.href.includes('?') ? item.href : `${item.href}?from=spaces`) : ''
 
-        <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4 flex items-center justify-between gap-1 sm:gap-2 z-20">
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white font-medium drop-shadow-md truncate">
-              {item.title}
-            </span>
-            {item.subtitle && (
-              <span className={cn(
-                "font-mono text-[7px] sm:text-[9px] uppercase tracking-wider truncate",
-                isLight ? "text-neutral-300" : "text-[#7DD3FC]/80"
-              )}>
-                {item.subtitle}
+      return (
+        <div
+          role="button"
+          tabIndex={0}
+          data-interactive="true"
+          className={cn(
+            "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
+            themeTokens.spacesInTheRound.cardBorder(isLight)
+          )}
+          style={{
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            touchAction: 'pan-y',
+          }}
+          onClick={(e) => {
+            if (targetHref) {
+              e.stopPropagation()
+              setRoundVisitingHref(targetHref)
+              router.push(targetHref)
+            }
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && targetHref) {
+              e.preventDefault()
+              e.stopPropagation()
+              setRoundVisitingHref(targetHref)
+              router.push(targetHref)
+            }
+          }}
+          onPointerDown={(e) => {
+            const el = e.target as HTMLElement | null
+            if (el?.closest('a, button, [data-interactive="true"]')) {
+              e.stopPropagation()
+            }
+          }}
+          onTouchStart={(e) => {
+            const t = e.touches[0]
+            roundCardTouchRef.current = { x: t.clientX, y: t.clientY, time: Date.now() }
+          }}
+          onTouchEnd={(e) => {
+            if (!roundCardTouchRef.current) return
+            const t = e.changedTouches[0]
+            const dx = Math.abs(t.clientX - roundCardTouchRef.current.x)
+            const dy = Math.abs(t.clientY - roundCardTouchRef.current.y)
+            const dt = Date.now() - roundCardTouchRef.current.time
+            // If finger movement is < 12px within 400ms, this is a clean tap, not a drag!
+            if (dx < 12 && dy < 12 && dt < 400 && targetHref) {
+              e.stopPropagation()
+              setRoundVisitingHref(targetHref)
+              router.push(targetHref)
+            }
+          }}
+        >
+          {item.image ? (
+            <img
+              src={item.image}
+              alt={item.title || 'Property'}
+              className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full bg-[#070E1C]" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
+
+          <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4 flex items-center justify-between gap-1 sm:gap-2 z-20">
+            <div className="flex flex-col min-w-0 flex-1">
+              <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white font-medium drop-shadow-md truncate">
+                {item.title}
               </span>
+              {item.subtitle && (
+                <span className={cn(
+                  "font-mono text-[7px] sm:text-[9px] uppercase tracking-wider truncate",
+                  isLight ? "text-neutral-300" : "text-[#7DD3FC]/80"
+                )}>
+                  {item.subtitle}
+                </span>
+              )}
+            </div>
+
+            {targetHref ? (
+              <Link
+                href={targetHref}
+                data-interactive="true"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setRoundVisitingHref(targetHref)
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation()
+                }}
+                onTouchStart={(e) => {
+                  e.stopPropagation()
+                }}
+                className={cn(
+                  "pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-mono text-[7px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 cursor-pointer shrink-0",
+                  roundVisitingHref === targetHref
+                    ? "bg-sky-400 text-black border-sky-400 font-semibold shadow-[0_0_15px_rgba(56,189,248,0.5)] cursor-wait"
+                    : themeTokens.spacesInTheRound.visitButton(isLight)
+                )}
+                aria-label={`Visit ${item.title}`}
+              >
+                {roundVisitingHref === targetHref ? (
+                  <>
+                    <OrbitalLoader size="xs" className="w-3 h-3" />
+                    <span>ENTERING...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>VISIT</span>
+                    <ArrowUpRight size={10} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                  </>
+                )}
+              </Link>
+            ) : (
+              <span className="text-[10px] text-gray-500 font-mono">UNLISTED</span>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              if (item.href) handleVisitButtonClick(e, item.href)
-            }}
-            disabled={roundVisitingHref === item.href}
-            className={cn(
-              "pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-mono text-[7px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 cursor-pointer shrink-0",
-              roundVisitingHref === item.href
-                ? "bg-sky-400 text-black border-sky-400 font-semibold shadow-[0_0_15px_rgba(56,189,248,0.5)] cursor-wait"
-                : themeTokens.spacesInTheRound.visitButton(isLight)
-            )}
-            aria-label={`Visit ${item.title}`}
-          >
-            {roundVisitingHref === item.href ? (
-              <>
-                <OrbitalLoader size="xs" className="w-3 h-3" />
-                <span>ENTERING...</span>
-              </>
-            ) : (
-              <>
-                <span>VISIT</span>
-                <ArrowUpRight size={10} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-              </>
-            )}
-          </button>
         </div>
-      </div>
-    ),
-    [isLight, roundVisitingHref, router, handleVisitButtonClick]
+      )
+    },
+    [isLight, roundVisitingHref, router]
   )
 
   // GSAP ScrollTrigger Master Pinned Stack

@@ -68,10 +68,9 @@ export function ServiceDetailClient({
     const tl = timelineRef.current
     if (tl?.scrollTrigger) {
       const st = tl.scrollTrigger
-      // In our timeline, 'stage2' begins at 0.15 and completes at 0.95 duration.
-      // At duration 0.95, section 2 is fully visible at yPercent: 0
+      const stage2Time = (tl as any).labels?.stage2_ready ?? 1.8
       const totalDur = tl.totalDuration() || 1
-      const progress = 0.95 / totalDur
+      const progress = stage2Time / totalDur
       const targetScroll = st.start + (st.end - st.start) * progress + 10
       window.scrollTo({ top: targetScroll, behavior: 'smooth' })
     } else {
@@ -122,11 +121,11 @@ export function ServiceDetailClient({
       }
 
       // Responsive, fluid scroll distance across mobile and desktop:
-      // Perfectly calibrated so each thumb swipe / wheel turn advances cleanly without sluggish friction or sticking
+      // Responsive, fluid scroll distance across mobile and desktop:
+      // Generously calibrated (~900px per section/card) so mobile users never experience the page flying down to the footer
       const totalCards = Math.max(1, cardElements.length)
-      const scrollDistance = isMob
-        ? 500 + totalCards * 220
-        : 1100 + totalCards * 360
+      const perCardTravel = isMob ? 900 : 900
+      const scrollDistance = (isMob ? 2600 : 2800) + totalCards * perCardTravel
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -135,20 +134,20 @@ export function ServiceDetailClient({
           end: `+=${scrollDistance}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.2 : 0.6,
+          scrub: isMob ? 0.45 : 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
       timelineRef.current = tl
 
-      // ─── STAGE 1: Hero Section holds briefly ───
-      tl.to({}, { duration: 0.1 })
+      // ─── STAGE 1: Hero Section holds cleanly so title & video are appreciated ───
+      tl.to({}, { duration: 1.0 })
 
       // ─── STAGE 2: Section 2 (Signature Properties) slides up over Section 1 while Section 1 fades ───
       tl.to(s2, {
         yPercent: 0,
-        duration: 0.5,
+        duration: 1.0,
         ease: "none",
         onStart: () => {
           const heroVid = container.querySelector('#service-hero-video') as HTMLVideoElement | null
@@ -161,12 +160,15 @@ export function ServiceDetailClient({
       }, 'stage2')
       tl.to(s1, {
         opacity: 0,
-        duration: 0.35,
+        duration: 0.7,
         ease: "none",
-      }, 'stage2+=0.1')
+      }, 'stage2+=0.2')
 
-      // ─── STAGE 3: Card 0 holds briefly ───
-      tl.to({}, { duration: 0.1 })
+      // Mark label when Section 2 is fully visible
+      tl.addLabel('stage2_ready')
+
+      // ─── STAGE 3: Card 0 holds stably before stacking starts ───
+      tl.to({}, { duration: 1.0 })
 
       // ─── STAGE 4: Scroll-scrubbed stacked cards reveal with parallax & zero void ───
       for (let i = 1; i < cardElements.length; i++) {
@@ -178,7 +180,7 @@ export function ServiceDetailClient({
           yPercent: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.5,
+          duration: 1.0,
           ease: "none",
         })
 
@@ -189,7 +191,7 @@ export function ServiceDetailClient({
             scale: 0.94,
             y: -14,
             opacity: 0.7,
-            duration: 0.5,
+            duration: 1.0,
             ease: "none",
           },
           "<"
@@ -203,34 +205,34 @@ export function ServiceDetailClient({
               scale: 0.88,
               y: -26,
               opacity: 0.45,
-              duration: 0.5,
+              duration: 1.0,
               ease: "none",
             },
             "<"
           )
         }
 
-        // Brief hold between cards only if there are more cards ahead
+        // Deliberate hold between cards so each residence can be inspected
         if (i < cardElements.length - 1) {
-          tl.to({}, { duration: 0.1 })
+          tl.to({}, { duration: 0.9 })
         }
       }
 
-      // ─── STAGE 5: Direct seamless transition to Section 3 (NO STICKING DEAD-ZONES!) ───
+      // ─── STAGE 5: Direct seamless transition to Section 3 (NO JUMPS OR STICKING) ───
       tl.to(s3, {
         yPercent: 0,
-        duration: 0.55,
+        duration: 1.0,
         ease: "none",
       }, 'stage5')
       tl.to(s2, {
         opacity: 0,
-        duration: 0.4,
+        duration: 0.7,
         ease: "none",
       }, 'stage5')
 
       // ─── STAGE 6: Clean visibility lock & hold Section 3 pinned for reading & clicking ───
       tl.set(s2, { visibility: 'hidden' })
-      tl.to({}, { duration: 0.25 })
+      tl.to({}, { duration: 1.2 })
       ScrollTrigger.refresh()
       setIsGsapReady(true)
     }, container)

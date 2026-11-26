@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
-import { revalidatePropertyCms } from '@/lib/revalidate'
+import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
+import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
 
 /**
  * POST /api/admin/projects/[id]/publish
@@ -41,6 +42,11 @@ export async function POST(
       },
     })
 
+    // If published project is a featured launch, ensure launches queue is synchronized
+    if (updated.isFeaturedLaunch) {
+      await reconcileFeaturedLaunches(updated.id, false, updated.launchOrder || 1)
+    }
+
     await logAdminActivity({
       adminId: auth.id,
       adminEmail: auth.email,
@@ -60,6 +66,7 @@ export async function POST(
       slug: updated.slug,
       countrySlug: project.country?.slug,
     })
+    revalidateHomepageCms()
 
     return NextResponse.json({
       ok: true,

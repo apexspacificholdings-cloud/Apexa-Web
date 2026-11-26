@@ -608,15 +608,25 @@ export default function PropertyForm({
 
         let nextNumericVal =
           !isPOA && askingPriceNumeric.trim() ? parseFloat(askingPriceNumeric) : null
-        let nextCurrencyVal = !isPOA && nextNumericVal !== null ? askingCurrency : null
-        const nextCustomPrice = !isPOA && customPrice.trim() ? customPrice.trim() : null
+        let nextCurrencyVal = !isPOA && (nextNumericVal !== null || askingCurrency) ? askingCurrency : null
+        let nextCustomPrice = !isPOA && customPrice.trim() ? customPrice.trim() : null
 
         // Auto-extract numeric value and currency if askingPriceNumeric was omitted but custom price exists
-        if (!isPOA && nextNumericVal === null && nextCustomPrice) {
+        if (!isPOA && nextCustomPrice) {
           const parsed = extractPriceAndCurrency(nextCustomPrice, askingCurrency || 'AED')
           if (parsed) {
-            nextNumericVal = parsed.amount
-            nextCurrencyVal = parsed.currency
+            if (nextNumericVal === null) {
+              nextNumericVal = parsed.amount
+              nextCurrencyVal = parsed.currency
+            }
+          }
+        }
+
+        // If customPrice has a currency conflicting with askingCurrency, don't let stale currency override
+        if (!isPOA && nextCustomPrice && nextCurrencyVal) {
+          const parsed = extractPriceAndCurrency(nextCustomPrice, nextCurrencyVal)
+          if (parsed && parsed.currency !== nextCurrencyVal) {
+            nextCustomPrice = null
           }
         }
 
@@ -984,7 +994,16 @@ export default function PropertyForm({
               step="any"
               disabled={isPOA}
               value={askingPriceNumeric}
-              onChange={(e) => setAskingPriceNumeric(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value
+                setAskingPriceNumeric(val)
+                if (val && customPrice.trim()) {
+                  const parsed = extractPriceAndCurrency(customPrice, askingCurrency || 'AED')
+                  if (parsed && (parsed.currency !== askingCurrency || Math.abs(parsed.amount - parseFloat(val)) > 1)) {
+                    setCustomPrice('')
+                  }
+                }
+              }}
               placeholder={isPOA ? 'Price on Application' : 'e.g. 280000000'}
               className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] disabled:opacity-50"
             />
@@ -995,7 +1014,16 @@ export default function PropertyForm({
             <select
               disabled={isPOA}
               value={askingCurrency}
-              onChange={(e) => setAskingCurrency(e.target.value)}
+              onChange={(e) => {
+                const newCur = e.target.value
+                setAskingCurrency(newCur)
+                if (customPrice.trim()) {
+                  const parsed = extractPriceAndCurrency(customPrice, newCur)
+                  if (parsed && parsed.currency !== newCur) {
+                    setCustomPrice('')
+                  }
+                }
+              }}
               className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] disabled:opacity-50"
             >
               {SUPPORTED_CURRENCY_CODES.map((cur) => (
@@ -1019,7 +1047,7 @@ export default function PropertyForm({
               onChange={(e) => {
                 const val = e.target.value
                 setCustomPrice(val)
-                if (val.trim() && !askingPriceNumeric.trim()) {
+                if (val.trim()) {
                   const parsed = extractPriceAndCurrency(val, askingCurrency || 'AED')
                   if (parsed) {
                     setAskingPriceNumeric(String(parsed.amount))
