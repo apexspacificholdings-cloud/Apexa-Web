@@ -33,10 +33,15 @@ export function validateAndNormalizePricing(input: {
   isPOA?: boolean | null
   askingPriceNumeric?: number | string | Prisma.Decimal | null
   askingCurrency?: string | null
+  customPrice?: string | null
 }): { valid: true; data: ValidatedPricing } | { valid: false; error: string } {
   const isPOA = Boolean(input.isPOA)
   const rawAmount = input.askingPriceNumeric
   const rawCurrency = input.askingCurrency ? input.askingCurrency.trim().toUpperCase() : null
+  const customOverride =
+    input.customPrice && typeof input.customPrice === 'string' && input.customPrice.trim()
+      ? input.customPrice.trim()
+      : null
 
   let decAmount: Prisma.Decimal | null = null
 
@@ -107,7 +112,7 @@ export function validateAndNormalizePricing(input: {
         isPOA: false,
         askingPriceNumeric: null,
         askingCurrency: null,
-        formattedPrice: null,
+        formattedPrice: customOverride || null,
       },
     }
   }
@@ -140,7 +145,7 @@ export function validateAndNormalizePricing(input: {
       isPOA: false,
       askingPriceNumeric: exactDecimalString,
       askingCurrency: currencyCode,
-      formattedPrice: formatCurrencyAmount(exactDecimalString, currencyCode),
+      formattedPrice: customOverride || formatCurrencyAmount(exactDecimalString, currencyCode),
     },
   }
 }

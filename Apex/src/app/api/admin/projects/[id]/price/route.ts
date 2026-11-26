@@ -6,7 +6,7 @@ import {
   hasForbiddenDescriptiveFields,
   validateAndNormalizePricing,
 } from '@/lib/projectValidation'
-import { revalidatePropertyCms } from '@/lib/revalidate'
+import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
 import { Prisma } from '@prisma/client'
 
 /**
@@ -38,7 +38,7 @@ export async function PATCH(
     }
 
     // 2. Validate mandatory reason
-    const { reason, isPOA, askingPriceNumeric, askingCurrency } = body
+    const { reason, isPOA, askingPriceNumeric, askingCurrency, price } = body
     if (!reason || typeof reason !== 'string' || reason.trim().length < 5) {
       return NextResponse.json(
         { error: 'A valid reason for the price update is required (minimum 5 characters).' },
@@ -46,11 +46,14 @@ export async function PATCH(
       )
     }
 
+    const customPrice = typeof price === 'string' && price.trim() ? price.trim() : null
+
     // 3. Validate pricing state (Priced, POA, or Unpriced)
     const pricingResult = validateAndNormalizePricing({
       isPOA,
       askingPriceNumeric,
       askingCurrency,
+      customPrice,
     })
 
     if (!pricingResult.valid) {
@@ -150,6 +153,7 @@ export async function PATCH(
       slug: result.slug,
       countrySlug: result.country?.slug,
     })
+    revalidateHomepageCms()
 
     return NextResponse.json(result)
   } catch (error: any) {

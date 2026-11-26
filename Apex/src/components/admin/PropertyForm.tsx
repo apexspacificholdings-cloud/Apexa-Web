@@ -31,6 +31,7 @@ import MediaField from './MediaField'
 import MediaLibraryModal from './MediaLibraryModal'
 import { SUPPORTED_CURRENCY_CODES } from '@/config/currencies'
 import { useAdminToast } from './AdminToast'
+import { extractPriceAndCurrency } from '@/lib/priceParser'
 
 interface CountryOption {
   id: string
@@ -168,12 +169,22 @@ export default function PropertyForm({
 
   // 2. Pricing & Specifications
   const [isPOA, setIsPOA] = useState<boolean>(Boolean(initialProperty?.isPOA))
-  const [askingPriceNumeric, setAskingPriceNumeric] = useState<string>(
-    initialProperty?.askingPriceNumeric ? String(initialProperty.askingPriceNumeric) : ''
-  )
-  const [askingCurrency, setAskingCurrency] = useState<string>(
-    initialProperty?.askingCurrency || 'AED'
-  )
+  const [askingPriceNumeric, setAskingPriceNumeric] = useState<string>(() => {
+    if (initialProperty?.askingPriceNumeric) return String(initialProperty.askingPriceNumeric)
+    if (initialProperty?.price && !initialProperty?.isPOA) {
+      const parsed = extractPriceAndCurrency(initialProperty.price, initialProperty?.askingCurrency || 'AED')
+      if (parsed) return String(parsed.amount)
+    }
+    return ''
+  })
+  const [askingCurrency, setAskingCurrency] = useState<string>(() => {
+    if (initialProperty?.askingCurrency) return initialProperty.askingCurrency
+    if (initialProperty?.price && !initialProperty?.isPOA) {
+      const parsed = extractPriceAndCurrency(initialProperty.price, 'AED')
+      if (parsed) return parsed.currency
+    }
+    return 'AED'
+  })
   const [customPrice, setCustomPrice] = useState<string>(initialProperty?.price || '')
   const [beds, setBeds] = useState(initialProperty?.beds || '')
   const [baths, setBaths] = useState(initialProperty?.baths || '')
@@ -567,24 +578,37 @@ export default function PropertyForm({
           throw new Error(errData.error || 'Failed to update project details')
         }
 
-        // 2. Update price if explicitly changed (preserve legacy formatted-only prices during media edits)
+        // 2. Update price if explicitly changed
         const currentInitialNum =
           initialProperty.askingPriceNumeric !== null && initialProperty.askingPriceNumeric !== undefined
             ? Number(initialProperty.askingPriceNumeric)
             : null
         const currentInitialCur = initialProperty.askingCurrency || null
         const currentInitialPOA = Boolean(initialProperty.isPOA)
-        const nextNumericVal =
+        const currentInitialPrice = (initialProperty.price || '').trim()
+
+        let nextNumericVal =
           !isPOA && askingPriceNumeric.trim() ? parseFloat(askingPriceNumeric) : null
-        const nextCurrencyVal = !isPOA && nextNumericVal !== null ? askingCurrency : null
+        let nextCurrencyVal = !isPOA && nextNumericVal !== null ? askingCurrency : null
+        const nextCustomPrice = !isPOA && customPrice.trim() ? customPrice.trim() : null
+
+        // Auto-extract numeric value and currency if askingPriceNumeric was omitted but custom price exists
+        if (!isPOA && nextNumericVal === null && nextCustomPrice) {
+          const parsed = extractPriceAndCurrency(nextCustomPrice, askingCurrency || 'AED')
+          if (parsed) {
+            nextNumericVal = parsed.amount
+            nextCurrencyVal = parsed.currency
+          }
+        }
 
         const pricingChanged =
           currentInitialPOA !== isPOA ||
           currentInitialNum !== nextNumericVal ||
-          (currentInitialNum !== null && currentInitialCur !== nextCurrencyVal)
+          (currentInitialNum !== null && currentInitialCur !== nextCurrencyVal) ||
+          currentInitialPrice !== (nextCustomPrice || '')
 
         if (pricingChanged) {
-          await fetch(`/api/admin/properties/${initialProperty.id}/price`, {
+          const priceRes = await fetch(`/api/admin/properties/${initialProperty.id}/price`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -592,8 +616,14 @@ export default function PropertyForm({
               isPOA,
               askingPriceNumeric: nextNumericVal,
               askingCurrency: nextCurrencyVal,
+              price: nextCustomPrice,
             }),
           })
+
+          if (!priceRes.ok) {
+            const pErr = await priceRes.json()
+            throw new Error(pErr.error || 'Failed to update property price')
+          }
         }
 
         // 3. Update publish status if toggled

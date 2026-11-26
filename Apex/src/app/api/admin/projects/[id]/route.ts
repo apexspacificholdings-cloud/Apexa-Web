@@ -5,7 +5,7 @@ import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { hasForbiddenFinancialFields } from '@/lib/projectValidation'
 import { syncProjectMediaAssets } from '@/lib/mediaAssetStore'
-import { revalidatePropertyCms } from '@/lib/revalidate'
+import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
 import { deleteR2Object, extractR2KeyFromUrl, listR2Objects } from '@/lib/mediaStorage'
 import { Prisma } from '@prisma/client'
 
@@ -312,13 +312,20 @@ export async function PATCH(
       return saved
     })
 
-    // Reconcile featured launches queue if isFeaturedLaunch was modified
+    // Reconcile featured launches queue if isFeaturedLaunch was modified or launchOrder was changed
     if (isFeaturedLaunch !== undefined) {
       if (Boolean(isFeaturedLaunch)) {
-        await reconcileFeaturedLaunches(id)
+        const orderNum =
+          launchOrder !== undefined && launchOrder !== null && launchOrder !== ''
+            ? parseInt(launchOrder, 10)
+            : (existing.launchOrder || 1)
+        await reconcileFeaturedLaunches(id, false, orderNum)
       } else {
         await reconcileFeaturedLaunches(id, true)
       }
+    } else if (launchOrder !== undefined && existing.isFeaturedLaunch) {
+      const orderNum = launchOrder !== null && launchOrder !== '' ? parseInt(launchOrder, 10) : 1
+      await reconcileFeaturedLaunches(id, false, orderNum)
     }
 
     // Audit Log entry
@@ -342,6 +349,7 @@ export async function PATCH(
       previousCountrySlug: existing.country?.slug,
       serviceSlugs: updated.services.map((ps) => ps.service?.slug).filter(Boolean) as string[],
     })
+    revalidateHomepageCms()
 
     return NextResponse.json(updated)
   } catch (error) {

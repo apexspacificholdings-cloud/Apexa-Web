@@ -21,7 +21,8 @@ export interface ReconciledLaunch {
  */
 export async function reconcileFeaturedLaunches(
   promotedPropertyId?: string,
-  isExplicitlyDemoted?: boolean
+  isExplicitlyDemoted?: boolean,
+  targetOrder?: number | null
 ): Promise<ReconciledLaunch[]> {
   try {
     // 1. If demoting/removing a property, ensure its launch flag is cleared first
@@ -52,13 +53,22 @@ export async function reconcileFeaturedLaunches(
     let orderedIds: string[] = []
 
     if (!isExplicitlyDemoted && promotedPropertyId) {
-      // Put the newly promoted project at the front of the queue (#1)
-      orderedIds.push(promotedPropertyId)
-      for (const p of currentLaunches) {
-        if (p.id !== promotedPropertyId && !orderedIds.includes(p.id)) {
-          orderedIds.push(p.id)
+      let effectiveTargetOrder = targetOrder
+      if (effectiveTargetOrder === undefined || effectiveTargetOrder === null) {
+        const existingInCurrent = currentLaunches.find((p) => p.id === promotedPropertyId)
+        effectiveTargetOrder = existingInCurrent?.launchOrder ?? 1
+      }
+      const desiredIdx = Math.max(0, Math.min(2, effectiveTargetOrder - 1))
+      const otherLaunches = currentLaunches.filter((p) => p.id !== promotedPropertyId)
+      const slots: (string | null)[] = [null, null, null]
+      slots[desiredIdx] = promotedPropertyId
+      let oIdx = 0
+      for (let i = 0; i < 3; i++) {
+        if (slots[i] === null && oIdx < otherLaunches.length) {
+          slots[i] = otherLaunches[oIdx++].id
         }
       }
+      orderedIds = slots.filter(Boolean) as string[]
     } else {
       orderedIds = currentLaunches.map((p) => p.id)
     }
