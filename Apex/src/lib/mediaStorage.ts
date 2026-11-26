@@ -123,6 +123,69 @@ export function isVideoExtension(ext: string): boolean {
   return (ALLOWED_VIDEO_EXTENSIONS as readonly string[]).includes(ext)
 }
 
+export function detectRealFileType(buffer: Buffer): { ext: string; mediaType: 'image' | 'video'; mimeType: string } | null {
+  if (!buffer || buffer.length < 4) return null
+
+  // Check PNG
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return { ext: '.png', mediaType: 'image', mimeType: 'image/png' }
+  }
+
+  // Check JPEG
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return { ext: '.jpg', mediaType: 'image', mimeType: 'image/jpeg' }
+  }
+
+  // Check WEBP
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return { ext: '.webp', mediaType: 'image', mimeType: 'image/webp' }
+  }
+
+  // Check GIF
+  if (
+    buffer.length >= 6 &&
+    (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' ||
+      buffer.subarray(0, 6).toString('ascii') === 'GIF89a')
+  ) {
+    return { ext: '.gif', mediaType: 'image', mimeType: 'image/gif' }
+  }
+
+  // Check MP4 / MOV / M4V
+  if (buffer.length >= 8) {
+    const boxType = buffer.subarray(4, 8).toString('ascii')
+    if (['ftyp', 'moov', 'mdat', 'free', 'wide', 'skip', 'pnot'].includes(boxType)) {
+      return { ext: '.mp4', mediaType: 'video', mimeType: 'video/mp4' }
+    }
+  }
+
+  // Check WebM
+  if (
+    buffer.length >= 4 &&
+    buffer[0] === 0x1a &&
+    buffer[1] === 0x45 &&
+    buffer[2] === 0xdf &&
+    buffer[3] === 0xa3
+  ) {
+    return { ext: '.webm', mediaType: 'video', mimeType: 'video/webm' }
+  }
+
+  return null
+}
+
 export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
   if (!buffer || buffer.length < 4) return false
 
@@ -140,12 +203,14 @@ export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
     return false
   }
 
+  // First direct check for the expected extension
   switch (ext) {
     case '.jpg':
     case '.jpeg':
-      return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+      if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return true
+      break
     case '.png':
-      return (
+      if (
         buffer.length >= 8 &&
         buffer[0] === 0x89 &&
         buffer[1] === 0x50 &&
@@ -155,37 +220,64 @@ export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
         buffer[5] === 0x0a &&
         buffer[6] === 0x1a &&
         buffer[7] === 0x0a
-      )
+      ) {
+        return true
+      }
+      break
     case '.gif':
-      return (
+      if (
         buffer.length >= 6 &&
         (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' ||
           buffer.subarray(0, 6).toString('ascii') === 'GIF89a')
-      )
+      ) {
+        return true
+      }
+      break
     case '.webp':
-      return (
+      if (
         buffer.length >= 12 &&
         buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
         buffer.subarray(8, 12).toString('ascii') === 'WEBP'
-      )
+      ) {
+        return true
+      }
+      break
     case '.mp4':
     case '.m4v':
     case '.mov': {
-      if (buffer.length < 8) return false
-      const boxType = buffer.subarray(4, 8).toString('ascii')
-      return ['ftyp', 'moov', 'mdat', 'free', 'wide', 'skip', 'pnot'].includes(boxType)
+      if (buffer.length >= 8) {
+        const boxType = buffer.subarray(4, 8).toString('ascii')
+        if (['ftyp', 'moov', 'mdat', 'free', 'wide', 'skip', 'pnot'].includes(boxType)) return true
+      }
+      break
     }
     case '.webm':
-      return (
+      if (
         buffer.length >= 4 &&
         buffer[0] === 0x1a &&
         buffer[1] === 0x45 &&
         buffer[2] === 0xdf &&
         buffer[3] === 0xa3
-      )
-    default:
-      return false
+      ) {
+        return true
+      }
+      break
   }
+
+  // Cross-compatibility check: if the client renamed a JPEG to .png or a WebP to .png (or vice-versa),
+  // as long as it's an allowed media file of the same general type (image vs video), accept it!
+  const detected = detectRealFileType(buffer)
+  if (detected) {
+    const isTargetImage = isImageExtension(ext)
+    const isDetectedImage = detected.mediaType === 'image'
+    if (isTargetImage && isDetectedImage) return true
+
+    const isTargetVideo = isVideoExtension(ext)
+    const isDetectedVideo = detected.mediaType === 'video'
+    if (isTargetVideo && isDetectedVideo) return true
+  }
+
+  return false
 }
 
 export interface ValidatedUploadDescriptor {

@@ -13,6 +13,7 @@ import {
   HelpCircle,
   X,
 } from 'lucide-react'
+import { useAdminToast } from './AdminToast'
 
 interface FAQ {
   question: string
@@ -65,9 +66,18 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
     Array.isArray(initialArticle?.faqs) ? initialArticle.faqs : []
   )
 
+  const adminToast = useAdminToast()
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [toastState, setToastState] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const setToast = (t: { type: 'success' | 'error'; message: string } | null) => {
+    setToastState(t)
+    if (t) {
+      if (t.type === 'success') adminToast.success(t.message)
+      else adminToast.error(t.message)
+    }
+  }
+  const toast = toastState
 
   const generateSlug = (text: string) => {
     return text

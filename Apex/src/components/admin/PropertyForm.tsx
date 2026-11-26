@@ -30,6 +30,7 @@ import {
 import MediaField from './MediaField'
 import MediaLibraryModal from './MediaLibraryModal'
 import { SUPPORTED_CURRENCY_CODES } from '@/config/currencies'
+import { useAdminToast } from './AdminToast'
 
 interface CountryOption {
   id: string
@@ -271,8 +272,17 @@ export default function PropertyForm({
   )
 
   // Status & Submission
+  const adminToast = useAdminToast()
   const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [toastState, setToastState] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const setToast = (t: { type: 'success' | 'error'; message: string } | null) => {
+    setToastState(t)
+    if (t) {
+      if (t.type === 'success') adminToast.success(t.message)
+      else adminToast.error(t.message)
+    }
+  }
+  const toast = toastState
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null)
   const [librarySlotIdx, setLibrarySlotIdx] = useState<number | null>(null)
 

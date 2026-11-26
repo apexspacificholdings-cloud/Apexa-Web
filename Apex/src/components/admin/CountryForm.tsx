@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Save, Trash2, AlertCircle, CheckCircle2, X } from 'lucide-react'
 import MediaField from './MediaField'
+import { useAdminToast } from './AdminToast'
 
 interface CountryFormProps {
   initialCountry?: any
@@ -30,10 +31,19 @@ export default function CountryForm({ initialCountry }: CountryFormProps) {
     initialCountry?.isPublished !== undefined ? Boolean(initialCountry.isPublished) : true
   )
 
+  const adminToast = useAdminToast()
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [toastState, setToastState] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const setToast = (t: { type: 'success' | 'error'; message: string } | null) => {
+    setToastState(t)
+    if (t) {
+      if (t.type === 'success') adminToast.success(t.message)
+      else adminToast.error(t.message)
+    }
+  }
+  const toast = toastState
 
   const handleNameChange = (val: string) => {
     setName(val)

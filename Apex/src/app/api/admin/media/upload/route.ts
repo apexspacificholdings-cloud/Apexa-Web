@@ -5,6 +5,7 @@ import {
   assertR2Ready,
   buildR2ObjectKey,
   deleteR2Object,
+  detectRealFileType,
   isSafeR2Key,
   MediaStorageError,
   normalizeMediaRole,
@@ -49,9 +50,12 @@ async function processR2UploadAndPersist(params: {
 }) {
   assertR2Ready()
 
+  const detectedReal = detectRealFileType(params.buffer)
+  const effectiveContentType = detectedReal ? detectedReal.mimeType : params.contentType
+
   const validated = validateUploadMetadata({
     filename: params.originalFilename,
-    contentType: params.contentType,
+    contentType: effectiveContentType,
     byteSize: params.buffer.length,
   })
 

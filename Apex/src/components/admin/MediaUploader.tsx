@@ -10,6 +10,7 @@ import {
   X,
   Loader2,
 } from 'lucide-react'
+import { useAdminToast } from './AdminToast'
 
 interface MediaUploaderProps {
   onUploadComplete: (url: string, key?: string) => void
@@ -59,7 +60,15 @@ export default function MediaUploader({
   const [preview, setPreview] = useState<string | null>(null)
   const [progress, setProgress] = useState<number>(0)
   const [uploading, setUploading] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
+  const adminToast = useAdminToast()
+  const [errorState, setErrorState] = useState<string | null>(null)
+  const setError = (err: string | null) => {
+    setErrorState(err)
+    if (err) {
+      adminToast.error(err)
+    }
+  }
+  const error = errorState
   const [successUrl, setSuccessUrl] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 

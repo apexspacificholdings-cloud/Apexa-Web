@@ -32,6 +32,7 @@ import {
   BookOpen,
   ChevronDown,
 } from 'lucide-react'
+import { AdminToastProvider } from './AdminToast'
 
 interface AdminProfile {
   id: string
@@ -271,7 +272,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className="admin-portal min-h-screen bg-[#A3B4C4] text-[#0B1320] flex flex-col md:flex-row font-sans selection:bg-[#0B1320]/15">
+    <AdminToastProvider>
+      <div className="admin-portal min-h-screen bg-[#A3B4C4] text-[#0B1320] flex flex-col md:flex-row font-sans selection:bg-[#0B1320]/15">
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-5 py-4 border-b border-black/10 bg-[#8FA0B2] sticky top-0 z-40 shadow-sm">
         <div className="flex items-center gap-3">
@@ -586,5 +588,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </div>
       )}
     </div>
+    </AdminToastProvider>
   )
 }

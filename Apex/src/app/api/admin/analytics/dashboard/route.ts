@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { parseAnalyticsDateRange } from '@/lib/analytics'
+import { resolvePropertyValuation } from '@/lib/portfolioValuation'
 import { Prisma } from '@prisma/client'
 
 /**
@@ -65,15 +66,16 @@ export async function GET(request: NextRequest) {
       { slug: 'malaysia', displayName: 'Malaysia', currency: 'MYR' },
     ]
 
-    // Fetch all active priced properties with country relation to group accurately
+    // Fetch all properties with country relation to group accurately
     const allValuedProperties = await db.property.findMany({
       where: {
-        askingPriceNumeric: { not: null },
         isPOA: false,
       },
       select: {
+        price: true,
         askingCurrency: true,
         askingPriceNumeric: true,
+        isPOA: true,
         hasCompletedDeal: true,
         country: {
           select: {
@@ -88,21 +90,24 @@ export async function GET(request: NextRequest) {
       const countryProps = allValuedProperties.filter(
         (p) => p.country?.slug?.toLowerCase() === dest.slug.toLowerCase()
       )
-      // Properties matching this destination's currency
-      const matchedCurrencyProps = countryProps.filter(
-        (p) => p.askingCurrency?.toUpperCase() === dest.currency.toUpperCase()
-      )
-      const sum = matchedCurrencyProps.reduce(
-        (acc, p) => acc + (p.askingPriceNumeric ? Number(p.askingPriceNumeric) : 0),
-        0
-      )
+
+      let totalNativeAmount = 0
+      let pricedCount = 0
+
+      for (const prop of countryProps) {
+        const val = resolvePropertyValuation(prop, dest.slug, dest.currency)
+        if (val) {
+          totalNativeAmount += val.nativeAmount
+          pricedCount++
+        }
+      }
 
       return {
         slug: dest.slug,
         displayName: dest.displayName,
         currency: dest.currency,
-        totalAmount: sum > 0 ? sum.toFixed(2) : '0.00',
-        propertyCount: matchedCurrencyProps.length,
+        totalAmount: totalNativeAmount > 0 ? totalNativeAmount.toFixed(2) : '0.00',
+        propertyCount: pricedCount,
       }
     })
 
