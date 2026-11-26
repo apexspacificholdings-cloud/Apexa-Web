@@ -221,12 +221,14 @@ export async function LaunchesCinematicStackServer() {
 
   const spaceProperties: PropertyItem[] = dbSpaceProps.map((p) => {
     const countrySlug = p.country?.slug || 'dubai'
+    const rawLabel = (p.cardLabel || '').trim()
+    const cleanLabel = rawLabel && rawLabel.toUpperCase() !== 'BATH' ? rawLabel : p.name.toUpperCase()
 
     return {
       id: p.id,
       slug: p.slug,
       name: p.name,
-      cardLabel: p.cardLabel || p.name.toUpperCase(),
+      cardLabel: cleanLabel,
       category: p.type || '',
       country: p.country?.displayName || p.country?.name || '',
       city: p.cityName || '',

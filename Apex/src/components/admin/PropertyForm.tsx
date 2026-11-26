@@ -281,6 +281,11 @@ export default function PropertyForm({
   const [spaceRoundImage, setSpaceRoundImage] = useState(
     initialProperty?.spaceRoundImage || ''
   )
+  const [cardLabel, setCardLabel] = useState(
+    initialProperty?.cardLabel && initialProperty.cardLabel.trim().toUpperCase() !== 'BATH'
+      ? initialProperty.cardLabel
+      : ''
+  )
 
   // Status & Submission
   const adminToast = useAdminToast()
@@ -525,6 +530,7 @@ export default function PropertyForm({
         launchOrder: isFeaturedLaunch && launchOrder !== '' ? parseInt(launchOrder, 10) : null,
         isSpaceInRound,
         spaceRoundImage: isSpaceInRound ? spaceRoundImage.trim() || null : null,
+        cardLabel: cardLabel.trim() || name.trim().toUpperCase(),
         isPOA,
         askingPriceNumeric: !isPOA && askingPriceNumeric ? parseFloat(askingPriceNumeric) : null,
         askingCurrency: !isPOA ? askingCurrency : null,
@@ -584,6 +590,7 @@ export default function PropertyForm({
           isFeaturedLaunch: payload.isFeaturedLaunch,
           launchOrder: payload.launchOrder,
           isSpaceInRound: payload.isSpaceInRound,
+          cardLabel: payload.cardLabel,
         }
 
         const descRes = await fetch(`/api/admin/properties/${initialProperty.id}`, {
@@ -1591,7 +1598,7 @@ export default function PropertyForm({
             </div>
 
             {isSpaceInRound && (
-              <div className="pt-2 border-t border-white/5">
+              <div className="pt-2 border-t border-white/5 space-y-3">
                 <MediaField
                   label="Spaces in the Round Card Image"
                   value={spaceRoundImage}
@@ -1603,6 +1610,19 @@ export default function PropertyForm({
                   mediaRole="SPACE_ROUND"
                   placeholder="https://... or /images/..."
                 />
+
+                <div>
+                  <label className="text-[11px] font-mono text-gray-300 block mb-1">
+                    Carousel Card Title Display <span className="text-gray-500">(Defaults to Project Name)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={cardLabel}
+                    onChange={(e) => setCardLabel(e.target.value)}
+                    placeholder={name ? name.toUpperCase() : 'e.g. THE MARBLE SANCTUARY'}
+                    className="w-full bg-[#070E1C] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-mono uppercase focus:outline-none focus:border-[#7DD3FC]"
+                  />
+                </div>
               </div>
             )}
           </div>

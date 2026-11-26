@@ -244,13 +244,17 @@ export function LaunchesCinematicStack({
   const roundCardTouchRef = useRef<{ x: number; y: number; time: number } | null>(null)
 
   const roundCarouselCards: CarouselCardItem[] = useMemo(() => {
-    return PERSPECTIVE_GALLERY_PROPERTIES.map((prop) => ({
-      id: prop.id,
-      image: prop.image,
-      title: prop.cardLabel || prop.name,
-      subtitle: `${prop.city}, ${prop.country}`,
-      href: prop.href,
-    }))
+    return PERSPECTIVE_GALLERY_PROPERTIES.map((prop) => {
+      const rawTitle = (prop.cardLabel || prop.name || '').trim()
+      const cleanTitle = rawTitle.toUpperCase() === 'BATH' ? prop.name.toUpperCase() : (prop.cardLabel || prop.name)
+      return {
+        id: prop.id,
+        image: prop.image,
+        title: cleanTitle,
+        subtitle: `${prop.city}, ${prop.country}`,
+        href: prop.href,
+      }
+    })
   }, [PERSPECTIVE_GALLERY_PROPERTIES])
 
   // One team media refs
