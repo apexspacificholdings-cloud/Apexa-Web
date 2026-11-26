@@ -9,8 +9,6 @@ import AnalyticsTracker from '@/components/analytics/AnalyticsTracker'
 
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
   variable: '--font-serif-display',
   display: 'swap',
 })
