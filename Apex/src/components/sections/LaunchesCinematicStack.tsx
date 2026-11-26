@@ -455,31 +455,46 @@ export function LaunchesCinematicStack({
       window.dispatchEvent(new CustomEvent('hero-in-view', { detail: { isHero: true } }))
     }
 
-    const allVideos = () => [
-      heroVideoRef.current,
-      launch1VideoRef.current,
-      launch2VideoRef.current,
-      launch3VideoRef.current,
-      oneTeamVideoRef.current,
-      advisoryVideoRef.current,
-    ]
+    const syncActiveStepVideo = () => {
+      const step = lastStepRef.current
+      const vHero = heroVideoRef.current
+      const vL1 = launch1VideoRef.current
+      const vL2 = launch2VideoRef.current
+      const vL3 = launch3VideoRef.current
+      const vOne = oneTeamVideoRef.current
+      const vAdv = advisoryVideoRef.current
 
-    const unlockAllVideos = () => {
-      allVideos().forEach((v) => playSafely(v))
+      if (step === 0) playSafely(vHero)
+      else if (vHero && !vHero.paused) { try { vHero.pause() } catch {} }
+
+      if (step === 2) playSafely(vL1)
+      else if (vL1 && !vL1.paused) { try { vL1.pause() } catch {} }
+
+      if (step === 3) playSafely(vL2)
+      else if (vL2 && !vL2.paused) { try { vL2.pause() } catch {} }
+
+      if (step === 4) playSafely(vL3)
+      else if (vL3 && !vL3.paused) { try { vL3.pause() } catch {} }
+
+      if (step === 7) playSafely(vOne)
+      else if (vOne && !vOne.paused) { try { vOne.pause() } catch {} }
+
+      if (step === 9) playSafely(vAdv)
+      else if (vAdv && !vAdv.paused) { try { vAdv.pause() } catch {} }
     }
 
-    // Attempt playback immediately on mount
-    unlockAllVideos()
+    // Play ONLY the active hero video on initial mount
+    syncActiveStepVideo()
 
-    // Unlock WebKit/iOS media engine on first user interaction (touch or scroll)
-    window.addEventListener('touchstart', unlockAllVideos, { once: true, passive: true })
-    window.addEventListener('scroll', unlockAllVideos, { once: true, passive: true })
-    window.addEventListener('pointerdown', unlockAllVideos, { once: true, passive: true })
+    // Unlock WebKit/iOS media engine on first user interaction strictly for active video
+    window.addEventListener('touchstart', syncActiveStepVideo, { once: true, passive: true })
+    window.addEventListener('scroll', syncActiveStepVideo, { once: true, passive: true })
+    window.addEventListener('pointerdown', syncActiveStepVideo, { once: true, passive: true })
 
     return () => {
-      window.removeEventListener('touchstart', unlockAllVideos)
-      window.removeEventListener('scroll', unlockAllVideos)
-      window.removeEventListener('pointerdown', unlockAllVideos)
+      window.removeEventListener('touchstart', syncActiveStepVideo)
+      window.removeEventListener('scroll', syncActiveStepVideo)
+      window.removeEventListener('pointerdown', syncActiveStepVideo)
     }
   }, [playSafely])
 

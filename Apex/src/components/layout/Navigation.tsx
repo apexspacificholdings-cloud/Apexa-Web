@@ -294,26 +294,21 @@ export function Navigation({
       }
     }
 
+    let scrollRaf: number | null = null
     const onScroll = () => {
-      setScrolled(window.scrollY > 40)
+      if (scrollRaf !== null) return
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null
+        const isPast40 = window.scrollY > 40
+        setScrolled((prev) => (prev !== isPast40 ? isPast40 : prev))
 
-      // Hide mobile bottom nav strictly on the hero section.
-      // Show ONLY once the user scrolls into the "New Launches" section.
-      if (isHome) {
-        if (window.scrollY < window.innerHeight * 0.35) {
-          setShowBottomNav(false)
+        if (isHome) {
+          const shouldShow = window.scrollY >= window.innerHeight * 0.35
+          setShowBottomNav((prev) => (prev !== shouldShow ? shouldShow : prev))
         } else {
           setShowBottomNav(true)
         }
-      } else {
-        // On non-home pages (e.g. collection country pages), keep bottom nav hidden on top hero
-        setShowBottomNav(true)
-        if (false && window.scrollY < window.innerHeight * 0.75) {
-          setShowBottomNav(false)
-        } else {
-          setShowBottomNav(true)
-        }
-      }
+      })
     }
 
     onScroll()
@@ -338,6 +333,7 @@ export function Navigation({
     window.addEventListener('popstate', handleHashSync)
     window.addEventListener('apex-step-change', handleStepChange)
     return () => {
+      if (scrollRaf !== null) cancelAnimationFrame(scrollRaf)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('hero-in-view', handleHeroInView)
       window.removeEventListener('hashchange', handleHashSync)
@@ -469,16 +465,17 @@ export function Navigation({
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-        className="fixed top-0 left-0 right-0 z-40"
+        className="fixed top-0 left-0 right-0 z-40 transition-colors duration-300"
         style={{
           background: isLight
-            ? (scrolled ? 'rgba(251, 249, 246, 0.94)' : 'linear-gradient(to bottom, rgba(251,249,246,0.92) 0%, transparent 100%)')
-            : (scrolled ? 'rgba(4, 8, 16, 0.92)' : 'linear-gradient(to bottom, rgba(4,8,16,0.80) 0%, transparent 100%)'),
-          backdropFilter: scrolled ? 'blur(16px) saturate(180%)' : 'none',
+            ? (scrolled ? 'rgba(251, 249, 246, 0.98)' : 'linear-gradient(to bottom, rgba(251,249,246,0.92) 0%, transparent 100%)')
+            : (scrolled ? 'rgba(4, 8, 16, 0.96)' : 'linear-gradient(to bottom, rgba(4,8,16,0.80) 0%, transparent 100%)'),
+          backdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(180%))' : 'none',
+          WebkitBackdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(180%))' : 'none',
           borderBottom: scrolled
             ? (isLight ? '1px solid rgba(11, 19, 37, 0.08)' : '1px solid rgba(203,213,225,0.10)')
             : 'none',
-          transition: 'background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease',
+          transition: 'background 0.3s ease, border-color 0.3s ease',
         }}
       >
         <div
@@ -556,10 +553,10 @@ export function Navigation({
       {/* Hidden strictly on Hero, slides up gracefully once entered into New Launches */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-xl px-2 py-2 transition-all duration-500 ease-out ${
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 px-2 py-2 transition-all duration-300 ease-out will-change-transform ${
           isLight
-            ? 'bg-[#FBF9F6]/95 border-t border-[#0B1325]/10 text-[#0B1325]'
-            : 'bg-[#040810]/95 border-t border-white/10 text-white'
+            ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 text-[#0B1325]'
+            : 'bg-[#040810] border-t border-white/10 text-white'
         } ${
           showBottomNav
             ? 'translate-y-0 opacity-100 pointer-events-auto'

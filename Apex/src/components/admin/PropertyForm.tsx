@@ -296,6 +296,9 @@ export default function PropertyForm({
   const toast = toastState
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null)
   const [librarySlotIdx, setLibrarySlotIdx] = useState<number | null>(null)
+  const [gallerySlotFeedback, setGallerySlotFeedback] = useState<
+    Record<number, { type: 'success' | 'error'; message: string }>
+  >({})
 
   // Auto-generate slug from name if creating
   const handleNameChange = (val: string) => {
@@ -366,6 +369,11 @@ export default function PropertyForm({
     try {
       setUploadingSlot(index)
       setToast(null)
+      setGallerySlotFeedback((prev) => {
+        const next = { ...prev }
+        delete next[index]
+        return next
+      })
 
       if (file.size === 0) {
         throw new Error('Selected image cannot be empty (0 bytes).')
@@ -430,9 +438,20 @@ export default function PropertyForm({
         }
         return updated
       })
+
+      setGallerySlotFeedback((prev) => ({
+        ...prev,
+        [index]: { type: 'success', message: 'Image uploaded successfully!' },
+      }))
+      setToast({ type: 'success', message: `Space 0${index + 1} image uploaded successfully!` })
     } catch (err: any) {
       console.error('Gallery image upload failed:', err)
-      setToast({ type: 'error', message: err.message || 'Image upload failed. Please try again.' })
+      const errorMsg = err.message || 'Image upload failed. Please try again.'
+      setGallerySlotFeedback((prev) => ({
+        ...prev,
+        [index]: { type: 'error', message: errorMsg },
+      }))
+      setToast({ type: 'error', message: errorMsg })
     } finally {
       setUploadingSlot(null)
     }
@@ -997,7 +1016,17 @@ export default function PropertyForm({
               type="text"
               disabled={isPOA}
               value={customPrice}
-              onChange={(e) => setCustomPrice(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value
+                setCustomPrice(val)
+                if (val.trim() && !askingPriceNumeric.trim()) {
+                  const parsed = extractPriceAndCurrency(val, askingCurrency || 'AED')
+                  if (parsed) {
+                    setAskingPriceNumeric(String(parsed.amount))
+                    setAskingCurrency(parsed.currency)
+                  }
+                }
+              }}
               placeholder="e.g. ₹ 28.0 Cr or AED 15M"
               className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC] disabled:opacity-50"
             />
@@ -1328,6 +1357,40 @@ export default function PropertyForm({
                       <span>Library</span>
                     </button>
                   </div>
+
+                  {/* In-Place Slot Upload Feedback (No scrolling required) */}
+                  {gallerySlotFeedback[idx] && (
+                    <div
+                      className={`mt-1.5 px-2.5 py-1.5 rounded-md text-[10px] font-mono flex items-center justify-between gap-1.5 border transition-all ${
+                        gallerySlotFeedback[idx].type === 'success'
+                          ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-300'
+                          : 'bg-rose-950/90 border-rose-500/60 text-rose-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {gallerySlotFeedback[idx].type === 'success' ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        ) : (
+                          <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        )}
+                        <span className="truncate">{gallerySlotFeedback[idx].message}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGallerySlotFeedback((prev) => {
+                            const next = { ...prev }
+                            delete next[idx]
+                            return next
+                          })
+                        }
+                        className="text-gray-400 hover:text-white px-1 font-bold text-xs shrink-0"
+                        title="Dismiss"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Column: Name & Description */}
@@ -1519,6 +1582,32 @@ export default function PropertyForm({
       </div>
 
       {/* FOOTER ACTIONS */}
+      {toast && (
+        <div
+          className={`p-3.5 rounded-xl text-xs flex items-center justify-between gap-3 shadow-md border ${
+            toast.type === 'success'
+              ? 'bg-[#0B1E19] border-emerald-500/50 text-emerald-200'
+              : 'bg-[#2A0E13] border-rose-500/60 text-rose-200'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            )}
+            <span className="font-medium truncate">{toast.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="text-gray-400 hover:text-white text-xs px-1.5 py-0.5 rounded transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between pt-4 border-t border-white/10">
         <Link
           href="/admin/properties?tab=current"
@@ -1561,6 +1650,38 @@ export default function PropertyForm({
         }}
         onClose={() => setLibrarySlotIdx(null)}
       />
+
+      {/* Floating Viewport Toast (Permanently in view without scrolling) */}
+      {toast && (
+        <aside
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[99999] max-w-sm w-[calc(100vw-3rem)] pointer-events-auto"
+        >
+          <div
+            className={`p-4 rounded-xl shadow-2xl flex items-start gap-3 border backdrop-blur-md transition-all duration-200 animate-in fade-in slide-in-from-bottom-4 ${
+              toast.type === 'success'
+                ? 'bg-[#0B1E19]/95 border-emerald-500/60 text-emerald-100 shadow-[0_10px_30px_rgba(16,185,129,0.3)]'
+                : 'bg-[#2A0E13]/95 border-rose-500/70 text-rose-100 shadow-[0_10px_30px_rgba(244,63,94,0.35)]'
+            }`}
+          >
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1 text-xs font-medium leading-relaxed">{toast.message}</div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="text-gray-400 hover:text-white p-1 -mr-1 -mt-1 rounded transition-colors text-sm font-bold"
+              aria-label="Close notification"
+            >
+              ×
+            </button>
+          </div>
+        </aside>
+      )}
     </div>
   )
 }

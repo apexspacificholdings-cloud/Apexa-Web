@@ -135,7 +135,7 @@ export function ServiceDetailClient({
           end: `+=${scrollDistance}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.35 : 0.6,
+          scrub: isMob ? 0.2 : 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -150,6 +150,14 @@ export function ServiceDetailClient({
         yPercent: 0,
         duration: 0.5,
         ease: "none",
+        onStart: () => {
+          const heroVid = container.querySelector('#service-hero-video') as HTMLVideoElement | null
+          if (heroVid && !heroVid.paused) heroVid.pause()
+        },
+        onReverseComplete: () => {
+          const heroVid = container.querySelector('#service-hero-video') as HTMLVideoElement | null
+          if (heroVid && heroVid.paused) heroVid.play().catch(() => {})
+        },
       }, 'stage2')
       tl.to(s1, {
         opacity: 0,
@@ -589,7 +597,7 @@ export function ServiceDetailClient({
             backgroundColor: isLight ? '#FBF9F6' : '#040810',
           }}
           className={cn(
-            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+72px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto lg:overflow-hidden select-auto transition-colors duration-300 gap-2 sm:gap-4",
+            "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+72px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto lg:overflow-hidden select-auto transition-colors duration-300 gap-2 sm:gap-4 touch-pan-y",
             themeTokens.serviceDetail.deliverablesSection(isLight)
           )}
         >

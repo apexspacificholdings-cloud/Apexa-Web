@@ -185,7 +185,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           end: `+=${totalScrollTravel}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.75 : 0.85,
+          scrub: isMob ? 0.2 : 0.85,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -207,6 +207,16 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
         yPercent: 0,
         duration: 1.1,
         ease: 'power2.inOut',
+        onStart: () => {
+          if (videoRef.current && !videoRef.current.paused) {
+            try { videoRef.current.pause() } catch {}
+          }
+        },
+        onReverseComplete: () => {
+          if (videoRef.current && videoRef.current.paused) {
+            try { videoRef.current.play().catch(() => {}) } catch {}
+          }
+        },
       }, 'stage3')
       tl.to(s1, {
         opacity: 0,
@@ -556,7 +566,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                     </div>
 
                     {/* Editorial Details Half (Desktop: Right 46%, Mobile: Bottom 52%) */}
-                    <div className="relative flex-1 p-4 sm:p-7 md:p-8 flex flex-col justify-between overflow-y-auto">
+                    <div className="relative flex-1 p-4 sm:p-7 md:p-8 flex flex-col justify-between overflow-hidden sm:overflow-y-auto touch-pan-y">
                       <div>
                         {/* Property Tag & Price */}
                         <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -752,7 +762,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
             id="country-inquiry"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 flex flex-col justify-center items-center py-12 sm:py-16 px-4 sm:px-8 overflow-y-auto transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 flex flex-col justify-center items-center py-12 sm:py-16 px-4 sm:px-8 overflow-y-auto touch-pan-y transition-colors duration-300",
               themeTokens.collectionCountry.sectionContainer(isLight)
             )}
           >

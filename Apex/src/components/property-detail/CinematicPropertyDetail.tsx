@@ -244,7 +244,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           end: `+=${scrollDist}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.75 : 0.85,
+          scrub: isMob ? 0.2 : 0.85,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -255,6 +255,14 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
         yPercent: 0,
         duration: 1.0,
         ease: 'power2.out',
+        onStart: () => {
+          const v = document.getElementById('property-hero-video')?.querySelector('video')
+          if (v && !v.paused) try { v.pause() } catch {}
+        },
+        onReverseComplete: () => {
+          const v = document.getElementById('property-hero-video')?.querySelector('video')
+          if (v && v.paused) try { v.play().catch(() => {}) } catch {}
+        },
       })
       // Gentle resting cushion so Section 2 sits comfortably while viewing
       tl.to({}, { duration: 0.25 })
@@ -523,7 +531,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             id="property-details-section"
             style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center touch-pan-y transition-colors duration-300",
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}

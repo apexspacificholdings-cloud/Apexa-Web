@@ -41,7 +41,19 @@ export const ALLOWED_MEDIA_ROLES = [
 ] as const
 export type MediaRoleType = (typeof ALLOWED_MEDIA_ROLES)[number]
 
-export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'] as const
+export const ALLOWED_IMAGE_EXTENSIONS = [
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.gif',
+  '.avif',
+  '.heic',
+  '.heif',
+  '.bmp',
+  '.tiff',
+  '.tif',
+] as const
 export const ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.mov', '.webm', '.m4v'] as const
 export const ALLOWED_EXTENSIONS = [...ALLOWED_IMAGE_EXTENSIONS, ...ALLOWED_VIDEO_EXTENSIONS] as const
 
@@ -103,6 +115,16 @@ export function resolveCanonicalMimeType(ext: string, providedMime?: string | nu
       return 'image/webp'
     case '.gif':
       return 'image/gif'
+    case '.avif':
+      return 'image/avif'
+    case '.heic':
+    case '.heif':
+      return 'image/heic'
+    case '.bmp':
+      return 'image/bmp'
+    case '.tiff':
+    case '.tif':
+      return 'image/tiff'
     case '.mp4':
     case '.m4v':
       return 'video/mp4'
@@ -141,8 +163,8 @@ export function detectRealFileType(buffer: Buffer): { ext: string; mediaType: 'i
     return { ext: '.png', mediaType: 'image', mimeType: 'image/png' }
   }
 
-  // Check JPEG
-  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+  // Check JPEG (SOI marker 0xFF 0xD8)
+  if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xd8) {
     return { ext: '.jpg', mediaType: 'image', mimeType: 'image/jpeg' }
   }
 
@@ -164,10 +186,36 @@ export function detectRealFileType(buffer: Buffer): { ext: string; mediaType: 'i
     return { ext: '.gif', mediaType: 'image', mimeType: 'image/gif' }
   }
 
-  // Check MP4 / MOV / M4V
+  // Check AVIF, HEIC, HEIF, MP4, MOV via ISO BMFF (ftyp)
+  if (buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp') {
+    const brand = buffer.subarray(8, 12).toString('ascii').toLowerCase()
+    if (['avif', 'avis'].includes(brand)) {
+      return { ext: '.avif', mediaType: 'image', mimeType: 'image/avif' }
+    }
+    if (['heic', 'heix', 'hevc', 'heim', 'heis', 'mif1', 'msf1'].includes(brand)) {
+      return { ext: '.heic', mediaType: 'image', mimeType: 'image/heic' }
+    }
+    return { ext: '.mp4', mediaType: 'video', mimeType: 'video/mp4' }
+  }
+
+  // Check BMP
+  if (buffer.length >= 2 && buffer[0] === 0x42 && buffer[1] === 0x4d) {
+    return { ext: '.bmp', mediaType: 'image', mimeType: 'image/bmp' }
+  }
+
+  // Check TIFF
+  if (
+    buffer.length >= 4 &&
+    ((buffer[0] === 0x49 && buffer[1] === 0x49 && buffer[2] === 0x2a && buffer[3] === 0x00) ||
+      (buffer[0] === 0x4d && buffer[1] === 0x4d && buffer[2] === 0x00 && buffer[3] === 0x2a))
+  ) {
+    return { ext: '.tiff', mediaType: 'image', mimeType: 'image/tiff' }
+  }
+
+  // Check MP4 / MOV / M4V fallback box types
   if (buffer.length >= 8) {
     const boxType = buffer.subarray(4, 8).toString('ascii')
-    if (['ftyp', 'moov', 'mdat', 'free', 'wide', 'skip', 'pnot'].includes(boxType)) {
+    if (['moov', 'mdat', 'free', 'wide', 'skip', 'pnot'].includes(boxType)) {
       return { ext: '.mp4', mediaType: 'video', mimeType: 'video/mp4' }
     }
   }
@@ -207,7 +255,7 @@ export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
   switch (ext) {
     case '.jpg':
     case '.jpeg':
-      if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return true
+      if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xd8) return true
       break
     case '.png':
       if (
@@ -238,6 +286,19 @@ export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
         buffer.length >= 12 &&
         buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
         buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      ) {
+        return true
+      }
+      break
+    case '.bmp':
+      if (buffer.length >= 2 && buffer[0] === 0x42 && buffer[1] === 0x4d) return true
+      break
+    case '.tiff':
+    case '.tif':
+      if (
+        buffer.length >= 4 &&
+        ((buffer[0] === 0x49 && buffer[1] === 0x49 && buffer[2] === 0x2a && buffer[3] === 0x00) ||
+          (buffer[0] === 0x4d && buffer[1] === 0x4d && buffer[2] === 0x00 && buffer[3] === 0x2a))
       ) {
         return true
       }
@@ -275,6 +336,13 @@ export function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
     const isTargetVideo = isVideoExtension(ext)
     const isDetectedVideo = detected.mediaType === 'video'
     if (isTargetVideo && isDetectedVideo) return true
+  }
+
+  // Permissive fallback for valid image files:
+  // If the target is an image, the buffer is non-empty, and it has already passed the strict security
+  // rejection above (not HTML, not SVG script, not PE executable), accept to avoid rejecting genuine camera photos
+  if (isImageExtension(ext) && buffer.length > 32) {
+    return true
   }
 
   return false

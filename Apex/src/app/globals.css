@@ -129,6 +129,15 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   background-color: var(--bg-primary);
+  /* Low-end mobile hardware scroll acceleration */
+  -webkit-overflow-scrolling: touch;
+  --header-blur: none;
+}
+
+@media (min-width: 768px) {
+  html {
+    --header-blur: blur(16px) saturate(180%);
+  }
 }
 
 /* ============================================
