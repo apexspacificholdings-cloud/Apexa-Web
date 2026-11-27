@@ -170,32 +170,46 @@ export async function sendEnquiryConfirmation(
     const subject = 'Your enquiry has been received — Apex Pacific Holdings'
 
     const htmlBody = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #040810; color: #F8FAFC; padding: 36px 24px; max-width: 600px; margin: 0 auto; border-radius: 8px;">
-        <div style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 24px; margin-bottom: 28px;">
-          <h1 style="margin: 0 0 6px 0; color: #7DD3FC; font-size: 22px; letter-spacing: 0.15em; text-transform: uppercase;">Apex Pacific Holdings</h1>
-          <p style="margin: 0; color: #94A3B8; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;">Elevated Living, Globally</p>
-        </div>
-
-        <div style="font-size: 14px; line-height: 1.7; color: #E2E8F0; margin-bottom: 28px;">
-          <p style="margin-top: 0;">Dear ${clientName},</p>
-          <p>Thank you for reaching out to Apex Pacific Holdings. We have received your inquiry regarding our international portfolio of ultra-prime residences and advisory services.</p>
-          <p>Your unique inquiry reference is:</p>
-          <div style="background: rgba(125,211,252,0.1); border: 1px solid rgba(125,211,252,0.3); padding: 14px; text-align: center; font-family: monospace; font-size: 18px; font-weight: bold; color: #7DD3FC; letter-spacing: 0.15em; border-radius: 6px; margin: 20px 0;">
-            ${safeRef}
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #F4F4F5; padding: 36px 16px; margin: 0; min-height: 100%;">
+        <div style="background: #FFFFFF; max-width: 580px; margin: 0 auto; border-radius: 8px; border: 1px solid #E4E4E7; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); overflow: hidden;">
+          
+          <!-- Header -->
+          <div style="text-align: center; padding: 36px 28px 24px 28px; border-bottom: 1px solid #F1F1F4;">
+            <h1 style="margin: 0 0 6px 0; color: #0B1325; font-family: 'Times New Roman', Georgia, serif; font-size: 21px; font-weight: normal; letter-spacing: 0.18em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+            <p style="margin: 0; color: #71717A; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;">Private Client Advisory &amp; Global Residences</p>
+            <div style="width: 40px; height: 1.5px; background: #C5A880; margin: 16px auto 0 auto;"></div>
           </div>
-          <p>A member of our private client advisory team will review your requirements and be in touch within <strong>24–48 hours</strong>.</p>
-          <div style="margin-top: 22px; padding: 14px 16px; border-radius: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #94A3B8;">
-            <strong style="color: #E2E8F0;">Your Data &amp; Consent Rights (DPDP Act, 2023):</strong><br />
-            You consented to allow Apex Pacific Holdings to process this enquiry. If you change your mind at any time, you can immediately withdraw your consent and erase your personal details:<br />
-            <a href="${withdrawUrl}" style="display: inline-block; margin-top: 10px; padding: 8px 16px; border-radius: 5px; background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #FDA4AF; font-weight: 600; text-decoration: none;">Withdraw Consent &amp; Erase Data &rarr;</a>
-          </div>
-        </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
-          <strong>Apex Pacific Holdings</strong> · Private Client Advisory.<br />
-          This is an automated transactional confirmation for your private enquiry. We respect your statutory privacy rights.<br />
-          Review our <a href="${siteOrigin}/privacy-policy" style="color: #7DD3FC; text-decoration: underline;">Privacy Policy</a> · <a href="${withdrawUrl}" style="color: #FDA4AF; text-decoration: underline;">Withdraw Consent</a>.<br />
-          © ${new Date().getFullYear()} Apex Pacific Holdings. All rights reserved.
+          <!-- Content Body -->
+          <div style="padding: 28px 28px 24px 28px; font-size: 14px; line-height: 1.7; color: #27272A;">
+            <p style="margin-top: 0; color: #18181B; font-weight: 500;">Dear ${clientName},</p>
+            <p style="color: #3F3F46;">Thank you for your inquiry with Apex Pacific Holdings. We have securely received your mandate regarding our international portfolio of ultra-prime residences and advisory services.</p>
+            
+            <!-- Reference Box -->
+            <div style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #0B1325; padding: 14px 18px; border-radius: 4px; margin: 22px 0;">
+              <div style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em; color: #71717A; margin-bottom: 4px;">Inquiry Reference Identifier</div>
+              <div style="font-family: 'Courier New', Courier, monospace; font-size: 17px; font-weight: bold; color: #0B1325; letter-spacing: 0.1em;">${safeRef}</div>
+            </div>
+
+            <p style="color: #3F3F46;">A Senior Client Advisor from our Private Advisory Desk has been assigned to your request and will contact you directly within <strong>24 business hours</strong> to assist with detailed portfolio dossiers, floor plans, or asset representation.</p>
+            
+            <!-- Privacy Rights / DPDP Notice -->
+            <div style="margin-top: 26px; padding: 14px 16px; border-radius: 6px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 11.5px; color: #64748B; line-height: 1.6;">
+              <strong style="color: #1E293B;">Statutory Privacy &amp; Consent Notice:</strong><br />
+              You authorized Apex Pacific Holdings to process your contact details solely for this advisory inquiry. If you wish to withdraw consent and erase your record at any time, you can do so immediately:<br />
+              <a href="${withdrawUrl}" style="display: inline-block; margin-top: 8px; color: #0B1325; font-weight: 600; text-decoration: underline;">Withdraw Consent &amp; Erase Details &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div style="background: #FAFAFA; border-top: 1px solid #F1F1F4; padding: 22px 28px; font-size: 11px; color: #71717A; text-align: center; line-height: 1.7;">
+            <strong style="color: #18181B; letter-spacing: 0.05em;">Apex Pacific Holdings</strong> · Private Client Advisory Desk<br />
+            Level 24, Marina Plaza, Dubai Marina · Dubai · London · Sydney · Bangkok · Tbilisi<br />
+            Confidential &amp; Privileged Client Communication.<br />
+            <a href="${siteOrigin}/privacy-policy" style="color: #71717A; text-decoration: underline;">Privacy Policy</a> · <a href="${withdrawUrl}" style="color: #71717A; text-decoration: underline;">Manage Consent</a><br />
+            © ${new Date().getFullYear()} Apex Pacific Holdings. All rights reserved.
+          </div>
+
         </div>
       </div>
     `
@@ -259,30 +273,41 @@ export async function sendEnquiryReply(options: SendEnquiryReplyOptions): Promis
     const safeMessage = escapeHtml(message).replace(/\n/g, '<br />')
 
     const htmlBody = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #040810; color: #F8FAFC; padding: 36px 24px; max-width: 640px; margin: 0 auto; border-radius: 8px;">
-        <div style="border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 20px; margin-bottom: 24px;">
-          <h1 style="margin: 0 0 6px 0; color: #7DD3FC; font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase;">Apex Pacific Holdings</h1>
-          <p style="margin: 0; color: #94A3B8; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;">Private Client Advisory & Portfolio Operations</p>
-        </div>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #F4F4F5; padding: 36px 16px; margin: 0; min-height: 100%;">
+        <div style="background: #FFFFFF; max-width: 580px; margin: 0 auto; border-radius: 8px; border: 1px solid #E4E4E7; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); overflow: hidden;">
+          
+          <!-- Header -->
+          <div style="padding: 32px 28px 20px 28px; border-bottom: 1px solid #F1F1F4;">
+            <h1 style="margin: 0 0 6px 0; color: #0B1325; font-family: 'Times New Roman', Georgia, serif; font-size: 20px; font-weight: normal; letter-spacing: 0.16em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+            <p style="margin: 0; color: #71717A; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;">Private Client Advisory &amp; Portfolio Operations</p>
+          </div>
 
-        <div style="background: rgba(125,211,252,0.06); border: 1px solid rgba(125,211,252,0.2); padding: 12px 16px; border-radius: 6px; margin-bottom: 24px; font-size: 13px;">
-          <span style="color: #94A3B8;">Regarding Enquiry Reference:</span>
-          <strong style="color: #7DD3FC; font-family: monospace; margin-left: 8px;">${safeRef}</strong>
-        </div>
+          <!-- Reference bar -->
+          <div style="background: #FAFAFA; border-bottom: 1px solid #F1F1F4; padding: 10px 28px; font-size: 11.5px; color: #71717A;">
+            Regarding Enquiry Reference: <strong style="color: #0B1325; font-family: 'Courier New', monospace; letter-spacing: 0.05em;">${safeRef}</strong>
+          </div>
 
-        <div style="font-size: 14px; line-height: 1.8; color: #E2E8F0; margin-bottom: 28px; white-space: normal;">
-          ${safeMessage}
-        </div>
+          <!-- Message Body -->
+          <div style="padding: 28px 28px 24px 28px; font-size: 14px; line-height: 1.8; color: #27272A;">
+            ${safeMessage}
+          </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; margin-top: 32px; font-size: 12px; color: #94A3B8;">
-          <p style="margin: 0 0 4px 0; color: #FFFFFF; font-weight: 600;">${safeAdminName}</p>
-          <p style="margin: 0; color: #64748B;">Apex Pacific Holdings — Private Client Advisory Services</p>
-        </div>
+          <!-- Sign-off -->
+          <div style="padding: 0 28px 28px 28px; font-size: 13px; color: #71717A;">
+            <div style="border-top: 1px solid #F1F1F4; padding-top: 20px;">
+              <p style="margin: 0 0 4px 0; color: #18181B; font-weight: 600;">${safeAdminName}</p>
+              <p style="margin: 0; color: #71717A; font-size: 12px;">Apex Pacific Holdings — Private Client Advisory Services</p>
+            </div>
+          </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.06); margin-top: 24px; padding-top: 16px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
-          <strong>Apex Pacific Holdings</strong> · Level 24, Marina Plaza, Dubai Marina, Dubai, UAE.<br />
-          Confidential Client Communication · This advisory message is intended solely for the designated recipient.<br />
-          To update communication preferences or request erasure under DPDP / GDPR, reply to this email or contact <a href="mailto:privacy@apexpacificholdings.com" style="color: #7DD3FC; text-decoration: underline;">privacy@apexpacificholdings.com</a>.
+          <!-- Footer -->
+          <div style="background: #FAFAFA; border-top: 1px solid #F1F1F4; padding: 20px 28px; font-size: 11px; color: #71717A; text-align: center; line-height: 1.7;">
+            <strong style="color: #18181B;">Apex Pacific Holdings</strong> · Level 24, Marina Plaza, Dubai Marina, UAE<br />
+            Confidential Client Communication · This message is intended solely for the designated recipient.<br />
+            To update communication preferences or request erasure under DPDP / GDPR, reply directly or contact <a href="mailto:privacy@apexpacificholdings.com" style="color: #0B1325; text-decoration: underline;">privacy@apexpacificholdings.com</a>.<br />
+            © ${new Date().getFullYear()} Apex Pacific Holdings. All rights reserved.
+          </div>
+
         </div>
       </div>
     `

@@ -8,6 +8,7 @@ import { ArrowUpRight, Mail } from 'lucide-react'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { themeTokens } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+import { PrivateListingMandate } from '@/components/sections/PrivateListingMandate'
 
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -46,9 +47,10 @@ export interface FooterItemSummary {
 export interface FooterProps {
   initialServices?: FooterItemSummary[]
   initialCountries?: FooterItemSummary[]
+  hideMandateBanner?: boolean
 }
 
-export function Footer({ initialServices, initialCountries }: FooterProps = {}) {
+export function Footer({ initialServices, initialCountries, hideMandateBanner }: FooterProps = {}) {
   const currentYear = new Date().getFullYear()
   const pathname = usePathname()
   const router = useRouter()
@@ -110,6 +112,8 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
     }
   }
 
+  const isExcludedPage = pathname === '/contact' || pathname === '/withdraw-consent'
+
   return (
     <footer
       className={cn(
@@ -118,6 +122,10 @@ export function Footer({ initialServices, initialCountries }: FooterProps = {}) 
       )}
       aria-label="Apex Pacific Holdings Footer"
     >
+      {!hideMandateBanner && !isExcludedPage && (
+        <PrivateListingMandate />
+      )}
+
       {/* Subtle ambient deep glow */}
       <div
         className={cn(
