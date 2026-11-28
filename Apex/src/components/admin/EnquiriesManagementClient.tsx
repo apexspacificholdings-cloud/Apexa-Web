@@ -18,6 +18,9 @@ import {
   UserCheck,
   AlertCircle,
   FileText,
+  UserPlus,
+  Copy,
+  Check,
 } from 'lucide-react'
 
 interface NoteItem {
@@ -99,6 +102,69 @@ export default function EnquiriesManagementClient({
   const [replySubject, setReplySubject] = useState('')
   const [replyMessage, setReplyMessage] = useState('')
   const [sendingReply, setSendingReply] = useState(false)
+
+  // Convert to Agent states
+  const [showConvertModal, setShowConvertModal] = useState(false)
+  const [convertingToAgent, setConvertingToAgent] = useState(false)
+  const [convertCommissionPct, setConvertCommissionPct] = useState('2.00')
+  const [convertAgencyName, setConvertAgencyName] = useState('')
+  const [convertError, setConvertError] = useState<string | null>(null)
+  const [convertSuccessData, setConvertSuccessData] = useState<{
+    agentCode: string
+    name: string
+    email: string
+    temporaryPassword: string
+  } | null>(null)
+  const [copiedCreds, setCopiedCreds] = useState(false)
+
+  async function handleConfirmConvertToAgent(e: React.FormEvent) {
+    e.preventDefault()
+    if (!selectedEnquiry) return
+
+    setConvertingToAgent(true)
+    setConvertError(null)
+
+    try {
+      const res = await fetch('/api/admin/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: selectedEnquiry.name,
+          email: selectedEnquiry.email,
+          phone: selectedEnquiry.phone,
+          locationCity: selectedEnquiry.country || undefined,
+          agencyName: convertAgencyName.trim() || undefined,
+          defaultCommissionPct: parseFloat(convertCommissionPct) || 2.00,
+          enquiryId: selectedEnquiry.id,
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to convert enquiry to agent.')
+      }
+
+      // Update local enquiry status to IN_PROGRESS
+      setEnquiries((prev) =>
+        prev.map((item) =>
+          item.id === selectedEnquiry.id ? { ...item, status: 'IN_PROGRESS' } : item
+        )
+      )
+      setSelectedEnquiry((prev) => (prev ? { ...prev, status: 'IN_PROGRESS' } : null))
+
+      setShowConvertModal(false)
+      setConvertSuccessData({
+        agentCode: data.agent.agentCode,
+        name: data.agent.name,
+        email: data.agent.email,
+        temporaryPassword: data.temporaryPassword,
+      })
+    } catch (err: any) {
+      setConvertError(err.message || 'An error occurred while creating the agent.')
+    } finally {
+      setConvertingToAgent(false)
+    }
+  }
 
   // Auto-populate reply template when an enquiry is opened
   useEffect(() => {
@@ -656,6 +722,19 @@ ${contactPhone}
                           Close
                         </button>
                       )}
+                      <button
+                        onClick={() => {
+                          setConvertError(null)
+                          setConvertAgencyName('')
+                          setConvertCommissionPct('2.00')
+                          setShowConvertModal(true)
+                        }}
+                        className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 cursor-pointer flex items-center gap-1"
+                        title="Convert this lead directly into an authenticated Agent profile"
+                      >
+                        <UserPlus className="w-3 h-3" />
+                        Convert to Agent
+                      </button>
                     </div>
                   </div>
 
@@ -916,6 +995,154 @@ ${contactPhone}
                 className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-medium disabled:opacity-50"
               >
                 {closing ? 'Closing...' : 'Confirm & Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Convert to Agent Modal */}
+      {showConvertModal && selectedEnquiry && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-[#070E1C] border border-white/10 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 text-white">
+                <UserPlus className="w-5 h-5 text-sky-400" />
+                <h3 className="text-sm font-semibold">Convert Lead to Agent</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConvertModal(false)}
+                className="text-gray-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-300 leading-relaxed">
+              This action creates an authenticated Agent profile for <strong className="text-white">{selectedEnquiry.name}</strong>, assigning a unique Agent ID and generating login credentials.
+            </p>
+
+            {convertError && (
+              <div className="p-2.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded">
+                {convertError}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmConvertToAgent} className="space-y-3 font-mono text-xs">
+              <div className="p-3 bg-[#040810] border border-white/5 rounded space-y-1.5 text-gray-300">
+                <div><span className="text-gray-500">Name:</span> {selectedEnquiry.name}</div>
+                <div><span className="text-gray-500">Email:</span> {selectedEnquiry.email}</div>
+                <div><span className="text-gray-500">Phone:</span> {selectedEnquiry.phone}</div>
+                <div><span className="text-gray-500">Country:</span> {selectedEnquiry.country || 'Not specified'}</div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-gray-400 mb-1">
+                  Agency / Brokerage Firm Name (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={convertAgencyName}
+                  onChange={(e) => setConvertAgencyName(e.target.value)}
+                  placeholder="e.g. Prestige Real Estate"
+                  className="w-full bg-[#040810] border border-white/10 rounded px-3 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-gray-400 mb-1">
+                  Default Commission Percentage (%)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value={convertCommissionPct}
+                  onChange={(e) => setConvertCommissionPct(e.target.value)}
+                  className="w-full bg-[#040810] border border-white/10 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/5">
+                <button
+                  type="button"
+                  onClick={() => setShowConvertModal(false)}
+                  className="px-4 py-2 rounded-lg bg-[#0B1528] text-xs text-gray-300 hover:text-white border border-white/10"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={convertingToAgent}
+                  className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs text-white font-medium disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  {convertingToAgent ? 'Converting...' : 'Create Agent & Generate ID'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Convert to Agent Success / Credentials Popup */}
+      {convertSuccessData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+          <div className="bg-[#070E1C] border border-white/15 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="text-center space-y-1.5">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30">
+                <Check className="w-5 h-5" />
+              </div>
+              <h3 className="text-sm font-semibold text-white">
+                Agent Created Successfully
+              </h3>
+              <p className="text-[11px] text-gray-400">
+                Credentials generated and linked to enquiry. Copy details below to share with the agent.
+              </p>
+            </div>
+
+            <div className="p-3 bg-[#040810] border border-white/10 rounded-lg space-y-2 font-mono text-xs text-gray-200">
+              <div className="flex justify-between border-b border-white/5 pb-1">
+                <span className="text-gray-500">Agent Code:</span>
+                <span className="font-bold text-sky-400">{convertSuccessData.agentCode}</span>
+              </div>
+              <div className="flex justify-between border-b border-white/5 pb-1">
+                <span className="text-gray-500">Name:</span>
+                <span>{convertSuccessData.name}</span>
+              </div>
+              <div className="flex justify-between border-b border-white/5 pb-1">
+                <span className="text-gray-500">Email:</span>
+                <span>{convertSuccessData.email}</span>
+              </div>
+              <div className="flex justify-between bg-amber-500/10 p-1.5 rounded border border-amber-500/30 text-amber-300">
+                <span>Temp Password:</span>
+                <span className="font-bold">{convertSuccessData.temporaryPassword}</span>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Apex Pacific Holdings - Agent Credentials\nAgent Code: ${convertSuccessData.agentCode}\nEmail: ${convertSuccessData.email}\nTemporary Password: ${convertSuccessData.temporaryPassword}\nLogin Portal: http://191.96.25.68:3005/agent/login`
+                  navigator.clipboard.writeText(text)
+                  setCopiedCreds(true)
+                  setTimeout(() => setCopiedCreds(false), 2500)
+                }}
+                className="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs text-white font-medium flex items-center justify-center gap-1.5"
+              >
+                {copiedCreds ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCreds ? 'Copied to Clipboard!' : 'Copy Credentials'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConvertSuccessData(null)}
+                className="w-full py-1.5 text-xs text-gray-400 hover:text-white text-center"
+              >
+                Dismiss
               </button>
             </div>
           </div>

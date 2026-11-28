@@ -130,6 +130,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       title: 'Operations',
       icon: Settings,
       items: [
+        { label: 'Agent Network', href: '/admin/agents', icon: Users },
         { label: 'Messages / Contact', href: '/admin/messages', icon: Mail },
         { label: 'Team Management', href: '/admin/users', icon: Users },
         { label: 'Account Management', href: '/admin/account', icon: UserCheck },
