@@ -55,11 +55,11 @@ export default function AgentPropertySubmissionWizard({
   const [cardLabel, setCardLabel] = useState('Private Mandate')
   const [tagline, setTagline] = useState('')
   const [type, setType] = useState('Villa')
-  const [cityName, setCityName] = useState('Dubai')
+  const [cityName, setCityName] = useState('')
   const [locationLine, setLocationLine] = useState('')
-  const [bedroomsCount, setBedroomsCount] = useState('4')
-  const [bathroomsCount, setBathroomsCount] = useState('5')
-  const [areaNumeric, setAreaNumeric] = useState('5500')
+  const [bedroomsCount, setBedroomsCount] = useState('')
+  const [bathroomsCount, setBathroomsCount] = useState('')
+  const [areaNumeric, setAreaNumeric] = useState('')
   const [areaUnit, setAreaUnit] = useState('sqft')
   const [mapUrl, setMapUrl] = useState('')
 
@@ -105,14 +105,15 @@ export default function AgentPropertySubmissionWizard({
 
   // Step 4: Financials & Calculator
   const [askingCurrency, setAskingCurrency] = useState('AED')
-  const [ownerExpectedPrice, setOwnerExpectedPrice] = useState('15000000')
+  const [ownerExpectedPrice, setOwnerExpectedPrice] = useState('')
   const [agentCommissionPct, setAgentCommissionPct] = useState(String(agent.defaultCommissionPct || 2.00))
   const apexCommissionPct = 2.00 // Fixed platform fee
 
   // Dynamic live calculation
   const calculatedFinancials = useMemo(() => {
     try {
-      const net = parseFloat(ownerExpectedPrice) || 0
+      const net = parseFloat(ownerExpectedPrice)
+      if (!net || isNaN(net) || net <= 0) return null
       const agentPct = parseFloat(agentCommissionPct) || 2.00
       return calculateListingFinancials(net, agentPct, apexCommissionPct, askingCurrency)
     } catch {
@@ -504,7 +505,18 @@ export default function AgentPropertySubmissionWizard({
         {/* WIZARD CARD */}
         {!successResult && (
           <div className="bg-white rounded-2xl border border-[#0B1320]/10 shadow-sm p-6 sm:p-10">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form
+              onSubmit={handleSubmit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
+                  e.preventDefault()
+                  if (currentStep < 4) {
+                    handleNext()
+                  }
+                }
+              }}
+              className="space-y-6"
+            >
               {/* STEP 1: Specs & Location */}
               {currentStep === 1 && (
                 <div className="space-y-4">
@@ -1256,6 +1268,7 @@ export default function AgentPropertySubmissionWizard({
                         type="number"
                         required
                         min="1"
+                        placeholder="e.g. 10000000"
                         value={ownerExpectedPrice}
                         onChange={(e) => setOwnerExpectedPrice(e.target.value)}
                         className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
@@ -1281,7 +1294,7 @@ export default function AgentPropertySubmissionWizard({
                   </div>
 
                   {/* LIVE CALCULATION BREAKDOWN PANEL */}
-                  {calculatedFinancials && (
+                  {calculatedFinancials ? (
                     <div className="p-6 bg-[#0B1320]/[0.02] border border-[#0B1320]/15 rounded-2xl space-y-4 font-mono text-xs text-[#0B1320]">
                       <div className="flex items-center gap-2 text-sm font-serif font-semibold text-[#0B1320] border-b border-[#0B1320]/10 pb-2">
                         <Calculator className="w-4 h-4 text-sky-700" />
@@ -1327,6 +1340,16 @@ export default function AgentPropertySubmissionWizard({
                         <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         Formula: Owner Net / (1 - (Agent% + Apex%)). All payouts balance cleanly with 0% margin loss.
                       </div>
+                    </div>
+                  ) : (
+                    <div className="p-6 bg-slate-50 border border-dashed border-[#0B1320]/15 rounded-2xl text-center space-y-2">
+                      <Calculator className="w-8 h-8 text-[#0B1320]/30 mx-auto" />
+                      <p className="text-xs font-medium text-[#0B1320]/70">
+                        Live Payout & Settlement Calculation
+                      </p>
+                      <p className="text-[11px] text-[#0B1320]/50 max-w-sm mx-auto">
+                        Enter the owner's net expected price above to calculate your exact broker cut and the transparent public asking price.
+                      </p>
                     </div>
                   )}
                 </div>

@@ -39,6 +39,7 @@ export async function POST(
         isPublished: true,
         isDraft: false,
         isPubliclyVisible: true,
+        submissionStatus: project.agentId ? 'APPROVED' : project.submissionStatus,
       },
     })
 

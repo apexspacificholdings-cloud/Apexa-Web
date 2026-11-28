@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -26,6 +26,7 @@ import {
   FolderOpen,
   Monitor,
   Smartphone,
+  Calculator,
 } from 'lucide-react'
 import MediaField from './MediaField'
 import MediaLibraryModal from './MediaLibraryModal'
@@ -168,6 +169,49 @@ export default function PropertyForm({
   const [selectedServices, setSelectedServices] = useState<string[]>(initialServiceIds)
 
   // 2. Pricing & Specifications
+  const isAgentListing = Boolean(initialProperty?.agentId)
+  const [ownerExpectedPrice, setOwnerExpectedPrice] = useState<string>(
+    initialProperty?.ownerExpectedPrice ? String(initialProperty.ownerExpectedPrice) : ''
+  )
+  const [agentCommissionPct, setAgentCommissionPct] = useState<string>(
+    initialProperty?.agentCommissionPct ? String(initialProperty.agentCommissionPct) : '2.00'
+  )
+  const [apexCommissionPct, setApexCommissionPct] = useState<string>(
+    initialProperty?.apexCommissionPct ? String(initialProperty.apexCommissionPct) : '2.00'
+  )
+
+  const agentFinancialBreakdown = useMemo(() => {
+    const net = parseFloat(ownerExpectedPrice)
+    const agentCut = parseFloat(agentCommissionPct) || 0
+    const apexCut = parseFloat(apexCommissionPct) || 0
+
+    if (!net || isNaN(net) || net <= 0) return null
+
+    const totalPct = agentCut + apexCut
+    if (totalPct >= 100) return null
+
+    const factor = 1 - totalPct / 100
+    const publicPrice = Math.round((net / factor) * 100) / 100
+    const agentPayout = Math.round(publicPrice * (agentCut / 100) * 100) / 100
+    const apexPayout = Math.round(publicPrice * (apexCut / 100) * 100) / 100
+
+    return {
+      net,
+      agentCut,
+      apexCut,
+      agentPayout,
+      apexPayout,
+      publicPrice,
+    }
+  }, [ownerExpectedPrice, agentCommissionPct, apexCommissionPct])
+
+  function applyCalculatedPrice() {
+    if (!agentFinancialBreakdown) return
+    setAskingPriceNumeric(String(agentFinancialBreakdown.publicPrice))
+    setCustomPrice(`${askingCurrency} ${agentFinancialBreakdown.publicPrice.toLocaleString()}`)
+    setIsPOA(false)
+  }
+
   const [isPOA, setIsPOA] = useState<boolean>(Boolean(initialProperty?.isPOA))
   const [askingPriceNumeric, setAskingPriceNumeric] = useState<string>(() => {
     if (initialProperty?.askingPriceNumeric) return String(initialProperty.askingPriceNumeric)
@@ -591,6 +635,11 @@ export default function PropertyForm({
           launchOrder: payload.launchOrder,
           isSpaceInRound: payload.isSpaceInRound,
           cardLabel: payload.cardLabel,
+          ...(isAgentListing && {
+            ownerExpectedPrice: ownerExpectedPrice ? parseFloat(ownerExpectedPrice) : null,
+            agentCommissionPct: agentCommissionPct ? parseFloat(agentCommissionPct) : null,
+            apexCommissionPct: apexCommissionPct ? parseFloat(apexCommissionPct) : null,
+          }),
         }
 
         const descRes = await fetch(`/api/admin/properties/${initialProperty.id}`, {
@@ -991,6 +1040,89 @@ export default function PropertyForm({
           <DollarSign className="w-4 h-4 text-emerald-400" />
           <h2 className="text-sm font-semibold text-white tracking-wide">Pricing, Specifications & Map Location</h2>
         </div>
+
+        {/* Agent Mandate Financial Breakdown & Commission Settlement (If Agent Submission) */}
+        {isAgentListing && (
+          <div className="p-5 rounded-xl bg-white/[0.03] border border-amber-500/30 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-amber-400" />
+                <h3 className="text-xs font-semibold text-amber-300 uppercase tracking-wider font-mono">
+                  Agent Mandate Financial Breakdown &amp; Commission Settlement
+                </h3>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                Agent Submitted Listing
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="text-[11px] text-gray-300 block mb-1">Owner Net Expected Price</label>
+                <input
+                  type="number"
+                  value={ownerExpectedPrice}
+                  onChange={(e) => setOwnerExpectedPrice(e.target.value)}
+                  placeholder="e.g. 10000000"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                />
+                <span className="text-[10px] text-gray-400 block mt-0.5">Net payout to property owner</span>
+              </div>
+
+              <div>
+                <label className="text-[11px] text-gray-300 block mb-1">Agent Commission (%)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={agentCommissionPct}
+                  onChange={(e) => setAgentCommissionPct(e.target.value)}
+                  placeholder="e.g. 2.00"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                />
+                <span className="text-[10px] text-emerald-400 font-mono block mt-0.5">
+                  {agentFinancialBreakdown ? `Payout: ${askingCurrency} ${agentFinancialBreakdown.agentPayout.toLocaleString()}` : 'Agent broker cut'}
+                </span>
+              </div>
+
+              <div>
+                <label className="text-[11px] text-gray-300 block mb-1">Apex Platform Fee (%)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={apexCommissionPct}
+                  onChange={(e) => setApexCommissionPct(e.target.value)}
+                  placeholder="e.g. 2.00"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                />
+                <span className="text-[10px] text-sky-400 font-mono block mt-0.5">
+                  {agentFinancialBreakdown ? `Apex Cut: ${askingCurrency} ${agentFinancialBreakdown.apexPayout.toLocaleString()}` : 'Apex platform fee'}
+                </span>
+              </div>
+            </div>
+
+            {agentFinancialBreakdown && (
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+                <div>
+                  <span className="text-[11px] text-amber-200 block font-medium">Calculated Public Asking Price:</span>
+                  <span className="text-base font-bold text-white font-mono">
+                    {askingCurrency} {agentFinancialBreakdown.publicPrice.toLocaleString()}
+                  </span>
+                  <span className="text-[10px] text-gray-400 block mt-0.5">
+                    (Formula: Owner Net / (1 - (Agent% + Apex%)) = Exact transparent settlement)
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={applyCalculatedPrice}
+                  className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm shrink-0 cursor-pointer"
+                >
+                  Apply to Asking Price
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Pricing */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">

@@ -143,6 +143,10 @@ export async function PATCH(
       spaceOrder,
       serviceIds,
       images,
+      ownerExpectedPrice,
+      agentCommissionPct,
+      apexCommissionPct,
+      submissionStatus,
     } = body
 
     let newSlug = existing.slug
@@ -227,6 +231,27 @@ export async function PATCH(
       ...(isSpaceInRound !== undefined && { isSpaceInRound: Boolean(isSpaceInRound) }),
       ...(spaceOrder !== undefined && {
         spaceOrder: spaceOrder !== null && spaceOrder !== '' ? parseInt(spaceOrder, 10) : null,
+      }),
+      ...(ownerExpectedPrice !== undefined && {
+        ownerExpectedPrice:
+          ownerExpectedPrice !== null && ownerExpectedPrice !== ''
+            ? new Prisma.Decimal(ownerExpectedPrice.toString())
+            : null,
+      }),
+      ...(agentCommissionPct !== undefined && {
+        agentCommissionPct:
+          agentCommissionPct !== null && agentCommissionPct !== ''
+            ? new Prisma.Decimal(agentCommissionPct.toString())
+            : null,
+      }),
+      ...(apexCommissionPct !== undefined && {
+        apexCommissionPct:
+          apexCommissionPct !== null && apexCommissionPct !== ''
+            ? new Prisma.Decimal(apexCommissionPct.toString())
+            : null,
+      }),
+      ...(submissionStatus !== undefined && {
+        submissionStatus,
       }),
     }
 

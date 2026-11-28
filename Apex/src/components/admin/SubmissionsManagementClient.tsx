@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   FileCheck,
   Search,
@@ -23,6 +24,7 @@ import {
   Check,
   Shield,
   Layers,
+  Edit3,
 } from 'lucide-react'
 
 export interface PropertySubmissionItem {
@@ -742,14 +744,23 @@ export default function SubmissionsManagementClient({
                     Administrative Action
                   </div>
 
+                  {/* Primary Action: Edit & Publish Project */}
+                  <Link
+                    href={`/admin/properties/${selectedSubmission.id}?from=submission`}
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#0B1320] hover:bg-[#0B1320]/90 text-white font-medium text-xs transition flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <Edit3 className="w-4 h-4 text-sky-400" />
+                    <span>Edit & Publish Project (Curate in CMS)</span>
+                  </Link>
+
                   {selectedSubmission.submissionStatus !== 'APPROVED' && (
                     <button
                       onClick={() => handleApprove(selectedSubmission)}
                       disabled={Boolean(actionInProgress)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                      className="w-full py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                     >
-                      <Check className="w-4 h-4" />
-                      {actionInProgress === 'APPROVE' ? 'Publishing...' : 'Approve & Publish Live'}
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      {actionInProgress === 'APPROVE' ? 'Publishing...' : 'Quick Approve & Publish'}
                     </button>
                   )}
 
