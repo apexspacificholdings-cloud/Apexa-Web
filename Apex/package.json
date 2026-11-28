@@ -15,7 +15,8 @@
     "test:admin:cms": "tsx tests/admin/02-cms.test.ts",
     "test:admin:operations": "tsx tests/admin/03-operations.test.ts",
     "test:client": "tsx tests/client/all.test.ts",
-    "test:infra": "tsx tests/infra/all.test.ts"
+    "test:infra": "tsx tests/infra/all.test.ts",
+    "test:agent": "tsx tests/agent/all.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed_safe.ts"

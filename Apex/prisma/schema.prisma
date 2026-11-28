@@ -207,6 +207,17 @@ model Property {
   restoredById   String?
   restoredBy     AdminUser? @relation("PropertyRestoredBy", fields: [restoredById], references: [id], onDelete: SetNull)
 
+  // Agent Submission & Management
+  agentId            String?
+  agent              Agent?                   @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  submissionStatus   PropertySubmissionStatus @default(DRAFT)
+  mandateType        PropertyMandateType?
+  adminFeedbackNotes String?                  @db.Text
+  ownerExpectedPrice Decimal?                 @db.Decimal(18, 2)
+  agentCommissionPct Decimal?                 @db.Decimal(5, 2)
+  apexCommissionPct  Decimal?                 @db.Decimal(5, 2)
+  confidentialDocs   Json?
+
   // Relations
   countryId          String?
   country            Country?                    @relation(fields: [countryId], references: [id], onDelete: SetNull)
@@ -225,6 +236,7 @@ model Property {
   @@index([countryId, isPublished, createdAt])
   @@index([isPublished, isFeaturedLaunch, launchOrder, launchDate, createdAt])
   @@index([isPublished, isSpaceInRound, spaceOrder])
+  @@index([agentId, submissionStatus])
   @@index([createdAt])
 }
 
@@ -461,6 +473,7 @@ model Enquiry {
   closedBy        AdminUser?     @relation("EnquiryClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   notes           EnquiryNote[]
   replies         EnquiryReply[]
+  convertedAgent  Agent?         @relation("EnquiryConvertedToAgent")
   submittedAt     DateTime       @default(now())
   updatedAt       DateTime       @updatedAt @default(now())
   ipAddress       String?
@@ -620,4 +633,58 @@ model InsightArticle {
   @@index([isPublished, publishedAt(sort: Desc)])
   @@index([slug])
 }
+
+// ==========================================
+// MODULE N: AGENTS & AGENT CRM
+// ==========================================
+
+enum AgentVerificationStatus {
+  UNVERIFIED
+  PENDING_REVIEW
+  VERIFIED
+  SUSPENDED
+}
+
+enum PropertySubmissionStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum PropertyMandateType {
+  EXCLUSIVE
+  OPEN
+  OFF_MARKET_PRIVATE
+}
+
+model Agent {
+  id                   String                  @id @default(cuid())
+  agentCode            String                  @unique // e.g. "APX-AGT-001"
+  name                 String
+  email                String                  @unique
+  phone                String
+  passwordHash         String
+  verificationStatus   AgentVerificationStatus @default(UNVERIFIED)
+  govtIdUrl            String?
+  licenseUrl           String?
+  photoUrl             String?
+  locationCity         String?
+  agencyName           String?
+  defaultCommissionPct Decimal                 @default(2.00) @db.Decimal(5, 2)
+
+  // Relations
+  inquiryId            String?                 @unique
+  inquiry              Enquiry?                @relation("EnquiryConvertedToAgent", fields: [inquiryId], references: [id], onDelete: SetNull)
+  properties           Property[]
+
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@index([verificationStatus])
+  @@index([agentCode])
+  @@index([email])
+}
+
 
