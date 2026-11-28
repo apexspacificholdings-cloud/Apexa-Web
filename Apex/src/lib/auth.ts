@@ -50,13 +50,22 @@ export async function verifyToken<T = AdminSession>(token: string): Promise<T | 
   }
 }
 
-export function setSessionCookie(response: NextResponse, token: string): void {
+function shouldSecureCookie(): boolean {
+  if (process.env.COOKIE_SECURE === 'false') return false
+  if (process.env.COOKIE_SECURE === 'true') return true
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.FRONTEND_URI || ''
+  if (siteUrl.startsWith('http://')) return false
+  return process.env.NODE_ENV === 'production'
+}
+
+export function setSessionCookie(response: NextResponse, token: string, isSecure?: boolean): void {
   const maxAge = getMaxAge()
+  const secure = isSecure !== undefined ? isSecure : shouldSecureCookie()
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: token,
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     sameSite: 'lax',
     path: '/',
     maxAge,
@@ -68,7 +77,7 @@ export function clearSessionCookie(response: NextResponse): void {
     name: SESSION_COOKIE_NAME,
     value: '',
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldSecureCookie(),
     sameSite: 'lax',
     path: '/',
     maxAge: 0,

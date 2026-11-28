@@ -46,16 +46,25 @@ export async function verifyAgentToken(token: string): Promise<AgentSession | nu
   }
 }
 
+function shouldSecureAgentCookie(): boolean {
+  if (process.env.COOKIE_SECURE === 'false') return false
+  if (process.env.COOKIE_SECURE === 'true') return true
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.FRONTEND_URI || ''
+  if (siteUrl.startsWith('http://')) return false
+  return process.env.NODE_ENV === 'production'
+}
+
 /**
- * Sets the HTTP-only secure cookie for the agent session.
+ * Sets the HTTP-only cookie for the agent session.
  */
-export function setAgentSessionCookie(response: NextResponse, token: string): void {
+export function setAgentSessionCookie(response: NextResponse, token: string, isSecure?: boolean): void {
   const maxAge = getMaxAge()
+  const secure = isSecure !== undefined ? isSecure : shouldSecureAgentCookie()
   response.cookies.set({
     name: AGENT_SESSION_COOKIE_NAME,
     value: token,
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     sameSite: 'lax',
     path: '/',
     maxAge,
@@ -70,7 +79,7 @@ export function clearAgentSessionCookie(response: NextResponse): void {
     name: AGENT_SESSION_COOKIE_NAME,
     value: '',
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldSecureAgentCookie(),
     sameSite: 'lax',
     path: '/',
     maxAge: 0,

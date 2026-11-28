@@ -79,7 +79,10 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    setAgentSessionCookie(response, token)
+    const isHttps =
+      request.nextUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https'
+    setAgentSessionCookie(response, token, isHttps)
     return response
   } catch (err: any) {
     console.error('Error in agent login:', err)

@@ -259,7 +259,10 @@ export async function POST(request: NextRequest) {
         role: roleName,
       },
     })
-    setSessionCookie(response, token)
+    const isHttps =
+      request.nextUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https'
+    setSessionCookie(response, token, isHttps)
 
     return response
   } catch (error) {
