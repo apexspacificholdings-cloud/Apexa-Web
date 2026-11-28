@@ -244,56 +244,52 @@ export default function SubmissionsManagementClient({
   }
 
   return (
-    <div className="p-6 md:p-10 space-y-8 bg-[#0B1320] min-h-screen text-[#E2E8F0]">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E293B] pb-6">
+    <div className="p-4 sm:p-8 space-y-8 max-w-7xl mx-auto text-[#0B1320]">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#0B1320]/10 pb-6">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37]">
-              <FileCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-serif text-[#F8FAFC]">
-                Agent Property Submissions
-              </h1>
-              <p className="text-xs text-[#94A3B8] uppercase tracking-widest mt-0.5">
-                Due Diligence Audit & Publication Control
-              </p>
-            </div>
+          <div className="flex items-center gap-2">
+            <FileCheck className="w-6 h-6 text-[#0B1320]/70" />
+            <h1 className="text-2xl sm:text-3xl font-serif tracking-tight text-[#0B1320]">
+              Agent Property Submissions
+            </h1>
           </div>
+          <p className="text-sm text-[#0B1320]/60 mt-1">
+            Audit confidential title deeds, inspect financial commission splits, and publish live listings.
+          </p>
         </div>
 
         {/* Global Summary Badges */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="bg-[#111C2E] border border-[#1E293B] rounded-lg px-3.5 py-2">
-            <span className="text-[11px] text-[#94A3B8] uppercase tracking-wider block">
+          <div className="bg-white border border-[#0B1320]/15 rounded-lg px-4 py-2 shadow-sm">
+            <span className="text-[11px] font-mono text-[#0B1320]/60 uppercase tracking-wider block">
               Pending Review
             </span>
-            <span className="text-lg font-mono font-bold text-[#F59E0B]">{pendingCount}</span>
+            <span className="text-lg font-mono font-bold text-amber-700">{pendingCount}</span>
           </div>
-          <div className="bg-[#111C2E] border border-[#1E293B] rounded-lg px-3.5 py-2">
-            <span className="text-[11px] text-[#94A3B8] uppercase tracking-wider block">
+          <div className="bg-white border border-[#0B1320]/15 rounded-lg px-4 py-2 shadow-sm">
+            <span className="text-[11px] font-mono text-[#0B1320]/60 uppercase tracking-wider block">
               Changes Requested
             </span>
-            <span className="text-lg font-mono font-bold text-[#38BDF8]">{changesCount}</span>
+            <span className="text-lg font-mono font-bold text-sky-700">{changesCount}</span>
           </div>
-          <div className="bg-[#111C2E] border border-[#1E293B] rounded-lg px-3.5 py-2">
-            <span className="text-[11px] text-[#94A3B8] uppercase tracking-wider block">
+          <div className="bg-white border border-[#0B1320]/15 rounded-lg px-4 py-2 shadow-sm">
+            <span className="text-[11px] font-mono text-[#0B1320]/60 uppercase tracking-wider block">
               Approved Live
             </span>
-            <span className="text-lg font-mono font-bold text-[#10B981]">{approvedCount}</span>
+            <span className="text-lg font-mono font-bold text-emerald-700">{approvedCount}</span>
           </div>
         </div>
       </div>
 
       {/* Success Notification */}
       {successToast && (
-        <div className="bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 px-4 py-3 rounded-lg text-sm flex items-center justify-between">
+        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-lg text-sm flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <span>{successToast}</span>
           </div>
-          <button onClick={() => setSuccessToast(null)} className="text-emerald-400 hover:text-emerald-200">
+          <button onClick={() => setSuccessToast(null)} className="text-emerald-700 hover:text-emerald-900">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -302,7 +298,7 @@ export default function SubmissionsManagementClient({
       {/* Search & Status Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Status Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#111C2E] p-1 rounded-lg border border-[#1E293B] w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-lg border border-[#0B1320]/15 shadow-sm w-full sm:w-auto">
           {[
             { label: 'Pending Review', value: 'PENDING_REVIEW', count: pendingCount },
             { label: 'Changes Requested', value: 'CHANGES_REQUESTED', count: changesCount },
@@ -315,14 +311,14 @@ export default function SubmissionsManagementClient({
               onClick={() => setStatusFilter(tab.value)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-1.5 ${
                 statusFilter === tab.value
-                  ? 'bg-[#D4AF37] text-[#0B1320] font-semibold shadow-sm'
-                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                  ? 'bg-[#0B1320] text-white font-semibold shadow-sm'
+                  : 'text-[#0B1320]/70 hover:text-[#0B1320] hover:bg-black/5'
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  statusFilter === tab.value ? 'bg-[#0B1320]/20 text-[#0B1320]' : 'bg-[#1E293B] text-[#94A3B8]'
+                  statusFilter === tab.value ? 'bg-white/20 text-white' : 'bg-slate-100 text-[#0B1320]/70'
                 }`}
               >
                 {tab.count}
@@ -333,22 +329,22 @@ export default function SubmissionsManagementClient({
 
         {/* Search Bar */}
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#0B1320]/40" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search property or agent..."
-            className="w-full bg-[#111C2E] border border-[#1E293B] rounded-lg pl-9 pr-3 py-2 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-[#D4AF37]/50"
+            className="w-full bg-white border border-[#0B1320]/15 rounded-lg pl-9 pr-3 py-2 text-xs text-[#0B1320] placeholder-[#0B1320]/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
           />
         </div>
       </div>
 
       {/* Submissions Table */}
-      <div className="bg-[#111C2E] border border-[#1E293B] rounded-xl overflow-hidden shadow-xl">
+      <div className="bg-white border border-[#0B1320]/15 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0B1320] border-b border-[#1E293B] text-[#94A3B8] uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-50 border-b border-[#0B1320]/10 text-[#0B1320]/70 uppercase tracking-wider text-[11px] font-mono">
               <tr>
                 <th className="py-3.5 px-4">Property</th>
                 <th className="py-3.5 px-4">Submitting Agent</th>
@@ -359,10 +355,10 @@ export default function SubmissionsManagementClient({
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E293B]">
+            <tbody className="divide-y divide-[#0B1320]/10">
               {filteredSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#94A3B8]">
+                  <td colSpan={7} className="py-12 text-center text-[#0B1320]/40">
                     No submissions found in this status category.
                   </td>
                 </tr>
@@ -373,12 +369,12 @@ export default function SubmissionsManagementClient({
                   return (
                     <tr
                       key={sub.id}
-                      className="hover:bg-[#162338]/60 transition-colors group cursor-pointer"
+                      className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
                       onClick={() => setSelectedSubmission(sub)}
                     >
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-lg bg-[#0B1320] border border-[#1E293B] overflow-hidden flex-shrink-0 relative">
+                          <div className="w-12 h-12 rounded-lg bg-slate-100 border border-[#0B1320]/10 overflow-hidden flex-shrink-0 relative">
                             {coverImage ? (
                               <Image
                                 src={coverImage.url}
@@ -387,14 +383,14 @@ export default function SubmissionsManagementClient({
                                 className="object-cover"
                               />
                             ) : (
-                              <Building className="w-5 h-5 text-[#64748B] absolute inset-0 m-auto" />
+                              <Building className="w-5 h-5 text-slate-400 absolute inset-0 m-auto" />
                             )}
                           </div>
                           <div>
-                            <div className="font-medium text-[#F8FAFC] group-hover:text-[#D4AF37] transition-colors line-clamp-1">
+                            <div className="font-semibold text-[#0B1320] group-hover:underline line-clamp-1">
                               {sub.title}
                             </div>
-                            <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                            <div className="text-[11px] text-[#0B1320]/60 mt-0.5">
                               {sub.city || 'Dubai'} | {sub.bedrooms} Bed | {sub.bathrooms} Bath
                               {sub.areaSqFt ? ` | ${sub.areaSqFt.toLocaleString()} sq.ft` : ''}
                             </div>
@@ -404,49 +400,49 @@ export default function SubmissionsManagementClient({
                       <td className="py-4 px-4">
                         {sub.agent ? (
                           <div>
-                            <div className="font-mono text-[11px] text-[#D4AF37]">
+                            <div className="font-mono text-[11px] text-sky-800 font-semibold">
                               {sub.agent.agentCode}
                             </div>
-                            <div className="text-[#E2E8F0] font-medium">{sub.agent.name}</div>
-                            <div className="text-[10px] text-[#94A3B8]">{sub.agent.phone}</div>
+                            <div className="text-[#0B1320] font-medium">{sub.agent.name}</div>
+                            <div className="text-[10px] text-[#0B1320]/60">{sub.agent.phone}</div>
                           </div>
                         ) : (
-                          <span className="text-[#64748B]">Direct / Internal</span>
+                          <span className="text-slate-400">Direct / Internal</span>
                         )}
                       </td>
                       <td className="py-4 px-4">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0B1320] border border-[#1E293B] text-[#94A3B8]">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700">
                           {sub.mandateType}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-right font-mono text-[#E2E8F0]">
+                      <td className="py-4 px-4 text-right font-mono text-[#0B1320]">
                         {formatCurrency(sub.ownerExpectedPrice, sub.askingCurrency)}
                       </td>
-                      <td className="py-4 px-4 text-right font-mono font-medium text-[#D4AF37]">
+                      <td className="py-4 px-4 text-right font-mono font-bold text-[#0B1320]">
                         {formatCurrency(sub.askingPriceNumeric, sub.askingCurrency)}
                       </td>
                       <td className="py-4 px-4 text-center">
                         {sub.submissionStatus === 'PENDING_REVIEW' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                            <Clock className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-300">
+                            <Clock className="w-3 h-3 text-amber-600" />
                             Pending Review
                           </span>
                         )}
                         {sub.submissionStatus === 'CHANGES_REQUESTED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30">
-                            <AlertCircle className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-300">
+                            <AlertCircle className="w-3 h-3 text-sky-600" />
                             Changes Requested
                           </span>
                         )}
                         {sub.submissionStatus === 'APPROVED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                            <CheckCircle2 className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                             Approved Live
                           </span>
                         )}
                         {sub.submissionStatus === 'REJECTED' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">
-                            <XCircle className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-300">
+                            <XCircle className="w-3 h-3 text-rose-600" />
                             Rejected
                           </span>
                         )}
@@ -454,7 +450,7 @@ export default function SubmissionsManagementClient({
                       <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => setSelectedSubmission(sub)}
-                          className="px-3 py-1.5 rounded bg-[#0B1320] border border-[#1E293B] hover:border-[#D4AF37]/50 text-[#D4AF37] text-[11px] font-medium transition-colors inline-flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-[#0B1320]/20 hover:bg-[#0B1320] hover:text-white text-[#0B1320] text-[11px] font-medium transition shadow-sm inline-flex items-center gap-1"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Audit & Review
@@ -471,28 +467,28 @@ export default function SubmissionsManagementClient({
 
       {/* Due Diligence Audit & Review Drawer / Modal */}
       {selectedSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-[#111C2E] border border-[#1E293B] rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-6 md:p-8 space-y-6 text-[#E2E8F0] shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-6 md:p-8 space-y-6 text-[#0B1320] shadow-2xl relative">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-[#1E293B] pb-4">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-[#0B1320] border border-slate-300 font-semibold">
                     {selectedSubmission.mandateType} MANDATE
                   </span>
-                  <span className="text-xs text-[#94A3B8]">
+                  <span className="text-xs text-slate-500">
                     Submitted {new Date(selectedSubmission.createdAt).toLocaleDateString()}
                   </span>
                 </div>
-                <h2 className="text-xl md:text-2xl font-serif text-[#F8FAFC] mt-1">
+                <h2 className="text-xl md:text-2xl font-serif text-[#0B1320] mt-1">
                   {selectedSubmission.title}
                 </h2>
-                <p className="text-xs text-[#94A3B8]">{selectedSubmission.locationAddress || selectedSubmission.city}</p>
+                <p className="text-xs text-slate-500">{selectedSubmission.locationAddress || selectedSubmission.city}</p>
               </div>
 
               <button
                 onClick={() => setSelectedSubmission(null)}
-                className="p-1 rounded-lg hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]"
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-[#0B1320]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -500,20 +496,20 @@ export default function SubmissionsManagementClient({
 
             {/* Error in modal */}
             {errorMessage && (
-              <div className="bg-rose-950/80 border border-rose-500/40 text-rose-200 px-4 py-2.5 rounded-lg text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+              <div className="bg-rose-50 border border-rose-300 text-rose-900 px-4 py-2.5 rounded-lg text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
             {/* Current Admin Feedback note if any */}
             {selectedSubmission.adminFeedbackNotes && (
-              <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-500/30 text-sky-200 text-xs">
-                <div className="font-semibold text-sky-400 flex items-center gap-1.5 mb-1">
-                  <AlertCircle className="w-4 h-4" />
+              <div className="p-4 rounded-xl bg-sky-50 border border-sky-300 text-sky-900 text-xs">
+                <div className="font-semibold text-sky-800 flex items-center gap-1.5 mb-1 font-mono">
+                  <AlertCircle className="w-4 h-4 text-sky-600" />
                   Administrator Feedback on Record:
                 </div>
-                <p className="text-[#E2E8F0] italic">{selectedSubmission.adminFeedbackNotes}</p>
+                <p className="text-slate-800 italic">{selectedSubmission.adminFeedbackNotes}</p>
               </div>
             )}
 
@@ -521,37 +517,37 @@ export default function SubmissionsManagementClient({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Left Column: Media & Legal Title Deeds */}
               <div className="space-y-4">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-                  <Layers className="w-4 h-4" />
+                <h3 className="text-xs font-mono uppercase tracking-wider text-[#0B1320] font-bold flex items-center gap-1.5">
+                  <Layers className="w-4 h-4 text-[#0B1320]/70" />
                   Media & Asset Inspection
                 </h3>
 
                 {/* Video Tour Preview */}
                 {selectedSubmission.videoTourUrl ? (
-                  <div className="p-3 rounded-lg bg-[#0B1320] border border-[#1E293B]">
-                    <div className="text-[11px] text-[#94A3B8] mb-1 flex items-center gap-1.5">
-                      <Video className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] text-slate-500 mb-1 flex items-center gap-1.5 font-mono">
+                      <Video className="w-3.5 h-3.5 text-slate-700" />
                       Video Presentation
                     </div>
                     <a
                       href={selectedSubmission.videoTourUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-[#38BDF8] hover:underline flex items-center gap-1 break-all"
+                      className="text-xs text-sky-700 hover:underline flex items-center gap-1 break-all"
                     >
                       {selectedSubmission.videoTourUrl}
                       <ExternalLink className="w-3 h-3 flex-shrink-0" />
                     </a>
                   </div>
                 ) : (
-                  <div className="p-2.5 rounded-lg bg-[#0B1320] border border-[#1E293B] text-[11px] text-[#64748B]">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-mono">
                     No video tour attached.
                   </div>
                 )}
 
                 {/* Photos Gallery */}
                 <div className="space-y-1.5">
-                  <div className="text-[11px] text-[#94A3B8]">
+                  <div className="text-[11px] text-slate-500 font-mono">
                     Property Gallery ({selectedSubmission.images.length} images)
                   </div>
                   {selectedSubmission.images.length > 0 ? (
@@ -562,7 +558,7 @@ export default function SubmissionsManagementClient({
                           href={img.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="aspect-video relative rounded border border-[#1E293B] overflow-hidden group block"
+                          className="aspect-video relative rounded-lg border border-slate-200 overflow-hidden group block shadow-sm"
                         >
                           <Image
                             src={img.url}
@@ -574,7 +570,7 @@ export default function SubmissionsManagementClient({
                       ))}
                     </div>
                   ) : (
-                    <div className="p-4 rounded bg-[#0B1320] border border-[#1E293B] text-center text-xs text-[#64748B]">
+                    <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-mono">
                       No photos uploaded.
                     </div>
                   )}
@@ -582,8 +578,8 @@ export default function SubmissionsManagementClient({
 
                 {/* Confidential Title Deeds & Legal Mandate */}
                 <div className="space-y-1.5 pt-2">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-                    <Shield className="w-4 h-4" />
+                  <h4 className="text-xs font-mono uppercase tracking-wider text-[#0B1320] font-bold flex items-center gap-1.5">
+                    <Shield className="w-4 h-4 text-[#0B1320]/70" />
                     Confidential Legal Documents
                   </h4>
                   {selectedSubmission.confidentialDocs.length > 0 ? (
@@ -591,15 +587,15 @@ export default function SubmissionsManagementClient({
                       {selectedSubmission.confidentialDocs.map((doc: any, i: number) => (
                         <div
                           key={i}
-                          className="p-3 rounded-lg bg-[#0B1320] border border-[#1E293B] flex items-center justify-between"
+                          className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between"
                         >
                           <div className="flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-[#D4AF37]" />
+                            <FileText className="w-4 h-4 text-[#0B1320]/70" />
                             <div>
-                              <div className="text-xs font-medium text-[#F8FAFC]">
+                              <div className="text-xs font-medium text-[#0B1320]">
                                 {doc.title || doc.name || `Document ${i + 1}`}
                               </div>
-                              <div className="text-[10px] text-[#94A3B8]">{doc.type || 'Legal Deed / Mandate'}</div>
+                              <div className="text-[10px] text-slate-500 font-mono">{doc.type || 'Legal Deed / Mandate'}</div>
                             </div>
                           </div>
                           {doc.url && (
@@ -607,7 +603,7 @@ export default function SubmissionsManagementClient({
                               href={doc.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2 py-1 rounded bg-[#111C2E] border border-[#1E293B] text-[#D4AF37] hover:text-[#F8FAFC] text-[10px] flex items-center gap-1"
+                              className="px-2.5 py-1 rounded bg-white border border-slate-300 text-[#0B1320] hover:bg-slate-100 text-[10px] font-mono flex items-center gap-1 shadow-sm"
                             >
                               View <ExternalLink className="w-3 h-3" />
                             </a>
@@ -616,7 +612,7 @@ export default function SubmissionsManagementClient({
                       ))}
                     </div>
                   ) : (
-                    <div className="p-3 rounded bg-[#0B1320] border border-[#1E293B] text-xs text-[#64748B]">
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 font-mono">
                       No confidential title deed documents attached.
                     </div>
                   )}
@@ -625,25 +621,25 @@ export default function SubmissionsManagementClient({
 
               {/* Right Column: Agent Profile & Financial Audit */}
               <div className="space-y-4">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-                  <DollarSign className="w-4 h-4" />
+                <h3 className="text-xs font-mono uppercase tracking-wider text-[#0B1320] font-bold flex items-center gap-1.5">
+                  <DollarSign className="w-4 h-4 text-[#0B1320]/70" />
                   Financial Calculation Audit
                 </h3>
 
                 {/* Financial Summary Box */}
-                <div className="p-4 rounded-xl bg-[#0B1320] border border-[#D4AF37]/30 space-y-3 font-mono">
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1E293B]">
-                    <span className="text-[#94A3B8]">Owner Net Expectation:</span>
-                    <span className="text-sm font-semibold text-[#F8FAFC]">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-3 font-mono">
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
+                    <span className="text-slate-600">Owner Net Expectation:</span>
+                    <span className="text-sm font-semibold text-[#0B1320]">
                       {formatCurrency(selectedSubmission.ownerExpectedPrice, selectedSubmission.askingCurrency)}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1E293B]">
-                    <span className="text-[#94A3B8]">
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
+                    <span className="text-slate-600">
                       Agent Commission ({selectedSubmission.agentCommissionPct}%):
                     </span>
-                    <span className="text-emerald-400">
+                    <span className="text-emerald-700 font-medium">
                       {selectedSubmission.askingPriceNumeric && selectedSubmission.agentCommissionPct
                         ? formatCurrency(
                             (selectedSubmission.askingPriceNumeric * selectedSubmission.agentCommissionPct) / 100,
@@ -653,11 +649,11 @@ export default function SubmissionsManagementClient({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1E293B]">
-                    <span className="text-[#94A3B8]">
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
+                    <span className="text-slate-600">
                       Apex Platform Fee ({selectedSubmission.apexCommissionPct}%):
                     </span>
-                    <span className="text-[#D4AF37]">
+                    <span className="text-sky-700 font-medium">
                       {selectedSubmission.askingPriceNumeric && selectedSubmission.apexCommissionPct
                         ? formatCurrency(
                             (selectedSubmission.askingPriceNumeric * selectedSubmission.apexCommissionPct) / 100,
@@ -668,47 +664,47 @@ export default function SubmissionsManagementClient({
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-1 font-bold">
-                    <span className="text-[#D4AF37] uppercase tracking-wider">
+                    <span className="text-[#0B1320] uppercase tracking-wider">
                       Public Listing Price:
                     </span>
-                    <span className="text-base text-[#D4AF37]">
+                    <span className="text-base text-[#0B1320]">
                       {formatCurrency(selectedSubmission.askingPriceNumeric, selectedSubmission.askingCurrency)}
                     </span>
                   </div>
                 </div>
 
                 {/* Submitting Agent Info */}
-                <div className="p-4 rounded-xl bg-[#0B1320] border border-[#1E293B] space-y-2 text-xs">
-                  <div className="text-[11px] font-mono text-[#D4AF37] uppercase tracking-wider mb-1">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="text-[11px] font-mono text-[#0B1320] font-bold uppercase tracking-wider mb-1">
                     Agent Verification Dossier
                   </div>
                   {selectedSubmission.agent ? (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#94A3B8]">Code:</span>
-                        <span className="font-mono text-[#D4AF37]">{selectedSubmission.agent.agentCode}</span>
+                        <span className="text-slate-500 font-mono">Code:</span>
+                        <span className="font-mono font-bold text-sky-800">{selectedSubmission.agent.agentCode}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#94A3B8]">Name:</span>
-                        <span className="font-medium text-[#F8FAFC]">{selectedSubmission.agent.name}</span>
+                        <span className="text-slate-500">Name:</span>
+                        <span className="font-medium text-[#0B1320]">{selectedSubmission.agent.name}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#94A3B8]">Agency:</span>
-                        <span className="text-[#E2E8F0]">{selectedSubmission.agent.agencyName || 'Independent'}</span>
+                        <span className="text-slate-500">Agency:</span>
+                        <span className="text-slate-800">{selectedSubmission.agent.agencyName || 'Independent'}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#94A3B8]">Status:</span>
-                        <span className="font-mono text-emerald-400">{selectedSubmission.agent.verificationStatus}</span>
+                        <span className="text-slate-500">Status:</span>
+                        <span className="font-mono text-emerald-700 font-semibold">{selectedSubmission.agent.verificationStatus}</span>
                       </div>
                     </div>
                   ) : (
-                    <div className="text-[#64748B]">No agent linked.</div>
+                    <div className="text-slate-400 font-mono">No agent linked.</div>
                   )}
                 </div>
 
                 {/* Review Action Buttons */}
-                <div className="pt-4 border-t border-[#1E293B] space-y-2">
-                  <div className="text-[11px] uppercase tracking-wider text-[#94A3B8] font-mono mb-2">
+                <div className="pt-4 border-t border-slate-200 space-y-2">
+                  <div className="text-[11px] uppercase tracking-wider text-slate-500 font-mono mb-2">
                     Administrative Action
                   </div>
 
@@ -716,7 +712,7 @@ export default function SubmissionsManagementClient({
                     <button
                       onClick={() => handleApprove(selectedSubmission)}
                       disabled={Boolean(actionInProgress)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
+                      className="w-full py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                     >
                       <Check className="w-4 h-4" />
                       {actionInProgress === 'APPROVE' ? 'Publishing...' : 'Approve & Publish Live'}
@@ -727,7 +723,7 @@ export default function SubmissionsManagementClient({
                     <button
                       onClick={() => handleOpenActionModal(selectedSubmission, 'REQUEST_CHANGES')}
                       disabled={Boolean(actionInProgress)}
-                      className="py-2 px-3 rounded-lg bg-[#0B1320] border border-sky-500/40 text-sky-400 hover:bg-sky-950/30 text-xs font-medium transition-colors flex items-center justify-center gap-1.5"
+                      className="py-2 px-3 rounded-lg bg-white border border-sky-500 text-sky-700 hover:bg-sky-50 text-xs font-medium transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                     >
                       <AlertCircle className="w-3.5 h-3.5" />
                       Request Changes
@@ -735,7 +731,7 @@ export default function SubmissionsManagementClient({
                     <button
                       onClick={() => handleOpenActionModal(selectedSubmission, 'REJECT')}
                       disabled={Boolean(actionInProgress)}
-                      className="py-2 px-3 rounded-lg bg-[#0B1320] border border-rose-500/40 text-rose-400 hover:bg-rose-950/30 text-xs font-medium transition-colors flex items-center justify-center gap-1.5"
+                      className="py-2 px-3 rounded-lg bg-white border border-rose-500 text-rose-700 hover:bg-rose-50 text-xs font-medium transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       Reject
@@ -750,23 +746,23 @@ export default function SubmissionsManagementClient({
 
       {/* Action Notes Modal (Request Changes / Reject) */}
       {feedbackModalOpen && selectedSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#111C2E] border border-[#1E293B] rounded-2xl w-full max-w-lg p-6 space-y-4 text-[#E2E8F0] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-              <h3 className="text-base font-serif text-[#F8FAFC]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-6 space-y-4 text-[#0B1320] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-base font-serif text-[#0B1320]">
                 {reviewAction === 'REQUEST_CHANGES'
                   ? 'Request Revisions from Agent'
                   : 'Reject Property Submission'}
               </h3>
               <button
                 onClick={() => setFeedbackModalOpen(false)}
-                className="text-[#94A3B8] hover:text-[#F8FAFC]"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#94A3B8]">
+            <p className="text-xs text-slate-600">
               {reviewAction === 'REQUEST_CHANGES'
                 ? 'Specify the exact adjustments, missing title deeds, or photo improvements required before this property can be approved.'
                 : 'State the formal reason for rejecting this property submission.'}
@@ -781,13 +777,13 @@ export default function SubmissionsManagementClient({
                   ? 'E.g., Please provide a higher-resolution title deed and update the floor area specs.'
                   : 'E.g., Property does not meet our luxury portfolio criteria.'
               }
-              className="w-full bg-[#0B1320] border border-[#1E293B] rounded-lg p-3 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-[#D4AF37]/50"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-[#0B1320] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
             />
 
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setFeedbackModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-[#0B1320] border border-[#1E293B] text-xs text-[#94A3B8] hover:text-[#F8FAFC]"
+                className="px-4 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700 hover:bg-slate-200"
               >
                 Cancel
               </button>
@@ -796,8 +792,8 @@ export default function SubmissionsManagementClient({
                 disabled={Boolean(actionInProgress)}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold text-white transition-colors ${
                   reviewAction === 'REQUEST_CHANGES'
-                    ? 'bg-sky-600 hover:bg-sky-500'
-                    : 'bg-rose-600 hover:bg-rose-500'
+                    ? 'bg-sky-700 hover:bg-sky-800'
+                    : 'bg-rose-700 hover:bg-rose-800'
                 }`}
               >
                 {actionInProgress ? 'Submitting...' : 'Submit Decision'}

@@ -131,12 +131,18 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       title: 'Operations',
       icon: Settings,
       items: [
-        { label: 'Agent Network', href: '/admin/agents', icon: Users },
-        { label: 'Agent Submissions', href: '/admin/submissions', icon: FileCheck },
         { label: 'Messages / Contact', href: '/admin/messages', icon: Mail },
         { label: 'Team Management', href: '/admin/users', icon: Users },
         { label: 'Account Management', href: '/admin/account', icon: UserCheck },
         { label: 'Settings Hub', href: '/admin/settings', icon: Settings },
+      ],
+    },
+    {
+      title: 'CRM',
+      icon: Users,
+      items: [
+        { label: 'Agent Network', href: '/admin/agents', icon: Users },
+        { label: 'Agent Submissions', href: '/admin/submissions', icon: FileCheck },
       ],
     },
   ]
@@ -234,9 +240,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   // Collapsible dropdown states for sidebar sections
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
-    const isOps =
+    const isCrm =
       pathname.startsWith('/admin/agents') ||
-      pathname.startsWith('/admin/submissions') ||
+      pathname.startsWith('/admin/submissions')
+
+    const isOps =
       pathname === '/admin/messages' ||
       pathname.startsWith('/admin/enquiries') ||
       pathname === '/admin/users' ||
@@ -256,9 +264,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       pathname.startsWith('/admin/media')
 
     return {
-      'Portfolio': !isOps && !isCms,
+      'Portfolio': !isOps && !isCms && !isCrm,
       'Website CMS': isCms,
       'Operations': isOps,
+      'CRM': isCrm,
     }
   })
 
