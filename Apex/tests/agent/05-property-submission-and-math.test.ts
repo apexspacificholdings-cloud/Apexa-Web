@@ -113,6 +113,7 @@ export async function runPropertySubmissionAndMathTests(): Promise<boolean> {
         areaNumeric: 7200,
         areaUnit: 'sqft',
         mainVideoUrl: 'https://vimeo.com/999888777',
+        mainVideoMobileUrl: 'https://cdn.apexpacificholdings.com/reels/solstice_vertical.mp4',
         images: [
           { url: 'https://storage.apexpacificholdings.com/properties/villa_solstice_cover.jpg', isCover: true },
           { url: 'https://storage.apexpacificholdings.com/properties/villa_solstice_interior.jpg', isCover: false },
@@ -146,6 +147,8 @@ export async function runPropertySubmissionAndMathTests(): Promise<boolean> {
     assert.strictEqual(propInDb.agentId, verifiedAgentId)
     assert.strictEqual(propInDb.submissionStatus, 'PENDING_REVIEW')
     assert.strictEqual(propInDb.isPublished, false, 'Must be unpublished upon submission')
+    assert.strictEqual(propInDb.mainVideoUrl, 'https://vimeo.com/999888777')
+    assert.strictEqual(propInDb.mainVideoMobileUrl, 'https://cdn.apexpacificholdings.com/reels/solstice_vertical.mp4')
     assert.strictEqual(propInDb.mandateType, 'EXCLUSIVE')
     assert.strictEqual(propInDb.images.length, 2, 'Must have created 2 PropertyImage records')
     assert.strictEqual(Number(propInDb.ownerExpectedPrice), 18000000.00)

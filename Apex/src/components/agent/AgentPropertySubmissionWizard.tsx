@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   Building,
   Film,
@@ -17,6 +18,15 @@ import {
   ShieldCheck,
   DollarSign,
   Info,
+  UploadCloud,
+  Video,
+  Image as ImageIcon,
+  ExternalLink,
+  RefreshCw,
+  X,
+  FileText,
+  Smartphone,
+  Monitor,
 } from 'lucide-react'
 import AgentNavbar from './AgentNavbar'
 import { calculateListingFinancials } from '@/lib/agent/financialCalculator'
@@ -54,14 +64,44 @@ export default function AgentPropertySubmissionWizard({
   const [mapUrl, setMapUrl] = useState('')
 
   // Step 2: Media
+  // Horizontal video (Desktop 16:9)
   const [mainVideoUrl, setMainVideoUrl] = useState('')
+  const [mainVideoFilename, setMainVideoFilename] = useState('')
+  const [videoUploadingDesktop, setVideoUploadingDesktop] = useState(false)
+  const [showManualDesktopVideo, setShowManualDesktopVideo] = useState(false)
+
+  // Vertical video (Mobile 9:16)
+  const [mainVideoMobileUrl, setMainVideoMobileUrl] = useState('')
+  const [mainVideoMobileFilename, setMainVideoMobileFilename] = useState('')
+  const [videoUploadingMobile, setVideoUploadingMobile] = useState(false)
+  const [showManualMobileVideo, setShowManualMobileVideo] = useState(false)
+
+  // Photos: Array of uploaded / manual images
+  const [photos, setPhotos] = useState<Array<{ id: string; url: string; filename: string; isCover: boolean }>>([])
+  const [photosUploading, setPhotosUploading] = useState(false)
+  const [manualPhotoUrl, setManualPhotoUrl] = useState('')
+  const [showManualPhotoInput, setShowManualPhotoInput] = useState(false)
+
   const [description, setDescription] = useState('')
-  const [imageUrls, setImageUrls] = useState<string[]>([''])
 
   // Step 3: Legal & Due Diligence
   const [mandateType, setMandateType] = useState<'EXCLUSIVE' | 'OPEN' | 'OFF_MARKET_PRIVATE'>('EXCLUSIVE')
   const [titleDeedUrl, setTitleDeedUrl] = useState('')
+  const [titleDeedFilename, setTitleDeedFilename] = useState('')
+  const [titleDeedUploading, setTitleDeedUploading] = useState(false)
+  const [showManualTitleDeed, setShowManualTitleDeed] = useState(false)
+
   const [agreementDocUrl, setAgreementDocUrl] = useState('')
+  const [agreementDocFilename, setAgreementDocFilename] = useState('')
+  const [agreementDocUploading, setAgreementDocUploading] = useState(false)
+  const [showManualAgreement, setShowManualAgreement] = useState(false)
+
+  // File input refs
+  const desktopVideoInputRef = useRef<HTMLInputElement | null>(null)
+  const mobileVideoInputRef = useRef<HTMLInputElement | null>(null)
+  const photosInputRef = useRef<HTMLInputElement | null>(null)
+  const titleDeedInputRef = useRef<HTMLInputElement | null>(null)
+  const agreementInputRef = useRef<HTMLInputElement | null>(null)
 
   // Step 4: Financials & Calculator
   const [askingCurrency, setAskingCurrency] = useState('AED')
@@ -80,22 +120,166 @@ export default function AgentPropertySubmissionWizard({
     }
   }, [ownerExpectedPrice, agentCommissionPct, askingCurrency])
 
-  function addImageField() {
-    setImageUrls([...imageUrls, ''])
-  }
+  async function uploadMediaFile(file: File, category: string): Promise<{ url: string; filename: string }> {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('category', category)
 
-  function updateImageField(index: number, val: string) {
-    const updated = [...imageUrls]
-    updated[index] = val
-    setImageUrls(updated)
-  }
+    const res = await fetch('/api/agent/properties/upload', {
+      method: 'POST',
+      body: formData,
+    })
 
-  function removeImageField(index: number) {
-    if (imageUrls.length <= 1) {
-      setImageUrls([''])
-      return
+    const data = await res.json()
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to upload media file.')
     }
-    setImageUrls(imageUrls.filter((_, i) => i !== index))
+
+    return {
+      url: data.url,
+      filename: data.originalFilename || file.name,
+    }
+  }
+
+  async function handleDesktopVideoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setVideoUploadingDesktop(true)
+    setErrorMessage(null)
+
+    try {
+      const result = await uploadMediaFile(file, 'video_horizontal')
+      setMainVideoUrl(result.url)
+      setMainVideoFilename(result.filename)
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to upload horizontal desktop video.')
+    } finally {
+      setVideoUploadingDesktop(false)
+      if (desktopVideoInputRef.current) desktopVideoInputRef.current.value = ''
+    }
+  }
+
+  async function handleMobileVideoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setVideoUploadingMobile(true)
+    setErrorMessage(null)
+
+    try {
+      const result = await uploadMediaFile(file, 'video_vertical')
+      setMainVideoMobileUrl(result.url)
+      setMainVideoMobileFilename(result.filename)
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to upload vertical mobile video.')
+    } finally {
+      setVideoUploadingMobile(false)
+      if (mobileVideoInputRef.current) mobileVideoInputRef.current.value = ''
+    }
+  }
+
+  async function handlePhotosSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files
+    if (!files || files.length === 0) return
+    setPhotosUploading(true)
+    setErrorMessage(null)
+
+    try {
+      const newItems: Array<{ id: string; url: string; filename: string; isCover: boolean }> = []
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i]
+        const result = await uploadMediaFile(file, 'photo')
+        newItems.push({
+          id: `photo_${Date.now()}_${i}_${Math.random().toString(36).substring(2, 7)}`,
+          url: result.url,
+          filename: result.filename,
+          isCover: photos.length === 0 && i === 0,
+        })
+      }
+      setPhotos((prev) => {
+        const hasExistingCover = prev.some((p) => p.isCover)
+        if (!hasExistingCover && newItems.length > 0) {
+          newItems[0].isCover = true
+        }
+        return [...prev, ...newItems]
+      })
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to upload property photos.')
+    } finally {
+      setPhotosUploading(false)
+      if (photosInputRef.current) photosInputRef.current.value = ''
+    }
+  }
+
+  function handleSetCoverPhoto(photoId: string) {
+    setPhotos((prev) =>
+      prev.map((p) => ({
+        ...p,
+        isCover: p.id === photoId,
+      }))
+    )
+  }
+
+  function handleRemovePhoto(photoId: string) {
+    setPhotos((prev) => {
+      const remaining = prev.filter((p) => p.id !== photoId)
+      if (remaining.length > 0 && !remaining.some((p) => p.isCover)) {
+        remaining[0].isCover = true
+      }
+      return remaining
+    })
+  }
+
+  function handleAddManualPhoto() {
+    if (!manualPhotoUrl.trim()) return
+    const url = manualPhotoUrl.trim()
+    const isFirst = photos.length === 0
+    setPhotos((prev) => [
+      ...prev,
+      {
+        id: `photo_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        url,
+        filename: 'External Photo Link',
+        isCover: isFirst,
+      },
+    ])
+    setManualPhotoUrl('')
+    setShowManualPhotoInput(false)
+  }
+
+  async function handleTitleDeedSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setTitleDeedUploading(true)
+    setErrorMessage(null)
+
+    try {
+      const result = await uploadMediaFile(file, 'document')
+      setTitleDeedUrl(result.url)
+      setTitleDeedFilename(result.filename)
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to upload title deed.')
+    } finally {
+      setTitleDeedUploading(false)
+      if (titleDeedInputRef.current) titleDeedInputRef.current.value = ''
+    }
+  }
+
+  async function handleAgreementSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setAgreementDocUploading(true)
+    setErrorMessage(null)
+
+    try {
+      const result = await uploadMediaFile(file, 'document')
+      setAgreementDocUrl(result.url)
+      setAgreementDocFilename(result.filename)
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to upload mandate agreement.')
+    } finally {
+      setAgreementDocUploading(false)
+      if (agreementInputRef.current) agreementInputRef.current.value = ''
+    }
   }
 
   function validateStep(step: number): boolean {
@@ -112,7 +296,7 @@ export default function AgentPropertySubmissionWizard({
     }
     if (step === 3) {
       if (!titleDeedUrl.trim()) {
-        setErrorMessage('Confidential Title Deed / Ownership proof URL is required for compliance.')
+        setErrorMessage('Confidential Title Deed / Ownership proof is required for compliance.')
         return false
       }
     }
@@ -150,19 +334,18 @@ export default function AgentPropertySubmissionWizard({
     setErrorMessage(null)
 
     try {
-      const filteredImages = imageUrls
-        .filter((url) => url && url.trim())
-        .map((url, i) => ({
-          url: url.trim(),
-          isCover: i === 0,
-          alt: `${name.trim()} View ${i + 1}`,
-        }))
+      const formattedImages = photos.map((p, idx) => ({
+        url: p.url,
+        isCover: p.isCover,
+        alt: `${name.trim()} View ${idx + 1}`,
+      }))
 
       const confidentialDocs = [
         {
           title: 'Title Deed / Ownership Certificate',
           documentType: 'TITLE_DEED',
           url: titleDeedUrl.trim(),
+          filename: titleDeedFilename || undefined,
         },
       ]
       if (agreementDocUrl.trim()) {
@@ -170,6 +353,7 @@ export default function AgentPropertySubmissionWizard({
           title: 'Brokerage Mandate Agreement',
           documentType: 'MANDATE_AGREEMENT',
           url: agreementDocUrl.trim(),
+          filename: agreementDocFilename || undefined,
         })
       }
 
@@ -187,7 +371,8 @@ export default function AgentPropertySubmissionWizard({
         mapUrl: mapUrl.trim() || undefined,
         description: description.trim() || undefined,
         mainVideoUrl: mainVideoUrl.trim() || undefined,
-        images: filteredImages,
+        mainVideoMobileUrl: mainVideoMobileUrl.trim() || undefined,
+        images: formattedImages,
         mandateType,
         confidentialDocs,
         askingCurrency,
@@ -462,66 +647,342 @@ export default function AgentPropertySubmissionWizard({
 
               {/* STEP 2: Media Assets */}
               {currentStep === 2 && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div className="border-b border-[#0B1320]/10 pb-4">
-                    <h2 className="text-xl font-serif text-[#0B1320]">2. Media Assets & Video Tour</h2>
+                    <h2 className="text-xl font-serif text-[#0B1320]">2. Media Assets & Video Tours</h2>
                     <p className="text-xs text-[#0B1320]/50 mt-0.5">
-                      Provide high-resolution video and photo assets. High quality media accelerates compliance approval.
+                      Provide high-resolution video presentations and gallery photos. High quality media accelerates compliance approval.
                     </p>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                      Cinematic Video Tour URL (YouTube, Vimeo, Cloudflare)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="https://..."
-                      value={mainVideoUrl}
-                      onChange={(e) => setMainVideoUrl(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
-                        High-Resolution Photo URLs (First image is Cover)
+                  {/* Dual Video Presentations: Horizontal (Desktop) & Vertical (Mobile) */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
+                        Cinematic Video Tours (Dual Resolution)
                       </label>
-                      <button
-                        type="button"
-                        onClick={addImageField}
-                        className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-900 font-medium"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add Image Link
-                      </button>
+                      <p className="text-[11px] text-[#0B1320]/50 mb-3">
+                        Upload or link two formats: horizontal for desktop full-width displays, and vertical for mobile and reels.
+                      </p>
                     </div>
 
-                    <div className="space-y-2">
-                      {imageUrls.map((url, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            placeholder={i === 0 ? "Cover Photo URL (https://...)" : `Gallery Photo ${i + 1} URL (https://...)`}
-                            value={url}
-                            onChange={(e) => updateImageField(i, e.target.value)}
-                            className="flex-1 px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeImageField(i)}
-                            className="p-2 text-[#0B1320]/40 hover:text-rose-600 transition"
-                            title="Remove Photo"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Slot 1: Horizontal Video (16:9 Desktop) */}
+                      <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <Monitor className="w-4 h-4 text-sky-800" />
+                            <span className="text-xs font-medium text-[#0B1320]">Horizontal Video (Desktop)</span>
+                          </div>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">
+                            16:9 Landscape
+                          </span>
                         </div>
-                      ))}
+
+                        {mainVideoUrl ? (
+                          <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{mainVideoFilename || 'Horizontal Video Attached'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMainVideoUrl('')
+                                  setMainVideoFilename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={mainVideoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{mainVideoUrl}</span>
+                            </a>
+                          </div>
+                        ) : videoUploadingDesktop ? (
+                          <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading desktop video to secure storage...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={desktopVideoInputRef}
+                              onChange={handleDesktopVideoSelect}
+                              accept="video/mp4,video/webm,video/quicktime"
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => desktopVideoInputRef.current?.click()}
+                              className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                            >
+                              <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
+                              Upload Horizontal Video from Explorer
+                            </button>
+
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualDesktopVideo(!showManualDesktopVideo)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualDesktopVideo ? 'Hide URL input' : 'Or enter video URL (YouTube, Vimeo, Cloudflare)'}
+                              </button>
+                            </div>
+
+                            {showManualDesktopVideo && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={mainVideoUrl}
+                                onChange={(e) => {
+                                  setMainVideoUrl(e.target.value)
+                                  setMainVideoFilename('External Video Link')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Slot 2: Vertical Video (9:16 Mobile / Reel) */}
+                      <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <Smartphone className="w-4 h-4 text-indigo-800" />
+                            <span className="text-xs font-medium text-[#0B1320]">Vertical Video (Mobile Tour)</span>
+                          </div>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">
+                            9:16 Portrait / Reel
+                          </span>
+                        </div>
+
+                        {mainVideoMobileUrl ? (
+                          <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{mainVideoMobileFilename || 'Vertical Video Attached'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMainVideoMobileUrl('')
+                                  setMainVideoMobileFilename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={mainVideoMobileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{mainVideoMobileUrl}</span>
+                            </a>
+                          </div>
+                        ) : videoUploadingMobile ? (
+                          <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-indigo-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading vertical mobile video...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={mobileVideoInputRef}
+                              onChange={handleMobileVideoSelect}
+                              accept="video/mp4,video/webm,video/quicktime"
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => mobileVideoInputRef.current?.click()}
+                              className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                            >
+                              <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
+                              Upload Vertical Video from Explorer
+                            </button>
+
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualMobileVideo(!showManualMobileVideo)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualMobileVideo ? 'Hide URL input' : 'Or enter video URL (Cloudflare, Stream, Reel)'}
+                              </button>
+                            </div>
+
+                            {showManualMobileVideo && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={mainVideoMobileUrl}
+                                onChange={(e) => {
+                                  setMainVideoMobileUrl(e.target.value)
+                                  setMainVideoMobileFilename('External Mobile Video Link')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  <div>
+                  {/* High-Resolution Property Photos Section */}
+                  <div className="space-y-3 pt-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
+                          High-Resolution Photo Gallery ({photos.length} photos)
+                        </label>
+                        <p className="text-[11px] text-[#0B1320]/50">
+                          Select multiple images directly from your computer explorer. The first image or designated cover is featured on cards.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowManualPhotoInput(!showManualPhotoInput)}
+                          className="text-xs text-sky-700 hover:text-sky-900 font-medium"
+                        >
+                          {showManualPhotoInput ? 'Cancel URL' : '+ Add Image URL'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Manual Image URL Input Box */}
+                    {showManualPhotoInput && (
+                      <div className="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <input
+                          type="text"
+                          placeholder="Paste image URL (https://...)"
+                          value={manualPhotoUrl}
+                          onChange={(e) => setManualPhotoUrl(e.target.value)}
+                          className="flex-1 px-3 py-1.5 rounded-md border border-[#0B1320]/20 text-xs focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddManualPhoto}
+                          className="px-3 py-1.5 rounded-md bg-[#0B1320] text-white text-xs font-medium hover:bg-[#0B1320]/90 transition"
+                        >
+                          Add Image
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Drag-and-drop / File Explorer Upload Zone */}
+                    <input
+                      type="file"
+                      ref={photosInputRef}
+                      onChange={handlePhotosSelect}
+                      multiple
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      className="hidden"
+                    />
+
+                    <div
+                      onClick={() => photosInputRef.current?.click()}
+                      className="border-2 border-dashed border-[#0B1320]/20 hover:border-[#0B1320] rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-slate-50 space-y-2"
+                    >
+                      {photosUploading ? (
+                        <div className="py-4 space-y-2">
+                          <RefreshCw className="w-6 h-6 animate-spin text-sky-700 mx-auto" />
+                          <p className="text-xs font-medium text-[#0B1320]">Uploading photos to secure storage...</p>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-10 h-10 rounded-full bg-white shadow-sm border border-[#0B1320]/10 flex items-center justify-center mx-auto text-[#0B1320]">
+                            <UploadCloud className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <span className="text-xs font-semibold text-[#0B1320] underline">
+                              Upload Photos from Computer / File Explorer
+                            </span>
+                            <span className="text-xs text-[#0B1320]/60 block mt-0.5">
+                              Supports JPG, PNG, WEBP up to 25MB each. Multiple files can be selected together.
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Uploaded Photos Grid */}
+                    {photos.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                        {photos.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            className={`group relative rounded-xl border overflow-hidden bg-white shadow-sm transition ${
+                              item.isCover ? 'ring-2 ring-amber-500 border-amber-500' : 'border-[#0B1320]/15'
+                            }`}
+                          >
+                            <div className="relative aspect-[4/3] bg-slate-100">
+                              <Image
+                                src={item.url}
+                                alt={item.filename || `Photo ${idx + 1}`}
+                                fill
+                                className="object-cover"
+                              />
+
+                              {item.isCover && (
+                                <div className="absolute top-2 left-2 bg-amber-500 text-slate-950 font-bold font-mono text-[9px] uppercase px-2 py-0.5 rounded shadow">
+                                  Cover Photo
+                                </div>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePhoto(item.id)}
+                                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center transition shadow opacity-90 group-hover:opacity-100"
+                                title="Remove photo"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <div className="p-2 flex items-center justify-between text-[11px] bg-slate-50">
+                              <span className="truncate max-w-[100px] text-[#0B1320]/70 font-mono text-[10px]">
+                                {item.filename}
+                              </span>
+
+                              {!item.isCover && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetCoverPhoto(item.id)}
+                                  className="text-amber-700 hover:text-amber-900 font-medium text-[10px]"
+                                >
+                                  Set Cover
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Architectural Description */}
+                  <div className="pt-2">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
                       Architectural Overview & Description
                     </label>
@@ -538,7 +999,7 @@ export default function AgentPropertySubmissionWizard({
 
               {/* STEP 3: Legal Due Diligence */}
               {currentStep === 3 && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div className="border-b border-[#0B1320]/10 pb-4">
                     <h2 className="text-xl font-serif text-[#0B1320]">3. Mandate Agreement & Legal Due Diligence</h2>
                     <p className="text-xs text-[#0B1320]/50 mt-0.5">
@@ -577,34 +1038,183 @@ export default function AgentPropertySubmissionWizard({
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                      Title Deed / Ownership Certificate URL *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Secure document link (PDF or JPG)"
-                      value={titleDeedUrl}
-                      onChange={(e) => setTitleDeedUrl(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                    />
-                    <p className="text-[11px] text-[#0B1320]/50 mt-1">
+                  {/* Title Deed Upload Slot */}
+                  <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
+                        1. Title Deed / Ownership Certificate *
+                      </label>
+                      <span className="text-[11px] font-mono text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                        Mandatory Proof
+                      </span>
+                    </div>
+
+                    {titleDeedUrl ? (
+                      <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span className="truncate">{titleDeedFilename || 'Title Deed Document Uploaded'}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTitleDeedUrl('')
+                              setTitleDeedFilename('')
+                            }}
+                            className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
+                          >
+                            Replace
+                          </button>
+                        </div>
+                        <a
+                          href={titleDeedUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                        >
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{titleDeedUrl}</span>
+                        </a>
+                      </div>
+                    ) : titleDeedUploading ? (
+                      <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
+                        <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                        <p className="text-xs text-[#0B1320]/60">Uploading title deed document...</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <input
+                          type="file"
+                          ref={titleDeedInputRef}
+                          onChange={handleTitleDeedSelect}
+                          accept="application/pdf,image/jpeg,image/png,image/webp"
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => titleDeedInputRef.current?.click()}
+                          className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
+                          Upload Title Deed from Computer / File Explorer (PDF or Image)
+                        </button>
+
+                        <div className="text-center">
+                          <button
+                            type="button"
+                            onClick={() => setShowManualTitleDeed(!showManualTitleDeed)}
+                            className="text-[11px] text-sky-700 hover:underline font-medium"
+                          >
+                            {showManualTitleDeed ? 'Hide URL input' : 'Or enter secure document URL'}
+                          </button>
+                        </div>
+
+                        {showManualTitleDeed && (
+                          <input
+                            type="text"
+                            placeholder="https://..."
+                            value={titleDeedUrl}
+                            onChange={(e) => {
+                              setTitleDeedUrl(e.target.value)
+                              setTitleDeedFilename('External Document Link')
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                          />
+                        )}
+                      </div>
+                    )}
+                    <p className="text-[11px] text-[#0B1320]/50">
                       Confidential title deed scan for seller identity and ownership verification.
                     </p>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                      Brokerage Mandate Agreement Document URL (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Document link to signed broker mandate agreement"
-                      value={agreementDocUrl}
-                      onChange={(e) => setAgreementDocUrl(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                    />
+                  {/* Brokerage Mandate Agreement Upload Slot */}
+                  <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
+                        2. Brokerage Mandate Agreement Document (Optional)
+                      </label>
+                      <span className="text-[11px] font-mono text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
+                        Optional
+                      </span>
+                    </div>
+
+                    {agreementDocUrl ? (
+                      <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span className="truncate">{agreementDocFilename || 'Mandate Agreement Uploaded'}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAgreementDocUrl('')
+                              setAgreementDocFilename('')
+                            }}
+                            className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
+                          >
+                            Replace
+                          </button>
+                        </div>
+                        <a
+                          href={agreementDocUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                        >
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{agreementDocUrl}</span>
+                        </a>
+                      </div>
+                    ) : agreementDocUploading ? (
+                      <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
+                        <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                        <p className="text-xs text-[#0B1320]/60">Uploading mandate agreement...</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <input
+                          type="file"
+                          ref={agreementInputRef}
+                          onChange={handleAgreementSelect}
+                          accept="application/pdf,image/jpeg,image/png,image/webp"
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => agreementInputRef.current?.click()}
+                          className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
+                          Upload Mandate Agreement from Computer / File Explorer (PDF or Image)
+                        </button>
+
+                        <div className="text-center">
+                          <button
+                            type="button"
+                            onClick={() => setShowManualAgreement(!showManualAgreement)}
+                            className="text-[11px] text-sky-700 hover:underline font-medium"
+                          >
+                            {showManualAgreement ? 'Hide URL input' : 'Or enter signed agreement URL'}
+                          </button>
+                        </div>
+
+                        {showManualAgreement && (
+                          <input
+                            type="text"
+                            placeholder="https://..."
+                            value={agreementDocUrl}
+                            onChange={(e) => {
+                              setAgreementDocUrl(e.target.value)
+                              setAgreementDocFilename('External Document Link')
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

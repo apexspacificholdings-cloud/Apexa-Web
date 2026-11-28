@@ -45,6 +45,7 @@ export interface PropertySubmissionItem {
   city: string | null
   locationAddress: string | null
   videoTourUrl: string | null
+  mainVideoMobileUrl?: string | null
   confidentialDocs: any[]
   isPublished: boolean
   isPubliclyVisible: boolean
@@ -522,28 +523,61 @@ export default function SubmissionsManagementClient({
                   Media & Asset Inspection
                 </h3>
 
-                {/* Video Tour Preview */}
-                {selectedSubmission.videoTourUrl ? (
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] text-slate-500 mb-1 flex items-center gap-1.5 font-mono">
-                      <Video className="w-3.5 h-3.5 text-slate-700" />
-                      Video Presentation
+                {/* Video Tour Inspection (Desktop & Mobile) */}
+                <div className="space-y-2">
+                  <div className="text-[11px] text-slate-500 font-mono">
+                    Video Presentations ({[selectedSubmission.videoTourUrl, selectedSubmission.mainVideoMobileUrl].filter(Boolean).length} attached)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Desktop Horizontal Video */}
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 mb-1 flex items-center justify-between font-mono">
+                        <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
+                          <Video className="w-3.5 h-3.5 text-sky-700" />
+                          Horizontal / Desktop
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">16:9</span>
+                      </div>
+                      {selectedSubmission.videoTourUrl ? (
+                        <a
+                          href={selectedSubmission.videoTourUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-sky-700 hover:underline flex items-center gap-1 break-all mt-1"
+                        >
+                          <span className="truncate">{selectedSubmission.videoTourUrl}</span>
+                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 block mt-1">Not provided</span>
+                      )}
                     </div>
-                    <a
-                      href={selectedSubmission.videoTourUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-sky-700 hover:underline flex items-center gap-1 break-all"
-                    >
-                      {selectedSubmission.videoTourUrl}
-                      <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                    </a>
+
+                    {/* Mobile Vertical Video */}
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 mb-1 flex items-center justify-between font-mono">
+                        <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
+                          <Video className="w-3.5 h-3.5 text-indigo-700" />
+                          Vertical / Mobile Reel
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">9:16</span>
+                      </div>
+                      {selectedSubmission.mainVideoMobileUrl ? (
+                        <a
+                          href={selectedSubmission.mainVideoMobileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-sky-700 hover:underline flex items-center gap-1 break-all mt-1"
+                        >
+                          <span className="truncate">{selectedSubmission.mainVideoMobileUrl}</span>
+                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 block mt-1">Not provided</span>
+                      )}
+                    </div>
                   </div>
-                ) : (
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-mono">
-                    No video tour attached.
-                  </div>
-                )}
+                </div>
 
                 {/* Photos Gallery */}
                 <div className="space-y-1.5">

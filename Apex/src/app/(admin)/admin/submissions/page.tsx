@@ -78,6 +78,7 @@ export default async function AdminSubmissionsPage() {
       city: p.cityName,
       locationAddress: p.locationLine,
       videoTourUrl: p.mainVideoUrl,
+      mainVideoMobileUrl: p.mainVideoMobileUrl,
       confidentialDocs,
       isPublished: p.isPublished,
       isPubliclyVisible: p.isPubliclyVisible,

@@ -73,6 +73,7 @@ export async function POST(request: NextRequest) {
       agentCommissionPct,
       mandateType,
       mainVideoUrl,
+      mainVideoMobileUrl,
       images,
       confidentialDocs,
     } = body
@@ -150,6 +151,7 @@ export async function POST(request: NextRequest) {
           isPublished: false,
           isDraft: true,
           mainVideoUrl: mainVideoUrl && typeof mainVideoUrl === 'string' ? mainVideoUrl.trim() : null,
+          mainVideoMobileUrl: mainVideoMobileUrl && typeof mainVideoMobileUrl === 'string' ? mainVideoMobileUrl.trim() : null,
         },
       })
 
