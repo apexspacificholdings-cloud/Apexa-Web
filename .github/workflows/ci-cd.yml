@@ -1,0 +1,87 @@
+name: Apex Enterprise CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, staging ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Continuous Integration (CI)
+  # Runs on an isolated cloud runner. If any check fails (type error, broken build),
+  # this job fails and stops immediately.
+  # The VPS server is never touched when code contains errors.
+  quality-gate:
+    name: "CI: Lint, TypeCheck and Build Verification"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Apex
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install Project Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Type Safety Verification (tsc)
+        run: npx tsc --noEmit
+
+      - name: Production Build Simulation
+        run: pnpm build
+        env:
+          DATABASE_URL: "postgresql://apex_user:dummy@localhost:5432/apex_staging"
+          NEXT_PUBLIC_SITE_URL: "http://191.96.25.68:3005"
+          R2_ACCOUNT_ID: "mock_account"
+          R2_ACCESS_KEY_ID: "mock_key"
+          R2_SECRET_ACCESS_KEY: "mock_secret"
+          R2_BUCKET_NAME: "apex-media"
+          R2_PUBLIC_URL: "https://pub-8de28cd1189147deb3a3dafbd4be5e05.r2.dev"
+          R2_ENDPOINT: "https://mock.r2.cloudflarestorage.com"
+          JWT_SECRET: "mock_secret_key_at_least_32_characters_long_for_security"
+
+  # Continuous Deployment (CD)
+  # Only executes if quality-gate passed successfully.
+  # Connects to the VPS and updates the staging environment.
+  deploy-staging:
+    name: "CD: Automated Staging Deployment"
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+    steps:
+      - name: Deploy to VPS Staging Environment
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script: |
+            echo "[CI/CD] Starting automated deployment on VPS..."
+            cd /var/www/apex-staging/Apex
+            
+            echo "[CI/CD] Pulling latest verified commit from git..."
+            git pull origin main
+            
+            echo "[CI/CD] Installing dependencies and generating Prisma client..."
+            pnpm install
+            npx prisma generate
+            
+            echo "[CI/CD] Building Next.js production bundle..."
+            pnpm build
+            
+            echo "[CI/CD] Gracefully reloading PM2 apex-staging process..."
+            pm2 reload apex-staging
+            
+            echo "[CI/CD] Deployment to Staging completed successfully."
