@@ -1,6 +1,7 @@
 import { enforceTestSafety } from '../helpers/safety-guard'
 import { runAgentSchemaAndIdTests } from './01-schema-and-id.test'
 import { runAdminAgentCreationTests } from './02-admin-agent-creation.test'
+import { runAgentAuthAndKycTests } from './03-agent-auth-and-kyc.test'
 
 async function runAllAgentTests() {
   await enforceTestSafety('Agent CRM Master Test Suite')
@@ -20,6 +21,10 @@ async function runAllAgentTests() {
   // Phase 2: Admin Creation & Inquiry Conversion
   const phase2Passed = await runAdminAgentCreationTests()
   if (!phase2Passed) allPassed = false
+
+  // Phase 3: Agent Authentication & KYC Verification Gate
+  const phase3Passed = await runAgentAuthAndKycTests()
+  if (!phase3Passed) allPassed = false
 
   console.log(`
 \x1b[36m\x1b[1m========================================================================\x1b[0m
