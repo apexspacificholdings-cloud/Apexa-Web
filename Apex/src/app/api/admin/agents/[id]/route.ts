@@ -1,0 +1,183 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { requireAdmin } from '@/lib/rbac'
+import { logAdminActivity } from '@/lib/activityLog'
+
+export const dynamic = 'force-dynamic'
+
+/**
+ * GET /api/admin/agents/[id]
+ * Retrieves the full agent dossier including KYC verification documents,
+ * portfolio of submitted properties, and original inquiry linkage.
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const adminOrRes = await requireAdmin(request)
+  if (adminOrRes instanceof Response) return adminOrRes
+
+  try {
+    const { id } = await params
+    const agent = await db.agent.findUnique({
+      where: { id },
+      include: {
+        inquiry: {
+          select: {
+            id: true,
+            enquiryRef: true,
+            name: true,
+            email: true,
+            phone: true,
+            source: true,
+            submittedAt: true,
+          },
+        },
+        properties: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            images: {
+              orderBy: { order: 'asc' },
+              select: {
+                id: true,
+                url: true,
+                isCover: true,
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!agent) {
+      return NextResponse.json(
+        { success: false, error: 'Agent profile not found.' },
+        { status: 404 }
+      )
+    }
+
+    const serializedProperties = agent.properties.map((p) => ({
+      id: p.id,
+      title: p.name,
+      slug: p.slug,
+      submissionStatus: p.submissionStatus,
+      mandateType: p.mandateType,
+      ownerExpectedPrice: p.ownerExpectedPrice ? Number(p.ownerExpectedPrice) : null,
+      agentCommissionPct: p.agentCommissionPct ? Number(p.agentCommissionPct) : null,
+      apexCommissionPct: p.apexCommissionPct ? Number(p.apexCommissionPct) : null,
+      askingPriceNumeric: p.askingPriceNumeric ? Number(p.askingPriceNumeric) : null,
+      askingCurrency: p.askingCurrency || 'AED',
+      price: p.price,
+      isPublished: p.isPublished,
+      cityName: p.cityName,
+      bedroomsCount: p.bedroomsCount,
+      bathroomsCount: p.bathroomsCount ? Number(p.bathroomsCount) : null,
+      coverImageUrl: p.images.find((img) => img.isCover)?.url || p.images[0]?.url || null,
+      imagesCount: p.images.length,
+      createdAt: p.createdAt.toISOString(),
+    }))
+
+    return NextResponse.json({
+      success: true,
+      agent: {
+        id: agent.id,
+        agentCode: agent.agentCode,
+        name: agent.name,
+        email: agent.email,
+        phone: agent.phone,
+        verificationStatus: agent.verificationStatus,
+        locationCity: agent.locationCity,
+        agencyName: agent.agencyName,
+        defaultCommissionPct: Number(agent.defaultCommissionPct),
+        govtIdUrl: agent.govtIdUrl,
+        licenseUrl: agent.licenseUrl,
+        photoUrl: agent.photoUrl,
+        inquiry: agent.inquiry,
+        properties: serializedProperties,
+        propertiesCount: serializedProperties.length,
+        createdAt: agent.createdAt.toISOString(),
+        updatedAt: agent.updatedAt.toISOString(),
+      },
+    })
+  } catch (error: any) {
+    console.error('Error fetching agent dossier:', error)
+    return NextResponse.json(
+      { success: false, error: 'Failed to retrieve agent dossier.' },
+      { status: 500 }
+    )
+  }
+}
+
+/**
+ * PATCH /api/admin/agents/[id]
+ * Updates agent verification status (e.g. one-click verify to VERIFIED, or suspend)
+ * or designated commission percentage.
+ */
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const adminOrRes = await requireAdmin(request)
+  if (adminOrRes instanceof Response) return adminOrRes
+
+  try {
+    const { id } = await params
+    const body = await request.json()
+    const { verificationStatus, defaultCommissionPct, agencyName, locationCity } = body
+
+    const dataToUpdate: any = {}
+
+    if (
+      verificationStatus &&
+      ['UNVERIFIED', 'PENDING_REVIEW', 'VERIFIED', 'SUSPENDED'].includes(verificationStatus)
+    ) {
+      dataToUpdate.verificationStatus = verificationStatus
+    }
+
+    if (defaultCommissionPct !== undefined && defaultCommissionPct !== null) {
+      dataToUpdate.defaultCommissionPct = Math.max(0, Math.min(100, Number(defaultCommissionPct)))
+    }
+
+    if (agencyName !== undefined) {
+      dataToUpdate.agencyName = agencyName ? String(agencyName).trim() : null
+    }
+
+    if (locationCity !== undefined) {
+      dataToUpdate.locationCity = locationCity ? String(locationCity).trim() : null
+    }
+
+    const updated = await db.agent.update({
+      where: { id },
+      data: dataToUpdate,
+    })
+
+    await logAdminActivity({
+      adminId: (adminOrRes as any).id || null,
+      adminEmail: (adminOrRes as any).email || 'admin@apexpacificholdings.com',
+      action: 'AGENT_PROFILE_UPDATED',
+      entityType: 'Agent',
+      entityId: updated.id,
+      summary: `Updated agent ${updated.agentCode} (${updated.name}) status to ${updated.verificationStatus}`,
+      metadata: dataToUpdate,
+    })
+
+    return NextResponse.json({
+      success: true,
+      agent: {
+        id: updated.id,
+        agentCode: updated.agentCode,
+        name: updated.name,
+        verificationStatus: updated.verificationStatus,
+        defaultCommissionPct: Number(updated.defaultCommissionPct),
+        agencyName: updated.agencyName,
+        locationCity: updated.locationCity,
+      },
+    })
+  } catch (error: any) {
+    console.error('Error updating agent:', error)
+    return NextResponse.json(
+      { success: false, error: 'Failed to update agent details.' },
+      { status: 500 }
+    )
+  }
+}

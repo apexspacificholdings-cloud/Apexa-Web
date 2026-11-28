@@ -1,6 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { copyTextToClipboard } from '@/lib/clipboard'
 import {
   Users,
   UserPlus,
@@ -17,6 +20,13 @@ import {
   Percent,
   X,
   ExternalLink,
+  Eye,
+  Shield,
+  FileText,
+  FileCheck,
+  Download,
+  RefreshCw,
+  Image as ImageIcon,
 } from 'lucide-react'
 
 export interface AgentListItem {
@@ -64,6 +74,68 @@ export default function AgentsManagementClient({
     temporaryPassword: string
   } | null>(null)
   const [copied, setCopied] = useState(false)
+
+  // Dossier modal & inspect state
+  const [selectedAgentDossier, setSelectedAgentDossier] = useState<any | null>(null)
+  const [isDossierOpen, setIsDossierOpen] = useState(false)
+  const [loadingDossier, setLoadingDossier] = useState(false)
+  const [dossierError, setDossierError] = useState<string | null>(null)
+  const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [activeDossierTab, setActiveDossierTab] = useState<'documents' | 'properties'>('documents')
+
+  async function handleOpenDossier(agentId: string) {
+    setIsDossierOpen(true)
+    setLoadingDossier(true)
+    setDossierError(null)
+    setActiveDossierTab('documents')
+
+    try {
+      const res = await fetch(`/api/admin/agents/${agentId}`)
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to load agent dossier.')
+      }
+      setSelectedAgentDossier(data.agent)
+    } catch (err: any) {
+      setDossierError(err.message || 'Error fetching agent dossier.')
+    } finally {
+      setLoadingDossier(false)
+    }
+  }
+
+  async function handleUpdateAgentStatus(newStatus: 'VERIFIED' | 'SUSPENDED' | 'PENDING_REVIEW' | 'UNVERIFIED') {
+    if (!selectedAgentDossier) return
+    setUpdatingStatus(true)
+
+    try {
+      const res = await fetch(`/api/admin/agents/${selectedAgentDossier.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ verificationStatus: newStatus }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update agent verification status.')
+      }
+
+      setSelectedAgentDossier((prev: any) => ({
+        ...prev,
+        verificationStatus: newStatus,
+      }))
+
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === selectedAgentDossier.id
+            ? { ...a, verificationStatus: newStatus }
+            : a
+        )
+      )
+    } catch (err: any) {
+      alert(err.message || 'Failed to update verification status.')
+    } finally {
+      setUpdatingStatus(false)
+    }
+  }
 
   const filteredAgents = agents.filter((agent) => {
     const matchesStatus =
@@ -137,10 +209,10 @@ export default function AgentsManagementClient({
     }
   }
 
-  function copyCredentialsToClipboard() {
+  async function copyCredentialsToClipboard() {
     if (!createdCredentials) return
     const text = `Apex Pacific Holdings - Agent Onboarding Credentials\n\nAgent Code: ${createdCredentials.agentCode}\nName: ${createdCredentials.name}\nEmail: ${createdCredentials.email}\nTemporary Password: ${createdCredentials.temporaryPassword}\nLogin URL: http://191.96.25.68:3005/agent/login`
-    navigator.clipboard.writeText(text)
+    await copyTextToClipboard(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
   }
@@ -250,18 +322,23 @@ export default function AgentsManagementClient({
                 <th className="py-3.5 px-4">Listings</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4">Joined</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#0B1320]/10">
               {filteredAgents.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#0B1320]/50">
+                  <td colSpan={9} className="py-12 text-center text-[#0B1320]/50">
                     No agents found matching your query.
                   </td>
                 </tr>
               ) : (
                 filteredAgents.map((agent) => (
-                  <tr key={agent.id} className="hover:bg-[#0B1320]/[0.02] transition">
+                  <tr
+                    key={agent.id}
+                    className="hover:bg-[#0B1320]/[0.02] transition cursor-pointer"
+                    onClick={() => handleOpenDossier(agent.id)}
+                  >
                     <td className="py-3.5 px-4 font-mono font-semibold text-[#0B1320]">
                       {agent.agentCode}
                       {agent.inquiryRef && (
@@ -311,6 +388,15 @@ export default function AgentsManagementClient({
                     <td className="py-3.5 px-4 text-xs text-[#0B1320]/60">
                       {new Date(agent.createdAt).toLocaleDateString()}
                     </td>
+                    <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => handleOpenDossier(agent.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B1320]/15 bg-white hover:bg-[#0B1320] hover:text-white transition text-xs font-medium text-[#0B1320] shadow-sm"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        Inspect Dossier
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -318,6 +404,405 @@ export default function AgentsManagementClient({
           </table>
         </div>
       </div>
+
+      {/* AGENT DOSSIER & PORTFOLIO DRAWER / MODAL */}
+      {isDossierOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#0B1320]/15 overflow-hidden">
+            {/* Modal Header */}
+            <div className="p-6 border-b border-[#0B1320]/10 flex items-start justify-between bg-slate-50/50">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-[#0B1320] text-white flex items-center justify-center font-serif text-lg font-bold shrink-0">
+                  {selectedAgentDossier?.name ? selectedAgentDossier.name.charAt(0).toUpperCase() : 'A'}
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xl font-serif text-[#0B1320]">
+                      {selectedAgentDossier?.name || 'Agent Dossier'}
+                    </h2>
+                    {selectedAgentDossier?.agentCode && (
+                      <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-semibold">
+                        {selectedAgentDossier.agentCode}
+                      </span>
+                    )}
+                    {selectedAgentDossier && getStatusBadge(selectedAgentDossier.verificationStatus)}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#0B1320]/60 mt-1">
+                    {selectedAgentDossier?.agencyName && (
+                      <span className="flex items-center gap-1">
+                        <Building className="w-3.5 h-3.5" />
+                        {selectedAgentDossier.agencyName}
+                      </span>
+                    )}
+                    {selectedAgentDossier?.locationCity && (
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5" />
+                        {selectedAgentDossier.locationCity}
+                      </span>
+                    )}
+                    {selectedAgentDossier?.email && (
+                      <span className="flex items-center gap-1">
+                        <Mail className="w-3.5 h-3.5" />
+                        {selectedAgentDossier.email}
+                      </span>
+                    )}
+                    {selectedAgentDossier?.phone && (
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-3.5 h-3.5" />
+                        {selectedAgentDossier.phone}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setIsDossierOpen(false)
+                  setSelectedAgentDossier(null)
+                }}
+                className="text-[#0B1320]/40 hover:text-[#0B1320] transition p-1 rounded-lg hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Quick Status Action Bar */}
+            {selectedAgentDossier && (
+              <div className="px-6 py-3 bg-amber-50/60 border-b border-amber-200/50 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 text-[#0B1320]/80">
+                  <Shield className="w-4 h-4 text-[#0B1320]/60" />
+                  <span className="font-semibold">Compliance Review & Verification Gate:</span>
+                  <span>Currently {selectedAgentDossier.verificationStatus}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {selectedAgentDossier.verificationStatus !== 'VERIFIED' && (
+                    <button
+                      onClick={() => handleUpdateAgentStatus('VERIFIED')}
+                      disabled={updatingStatus}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Approve & Verify
+                    </button>
+                  )}
+                  {selectedAgentDossier.verificationStatus !== 'SUSPENDED' && (
+                    <button
+                      onClick={() => handleUpdateAgentStatus('SUSPENDED')}
+                      disabled={updatingStatus}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      Suspend Agent
+                    </button>
+                  )}
+                  {selectedAgentDossier.verificationStatus !== 'PENDING_REVIEW' && (
+                    <button
+                      onClick={() => handleUpdateAgentStatus('PENDING_REVIEW')}
+                      disabled={updatingStatus}
+                      className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      Mark Pending Review
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Tabs */}
+            <div className="px-6 pt-4 border-b border-[#0B1320]/10 flex items-center gap-6">
+              <button
+                onClick={() => setActiveDossierTab('documents')}
+                className={`pb-3 text-xs font-semibold uppercase tracking-wider transition border-b-2 ${
+                  activeDossierTab === 'documents'
+                    ? 'border-[#0B1320] text-[#0B1320]'
+                    : 'border-transparent text-[#0B1320]/40 hover:text-[#0B1320]'
+                }`}
+              >
+                Verification Credentials & KYC Documents
+              </button>
+              <button
+                onClick={() => setActiveDossierTab('properties')}
+                className={`pb-3 text-xs font-semibold uppercase tracking-wider transition border-b-2 flex items-center gap-1.5 ${
+                  activeDossierTab === 'properties'
+                    ? 'border-[#0B1320] text-[#0B1320]'
+                    : 'border-transparent text-[#0B1320]/40 hover:text-[#0B1320]'
+                }`}
+              >
+                <span>Listed Properties Portfolio</span>
+                <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 text-[10px]">
+                  {selectedAgentDossier?.propertiesCount || 0}
+                </span>
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 overflow-y-auto flex-1">
+              {loadingDossier ? (
+                <div className="py-20 text-center space-y-3">
+                  <RefreshCw className="w-6 h-6 animate-spin text-[#0B1320]/40 mx-auto" />
+                  <p className="text-xs text-[#0B1320]/60">Loading agent dossier and portfolio records...</p>
+                </div>
+              ) : dossierError ? (
+                <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  {dossierError}
+                </div>
+              ) : !selectedAgentDossier ? null : activeDossierTab === 'documents' ? (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Document 1: Government ID */}
+                    <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-white space-y-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-semibold text-[#0B1320]/70 uppercase">
+                          1. Government ID / Passport
+                        </span>
+                        {selectedAgentDossier.govtIdUrl ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Uploaded
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Not Uploaded</span>
+                        )}
+                      </div>
+
+                      {selectedAgentDossier.govtIdUrl ? (
+                        <div className="space-y-3">
+                          <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#0B1320]/10 bg-slate-50 flex items-center justify-center">
+                            {selectedAgentDossier.govtIdUrl.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i) ? (
+                              <Image
+                                src={selectedAgentDossier.govtIdUrl}
+                                alt="Government ID"
+                                fill
+                                className="object-cover"
+                              />
+                            ) : (
+                              <div className="text-center p-4">
+                                <FileText className="w-8 h-8 text-[#0B1320]/40 mx-auto mb-2" />
+                                <span className="text-xs font-mono text-[#0B1320]/70 block truncate max-w-[200px]">
+                                  Document Attached
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <a
+                            href={selectedAgentDossier.govtIdUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-slate-100 hover:bg-[#0B1320] hover:text-white transition text-xs font-medium text-[#0B1320]"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Inspect Full Document
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="py-12 text-center text-xs text-[#0B1320]/40 border-2 border-dashed border-[#0B1320]/10 rounded-lg">
+                          No ID uploaded yet
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Document 2: Broker License */}
+                    <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-white space-y-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-semibold text-[#0B1320]/70 uppercase">
+                          2. Regulatory License / RERA
+                        </span>
+                        {selectedAgentDossier.licenseUrl ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Uploaded
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Not Uploaded</span>
+                        )}
+                      </div>
+
+                      {selectedAgentDossier.licenseUrl ? (
+                        <div className="space-y-3">
+                          <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#0B1320]/10 bg-slate-50 flex items-center justify-center">
+                            {selectedAgentDossier.licenseUrl.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i) ? (
+                              <Image
+                                src={selectedAgentDossier.licenseUrl}
+                                alt="Broker License"
+                                fill
+                                className="object-cover"
+                              />
+                            ) : (
+                              <div className="text-center p-4">
+                                <FileCheck className="w-8 h-8 text-[#0B1320]/40 mx-auto mb-2" />
+                                <span className="text-xs font-mono text-[#0B1320]/70 block truncate max-w-[200px]">
+                                  License Attached
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <a
+                            href={selectedAgentDossier.licenseUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-slate-100 hover:bg-[#0B1320] hover:text-white transition text-xs font-medium text-[#0B1320]"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Inspect Full Document
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="py-12 text-center text-xs text-[#0B1320]/40 border-2 border-dashed border-[#0B1320]/10 rounded-lg">
+                          No license uploaded yet
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Document 3: Professional Headshot */}
+                    <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-white space-y-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-semibold text-[#0B1320]/70 uppercase">
+                          3. Official Headshot
+                        </span>
+                        {selectedAgentDossier.photoUrl ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Uploaded
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Optional</span>
+                        )}
+                      </div>
+
+                      {selectedAgentDossier.photoUrl ? (
+                        <div className="space-y-3">
+                          <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#0B1320]/10 bg-slate-50 flex items-center justify-center">
+                            <Image
+                              src={selectedAgentDossier.photoUrl}
+                              alt="Agent Headshot"
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <a
+                            href={selectedAgentDossier.photoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-slate-100 hover:bg-[#0B1320] hover:text-white transition text-xs font-medium text-[#0B1320]"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Inspect Full Photo
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="py-12 text-center text-xs text-[#0B1320]/40 border-2 border-dashed border-[#0B1320]/10 rounded-lg">
+                          No photo uploaded
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Inquiry Reference Block */}
+                  {selectedAgentDossier.inquiry && (
+                    <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-2">
+                      <span className="text-xs font-mono font-semibold text-[#0B1320]/70 uppercase block">
+                        Linked Client / Broker Inquiry
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <span className="text-[#0B1320]/50 block">Enquiry Reference:</span>
+                          <span className="font-mono font-semibold text-[#0B1320]">
+                            {selectedAgentDossier.inquiry.enquiryRef}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#0B1320]/50 block">Lead Source:</span>
+                          <span className="text-[#0B1320]">{selectedAgentDossier.inquiry.source || 'Website'}</span>
+                        </div>
+                        <div>
+                          <span className="text-[#0B1320]/50 block">Inquiry Date:</span>
+                          <span className="text-[#0B1320]">
+                            {new Date(selectedAgentDossier.inquiry.submittedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Tab 2: Properties Portfolio */
+                <div className="space-y-4">
+                  {selectedAgentDossier.properties.length === 0 ? (
+                    <div className="py-16 text-center border-2 border-dashed border-[#0B1320]/10 rounded-xl space-y-2">
+                      <Building className="w-8 h-8 text-[#0B1320]/30 mx-auto" />
+                      <p className="text-sm font-medium text-[#0B1320]/70">No property submissions recorded yet.</p>
+                      <p className="text-xs text-[#0B1320]/40">
+                        Once this agent submits properties through their portal, they will appear here with full commission breakdowns.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[#0B1320]/10 border border-[#0B1320]/15 rounded-xl overflow-hidden bg-white">
+                      {selectedAgentDossier.properties.map((prop: any) => (
+                        <div key={prop.id} className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/80 transition">
+                          <div className="flex items-center gap-3">
+                            <div className="w-14 h-14 rounded-lg bg-slate-100 border border-[#0B1320]/10 overflow-hidden relative shrink-0">
+                              {prop.coverImageUrl ? (
+                                <Image
+                                  src={prop.coverImageUrl}
+                                  alt={prop.title}
+                                  fill
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-[#0B1320]/30">
+                                  <ImageIcon className="w-5 h-5" />
+                                </div>
+                              )}
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h4 className="font-serif font-medium text-sm text-[#0B1320]">{prop.title}</h4>
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                                  {prop.mandateType}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-[#0B1320]/60 mt-1">
+                                <span>{prop.cityName || 'Prime Location'}</span>
+                                {prop.bedroomsCount && <span>{prop.bedroomsCount} Beds</span>}
+                                {prop.askingPriceNumeric && (
+                                  <span className="font-mono font-medium text-[#0B1320]">
+                                    Asking: {prop.askingCurrency} {Number(prop.askingPriceNumeric).toLocaleString()}
+                                  </span>
+                                )}
+                                {prop.agentCommissionPct && (
+                                  <span className="text-emerald-700 font-medium">
+                                    Agent Cut: {prop.agentCommissionPct}%
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 self-end sm:self-center">
+                            <span className="text-xs px-2.5 py-1 rounded-full font-medium border bg-slate-50 text-slate-700">
+                              {prop.submissionStatus}
+                            </span>
+                            <Link
+                              href="/admin/submissions"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#0B1320]/15 text-xs text-[#0B1320] hover:bg-[#0B1320] hover:text-white transition font-medium"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              Audit in Due Diligence
+                            </Link>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CREATE AGENT MODAL */}
       {isCreateModalOpen && (

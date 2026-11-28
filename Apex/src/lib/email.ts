@@ -492,3 +492,121 @@ export async function sendAdminConsentWithdrawalNotice(
     console.error('[EMAIL_ADMIN_CONSENT_FAILED] Failed notifying admin of consent withdrawal:', error)
   }
 }
+
+export interface AgentWelcomeEmailData {
+  agentCode: string
+  name: string
+  email: string
+  temporaryPassword: string
+  defaultCommissionPct?: number | string
+  loginUrl?: string
+}
+
+/**
+ * Sends luxury appointment & welcome email with onboarding credentials to newly converted Agent.
+ */
+export async function sendAgentWelcomeEmail(data: AgentWelcomeEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://191.96.25.68:3005').replace(/\/$/, '')
+  const loginUrl = data.loginUrl || `${siteUrl}/agent/login`
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP credentials not configured. Agent [${data.agentCode}] credentials recorded in system.`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const safeName = escapeHtml(data.name)
+    const safeCode = escapeHtml(data.agentCode)
+    const safeEmail = escapeHtml(data.email)
+    const safePassword = escapeHtml(data.temporaryPassword)
+    const safeCommission = data.defaultCommissionPct
+      ? `${Number(data.defaultCommissionPct).toFixed(2)}%`
+      : '2.00%'
+
+    const subject = `Welcome to Apex Pacific Holdings Broker Network [Agent ID: ${safeCode}]`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 40px 24px; max-width: 640px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+        <div style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 24px; margin-bottom: 28px;">
+          <h1 style="margin: 0 0 6px 0; font-family: 'Playfair Display', Georgia, serif; color: #D4AF37; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase;">
+            Apex Pacific Holdings
+          </h1>
+          <p style="margin: 0; color: #94A3B8; font-size: 11px; font-family: monospace; letter-spacing: 0.25em; text-transform: uppercase;">
+            Private Client & Broker Network
+          </p>
+        </div>
+
+        <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC; margin-bottom: 16px;">
+          Dear <strong>${safeName}</strong>,
+        </p>
+
+        <p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin-bottom: 24px;">
+          We are pleased to welcome you into the private brokerage and real estate mandate network of <strong>Apex Pacific Holdings</strong>. Your authorized partner credentials have been provisioned under our global compliance protocol.
+        </p>
+
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 22px 24px; margin-bottom: 28px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: #D4AF37; font-family: monospace; letter-spacing: 0.15em; margin-bottom: 16px; font-weight: bold;">
+            Authorized Access Credentials
+          </div>
+          
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8; width: 160px;">Agent Code ID:</td>
+              <td style="padding: 10px 0; color: #D4AF37; font-family: monospace; font-size: 15px; font-weight: bold;">${safeCode}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8;">Registered Email:</td>
+              <td style="padding: 10px 0; color: #FFFFFF; font-weight: 500;">${safeEmail}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8;">Temporary Password:</td>
+              <td style="padding: 10px 0; color: #38BDF8; font-family: monospace; font-size: 15px; font-weight: bold;">${safePassword}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 0; color: #94A3B8;">Default Commission:</td>
+              <td style="padding: 10px 0; color: #10B981; font-family: monospace; font-weight: bold;">${safeCommission}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 32px;">
+          <a href="${loginUrl}" style="display: inline-block; background: #D4AF37; color: #070E1C; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 6px; text-decoration: none; box-shadow: 0 4px 15px rgba(212,175,55,0.25);">
+            Access Agent Portal &rarr;
+          </a>
+          <p style="font-size: 11px; color: #64748B; margin-top: 12px; font-family: monospace;">
+            Direct Login: <a href="${loginUrl}" style="color: #7DD3FC; text-decoration: none;">${loginUrl}</a>
+          </p>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.02); border-left: 3px solid #38BDF8; padding: 14px 18px; margin-bottom: 24px; border-radius: 4px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: #38BDF8; font-family: monospace; letter-spacing: 0.1em; margin-bottom: 6px; font-weight: bold;">
+            Mandatory Verification Required:
+          </div>
+          <div style="font-size: 12px; line-height: 1.6; color: #CBD5E1;">
+            To maintain regulatory compliance across our global markets, please sign in and upload your Government ID and Broker Regulatory License (e.g. RERA Certificate). Property listing features unlock automatically once verified.
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings Private Broker Advisory Desk<br />
+          Dubai &bull; London &bull; Singapore<br />
+          This email contains confidential proprietary partnership information intended solely for the designated recipient.
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.email,
+      subject,
+      html: htmlBody,
+    })
+    console.info(`[AGENT_EMAIL_SENT] Welcome email sent to ${data.email} for agent ${data.agentCode}`)
+  } catch (err) {
+    console.error(`[AGENT_EMAIL_FAILED] Failed to send agent welcome email to ${data.email}:`, err)
+  }
+}

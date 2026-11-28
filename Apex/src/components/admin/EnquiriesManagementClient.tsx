@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { copyTextToClipboard } from '@/lib/clipboard'
 import {
   Mail,
   CheckCircle2,
@@ -1182,13 +1183,13 @@ ${contactPhone}
             <div className="space-y-2 pt-2">
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const text = `Apex Pacific Holdings - Agent Credentials\nAgent Code: ${convertSuccessData.agentCode}\nEmail: ${convertSuccessData.email}\nTemporary Password: ${convertSuccessData.temporaryPassword}\nLogin Portal: http://191.96.25.68:3005/agent/login`
-                  navigator.clipboard.writeText(text)
+                  await copyTextToClipboard(text)
                   setCopiedCreds(true)
                   setTimeout(() => setCopiedCreds(false), 2500)
                 }}
-                className="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs text-white font-medium flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs text-white font-medium flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
               >
                 {copiedCreds ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedCreds ? 'Copied to Clipboard!' : 'Copy Credentials'}

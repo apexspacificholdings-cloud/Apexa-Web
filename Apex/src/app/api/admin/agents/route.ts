@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { requireAdmin } from '@/lib/rbac'
 import { generateNextAgentCode } from '@/lib/agent/agentIdGenerator'
 import { logAdminActivity } from '@/lib/activityLog'
+import { sendAgentWelcomeEmail } from '@/lib/email'
 
 /**
  * GET /api/admin/agents
@@ -222,6 +223,17 @@ export async function POST(request: NextRequest) {
         email: newAgent.email,
         enquiryId: enquiryId || null,
       },
+    })
+
+    // 7. Dispatch luxury welcome email with credentials to the agent (non-blocking)
+    sendAgentWelcomeEmail({
+      agentCode: newAgent.agentCode,
+      name: newAgent.name,
+      email: newAgent.email,
+      temporaryPassword,
+      defaultCommissionPct: Number(newAgent.defaultCommissionPct),
+    }).catch((emailErr) => {
+      console.warn('[AGENT_WELCOME_EMAIL] Could not dispatch email:', emailErr)
     })
 
     return NextResponse.json({
