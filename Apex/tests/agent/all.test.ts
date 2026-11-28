@@ -2,6 +2,9 @@ import { enforceTestSafety } from '../helpers/safety-guard'
 import { runAgentSchemaAndIdTests } from './01-schema-and-id.test'
 import { runAdminAgentCreationTests } from './02-admin-agent-creation.test'
 import { runAgentAuthAndKycTests } from './03-agent-auth-and-kyc.test'
+import { runAgentDashboardIsolationTests } from './04-agent-dashboard-isolation.test'
+import { runPropertySubmissionAndMathTests } from './05-property-submission-and-math.test'
+import { runAdminApprovalGateTests } from './06-admin-approval-gate.test'
 
 async function runAllAgentTests() {
   await enforceTestSafety('Agent CRM Master Test Suite')
@@ -25,6 +28,18 @@ async function runAllAgentTests() {
   // Phase 3: Agent Authentication & KYC Verification Gate
   const phase3Passed = await runAgentAuthAndKycTests()
   if (!phase3Passed) allPassed = false
+
+  // Phase 4: Agent Dashboard & Strict Data Isolation
+  const phase4Passed = await runAgentDashboardIsolationTests()
+  if (!phase4Passed) allPassed = false
+
+  // Phase 5: Multi-Step Property Submission Wizard & Financial Math
+  const phase5Passed = await runPropertySubmissionAndMathTests()
+  if (!phase5Passed) allPassed = false
+
+  // Phase 6: Admin Review Gate & Due Diligence Audit
+  const phase6Passed = await runAdminApprovalGateTests()
+  if (!phase6Passed) allPassed = false
 
   console.log(`
 \x1b[36m\x1b[1m========================================================================\x1b[0m

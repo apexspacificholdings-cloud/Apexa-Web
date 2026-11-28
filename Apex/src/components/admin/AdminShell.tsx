@@ -24,6 +24,7 @@ import {
   Layers,
   Globe,
   FileText,
+  FileCheck,
   MapPin,
   Sparkles,
   Orbit,
@@ -131,6 +132,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       icon: Settings,
       items: [
         { label: 'Agent Network', href: '/admin/agents', icon: Users },
+        { label: 'Agent Submissions', href: '/admin/submissions', icon: FileCheck },
         { label: 'Messages / Contact', href: '/admin/messages', icon: Mail },
         { label: 'Team Management', href: '/admin/users', icon: Users },
         { label: 'Account Management', href: '/admin/account', icon: UserCheck },
@@ -209,6 +211,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     if (item.label === 'Media Library') {
       return pathname.startsWith('/admin/media')
     }
+    if (item.label === 'Agent Network') {
+      return pathname.startsWith('/admin/agents')
+    }
+    if (item.label === 'Agent Submissions') {
+      return pathname.startsWith('/admin/submissions')
+    }
     if (item.label === 'Messages / Contact') {
       return pathname === '/admin/messages' || pathname.startsWith('/admin/enquiries')
     }
@@ -227,6 +235,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // Collapsible dropdown states for sidebar sections
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const isOps =
+      pathname.startsWith('/admin/agents') ||
+      pathname.startsWith('/admin/submissions') ||
       pathname === '/admin/messages' ||
       pathname.startsWith('/admin/enquiries') ||
       pathname === '/admin/users' ||

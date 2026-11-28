@@ -1,0 +1,145 @@
+import React from 'react'
+import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
+import { getAgentFromRequest } from '@/lib/agent/agentAuth'
+import { db } from '@/lib/db'
+import AgentDashboardClient from '@/components/agent/AgentDashboardClient'
+
+export const dynamic = 'force-dynamic'
+
+export default async function AgentDashboardPage() {
+  const headersList = await headers()
+  // Mock request object to extract agent from cookie header
+  const dummyReq = new Request('http://localhost:3000/agent/dashboard', {
+    headers: headersList,
+  })
+
+  const session = await getAgentFromRequest(dummyReq)
+  if (!session) {
+    redirect('/agent/login')
+  }
+
+  // Fetch live agent from DB
+  const agent = await db.agent.findUnique({
+    where: { id: session.id },
+    select: {
+      id: true,
+      agentCode: true,
+      name: true,
+      email: true,
+      phone: true,
+      verificationStatus: true,
+      agencyName: true,
+      locationCity: true,
+      defaultCommissionPct: true,
+    },
+  })
+
+  if (!agent) {
+    redirect('/agent/login')
+  }
+
+  // If unverified, guide to KYC screen
+  if (agent.verificationStatus === 'UNVERIFIED') {
+    redirect('/agent/verify-profile')
+  }
+
+  // Strict agent-isolated metrics
+  const [
+    totalProperties,
+    pendingReview,
+    changesRequested,
+    approvedPublished,
+    recentProperties,
+    propertiesForCommission,
+  ] = await Promise.all([
+    db.property.count({
+      where: { agentId: agent.id, isArchived: false },
+    }),
+    db.property.count({
+      where: { agentId: agent.id, submissionStatus: 'PENDING_REVIEW', isArchived: false },
+    }),
+    db.property.count({
+      where: { agentId: agent.id, submissionStatus: 'CHANGES_REQUESTED', isArchived: false },
+    }),
+    db.property.count({
+      where: { agentId: agent.id, submissionStatus: 'APPROVED', isPublished: true, isArchived: false },
+    }),
+    db.property.findMany({
+      where: { agentId: agent.id, isArchived: false },
+      orderBy: { updatedAt: 'desc' },
+      take: 5,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        submissionStatus: true,
+        mandateType: true,
+        askingCurrency: true,
+        askingPriceNumeric: true,
+        ownerExpectedPrice: true,
+        agentCommissionPct: true,
+        adminFeedbackNotes: true,
+        cityName: true,
+        updatedAt: true,
+      },
+    }),
+    db.property.findMany({
+      where: {
+        agentId: agent.id,
+        isArchived: false,
+        ownerExpectedPrice: { not: null },
+        agentCommissionPct: { not: null },
+      },
+      select: {
+        ownerExpectedPrice: true,
+        agentCommissionPct: true,
+      },
+    }),
+  ])
+
+  const dealsClosed = await db.deal.count({
+    where: {
+      property: { agentId: agent.id },
+      status: 'COMPLETED',
+    },
+  })
+
+  let estimatedCommissionPipeline = 0
+  for (const p of propertiesForCommission) {
+    if (p.ownerExpectedPrice && p.agentCommissionPct) {
+      estimatedCommissionPipeline += (Number(p.ownerExpectedPrice) * Number(p.agentCommissionPct)) / 100
+    }
+  }
+
+  return (
+    <AgentDashboardClient
+      agent={{
+        ...agent,
+        defaultCommissionPct: Number(agent.defaultCommissionPct),
+      }}
+      metrics={{
+        totalProperties,
+        pendingReview,
+        changesRequested,
+        approvedPublished,
+        dealsClosed,
+        estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
+      }}
+      recentProperties={recentProperties.map((p) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        submissionStatus: p.submissionStatus as any,
+        mandateType: p.mandateType,
+        askingCurrency: p.askingCurrency || 'AED',
+        askingPriceNumeric: p.askingPriceNumeric ? Number(p.askingPriceNumeric) : null,
+        ownerExpectedPrice: p.ownerExpectedPrice ? Number(p.ownerExpectedPrice) : null,
+        agentCommissionPct: p.agentCommissionPct ? Number(p.agentCommissionPct) : null,
+        adminFeedbackNotes: p.adminFeedbackNotes,
+        cityName: p.cityName,
+        updatedAt: p.updatedAt.toISOString(),
+      }))}
+    />
+  )
+}
