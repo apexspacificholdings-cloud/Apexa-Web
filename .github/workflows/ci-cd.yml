@@ -17,6 +17,17 @@ jobs:
     defaults:
       run:
         working-directory: ./Apex
+    env:
+      DATABASE_URL: "postgresql://apex_user:dummy@localhost:5432/apex_staging"
+      NEXT_PUBLIC_SITE_URL: "http://191.96.25.68:3005"
+      R2_ACCOUNT_ID: "mock_account"
+      R2_ACCESS_KEY_ID: "mock_key"
+      R2_SECRET_ACCESS_KEY: "mock_secret"
+      R2_BUCKET_NAME: "apex-media"
+      R2_PUBLIC_URL: "https://pub-8de28cd1189147deb3a3dafbd4be5e05.r2.dev"
+      R2_ENDPOINT: "https://mock.r2.cloudflarestorage.com"
+      JWT_SECRET: "mock_secret_key_at_least_32_characters_long_for_security"
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -40,16 +51,6 @@ jobs:
 
       - name: Production Build Simulation
         run: pnpm build
-        env:
-          DATABASE_URL: "postgresql://apex_user:dummy@localhost:5432/apex_staging"
-          NEXT_PUBLIC_SITE_URL: "http://191.96.25.68:3005"
-          R2_ACCOUNT_ID: "mock_account"
-          R2_ACCESS_KEY_ID: "mock_key"
-          R2_SECRET_ACCESS_KEY: "mock_secret"
-          R2_BUCKET_NAME: "apex-media"
-          R2_PUBLIC_URL: "https://pub-8de28cd1189147deb3a3dafbd4be5e05.r2.dev"
-          R2_ENDPOINT: "https://mock.r2.cloudflarestorage.com"
-          JWT_SECRET: "mock_secret_key_at_least_32_characters_long_for_security"
 
   # Continuous Deployment (CD)
   # Only executes if quality-gate passed successfully.
