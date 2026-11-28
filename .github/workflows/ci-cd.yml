@@ -75,9 +75,10 @@ jobs:
             echo "[CI/CD] Pulling latest verified commit from git..."
             git pull origin main
             
-            echo "[CI/CD] Installing dependencies and generating Prisma client..."
+            echo "[CI/CD] Installing dependencies and syncing database schema..."
             pnpm install
             npx prisma generate
+            npx prisma db push --skip-generate
             
             echo "[CI/CD] Building Next.js production bundle..."
             pnpm build
