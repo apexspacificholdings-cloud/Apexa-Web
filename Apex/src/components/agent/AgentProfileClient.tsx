@@ -207,7 +207,7 @@ export default function AgentProfileClient({ agent: initialAgent }: AgentProfile
 
   return (
     <AgentLayoutShell agent={agent}>
-      <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-8 text-[#0B1320]">
+      <div className="w-full space-y-8 text-[#0B1320]">
         {/* Header */}
         <div className="border-b border-[#0B1320]/10 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>

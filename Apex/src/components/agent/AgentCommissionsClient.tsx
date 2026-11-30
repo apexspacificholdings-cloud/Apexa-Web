@@ -262,75 +262,129 @@ export default function AgentCommissionsClient({
               </Link>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-[#0B1320]">
-                <thead className="bg-[#0B1320]/[0.02] border-b border-[#0B1320]/10 text-[11px] uppercase tracking-wider text-[#0B1320]/60 font-semibold">
-                  <tr>
-                    <th className="py-3 px-4">Deal Ref & Property</th>
-                    <th className="py-3 px-4">Closing Date</th>
-                    <th className="py-3 px-4">Transacted Price</th>
-                    <th className="py-3 px-4">Agent Cut</th>
-                    <th className="py-3 px-4">Commission (AED)</th>
-                    <th className="py-3 px-4">Settlement Channel</th>
-                    <th className="py-3 px-4">Remittance Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#0B1320]/5">
-                  {records.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#0B1320]/[0.01] transition">
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-[#0B1320] flex items-center gap-1.5">
-                          {r.propertyName}
-                        </div>
+            <div>
+              {/* MOBILE LEDGER CARD LIST (No horizontal scrolling on phones) */}
+              <div className="block sm:hidden divide-y divide-[#0B1320]/10">
+                {records.map((r) => (
+                  <div key={r.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h4 className="font-semibold text-[#0B1320] text-sm">{r.propertyName}</h4>
                         <div className="font-mono text-[10px] text-[#0B1320]/50 mt-0.5">
                           Ref: {r.dealRef} · {r.propertyCity}
                         </div>
-                      </td>
-                      <td className="py-3.5 px-4 text-[#0B1320]/70 font-mono text-[11px]">
-                        {new Date(r.closedAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono font-medium">
-                        {r.currency} {r.salePrice.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[#0B1320] font-semibold">
-                        {r.agentCommissionPct}%
-                      </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-800">
-                        {r.commissionAmount.toLocaleString('en-US', {
-                          style: 'currency',
-                          currency: 'AED',
-                          maximumFractionDigits: 0,
-                        })}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="text-[11px] text-[#0B1320]/80">
-                          {r.settlementMethod}
-                        </div>
-                        <div className="font-mono text-[10px] text-[#0B1320]/50">
-                          {r.settlementRef}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
+                      </div>
+                      <div>
                         {r.settlementStatus === 'SETTLED_OFFLINE' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            Settled & Remitted
+                            Settled
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 border border-amber-300">
                             <Clock className="w-3 h-3 text-amber-600" />
-                            Awaiting Conveyance
+                            Escrow
                           </span>
                         )}
-                      </td>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs p-2.5 rounded-lg bg-slate-50 border border-[#0B1320]/5">
+                      <div>
+                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">Sale Price</span>
+                        <span className="font-mono font-medium">{r.currency} {r.salePrice.toLocaleString()}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">Broker Cut ({r.agentCommissionPct}%)</span>
+                        <span className="font-mono font-bold text-emerald-800">
+                          {r.commissionAmount.toLocaleString('en-US', {
+                            style: 'currency',
+                            currency: 'AED',
+                            maximumFractionDigits: 0,
+                          })}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-[#0B1320]/60 font-mono">
+                      <span>Closed: {new Date(r.closedAt).toLocaleDateString()}</span>
+                      <span className="truncate max-w-[150px]">{r.settlementRef}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* DESKTOP SPREADSHEET TABLE */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left text-xs text-[#0B1320]">
+                  <thead className="bg-[#0B1320]/[0.02] border-b border-[#0B1320]/10 text-[11px] uppercase tracking-wider text-[#0B1320]/60 font-semibold">
+                    <tr>
+                      <th className="py-3 px-4">Deal Ref & Property</th>
+                      <th className="py-3 px-4">Closing Date</th>
+                      <th className="py-3 px-4">Transacted Price</th>
+                      <th className="py-3 px-4">Agent Cut</th>
+                      <th className="py-3 px-4">Commission (AED)</th>
+                      <th className="py-3 px-4">Settlement Channel</th>
+                      <th className="py-3 px-4">Remittance Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#0B1320]/5">
+                    {records.map((r) => (
+                      <tr key={r.id} className="hover:bg-[#0B1320]/[0.01] transition">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-[#0B1320] flex items-center gap-1.5">
+                            {r.propertyName}
+                          </div>
+                          <div className="font-mono text-[10px] text-[#0B1320]/50 mt-0.5">
+                            Ref: {r.dealRef} · {r.propertyCity}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-[#0B1320]/70 font-mono text-[11px]">
+                          {new Date(r.closedAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono font-medium">
+                          {r.currency} {r.salePrice.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-[#0B1320] font-semibold">
+                          {r.agentCommissionPct}%
+                        </td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-emerald-800">
+                          {r.commissionAmount.toLocaleString('en-US', {
+                            style: 'currency',
+                            currency: 'AED',
+                            maximumFractionDigits: 0,
+                          })}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="text-[11px] text-[#0B1320]/80">
+                            {r.settlementMethod}
+                          </div>
+                          <div className="font-mono text-[10px] text-[#0B1320]/50">
+                            {r.settlementRef}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {r.settlementStatus === 'SETTLED_OFFLINE' ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              Settled & Remitted
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
+                              <Clock className="w-3 h-3 text-amber-600" />
+                              Awaiting Conveyance
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

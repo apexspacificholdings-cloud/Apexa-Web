@@ -18,6 +18,9 @@ import {
   Send,
   RefreshCw,
   Award,
+  MapPin,
+  LayoutGrid,
+  List,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
 
@@ -75,6 +78,7 @@ export default function AgentPropertiesClient({
   const [properties, setProperties] = useState<AgentPropertyRow[]>(initialProperties)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusParam || 'ALL')
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards')
   const [activeFeedbackModal, setActiveFeedbackModal] = useState<AgentPropertyRow | null>(null)
 
   // Edit Request State
@@ -244,62 +248,244 @@ export default function AgentPropertiesClient({
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="relative sm:col-span-2">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#0B1320]/40" />
-            <input
-              type="text"
-              placeholder="Search by property name, city, or location..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
-            />
+        {/* Filters and View Switcher */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="relative sm:col-span-2">
+              <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#0B1320]/40" />
+              <input
+                type="text"
+                placeholder="Search by property name, city, or location..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+              />
+            </div>
+
+            <div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+              >
+                <option value="ALL">All Submission Statuses</option>
+                <option value="PENDING_REVIEW">Under Review</option>
+                <option value="CHANGES_REQUESTED">Action Required (Needs Revision)</option>
+                <option value="EDIT_REQUESTED">Edit Requested by You</option>
+                <option value="APPROVED">Published Live</option>
+                <option value="SOLD">Sold / Closed Deals</option>
+                <option value="DRAFT">Draft</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+          {/* View Mode Toggle: Cards (No Scroll) vs Table */}
+          <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#0B1320]/15 self-end sm:self-auto shrink-0 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition ${
+                viewMode === 'cards'
+                  ? 'bg-[#0B1320] text-white shadow-xs'
+                  : 'text-[#0B1320]/60 hover:text-[#0B1320]'
+              }`}
+              title="Card Stack View (No horizontal scroll)"
             >
-              <option value="ALL">All Submission Statuses</option>
-              <option value="PENDING_REVIEW">Under Review</option>
-              <option value="CHANGES_REQUESTED">Action Required (Needs Revision)</option>
-              <option value="EDIT_REQUESTED">Edit Requested by You</option>
-              <option value="APPROVED">Published Live</option>
-              <option value="SOLD">Sold / Closed Deals</option>
-              <option value="DRAFT">Draft</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Cards</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition ${
+                viewMode === 'table'
+                  ? 'bg-[#0B1320] text-white shadow-xs'
+                  : 'text-[#0B1320]/60 hover:text-[#0B1320]'
+              }`}
+              title="Table Spreadsheet View"
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Table</span>
+            </button>
           </div>
         </div>
 
-        {/* Listings Table */}
-        <div className="bg-white rounded-xl border border-[#0B1320]/10 overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#0B1320]">
-              <thead className="bg-[#0B1320]/[0.02] border-b border-[#0B1320]/10 text-[11px] uppercase tracking-wider text-[#0B1320]/60 font-semibold">
-                <tr>
-                  <th className="py-3 px-4">Property Name</th>
-                  <th className="py-3 px-4">Location</th>
-                  <th className="py-3 px-4">Specs</th>
-                  <th className="py-3 px-4">Owner Value</th>
-                  <th className="py-3 px-4">Your Cut</th>
-                  <th className="py-3 px-4">Public Price</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1320]/5">
-                {filtered.length === 0 ? (
+        {/* LISTINGS CONTAINER */}
+        {filtered.length === 0 ? (
+          <div className="py-16 text-center border-2 border-dashed border-[#0B1320]/10 rounded-xl bg-white space-y-2">
+            <Building className="w-8 h-8 text-[#0B1320]/20 mx-auto" />
+            <p className="text-sm font-medium text-[#0B1320]/70">No property listings match your query.</p>
+            <p className="text-xs text-[#0B1320]/40">Adjust your status filter or search keywords.</p>
+          </div>
+        ) : viewMode === 'cards' ? (
+          /* CARD STACK VIEW - NO HORIZONTAL SCROLLBAR */
+          <div className="space-y-4">
+            {filtered.map((p) => {
+              const estimatedComm =
+                p.ownerExpectedPrice && p.agentCommissionPct
+                  ? Math.round((p.ownerExpectedPrice * p.agentCommissionPct) / 100)
+                  : null
+
+              return (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-xl border border-[#0B1320]/10 p-5 shadow-sm space-y-4 hover:border-[#0B1320]/25 transition"
+                >
+                  {/* Card Top: Title, Mandate, Status */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#0B1320]/5">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h3 className="font-serif font-bold text-base text-[#0B1320]">{p.name}</h3>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                        {p.mandateType || 'EXCLUSIVE'}
+                      </span>
+                      <span className="text-[11px] text-[#0B1320]/50 font-mono">
+                        · {p.imagesCount} photos
+                      </span>
+                    </div>
+                    <div>{getStatusBadge(p)}</div>
+                  </div>
+
+                  {/* Location & Specifications */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#0B1320]/70">
+                    <div className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#0B1320]/50" />
+                      <span className="font-medium text-[#0B1320]">
+                        {p.cityName || p.locationLine || 'Location Pending'}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[11px] text-[#0B1320]/60">
+                      {p.bedroomsCount ? `${p.bedroomsCount} Beds` : '-'}
+                      {p.bathroomsCount ? ` · ${p.bathroomsCount} Baths` : ''}
+                      {p.areaNumeric ? ` · ${p.areaNumeric.toLocaleString()} ${p.areaUnit}` : ''}
+                    </div>
+                  </div>
+
+                  {/* Financial Breakdown Grid: 3 Clean Panels with ZERO Horizontal Scroll */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-[#FBF9F6] rounded-xl border border-[#0B1320]/5 text-xs">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#0B1320]/50 block">
+                        Owner Expected Value
+                      </span>
+                      <span className="font-mono font-bold text-sm text-[#0B1320] block mt-0.5">
+                        {p.ownerExpectedPrice
+                          ? `${p.askingCurrency} ${p.ownerExpectedPrice.toLocaleString()}`
+                          : 'Pending Calculation'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#0B1320]/50 block">
+                        Your Commission Cut
+                      </span>
+                      <span className="font-mono font-bold text-sm text-emerald-800 block mt-0.5">
+                        {p.agentCommissionPct ? `${p.agentCommissionPct}%` : '2% Standard'}
+                        {estimatedComm && (
+                          <span className="text-xs font-normal text-emerald-700/80 ml-1.5">
+                            ({p.askingCurrency} {estimatedComm.toLocaleString()})
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#0B1320]/50 block">
+                        Public Listing Price
+                      </span>
+                      <span className="font-mono font-bold text-sm text-[#0B1320] block mt-0.5">
+                        {p.askingPriceNumeric
+                          ? `${p.askingCurrency} ${p.askingPriceNumeric.toLocaleString()}`
+                          : 'Formulated upon approval'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Admin Feedback Banner (if notes exist) */}
+                  {p.adminFeedbackNotes && (
+                    <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-900 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5 flex-1">
+                        <span className="font-bold block">Apex Administration Review Feedback:</span>
+                        <p className="leading-relaxed">{p.adminFeedbackNotes}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Card Action Footer */}
+                  <div className="pt-2 border-t border-[#0B1320]/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span className="text-[11px] text-[#0B1320]/40 font-mono">
+                      Updated: {new Date(p.updatedAt).toLocaleDateString()}
+                    </span>
+
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {p.adminFeedbackNotes && (
+                        <button
+                          onClick={() => setActiveFeedbackModal(p)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium hover:bg-rose-100 transition"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>View Review Notes</span>
+                        </button>
+                      )}
+
+                      {!p.hasCompletedDeal && (
+                        <button
+                          onClick={() => {
+                            setRequestEditModal(p)
+                            setRequestEditNotes(p.agentEditNotes || '')
+                            setRequestEditError(null)
+                            setRequestEditSuccess(null)
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#0B1320] border border-[#0B1320]/20 text-xs font-medium transition shadow-xs"
+                          title="Request modification or price update from administration"
+                        >
+                          <Edit3 className="w-3.5 h-3.5 text-[#0B1320]/70" />
+                          <span>Request Edit</span>
+                        </button>
+                      )}
+
+                      {p.hasCompletedDeal && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-800 font-semibold bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+                          <Award className="w-3.5 h-3.5 text-emerald-600" />
+                          Deal Completed
+                        </span>
+                      )}
+
+                      {p.isPublished && (
+                        <Link
+                          href={`/collection/${p.slug}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1320] text-white text-xs font-medium hover:bg-[#0B1320]/90 transition"
+                        >
+                          <span>Live Showcase</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          /* SPREADSHEET TABLE VIEW (Optional Toggle) */
+          <div className="bg-white rounded-xl border border-[#0B1320]/10 overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-[#0B1320]">
+                <thead className="bg-[#0B1320]/[0.02] border-b border-[#0B1320]/10 text-[11px] uppercase tracking-wider text-[#0B1320]/60 font-semibold">
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-[#0B1320]/40">
-                      No property listings match your query.
-                    </td>
+                    <th className="py-3 px-4">Property Name</th>
+                    <th className="py-3 px-4">Location</th>
+                    <th className="py-3 px-4">Specs</th>
+                    <th className="py-3 px-4">Owner Value</th>
+                    <th className="py-3 px-4">Your Cut</th>
+                    <th className="py-3 px-4">Public Price</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Action</th>
                   </tr>
-                ) : (
-                  filtered.map((p) => (
+                </thead>
+                <tbody className="divide-y divide-[#0B1320]/5">
+                  {filtered.map((p) => (
                     <tr key={p.id} className="hover:bg-[#0B1320]/[0.01] transition">
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-[#0B1320]">{p.name}</div>
@@ -349,18 +535,10 @@ export default function AgentPropertiesClient({
                                 setRequestEditSuccess(null)
                               }}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:bg-slate-50 text-[#0B1320] border border-[#0B1320]/20 text-[10px] font-medium transition shadow-xs"
-                              title="Request modification or price update from administration"
                             >
                               <Edit3 className="w-3 h-3 text-[#0B1320]/60" />
                               Request Edit
                             </button>
-                          )}
-
-                          {p.hasCompletedDeal && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                              <Award className="w-3 h-3 text-emerald-600" />
-                              Commission Dispatched
-                            </span>
                           )}
 
                           {p.isPublished && (
@@ -369,19 +547,19 @@ export default function AgentPropertiesClient({
                               target="_blank"
                               className="inline-flex items-center gap-1 text-[11px] text-[#0B1320]/70 hover:text-[#0B1320] underline ml-1"
                             >
-                              Live Page
+                              Live
                               <ExternalLink className="w-3 h-3" />
                             </Link>
                           )}
                         </div>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* REQUEST EDIT MODAL */}
         {requestEditModal && (

@@ -137,7 +137,7 @@ export default function AgentMessagesClient({
 
   return (
     <AgentLayoutShell agent={agent}>
-      <div className="space-y-8 font-sans max-w-5xl">
+      <div className="w-full space-y-8 font-sans">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#0B1320]/10">
           <div>

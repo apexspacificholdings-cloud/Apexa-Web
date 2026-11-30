@@ -20,7 +20,6 @@ import {
   Menu,
   X,
   ExternalLink,
-  Layers,
 } from 'lucide-react'
 
 interface AgentLayoutShellProps {
@@ -49,10 +48,17 @@ export default function AgentLayoutShell({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
 
   const isVerified = agent.verificationStatus === 'VERIFIED'
+  const agentPhoto = agent.photoUrl || agent.avatarUrl
 
   async function handleLogout() {
-    await fetch('/api/agent/auth/logout', { method: 'POST' })
-    router.push('/agent/login')
+    try {
+      await fetch('/api/agent/auth/logout', { method: 'POST' })
+    } catch (e) {
+      console.error('Logout error', e)
+    } finally {
+      router.push('/agent/login')
+      router.refresh()
+    }
   }
 
   const navLinks = [
@@ -66,13 +72,13 @@ export default function AgentLayoutShell({
       label: 'My Profile',
       href: '/agent/profile',
       icon: User,
-      description: 'Personal info & password',
+      description: 'Credentials, photo & password',
     },
     {
       label: 'My Listings',
       href: '/agent/properties',
       icon: Building,
-      description: 'Submitted & active mandates',
+      description: 'Submitted luxury mandates',
     },
     {
       label: 'Submit Property',
@@ -86,7 +92,7 @@ export default function AgentLayoutShell({
       label: 'My Commissions',
       href: '/agent/commissions',
       icon: Coins,
-      description: 'Earnings & payment history',
+      description: 'Earnings & payment ledger',
     },
     {
       label: 'Notifications',
@@ -105,89 +111,98 @@ export default function AgentLayoutShell({
       label: 'Support & Messages',
       href: '/agent/messages',
       icon: MessageSquare,
-      description: 'Direct advisory desk communication',
+      description: 'Direct advisory communications',
     },
   ]
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] text-[#0B1320] flex font-sans">
+    <div className="min-h-screen bg-[#FBF9F6] text-[#0B1320] flex flex-col md:flex-row font-sans selection:bg-[#0B1320]/10">
       {/* ======================================================== */}
-      {/* DESKTOP SIDEBAR (Visible on md and larger screens)        */}
+      {/* DESKTOP SIDEBAR - CLEAN LUXURY LIGHT THEME               */}
       {/* ======================================================== */}
-      <aside className="hidden md:flex flex-col w-72 bg-[#070E1C] text-white border-r border-white/10 fixed inset-y-0 left-0 z-40 select-none shadow-xl">
-        {/* Brand Header */}
-        <div className="p-6 border-b border-white/10 flex items-center justify-between">
-          <Link href="/agent/dashboard" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#997B24] p-0.5 flex items-center justify-center shadow-lg">
-              <span className="font-serif font-black text-slate-950 text-base tracking-widest">
-                AP
-              </span>
+      <aside className="hidden md:flex flex-col w-72 bg-white text-[#0B1320] border-r border-[#0B1320]/10 fixed inset-y-0 left-0 z-40 select-none shadow-sm">
+        {/* Brand Header with Company Logo */}
+        <div className="p-6 border-b border-[#0B1320]/10 bg-white">
+          <Link href="/agent/dashboard" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-xl border border-[#0B1320]/15 flex items-center justify-center bg-white shadow-sm p-1.5 overflow-hidden shrink-0 group-hover:border-[#0B1320]/30 transition">
+              <Image
+                src="/apex-logo-icon.png"
+                alt="Apex Pacific Holdings"
+                width={32}
+                height={32}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
             <div>
-              <span className="font-serif font-semibold text-sm tracking-wider uppercase block text-[#F8FAFC]">
+              <span className="font-serif font-bold text-sm tracking-wider uppercase block text-[#0B1320] leading-tight">
                 Apex Pacific
               </span>
-              <span className="text-[10px] tracking-widest uppercase font-mono text-[#D4AF37] block font-medium">
+              <span className="text-[10px] tracking-widest uppercase font-mono text-[#0B1320]/60 block font-semibold mt-0.5">
                 Agent CRM Portal
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Agent Info Chip */}
-        <div className="px-5 py-4 border-b border-white/10 bg-white/[0.02]">
+        {/* Agent Info Card */}
+        <div className="px-5 py-4 border-b border-[#0B1320]/10 bg-[#FBF9F6]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-slate-800 border border-white/15 overflow-hidden flex items-center justify-center text-xs font-mono text-[#D4AF37] shrink-0 relative">
-              {agent.photoUrl ? (
+            <div className="w-10 h-10 rounded-full bg-slate-100 border border-[#0B1320]/15 overflow-hidden flex items-center justify-center text-xs font-mono text-[#0B1320] shrink-0 relative shadow-sm">
+              {agentPhoto ? (
                 <Image
-                  src={agent.photoUrl}
+                  src={agentPhoto}
                   alt={agent.name}
                   fill
                   className="object-cover"
                 />
               ) : (
-                <User className="w-5 h-5 text-white/60" />
+                <User className="w-5 h-5 text-[#0B1320]/60" />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[#0B1320] truncate flex items-center gap-1.5">
                 <span className="truncate">{agent.name}</span>
                 {isVerified && (
                   <span title="Verified Broker">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   </span>
                 )}
               </div>
-              <div className="text-[10px] font-mono text-white/60 truncate mt-0.5 flex items-center gap-2">
-                <span className="text-[#D4AF37] font-semibold">{agent.agentCode}</span>
-                {agent.agencyName && <span className="truncate text-white/40">· {agent.agencyName}</span>}
+              <div className="text-[10px] font-mono text-[#0B1320]/60 truncate mt-0.5 flex items-center gap-1.5">
+                <span className="font-bold text-[#0B1320]">{agent.agentCode}</span>
+                {agent.agencyName && (
+                  <span className="truncate text-[#0B1320]/50">· {agent.agencyName}</span>
+                )}
               </div>
             </div>
           </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-thin scrollbar-thumb-white/10">
-          <div className="px-3 pb-2 text-[10px] font-mono uppercase tracking-widest text-white/40 font-semibold">
-            Agent Management
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          <div className="px-3 pb-2 text-[10px] font-mono uppercase tracking-widest text-[#0B1320]/40 font-bold">
+            Portal Menu
           </div>
 
           {navLinks.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/agent/dashboard' && pathname?.startsWith(item.href))
+            const isActive =
+              pathname === item.href ||
+              (item.href !== '/agent/dashboard' && pathname?.startsWith(item.href))
             const Icon = item.icon
 
             if (item.disabled) {
               return (
                 <div
                   key={item.href}
-                  className="px-3 py-2.5 rounded-xl text-white/30 text-xs flex items-center justify-between cursor-not-allowed opacity-60"
+                  className="px-3 py-2.5 rounded-xl text-[#0B1320]/30 text-xs flex items-center justify-between cursor-not-allowed opacity-50"
                   title="Complete KYC verification to unlock property submissions"
                 >
                   <div className="flex items-center gap-3">
                     <Icon className="w-4 h-4 opacity-40" />
                     <span>{item.label}</span>
                   </div>
-                  <span className="text-[9px] font-mono bg-white/5 px-2 py-0.5 rounded text-white/40">
+                  <span className="text-[9px] font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-500 border border-slate-200">
                     Locked
                   </span>
                 </div>
@@ -198,16 +213,16 @@ export default function AgentLayoutShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group px-3 py-2.5 rounded-xl text-xs flex items-center justify-between transition-all ${
+                className={`group px-3 py-2.5 rounded-xl text-xs flex items-center justify-between transition ${
                   isActive
-                    ? 'bg-[#D4AF37] text-slate-950 font-bold shadow-md shadow-[#D4AF37]/15'
-                    : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+                    ? 'bg-[#0B1320] text-white font-semibold shadow-sm'
+                    : 'text-[#0B1320]/70 hover:text-[#0B1320] hover:bg-slate-100/80 font-medium'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon
-                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                      isActive ? 'text-slate-950' : item.highlight ? 'text-[#D4AF37]' : 'text-white/60'
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${
+                      isActive ? 'text-white' : 'text-[#0B1320]/60 group-hover:text-[#0B1320]'
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
@@ -217,14 +232,14 @@ export default function AgentLayoutShell({
                   {item.badge && (
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                        isActive ? 'bg-slate-950 text-white' : 'bg-rose-500 text-white'
+                        isActive ? 'bg-white text-[#0B1320]' : 'bg-rose-500 text-white'
                       }`}
                     >
                       {item.badge}
                     </span>
                   )}
                   {item.highlight && !isActive && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37] font-semibold border border-[#D4AF37]/30">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-[#0B1320] font-semibold border border-slate-300">
                       NEW
                     </span>
                   )}
@@ -235,26 +250,26 @@ export default function AgentLayoutShell({
         </nav>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-white/10 space-y-3 bg-black/20">
+        <div className="p-4 border-t border-[#0B1320]/10 space-y-3 bg-[#FBF9F6]">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[11px] text-white/50">Compliance:</span>
+            <span className="text-[11px] text-[#0B1320]/60 font-medium">Compliance:</span>
             {isVerified ? (
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" /> VERIFIED
+              <span className="text-[10px] font-mono text-emerald-800 bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 rounded font-semibold flex items-center gap-1 shadow-xs">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" /> VERIFIED
               </span>
             ) : (
               <Link
-                href="/agent/verify-profile"
-                className="text-[10px] font-mono text-amber-400 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded font-semibold hover:underline flex items-center gap-1"
+                href="/agent/profile"
+                className="text-[10px] font-mono text-amber-800 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded font-semibold hover:underline flex items-center gap-1 shadow-xs"
               >
-                <ShieldAlert className="w-3 h-3" /> VERIFY KYC
+                <ShieldAlert className="w-3 h-3 text-amber-600" /> VERIFY KYC
               </Link>
             )}
           </div>
 
           <button
             onClick={handleLogout}
-            className="w-full py-2 px-3 rounded-lg border border-white/15 bg-white/5 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-400 transition text-xs text-white/70 flex items-center justify-center gap-2 font-medium"
+            className="w-full py-2 px-3 rounded-lg border border-[#0B1320]/15 bg-white hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition text-xs text-[#0B1320]/80 flex items-center justify-center gap-2 font-medium shadow-xs"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out Session</span>
@@ -263,71 +278,85 @@ export default function AgentLayoutShell({
       </aside>
 
       {/* ======================================================== */}
-      {/* MOBILE TOP BAR (Header on mobile screens)                 */}
+      {/* MOBILE TOP BAR (Header on mobile screens - LIGHT THEME)  */}
       {/* ======================================================== */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-[#070E1C] text-white border-b border-white/10 px-4 h-14 flex items-center justify-between">
-        <Link href="/agent/dashboard" className="flex items-center gap-2">
-          <span className="font-serif font-semibold text-sm tracking-wider uppercase text-white">
-            Apex Pacific
-          </span>
-          <span className="text-[9px] font-mono px-1.5 py-0.5 bg-[#D4AF37]/20 text-[#D4AF37] rounded border border-[#D4AF37]/30">
-            AGENT
-          </span>
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white text-[#0B1320] border-b border-[#0B1320]/10 px-4 h-16 flex items-center justify-between shadow-xs">
+        <Link href="/agent/dashboard" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg border border-[#0B1320]/15 flex items-center justify-center bg-white p-1 shrink-0 shadow-xs">
+            <Image
+              src="/apex-logo-icon.png"
+              alt="Apex Pacific Holdings"
+              width={24}
+              height={24}
+              className="w-full h-full object-contain"
+              priority
+            />
+          </div>
+          <div>
+            <span className="font-serif font-bold text-xs tracking-wider uppercase block text-[#0B1320]">
+              Apex Pacific
+            </span>
+            <span className="text-[9px] font-mono tracking-widest text-[#0B1320]/60 uppercase block font-semibold">
+              Agent Portal
+            </span>
+          </div>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <Link
             href="/agent/notifications"
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 relative"
+            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] relative border border-[#0B1320]/10"
             title="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadNotificationsCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5 ring-2 ring-[#070E1C]" />
+              <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1 right-1 ring-2 ring-white" />
             )}
           </Link>
           <Link
             href="/agent/profile"
-            className="w-8 h-8 rounded-full bg-slate-800 border border-white/20 overflow-hidden flex items-center justify-center text-xs font-mono text-[#D4AF37] relative"
+            className="w-8 h-8 rounded-full bg-slate-100 border border-[#0B1320]/15 overflow-hidden flex items-center justify-center text-xs font-mono text-[#0B1320] relative shadow-xs"
             title="My Profile"
           >
-            {agent.photoUrl ? (
-              <Image src={agent.photoUrl} alt={agent.name} fill className="object-cover" />
+            {agentPhoto ? (
+              <Image src={agentPhoto} alt={agent.name} fill className="object-cover" />
             ) : (
-              <User className="w-4 h-4 text-white/70" />
+              <User className="w-4 h-4 text-[#0B1320]/70" />
             )}
           </Link>
         </div>
       </header>
 
       {/* ======================================================== */}
-      {/* MAIN CONTENT WRAPPER                                     */}
+      {/* MAIN CONTENT WRAPPER - BALANCED & RESPONSIVE             */}
       {/* ======================================================== */}
-      <div className="flex-1 md:pl-72 flex flex-col min-w-0">
+      <div className="flex-1 md:pl-72 flex flex-col min-w-0 bg-[#FBF9F6]">
         {/* Spacer for mobile top header */}
-        <div className="h-14 md:hidden" />
+        <div className="h-16 md:hidden" />
 
-        <main className="flex-1 pb-24 md:pb-12">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 pb-32 md:pb-16">
           {children}
         </main>
       </div>
 
       {/* ======================================================== */}
-      {/* MOBILE BOTTOM NAVIGATION BAR                             */}
-      {/* Fixed bottom bar matching user's reference mockup        */}
+      {/* MOBILE BOTTOM NAVIGATION BAR - HIGH CONTRAST & LIGHT     */}
       {/* ======================================================== */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#070E1C]/98 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#0B1320]/10 px-2 pt-2 pb-3 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         {/* 1. Dashboard */}
         <Link
           href="/agent/dashboard"
           className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
             pathname === '/agent/dashboard'
-              ? 'text-[#D4AF37] font-bold'
-              : 'text-white/60 hover:text-white'
+              ? 'text-[#0B1320] font-bold'
+              : 'text-[#0B1320]/50 hover:text-[#0B1320]'
           }`}
         >
           <LayoutDashboard className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Home</span>
+          {pathname === '/agent/dashboard' && (
+            <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+          )}
         </Link>
 
         {/* 2. Listings */}
@@ -335,34 +364,37 @@ export default function AgentLayoutShell({
           href="/agent/properties"
           className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
             pathname === '/agent/properties'
-              ? 'text-[#D4AF37] font-bold'
-              : 'text-white/60 hover:text-white'
+              ? 'text-[#0B1320] font-bold'
+              : 'text-[#0B1320]/50 hover:text-[#0B1320]'
           }`}
         >
           <Building className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Listings</span>
+          {pathname === '/agent/properties' && (
+            <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+          )}
         </Link>
 
-        {/* 3. Submit Property (Highlighted) */}
+        {/* 3. Submit Property (Centered Raised Button) */}
         {isVerified ? (
           <Link
             href="/agent/properties/new"
-            className="flex flex-col items-center justify-center -mt-4 group"
+            className="flex flex-col items-center justify-center -mt-5 group"
           >
-            <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#D4AF37] to-amber-200 text-slate-950 flex items-center justify-center shadow-lg shadow-[#D4AF37]/30 ring-4 ring-[#070E1C] group-active:scale-95 transition">
-              <PlusCircle className="w-6 h-6 stroke-[2.5]" />
+            <div className="w-12 h-12 rounded-full bg-[#0B1320] text-white flex items-center justify-center shadow-lg shadow-black/25 ring-4 ring-white group-active:scale-95 transition">
+              <PlusCircle className="w-6 h-6 stroke-[2.2]" />
             </div>
-            <span className="text-[10px] text-[#D4AF37] font-semibold mt-1">Submit</span>
+            <span className="text-[10px] text-[#0B1320] font-bold mt-1">Submit</span>
           </Link>
         ) : (
           <Link
-            href="/agent/verify-profile"
-            className="flex flex-col items-center justify-center -mt-4 group"
+            href="/agent/profile"
+            className="flex flex-col items-center justify-center -mt-5 group"
           >
-            <div className="w-12 h-12 rounded-full bg-amber-900 text-amber-200 flex items-center justify-center shadow-lg ring-4 ring-[#070E1C]">
+            <div className="w-12 h-12 rounded-full bg-amber-700 text-white flex items-center justify-center shadow-lg ring-4 ring-white">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <span className="text-[10px] text-amber-400 font-medium mt-1">Verify</span>
+            <span className="text-[10px] text-amber-800 font-bold mt-1">Verify</span>
           </Link>
         )}
 
@@ -371,12 +403,15 @@ export default function AgentLayoutShell({
           href="/agent/commissions"
           className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
             pathname === '/agent/commissions'
-              ? 'text-[#D4AF37] font-bold'
-              : 'text-white/60 hover:text-white'
+              ? 'text-[#0B1320] font-bold'
+              : 'text-[#0B1320]/50 hover:text-[#0B1320]'
           }`}
         >
           <Coins className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Earnings</span>
+          {pathname === '/agent/commissions' && (
+            <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+          )}
         </Link>
 
         {/* 5. More Menu Drawer Toggle */}
@@ -384,7 +419,7 @@ export default function AgentLayoutShell({
           type="button"
           onClick={() => setMobileDrawerOpen(true)}
           className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
-            mobileDrawerOpen ? 'text-[#D4AF37]' : 'text-white/60 hover:text-white'
+            mobileDrawerOpen ? 'text-[#0B1320] font-bold' : 'text-[#0B1320]/50 hover:text-[#0B1320]'
           }`}
         >
           <Menu className="w-5 h-5 mb-0.5" />
@@ -393,99 +428,87 @@ export default function AgentLayoutShell({
       </nav>
 
       {/* ======================================================== */}
-      {/* MOBILE "MORE" BOTTOM DRAWER MODAL                        */}
+      {/* MOBILE SLIDE-UP "MORE" DRAWER MODAL                      */}
       {/* ======================================================== */}
       {mobileDrawerOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-sm animate-in fade-in">
+        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div
             className="fixed inset-0"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <div className="relative bg-[#070E1C] text-white border-t border-white/15 rounded-t-3xl p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+
+          <div className="relative bg-white rounded-t-3xl border-t border-[#0B1320]/15 p-6 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5 animate-in slide-in-from-bottom">
+            {/* Header & Close */}
+            <div className="flex items-center justify-between pb-3 border-b border-[#0B1320]/10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-800 border border-white/20 overflow-hidden flex items-center justify-center text-xs font-mono text-[#D4AF37] relative">
-                  {agent.photoUrl ? (
-                    <Image src={agent.photoUrl} alt={agent.name} fill className="object-cover" />
+                <div className="w-10 h-10 rounded-full bg-slate-100 border border-[#0B1320]/15 overflow-hidden flex items-center justify-center text-xs font-mono font-bold text-[#0B1320] relative">
+                  {agentPhoto ? (
+                    <Image src={agentPhoto} alt={agent.name} fill className="object-cover" />
                   ) : (
-                    <User className="w-5 h-5 text-white/70" />
+                    <User className="w-5 h-5 text-[#0B1320]/60" />
                   )}
                 </div>
                 <div>
-                  <h3 className="font-serif font-semibold text-sm text-white">{agent.name}</h3>
-                  <span className="text-[11px] font-mono text-[#D4AF37]">{agent.agentCode}</span>
+                  <h3 className="text-sm font-bold text-[#0B1320]">{agent.name}</h3>
+                  <p className="text-[11px] font-mono text-[#0B1320]/60">{agent.agentCode}</p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white"
+                className="p-1.5 rounded-full text-[#0B1320]/40 hover:text-[#0B1320] hover:bg-slate-100 transition"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Drawer Items Grid */}
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                href="/agent/profile"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#D4AF37]/50 flex items-center gap-3 transition"
-              >
-                <User className="w-4 h-4 text-[#D4AF37]" />
-                <div className="text-left">
-                  <div className="text-xs font-semibold text-white">My Profile</div>
-                  <div className="text-[10px] text-white/50">Password & details</div>
-                </div>
-              </Link>
-
-              <Link
-                href="/agent/documents"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#D4AF37]/50 flex items-center gap-3 transition"
-              >
-                <FileText className="w-4 h-4 text-[#D4AF37]" />
-                <div className="text-left">
-                  <div className="text-xs font-semibold text-white">Documents</div>
-                  <div className="text-[10px] text-white/50">KYC & agreements</div>
-                </div>
-              </Link>
-
-              <Link
-                href="/agent/messages"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#D4AF37]/50 flex items-center gap-3 transition"
-              >
-                <MessageSquare className="w-4 h-4 text-[#D4AF37]" />
-                <div className="text-left">
-                  <div className="text-xs font-semibold text-white">Support Desk</div>
-                  <div className="text-[10px] text-white/50">Messages with Apex</div>
-                </div>
-              </Link>
-
-              <Link
-                href="/agent/notifications"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#D4AF37]/50 flex items-center gap-3 transition"
-              >
-                <Bell className="w-4 h-4 text-[#D4AF37]" />
-                <div className="text-left">
-                  <div className="text-xs font-semibold text-white">Notifications</div>
-                  <div className="text-[10px] text-white/50">
-                    {unreadNotificationsCount > 0 ? `${unreadNotificationsCount} new` : 'All alerts'}
-                  </div>
-                </div>
-              </Link>
+            {/* Menu Items */}
+            <div className="space-y-1">
+              {[
+                { label: 'My Profile', href: '/agent/profile', icon: User },
+                { label: 'Documents & KYC', href: '/agent/documents', icon: FileText },
+                { label: 'Advisory Support Desk', href: '/agent/messages', icon: MessageSquare },
+                {
+                  label: 'Notifications',
+                  href: '/agent/notifications',
+                  icon: Bell,
+                  badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : null,
+                },
+              ].map((m) => {
+                const Icon = m.icon
+                const isActive = pathname === m.href
+                return (
+                  <Link
+                    key={m.href}
+                    href={m.href}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className={`flex items-center justify-between p-3.5 rounded-xl text-xs transition ${
+                      isActive
+                        ? 'bg-[#0B1320] text-white font-bold'
+                        : 'text-[#0B1320] hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4" />
+                      <span>{m.label}</span>
+                    </div>
+                    {m.badge && (
+                      <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                        {m.badge}
+                      </span>
+                    )}
+                  </Link>
+                )
+              })}
             </div>
 
-            {/* Logout button in drawer */}
+            {/* Logout Button */}
             <div className="pt-2">
               <button
                 onClick={handleLogout}
-                className="w-full py-3 px-4 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-950/60 transition"
+                className="w-full py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition flex items-center justify-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
-                Sign Out Session
+                <span>Sign Out Broker Session</span>
               </button>
             </div>
           </div>

@@ -444,7 +444,7 @@ export default function AgentPropertySubmissionWizard({
 
   return (
     <AgentLayoutShell agent={agent}>
-      <div className="max-w-4xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <div className="max-w-5xl w-full mx-auto space-y-6">
         {/* Step Indicator */}
         <div className="bg-white rounded-xl border border-[#0B1320]/10 p-4 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between text-xs">

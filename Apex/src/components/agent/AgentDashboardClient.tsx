@@ -14,6 +14,7 @@ import {
   Percent,
   ExternalLink,
   Award,
+  MapPin,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
 
@@ -342,50 +343,88 @@ export default function AgentDashboardClient({
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-[#0B1320]">
-                <thead className="bg-[#0B1320]/[0.02] border-b border-[#0B1320]/10 text-[11px] uppercase tracking-wider text-[#0B1320]/60 font-semibold">
-                  <tr>
-                    <th className="py-3 px-4">Property</th>
-                    <th className="py-3 px-4">Location</th>
-                    <th className="py-3 px-4">Agreement</th>
-                    <th className="py-3 px-4">Owner Value</th>
-                    <th className="py-3 px-4">Agent Cut</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Updated</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#0B1320]/5">
-                  {recentProperties.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#0B1320]/[0.01] transition">
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-[#0B1320]">{p.name}</div>
-                        {p.adminFeedbackNotes && (
-                          <div className="text-[11px] text-rose-700 bg-rose-50 p-1.5 rounded mt-1 border border-rose-200">
-                            <strong>Note:</strong> {p.adminFeedbackNotes}
-                          </div>
+            /* Responsive Card Stack - Zero Horizontal Scroll */
+            <div className="space-y-3">
+              {recentProperties.map((p) => {
+                const commPct = p.agentCommissionPct || agent.defaultCommissionPct || 2.0
+                const estimatedCut = p.ownerExpectedPrice
+                  ? Math.round((p.ownerExpectedPrice * commPct) / 100)
+                  : null
+
+                return (
+                  <div
+                    key={p.id}
+                    className="p-4 rounded-xl border border-[#0B1320]/10 bg-[#FBF9F6] space-y-3 hover:border-[#0B1320]/25 transition"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#0B1320]/5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-serif font-bold text-sm text-[#0B1320]">{p.name}</h3>
+                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white text-slate-700 border border-[#0B1320]/10 font-semibold">
+                          {p.mandateType || 'EXCLUSIVE'}
+                        </span>
+                        {p.cityName && (
+                          <span className="text-[11px] text-[#0B1320]/60 flex items-center gap-1">
+                            <MapPin className="w-3 h-3 text-[#0B1320]/40" />
+                            {p.cityName}
+                          </span>
                         )}
-                      </td>
-                      <td className="py-3.5 px-4 text-[#0B1320]/70">{p.cityName || '-'}</td>
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-[#0B1320]/70">
-                        {p.mandateType || 'EXCLUSIVE'}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono font-medium">
-                        {p.ownerExpectedPrice
-                          ? `${p.askingCurrency} ${p.ownerExpectedPrice.toLocaleString()}`
-                          : '-'}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[#0B1320]">
-                        {p.agentCommissionPct ? `${p.agentCommissionPct}%` : `${agent.defaultCommissionPct}%`}
-                      </td>
-                      <td className="py-3.5 px-4">{getStatusBadge(p.submissionStatus)}</td>
-                      <td className="py-3.5 px-4 text-[#0B1320]/50">
-                        {new Date(p.updatedAt).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                      <div>{getStatusBadge(p.submissionStatus)}</div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                      <div className="p-2.5 bg-white rounded-lg border border-[#0B1320]/5">
+                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase tracking-wider block">
+                          Owner Net Expectation
+                        </span>
+                        <span className="font-mono font-bold text-xs text-[#0B1320] block mt-0.5">
+                          {p.ownerExpectedPrice
+                            ? `${p.askingCurrency} ${p.ownerExpectedPrice.toLocaleString()}`
+                            : '-'}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 bg-white rounded-lg border border-[#0B1320]/5">
+                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase tracking-wider block">
+                          Your Cut
+                        </span>
+                        <span className="font-mono font-bold text-xs text-emerald-800 block mt-0.5">
+                          {commPct}%
+                          {estimatedCut && (
+                            <span className="text-[11px] font-normal text-emerald-700/80 ml-1">
+                              ({p.askingCurrency} {estimatedCut.toLocaleString()})
+                            </span>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 bg-white rounded-lg border border-[#0B1320]/5 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase tracking-wider block">
+                            Last Updated
+                          </span>
+                          <span className="font-mono text-xs text-[#0B1320]/70 block mt-0.5">
+                            {new Date(p.updatedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <Link
+                          href="/agent/properties"
+                          className="text-xs font-semibold text-[#0B1320] hover:underline flex items-center gap-1"
+                        >
+                          Manage
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    {p.adminFeedbackNotes && (
+                      <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-900 leading-relaxed">
+                        <strong>Review Note:</strong> {p.adminFeedbackNotes}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
         </div>
