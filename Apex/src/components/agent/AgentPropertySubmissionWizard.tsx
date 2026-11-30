@@ -537,11 +537,11 @@ export default function AgentPropertySubmissionWizard({
                       placeholder="e.g. The Royal Palm Signature Villa"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 text-sm focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-sm focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
                         Card Label
@@ -551,7 +551,7 @@ export default function AgentPropertySubmissionWizard({
                         value={cardLabel}
                         onChange={(e) => setCardLabel(e.target.value)}
                         placeholder="e.g. Private Mandate"
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       />
                     </div>
 
@@ -562,7 +562,7 @@ export default function AgentPropertySubmissionWizard({
                       <select
                         value={type}
                         onChange={(e) => setType(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none bg-white"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       >
                         <option value="Villa">Villa</option>
                         <option value="Penthouse">Penthouse</option>
@@ -582,8 +582,26 @@ export default function AgentPropertySubmissionWizard({
                         placeholder="e.g. Dubai, London, Tbilisi"
                         value={cityName}
                         onChange={(e) => setCityName(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
+                        Listing Currency *
+                      </label>
+                      <select
+                        value={askingCurrency}
+                        onChange={(e) => setAskingCurrency(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] font-mono font-semibold text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                      >
+                        <option value="AED">AED (UAE Dirham)</option>
+                        <option value="USD">USD (US Dollar)</option>
+                        <option value="EUR">EUR (Euro)</option>
+                        <option value="INR">INR (Indian Rupee)</option>
+                        <option value="GBP">GBP (British Pound)</option>
+                        <option value="GEL">GEL (Georgian Lari)</option>
+                      </select>
                     </div>
                   </div>
 
@@ -597,7 +615,7 @@ export default function AgentPropertySubmissionWizard({
                         min="0"
                         value={bedroomsCount}
                         onChange={(e) => setBedroomsCount(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       />
                     </div>
 
@@ -611,7 +629,7 @@ export default function AgentPropertySubmissionWizard({
                         min="0"
                         value={bathroomsCount}
                         onChange={(e) => setBathroomsCount(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       />
                     </div>
 
@@ -623,7 +641,7 @@ export default function AgentPropertySubmissionWizard({
                         type="number"
                         value={areaNumeric}
                         onChange={(e) => setAreaNumeric(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       />
                     </div>
 
@@ -634,7 +652,7 @@ export default function AgentPropertySubmissionWizard({
                       <select
                         value={areaUnit}
                         onChange={(e) => setAreaUnit(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none bg-white"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                       >
                         <option value="sqft">sqft</option>
                         <option value="sqm">sqm</option>
@@ -651,7 +669,7 @@ export default function AgentPropertySubmissionWizard({
                       placeholder="e.g. Palm Jumeirah Frond N, Dubai, UAE"
                       value={locationLine}
                       onChange={(e) => setLocationLine(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -761,7 +779,7 @@ export default function AgentPropertySubmissionWizard({
                                   setMainVideoUrl(e.target.value)
                                   setMainVideoFilename('External Video Link')
                                 }}
-                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                               />
                             )}
                           </div>
@@ -850,7 +868,7 @@ export default function AgentPropertySubmissionWizard({
                                   setMainVideoMobileUrl(e.target.value)
                                   setMainVideoMobileFilename('External Mobile Video Link')
                                 }}
-                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                               />
                             )}
                           </div>
@@ -890,7 +908,7 @@ export default function AgentPropertySubmissionWizard({
                           placeholder="Paste image URL (https://...)"
                           value={manualPhotoUrl}
                           onChange={(e) => setManualPhotoUrl(e.target.value)}
-                          className="flex-1 px-3 py-1.5 rounded-md border border-[#0B1320]/20 text-xs focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+                          className="flex-1 px-3 py-1.5 rounded-md border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
                         />
                         <button
                           type="button"
@@ -1003,7 +1021,7 @@ export default function AgentPropertySubmissionWizard({
                       placeholder="Describe the architectural highlights, private amenities, and bespoke finishes..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                      className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1131,7 +1149,7 @@ export default function AgentPropertySubmissionWizard({
                               setTitleDeedUrl(e.target.value)
                               setTitleDeedFilename('External Document Link')
                             }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                           />
                         )}
                       </div>
@@ -1222,7 +1240,7 @@ export default function AgentPropertySubmissionWizard({
                               setAgreementDocUrl(e.target.value)
                               setAgreementDocFilename('External Document Link')
                             }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
                           />
                         )}
                       </div>
@@ -1249,7 +1267,7 @@ export default function AgentPropertySubmissionWizard({
                       <select
                         value={askingCurrency}
                         onChange={(e) => setAskingCurrency(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none bg-white font-mono font-semibold"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none bg-white text-[#0B1320] font-mono font-semibold"
                       >
                         <option value="AED">AED (UAE Dirham)</option>
                         <option value="USD">USD (US Dollar)</option>
@@ -1271,7 +1289,7 @@ export default function AgentPropertySubmissionWizard({
                         placeholder="e.g. 10000000"
                         value={ownerExpectedPrice}
                         onChange={(e) => setOwnerExpectedPrice(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
                       />
                       <p className="text-[11px] text-[#0B1320]/50 mt-1">What the seller receives in hand.</p>
                     </div>
@@ -1287,7 +1305,7 @@ export default function AgentPropertySubmissionWizard({
                         max="90"
                         value={agentCommissionPct}
                         onChange={(e) => setAgentCommissionPct(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
                       />
                       <p className="text-[11px] text-[#0B1320]/50 mt-1">Your broker percentage.</p>
                     </div>

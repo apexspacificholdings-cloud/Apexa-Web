@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   Percent,
   ExternalLink,
+  Award,
 } from 'lucide-react'
 import AgentNavbar from './AgentNavbar'
 
@@ -23,6 +24,7 @@ interface AgentMetrics {
   approvedPublished: number
   dealsClosed: number
   estimatedCommissionPipeline: number
+  receivedCommissionTotal?: number
 }
 
 interface RecentPropertyItem {
@@ -186,18 +188,18 @@ export default function AgentDashboardClient({
           </div>
         </div>
 
-        {/* 5 KEY METRIC CARDS */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 6 KEY METRIC CARDS */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {/* Card 1: Total Properties */}
           <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-[#0B1320]/50 text-xs">
-              <span>Total Submissions</span>
+              <span>Submissions</span>
               <Building className="w-4 h-4 text-[#0B1320]/40" />
             </div>
             <div className="text-2xl font-serif font-bold text-[#0B1320]">
               {metrics.totalProperties}
             </div>
-            <p className="text-[11px] text-[#0B1320]/50">All listings on platform</p>
+            <p className="text-[11px] text-[#0B1320]/50">All mandates</p>
           </div>
 
           {/* Card 2: Under Review */}
@@ -209,19 +211,19 @@ export default function AgentDashboardClient({
             <div className="text-2xl font-serif font-bold text-amber-900">
               {metrics.pendingReview}
             </div>
-            <p className="text-[11px] text-amber-800/60">Awaiting Apex inspection</p>
+            <p className="text-[11px] text-amber-800/60">Apex audit</p>
           </div>
 
           {/* Card 3: Action Required */}
           <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-rose-700 text-xs">
-              <span>Action Required</span>
+              <span>Action Needed</span>
               <AlertCircle className="w-4 h-4 text-rose-600" />
             </div>
             <div className="text-2xl font-serif font-bold text-rose-900">
               {metrics.changesRequested}
             </div>
-            <p className="text-[11px] text-rose-800/60">Feedback notes left</p>
+            <p className="text-[11px] text-rose-800/60">Feedback notes</p>
           </div>
 
           {/* Card 4: Published Live */}
@@ -233,24 +235,47 @@ export default function AgentDashboardClient({
             <div className="text-2xl font-serif font-bold text-emerald-900">
               {metrics.approvedPublished}
             </div>
-            <p className="text-[11px] text-emerald-800/60">Visible to global buyers</p>
+            <p className="text-[11px] text-emerald-800/60">Active listings</p>
           </div>
 
           {/* Card 5: Pipeline Commission */}
-          <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 col-span-2 lg:col-span-1">
+          <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-sky-700 text-xs">
-              <span>Est. Commission</span>
+              <span>Pipeline Cut</span>
               <TrendingUp className="w-4 h-4 text-sky-600" />
             </div>
-            <div className="text-xl sm:text-2xl font-serif font-bold text-sky-950 truncate">
+            <div className="text-lg sm:text-xl font-serif font-bold text-sky-950 truncate">
               {metrics.estimatedCommissionPipeline.toLocaleString('en-US', {
                 style: 'currency',
                 currency: 'AED',
                 maximumFractionDigits: 0,
               })}
             </div>
-            <p className="text-[11px] text-sky-800/60">Active listing pipeline</p>
+            <p className="text-[11px] text-sky-800/60">Est. pipeline</p>
           </div>
+
+          {/* Card 6: Received Commission / Sold Projects */}
+          <Link
+            href="/agent/properties?status=SOLD"
+            className="p-5 bg-emerald-50/60 rounded-xl border border-emerald-300 hover:border-emerald-500 shadow-sm space-y-2 hover:shadow-md transition group block cursor-pointer"
+            title="View Sold Projects and Commission Payouts"
+          >
+            <div className="flex items-center justify-between text-emerald-900 text-xs font-semibold">
+              <span className="group-hover:underline">Received Cut</span>
+              <Award className="w-4 h-4 text-emerald-700" />
+            </div>
+            <div className="text-lg sm:text-xl font-serif font-bold text-emerald-950 truncate">
+              {(metrics.receivedCommissionTotal || 0).toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'AED',
+                maximumFractionDigits: 0,
+              })}
+            </div>
+            <div className="text-[11px] text-emerald-800 flex items-center justify-between font-medium">
+              <span>{metrics.dealsClosed} Sold Projects</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-emerald-700" />
+            </div>
+          </Link>
         </div>
 
         {/* Recent Properties Section */}

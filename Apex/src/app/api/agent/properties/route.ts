@@ -18,9 +18,11 @@ export async function GET(request: NextRequest) {
       isArchived: false,
     }
 
-    if (
+    if (status === 'SOLD') {
+      where.hasCompletedDeal = true
+    } else if (
       status &&
-      ['DRAFT', 'PENDING_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED'].includes(status)
+      ['DRAFT', 'PENDING_REVIEW', 'CHANGES_REQUESTED', 'EDIT_REQUESTED', 'APPROVED', 'REJECTED'].includes(status)
     ) {
       where.submissionStatus = status
     }
@@ -70,6 +72,8 @@ export async function GET(request: NextRequest) {
         submissionStatus: p.submissionStatus,
         mandateType: p.mandateType,
         adminFeedbackNotes: p.adminFeedbackNotes,
+        agentEditNotes: p.agentEditNotes,
+        hasCompletedDeal: p.hasCompletedDeal,
         isPublished: p.isPublished,
         coverImageUrl: p.images[0]?.url || p.mainImage || null,
         imagesCount: p._count.images,

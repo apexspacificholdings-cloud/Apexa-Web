@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   Building,
   PlusCircle,
@@ -13,6 +14,10 @@ import {
   MessageSquare,
   FileText,
   X,
+  Edit3,
+  Send,
+  RefreshCw,
+  Award,
 } from 'lucide-react'
 import AgentNavbar from './AgentNavbar'
 
@@ -33,9 +38,11 @@ export interface AgentPropertyRow {
   ownerExpectedPrice: number | null
   agentCommissionPct: number | null
   apexCommissionPct: number | null
-  submissionStatus: 'DRAFT' | 'PENDING_REVIEW' | 'CHANGES_REQUESTED' | 'APPROVED' | 'REJECTED'
+  submissionStatus: 'DRAFT' | 'PENDING_REVIEW' | 'CHANGES_REQUESTED' | 'EDIT_REQUESTED' | 'APPROVED' | 'REJECTED'
   mandateType: string | null
   adminFeedbackNotes: string | null
+  agentEditNotes?: string | null
+  hasCompletedDeal?: boolean
   isPublished: boolean
   coverImageUrl: string | null
   imagesCount: number
@@ -58,16 +65,84 @@ export default function AgentPropertiesClient({
   agent,
   initialProperties,
 }: AgentPropertiesClientProps) {
-  const [properties] = useState<AgentPropertyRow[]>(initialProperties)
+  const searchParams = useSearchParams()
+  const initialStatusParam = searchParams.get('status')
+
+  const [properties, setProperties] = useState<AgentPropertyRow[]>(initialProperties)
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('ALL')
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatusParam || 'ALL')
   const [activeFeedbackModal, setActiveFeedbackModal] = useState<AgentPropertyRow | null>(null)
+
+  // Edit Request State
+  const [requestEditModal, setRequestEditModal] = useState<AgentPropertyRow | null>(null)
+  const [requestEditNotes, setRequestEditNotes] = useState('')
+  const [requestEditSubmitting, setRequestEditSubmitting] = useState(false)
+  const [requestEditError, setRequestEditError] = useState<string | null>(null)
+  const [requestEditSuccess, setRequestEditSuccess] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (initialStatusParam) {
+      setStatusFilter(initialStatusParam)
+    }
+  }, [initialStatusParam])
 
   const isVerified = agent.verificationStatus === 'VERIFIED'
 
+  async function handleSendEditRequest(e: React.FormEvent) {
+    e.preventDefault()
+    if (!requestEditModal) return
+    if (!requestEditNotes.trim()) {
+      setRequestEditError('Please state the revisions you wish to request.')
+      return
+    }
+
+    setRequestEditSubmitting(true)
+    setRequestEditError(null)
+
+    try {
+      const res = await fetch(`/api/agent/properties/${requestEditModal.id}/request-edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: requestEditNotes.trim() }),
+      })
+
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to submit edit request.')
+      }
+
+      setRequestEditSuccess('Your edit request has been sent to Apex Administration.')
+      setProperties((prev) =>
+        prev.map((item) =>
+          item.id === requestEditModal.id
+            ? {
+                ...item,
+                submissionStatus: 'EDIT_REQUESTED',
+                agentEditNotes: requestEditNotes.trim(),
+              }
+            : item
+        )
+      )
+
+      setTimeout(() => {
+        setRequestEditModal(null)
+        setRequestEditNotes('')
+        setRequestEditSuccess(null)
+      }, 1500)
+    } catch (err: any) {
+      setRequestEditError(err.message || 'An error occurred while submitting your edit request.')
+    } finally {
+      setRequestEditSubmitting(false)
+    }
+  }
+
   const filtered = properties.filter((p) => {
-    const matchesStatus =
-      statusFilter === 'ALL' || p.submissionStatus === statusFilter
+    let matchesStatus = true
+    if (statusFilter === 'SOLD') {
+      matchesStatus = !!p.hasCompletedDeal
+    } else if (statusFilter !== 'ALL') {
+      matchesStatus = p.submissionStatus === statusFilter
+    }
 
     const q = search.toLowerCase()
     const matchesSearch =
@@ -79,13 +154,29 @@ export default function AgentPropertiesClient({
     return matchesStatus && matchesSearch
   })
 
-  function getStatusBadge(status: string) {
-    switch (status) {
+  function getStatusBadge(p: AgentPropertyRow) {
+    if (p.hasCompletedDeal) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
+          <Award className="w-3 h-3 text-emerald-700" />
+          Sold / Deal Closed
+        </span>
+      )
+    }
+
+    switch (p.submissionStatus) {
       case 'APPROVED':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             Published Live
+          </span>
+        )
+      case 'EDIT_REQUESTED':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-300">
+            <Clock className="w-3 h-3 text-amber-700" />
+            Edit Requested
           </span>
         )
       case 'PENDING_REVIEW':
@@ -175,10 +266,12 @@ export default function AgentPropertiesClient({
               className="w-full px-3 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
             >
               <option value="ALL">All Submission Statuses</option>
-              <option value="DRAFT">Draft</option>
               <option value="PENDING_REVIEW">Under Review</option>
               <option value="CHANGES_REQUESTED">Action Required (Needs Revision)</option>
+              <option value="EDIT_REQUESTED">Edit Requested by You</option>
               <option value="APPROVED">Published Live</option>
+              <option value="SOLD">Sold / Closed Deals</option>
+              <option value="DRAFT">Draft</option>
               <option value="REJECTED">Rejected</option>
             </select>
           </div>
@@ -236,28 +329,53 @@ export default function AgentPropertiesClient({
                           ? `${p.askingCurrency} ${p.askingPriceNumeric.toLocaleString()}`
                           : '-'}
                       </td>
-                      <td className="py-3.5 px-4">{getStatusBadge(p.submissionStatus)}</td>
+                      <td className="py-3.5 px-4">{getStatusBadge(p)}</td>
                       <td className="py-3.5 px-4">
-                        {p.adminFeedbackNotes ? (
-                          <button
-                            onClick={() => setActiveFeedbackModal(p)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-medium hover:bg-rose-100 transition"
-                          >
-                            <MessageSquare className="w-3 h-3" />
-                            View Note
-                          </button>
-                        ) : p.isPublished ? (
-                          <Link
-                            href={`/collection/${p.slug}`}
-                            target="_blank"
-                            className="inline-flex items-center gap-1 text-[11px] text-[#0B1320]/70 hover:text-[#0B1320] underline"
-                          >
-                            Live Page
-                            <ExternalLink className="w-3 h-3" />
-                          </Link>
-                        ) : (
-                          <span className="text-[11px] text-[#0B1320]/40">-</span>
-                        )}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {p.adminFeedbackNotes && (
+                            <button
+                              onClick={() => setActiveFeedbackModal(p)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-medium hover:bg-rose-100 transition"
+                            >
+                              <MessageSquare className="w-3 h-3" />
+                              View Note
+                            </button>
+                          )}
+
+                          {!p.hasCompletedDeal && (
+                            <button
+                              onClick={() => {
+                                setRequestEditModal(p)
+                                setRequestEditNotes(p.agentEditNotes || '')
+                                setRequestEditError(null)
+                                setRequestEditSuccess(null)
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:bg-slate-50 text-[#0B1320] border border-[#0B1320]/20 text-[10px] font-medium transition shadow-xs"
+                              title="Request modification or price update from administration"
+                            >
+                              <Edit3 className="w-3 h-3 text-[#0B1320]/60" />
+                              Request Edit
+                            </button>
+                          )}
+
+                          {p.hasCompletedDeal && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                              <Award className="w-3 h-3 text-emerald-600" />
+                              Commission Dispatched
+                            </span>
+                          )}
+
+                          {p.isPublished && (
+                            <Link
+                              href={`/collection/${p.slug}`}
+                              target="_blank"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#0B1320]/70 hover:text-[#0B1320] underline ml-1"
+                            >
+                              Live Page
+                              <ExternalLink className="w-3 h-3" />
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -266,6 +384,97 @@ export default function AgentPropertiesClient({
             </table>
           </div>
         </div>
+
+        {/* REQUEST EDIT MODAL */}
+        {requestEditModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#0B1320]/15 space-y-5">
+              <div className="flex items-center justify-between border-b border-[#0B1320]/10 pb-3">
+                <div className="flex items-center gap-2 text-[#0B1320]">
+                  <Edit3 className="w-5 h-5 text-sky-800" />
+                  <h3 className="text-base font-serif font-semibold text-[#0B1320]">
+                    Request Listing Edit
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRequestEditModal(null)}
+                  className="text-[#0B1320]/40 hover:text-[#0B1320] transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="text-xs space-y-1">
+                <span className="text-[#0B1320]/50 font-mono">Property:</span>
+                <p className="font-semibold text-sm text-[#0B1320]">{requestEditModal.name}</p>
+                <p className="text-[11px] text-[#0B1320]/60">
+                  Current Status: <strong className="font-mono text-[#0B1320]">{requestEditModal.submissionStatus}</strong>
+                </p>
+              </div>
+
+              {requestEditError && (
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{requestEditError}</span>
+                </div>
+              )}
+
+              {requestEditSuccess && (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{requestEditSuccess}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSendEditRequest} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1.5">
+                    Describe Requested Changes *
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    placeholder="Clearly explain the updates needed (e.g., owner reduced asking price to AED 14.5M, new title deed attached, change bedrooms from 4 to 5, or new high-res photos available)..."
+                    value={requestEditNotes}
+                    onChange={(e) => setRequestEditNotes(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B1320]/20 bg-white text-xs text-[#0B1320] placeholder-[#0B1320]/40 focus:outline-none focus:ring-2 focus:ring-[#0B1320]/20"
+                  />
+                  <p className="text-[11px] text-[#0B1320]/50 mt-1">
+                    Your request will be routed directly to the Apex Pacific Editorial & Advisory desk.
+                  </p>
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#0B1320]/10">
+                  <button
+                    type="button"
+                    onClick={() => setRequestEditModal(null)}
+                    className="px-4 py-2 rounded-lg border border-[#0B1320]/20 text-[#0B1320] text-xs font-medium hover:bg-slate-50 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={requestEditSubmitting}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1320] text-white text-xs font-medium hover:bg-[#0B1320]/90 transition shadow-sm disabled:opacity-50"
+                  >
+                    {requestEditSubmitting ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        Submit Edit Request
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* FEEDBACK NOTES MODAL */}
         {activeFeedbackModal && (

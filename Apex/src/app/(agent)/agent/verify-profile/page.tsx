@@ -316,7 +316,7 @@ export default function AgentVerifyProfilePage() {
                   placeholder="e.g. Dubai, UAE"
                   value={locationCity}
                   onChange={(e) => setLocationCity(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/15 text-xs text-[#0B1320] focus:outline-none focus:border-[#0B1320]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] placeholder-[#0B1320]/40 focus:outline-none focus:border-[#0B1320]"
                 />
               </div>
             </div>
@@ -330,7 +330,7 @@ export default function AgentVerifyProfilePage() {
                 placeholder="e.g. Knight Frank / Coldwell Banker / Independent"
                 value={agencyName}
                 onChange={(e) => setAgencyName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/15 text-xs text-[#0B1320] focus:outline-none focus:border-[#0B1320]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/15 bg-white text-xs text-[#0B1320] placeholder-[#0B1320]/40 focus:outline-none focus:border-[#0B1320]"
               />
             </div>
 

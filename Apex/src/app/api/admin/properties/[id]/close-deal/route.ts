@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { closeDealTransaction } from '@/../prisma/deal_service'
 import { revalidatePropertyCms } from '@/lib/revalidate'
+import { sendAgentDealClosedEmail } from '@/lib/email'
 import { customAlphabet } from 'nanoid'
 
 const generateDealRef = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 8)
@@ -102,6 +103,39 @@ export async function POST(
       slug: property.slug,
       countrySlug: property.country?.slug,
     })
+
+    // If listing is an agent-represented mandate, notify agent of sale & calculated commission
+    if (property.agentId) {
+      try {
+        const agent = await db.agent.findUnique({
+          where: { id: property.agentId },
+          select: { name: true, email: true, agentCode: true },
+        })
+
+        if (agent) {
+          const commissionPct = Number(property.agentCommissionPct || 2.0)
+          const salePriceNum = Number(actualSalePrice) || 0
+          const commissionAmount = (salePriceNum * commissionPct) / 100
+
+          sendAgentDealClosedEmail({
+            agentName: agent.name,
+            agentEmail: agent.email,
+            agentCode: agent.agentCode,
+            propertyName: property.name,
+            city: property.cityName,
+            salePrice: salePriceNum,
+            currency,
+            agentCommissionPct: commissionPct,
+            commissionAmount,
+            dealRef: targetDeal.dealRef,
+          }).catch((err) => {
+            console.error('Non-fatal: Failed to send deal closed notification email to agent:', err)
+          })
+        }
+      } catch (agentErr) {
+        console.error('Non-fatal: Error querying agent for deal closed email:', agentErr)
+      }
+    }
 
     return NextResponse.json({
       ok: true,

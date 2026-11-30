@@ -68,6 +68,8 @@ export default async function AgentPropertiesPage() {
     submissionStatus: p.submissionStatus as any,
     mandateType: p.mandateType,
     adminFeedbackNotes: p.adminFeedbackNotes,
+    agentEditNotes: p.agentEditNotes,
+    hasCompletedDeal: p.hasCompletedDeal,
     isPublished: p.isPublished,
     coverImageUrl: p.images[0]?.url || p.mainImage || null,
     imagesCount: p._count.images,

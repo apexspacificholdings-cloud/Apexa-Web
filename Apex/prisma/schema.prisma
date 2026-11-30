@@ -213,6 +213,7 @@ model Property {
   submissionStatus   PropertySubmissionStatus @default(DRAFT)
   mandateType        PropertyMandateType?
   adminFeedbackNotes String?                  @db.Text
+  agentEditNotes     String?                  @db.Text
   ownerExpectedPrice Decimal?                 @db.Decimal(18, 2)
   agentCommissionPct Decimal?                 @db.Decimal(5, 2)
   apexCommissionPct  Decimal?                 @db.Decimal(5, 2)
@@ -649,6 +650,7 @@ enum PropertySubmissionStatus {
   DRAFT
   PENDING_REVIEW
   CHANGES_REQUESTED
+  EDIT_REQUESTED
   APPROVED
   REJECTED
 }

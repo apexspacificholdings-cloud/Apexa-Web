@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     if (
       status &&
-      ['PENDING_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED', 'DRAFT'].includes(status)
+      ['PENDING_REVIEW', 'CHANGES_REQUESTED', 'EDIT_REQUESTED', 'APPROVED', 'REJECTED', 'DRAFT'].includes(status)
     ) {
       where.submissionStatus = status
     }
@@ -106,6 +106,7 @@ export async function GET(request: NextRequest) {
         submissionStatus: p.submissionStatus,
         mandateType: p.mandateType,
         adminFeedbackNotes: p.adminFeedbackNotes,
+        agentEditNotes: p.agentEditNotes,
         ownerExpectedPrice: p.ownerExpectedPrice ? Number(p.ownerExpectedPrice) : null,
         agentCommissionPct: p.agentCommissionPct ? Number(p.agentCommissionPct) : null,
         apexCommissionPct: p.apexCommissionPct ? Number(p.apexCommissionPct) : null,

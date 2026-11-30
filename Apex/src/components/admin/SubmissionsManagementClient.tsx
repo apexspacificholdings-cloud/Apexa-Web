@@ -32,9 +32,10 @@ export interface PropertySubmissionItem {
   title: string
   slug: string
   type: string
-  submissionStatus: 'DRAFT' | 'PENDING_REVIEW' | 'CHANGES_REQUESTED' | 'APPROVED' | 'REJECTED'
+  submissionStatus: 'DRAFT' | 'PENDING_REVIEW' | 'CHANGES_REQUESTED' | 'EDIT_REQUESTED' | 'APPROVED' | 'REJECTED'
   mandateType: string
   adminFeedbackNotes: string | null
+  agentEditNotes?: string | null
   ownerExpectedPrice: number | null
   agentCommissionPct: number | null
   apexCommissionPct: number | null
@@ -99,6 +100,7 @@ export default function SubmissionsManagementClient({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const pendingCount = submissions.filter((s) => s.submissionStatus === 'PENDING_REVIEW').length
+  const editRequestedCount = submissions.filter((s) => s.submissionStatus === 'EDIT_REQUESTED').length
   const changesCount = submissions.filter((s) => s.submissionStatus === 'CHANGES_REQUESTED').length
   const approvedCount = submissions.filter((s) => s.submissionStatus === 'APPROVED').length
   const rejectedCount = submissions.filter((s) => s.submissionStatus === 'REJECTED').length
@@ -272,6 +274,12 @@ export default function SubmissionsManagementClient({
           </div>
           <div className="bg-white border border-[#0B1320]/15 rounded-lg px-4 py-2 shadow-sm">
             <span className="text-[11px] font-mono text-[#0B1320]/60 uppercase tracking-wider block">
+              Edit Requests
+            </span>
+            <span className="text-lg font-mono font-bold text-amber-900">{editRequestedCount}</span>
+          </div>
+          <div className="bg-white border border-[#0B1320]/15 rounded-lg px-4 py-2 shadow-sm">
+            <span className="text-[11px] font-mono text-[#0B1320]/60 uppercase tracking-wider block">
               Changes Requested
             </span>
             <span className="text-lg font-mono font-bold text-sky-700">{changesCount}</span>
@@ -304,6 +312,7 @@ export default function SubmissionsManagementClient({
         <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-lg border border-[#0B1320]/15 shadow-sm w-full sm:w-auto">
           {[
             { label: 'Pending Review', value: 'PENDING_REVIEW', count: pendingCount },
+            { label: 'Edit Requested by Agent', value: 'EDIT_REQUESTED', count: editRequestedCount },
             { label: 'Changes Requested', value: 'CHANGES_REQUESTED', count: changesCount },
             { label: 'Approved Live', value: 'APPROVED', count: approvedCount },
             { label: 'Rejected', value: 'REJECTED', count: rejectedCount },
@@ -431,6 +440,12 @@ export default function SubmissionsManagementClient({
                             Pending Review
                           </span>
                         )}
+                        {sub.submissionStatus === 'EDIT_REQUESTED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-400">
+                            <Clock className="w-3 h-3 text-amber-700" />
+                            Edit Requested by Agent
+                          </span>
+                        )}
                         {sub.submissionStatus === 'CHANGES_REQUESTED' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-300">
                             <AlertCircle className="w-3 h-3 text-sky-600" />
@@ -502,6 +517,22 @@ export default function SubmissionsManagementClient({
               <div className="bg-rose-50 border border-rose-300 text-rose-900 px-4 py-2.5 rounded-lg text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
                 <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Agent Requested Edit Notes */}
+            {selectedSubmission.agentEditNotes && (
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs shadow-xs">
+                <div className="font-semibold text-amber-900 flex items-center gap-1.5 mb-1 font-mono">
+                  <Edit3 className="w-4 h-4 text-amber-700" />
+                  Edit Requested by Agent:
+                </div>
+                <p className="text-amber-950 font-medium leading-relaxed bg-white/70 p-2.5 rounded-lg border border-amber-200 font-sans">
+                  {selectedSubmission.agentEditNotes}
+                </p>
+                <p className="text-[10px] text-amber-800 mt-1.5">
+                  Click &quot;Edit &amp; Publish Project (Curate in CMS)&quot; below to adjust pricing, specifications, or media before approving.
+                </p>
               </div>
             )}
 

@@ -98,12 +98,28 @@ export default async function AgentDashboardPage() {
     }),
   ])
 
-  const dealsClosed = await db.deal.count({
+  const completedDeals = await db.deal.findMany({
     where: {
       property: { agentId: agent.id },
       status: 'COMPLETED',
     },
+    include: {
+      property: {
+        select: {
+          agentCommissionPct: true,
+          askingCurrency: true,
+        },
+      },
+    },
   })
+
+  const dealsClosed = completedDeals.length
+  let receivedCommissionTotal = 0
+  for (const d of completedDeals) {
+    const salePrice = Number(d.actualSalePrice || 0)
+    const pct = Number(d.property?.agentCommissionPct || 2.0)
+    receivedCommissionTotal += (salePrice * pct) / 100
+  }
 
   let estimatedCommissionPipeline = 0
   for (const p of propertiesForCommission) {
@@ -124,6 +140,7 @@ export default async function AgentDashboardPage() {
         changesRequested,
         approvedPublished,
         dealsClosed,
+        receivedCommissionTotal: Math.round(receivedCommissionTotal * 100) / 100,
         estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
       }}
       recentProperties={recentProperties.map((p) => ({

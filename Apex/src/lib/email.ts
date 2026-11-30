@@ -610,3 +610,129 @@ export async function sendAgentWelcomeEmail(data: AgentWelcomeEmailData): Promis
     console.error(`[AGENT_EMAIL_FAILED] Failed to send agent welcome email to ${data.email}:`, err)
   }
 }
+
+export interface AgentDealClosedEmailData {
+  agentName: string
+  agentEmail: string
+  agentCode: string
+  propertyName: string
+  city?: string | null
+  salePrice: number
+  currency: string
+  agentCommissionPct: number
+  commissionAmount: number
+  dealRef?: string | null
+}
+
+/**
+ * Sends a luxury deal completion & commission entitlement notification email
+ * to an agent when their submitted property is marked sold / deal closed.
+ */
+export async function sendAgentDealClosedEmail(data: AgentDealClosedEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://191.96.25.68:3005').replace(/\/$/, '')
+  const dashboardUrl = `${siteUrl}/agent/properties?status=SOLD`
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP credentials not configured. Deal closed email for property "${data.propertyName}" logged for agent [${data.agentCode}].`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const safeName = escapeHtml(data.agentName)
+    const safeCode = escapeHtml(data.agentCode)
+    const safeProperty = escapeHtml(data.propertyName)
+    const safeCity = escapeHtml(data.city || 'Global Portfolio')
+    const safeCurrency = escapeHtml(data.currency || 'AED')
+    const safeDealRef = escapeHtml(data.dealRef || 'APX-DEAL-SETTLED')
+    const formattedSalePrice = `${safeCurrency} ${data.salePrice.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+    const formattedCommission = `${safeCurrency} ${data.commissionAmount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+    const commissionPctFormatted = `${Number(data.agentCommissionPct).toFixed(2)}%`
+
+    const subject = `Deal Closed: Congratulations on the Sale of ${safeProperty} [Ref: ${safeDealRef}]`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 40px 24px; max-width: 640px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+        <div style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 24px; margin-bottom: 28px;">
+          <h1 style="margin: 0 0 6px 0; font-family: 'Playfair Display', Georgia, serif; color: #D4AF37; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase;">
+            Apex Pacific Holdings
+          </h1>
+          <p style="margin: 0; color: #94A3B8; font-size: 11px; font-family: monospace; letter-spacing: 0.25em; text-transform: uppercase;">
+            Private Client & Broker Settlement Desk
+          </p>
+        </div>
+
+        <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC; margin-bottom: 16px;">
+          Dear <strong>${safeName}</strong>,
+        </p>
+
+        <p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin-bottom: 24px;">
+          Congratulations. We are pleased to formally advise you that the acquisition transaction for your listed mandate, <strong>${safeProperty}</strong>, has successfully closed.
+        </p>
+
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 22px 24px; margin-bottom: 28px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: #D4AF37; font-family: monospace; letter-spacing: 0.15em; margin-bottom: 16px; font-weight: bold;">
+            Transaction & Commission Settlement Statement
+          </div>
+          
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8; width: 170px;">Property Mandate:</td>
+              <td style="padding: 10px 0; color: #FFFFFF; font-weight: 600;">${safeProperty} (${safeCity})</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8;">Deal Reference:</td>
+              <td style="padding: 10px 0; color: #7DD3FC; font-family: monospace; font-size: 13px; font-weight: bold;">${safeDealRef}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8;">Final Sale Price:</td>
+              <td style="padding: 10px 0; color: #FFFFFF; font-family: monospace; font-size: 14px; font-weight: bold;">${formattedSalePrice}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px 0; color: #94A3B8;">Agreed Commission Rate:</td>
+              <td style="padding: 10px 0; color: #CBD5E1; font-family: monospace;">${commissionPctFormatted}</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 0 6px 0; color: #D4AF37; font-weight: 600;">Total Commission Earned:</td>
+              <td style="padding: 12px 0 6px 0; color: #10B981; font-family: monospace; font-size: 17px; font-weight: bold;">${formattedCommission}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="background: rgba(16,185,129,0.08); border-left: 3px solid #10B981; padding: 16px 20px; margin-bottom: 28px; border-radius: 4px;">
+          <div style="font-size: 12px; font-weight: bold; color: #10B981; font-family: monospace; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px;">
+            Remittance & Treasury Coordination
+          </div>
+          <div style="font-size: 13px; line-height: 1.6; color: #F1F5F9;">
+            Our treasury and advisory settlement desk will contact you soon to coordinate your commission remittance and verify disbursement banking details.
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 32px;">
+          <a href="${dashboardUrl}" style="display: inline-block; background: #D4AF37; color: #070E1C; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 6px; text-decoration: none; box-shadow: 0 4px 15px rgba(212,175,55,0.25);">
+            View Sold Listing & Commission Status &rarr;
+          </a>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings Private Advisory & Treasury Desk<br />
+          Dubai &bull; London &bull; Singapore<br />
+          CONFIDENTIAL SETTLEMENT ADVISORY
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.agentEmail,
+      subject,
+      html: htmlBody,
+    })
+    console.info(`[DEAL_EMAIL_SENT] Sale celebration and commission notification sent to agent ${data.agentCode} (${data.agentEmail})`)
+  } catch (err) {
+    console.error(`[DEAL_EMAIL_FAILED] Failed to send deal closed email to agent ${data.agentEmail}:`, err)
+  }
+}
