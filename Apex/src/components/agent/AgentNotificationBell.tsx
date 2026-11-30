@@ -13,6 +13,7 @@ import {
   ExternalLink,
   Clock,
   X,
+  Volume2,
 } from 'lucide-react'
 import { playLuxuryNotificationChime } from '@/lib/audioChime'
 
@@ -38,6 +39,7 @@ export default function AgentNotificationBell({
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [soundTested, setSoundTested] = useState(false)
   const previousCountRef = useRef<number>(initialUnreadCount)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -170,17 +172,34 @@ export default function AgentNotificationBell({
                 </span>
               )}
             </div>
-            {unreadCount > 0 && (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleMarkAllAsRead}
-                disabled={loading}
-                className="text-[11px] font-medium text-[#0B1320]/60 hover:text-[#0B1320] flex items-center gap-1 transition"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  playLuxuryNotificationChime()
+                  setSoundTested(true)
+                  setTimeout(() => setSoundTested(false), 2000)
+                }}
+                className="px-2 py-0.5 rounded text-[10px] font-mono bg-white hover:bg-gray-100 text-[#0B1320] border border-gray-200 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                title="Test notification chime sound"
               >
-                <CheckCheck className="w-3 h-3" />
-                <span>Mark all read</span>
+                <Volume2 className="w-3 h-3 text-sky-600" />
+                <span>{soundTested ? 'Playing...' : 'Test Sound'}</span>
               </button>
-            )}
+
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleMarkAllAsRead}
+                  disabled={loading}
+                  className="text-[11px] font-medium text-[#0B1320]/60 hover:text-[#0B1320] flex items-center gap-1 transition"
+                >
+                  <CheckCheck className="w-3 h-3" />
+                  <span>Mark all read</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Notification List */}

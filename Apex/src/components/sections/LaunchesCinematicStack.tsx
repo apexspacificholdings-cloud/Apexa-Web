@@ -865,7 +865,7 @@ export function LaunchesCinematicStack({
           tabIndex={0}
           data-interactive="true"
           className={cn(
-            "relative w-full h-[220px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
+            "relative w-full h-[200px] sm:h-[270px] md:h-[300px] lg:h-[330px] xl:h-[360px] max-h-[38vh] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
             themeTokens.spacesInTheRound.cardBorder(isLight)
           )}
           style={{
@@ -2819,8 +2819,8 @@ export function LaunchesCinematicStack({
             )}
           />
 
-          {/* 1. Top Header: Exact Match to Reference Screenshot 4 */}
-          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 shrink-0 pointer-events-auto">
+          {/* 1. Top Header: Clean Breathing Gap for Laptop & Desktop Screens */}
+          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 shrink-0 pointer-events-auto mb-3 sm:mb-6 lg:mb-8">
             <div>
               <h2 className={cn("heading-display font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
                 {renderSplitHeading(
@@ -2836,7 +2836,7 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 2. 3D Rotating Circular Carousel Stage using Framer Motion 3D Physics */}
-          <div className="relative w-full flex-1 flex items-center justify-center pointer-events-auto my-auto overflow-visible">
+          <div className="relative w-full flex-1 flex flex-col items-center justify-center pointer-events-auto my-auto overflow-visible pt-1 sm:pt-4">
             {roundCarouselCards.length === 0 ? (
               <div className="text-center px-6 py-12">
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
@@ -2849,7 +2849,7 @@ export function LaunchesCinematicStack({
                 showControls={true}
                 enableLightbox={false}
                 autoRotateSpeed={10}
-                heightClassName="h-[320px] sm:h-[460px]"
+                heightClassName="h-[240px] sm:h-[310px] md:h-[340px] lg:h-[370px] xl:h-[400px] max-h-[44vh]"
                 isLight={isLight}
                 onItemClick={(item) => {
                   if (item.href) {

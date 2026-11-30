@@ -53,6 +53,7 @@ export default async function AgentDashboardPage() {
     approvedPublished,
     recentProperties,
     propertiesForCommission,
+    unreadNotificationsCount,
   ] = await Promise.all([
     db.property.count({
       where: { agentId: agent.id, isArchived: false },
@@ -96,6 +97,9 @@ export default async function AgentDashboardPage() {
         ownerExpectedPrice: true,
         agentCommissionPct: true,
       },
+    }),
+    db.agentNotification.count({
+      where: { agentId: agent.id, isRead: false },
     }),
   ])
 
@@ -144,6 +148,7 @@ export default async function AgentDashboardPage() {
         receivedCommissionTotal: Math.round(receivedCommissionTotal * 100) / 100,
         estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
       }}
+      unreadNotificationsCount={unreadNotificationsCount}
       recentProperties={recentProperties.map((p) => ({
         id: p.id,
         name: p.name,

@@ -122,28 +122,33 @@ export default function AgentLayoutShell({
       {/* DESKTOP SIDEBAR - CLEAN LUXURY LIGHT THEME               */}
       {/* ======================================================== */}
       <aside className="hidden md:flex flex-col w-72 bg-white text-[#0B1320] border-r border-[#0B1320]/10 fixed inset-y-0 left-0 z-40 select-none shadow-sm">
-        {/* Brand Header with Company Logo */}
-        <div className="p-6 border-b border-[#0B1320]/10 bg-white">
-          <Link href="/agent/dashboard" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl border border-[#0B1320]/15 flex items-center justify-center bg-white shadow-sm p-1.5 overflow-hidden shrink-0 group-hover:border-[#0B1320]/30 transition">
-              <Image
-                src="/apex-logo-icon.png"
-                alt="Apex Pacific Holdings"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain"
-                priority
-              />
+        {/* Brand Header with Company Logo & Top-Left Notification Bell */}
+        <div className="p-5 border-b border-[#0B1320]/10 bg-white">
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/agent/dashboard" className="flex items-center gap-3 group min-w-0">
+              <div className="w-10 h-10 rounded-xl border border-[#0B1320]/15 flex items-center justify-center bg-white shadow-sm p-1.5 overflow-hidden shrink-0 group-hover:border-[#0B1320]/30 transition">
+                <Image
+                  src="/apex-logo-icon.png"
+                  alt="Apex Pacific Holdings"
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-contain"
+                  priority
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="font-serif font-bold text-sm tracking-wider uppercase block text-[#0B1320] leading-tight truncate">
+                  Apex Pacific
+                </span>
+                <span className="text-[10px] tracking-widest uppercase font-mono text-[#0B1320]/60 block font-semibold mt-0.5 truncate">
+                  Agent CRM Portal
+                </span>
+              </div>
+            </Link>
+            <div className="shrink-0" title="Top Left Notifications Bell">
+              <AgentNotificationBell initialUnreadCount={unreadNotificationsCount} />
             </div>
-            <div>
-              <span className="font-serif font-bold text-sm tracking-wider uppercase block text-[#0B1320] leading-tight">
-                Apex Pacific
-              </span>
-              <span className="text-[10px] tracking-widest uppercase font-mono text-[#0B1320]/60 block font-semibold mt-0.5">
-                Agent CRM Portal
-              </span>
-            </div>
-          </Link>
+          </div>
         </div>
 
         {/* Agent Info Card */}

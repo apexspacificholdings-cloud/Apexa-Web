@@ -2,15 +2,55 @@
  * Web Audio API synthesizer for luxury acoustic notification chimes.
  * Operates purely in-browser without external MP3/audio file dependencies.
  * Creates an ethereal two-tone crystalline drop sound with gentle natural decay.
+ * Includes user-gesture unlock to comply with Chrome/Edge/Safari Autoplay Policy.
  */
+
+let cachedAudioCtx: AudioContext | null = null
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null
+  try {
+    if (!cachedAudioCtx) {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      if (AudioCtx) {
+        cachedAudioCtx = new AudioCtx()
+      }
+    }
+    if (cachedAudioCtx && cachedAudioCtx.state === 'suspended') {
+      cachedAudioCtx.resume().catch(() => {})
+    }
+    return cachedAudioCtx
+  } catch {
+    return null
+  }
+}
+
+// Automatically unlock audio on first user touch/pointer interaction
+if (typeof window !== 'undefined') {
+  const unlockAudio = () => {
+    try {
+      const ctx = getAudioContext()
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {})
+      }
+    } catch {}
+    window.removeEventListener('pointerdown', unlockAudio)
+    window.removeEventListener('touchstart', unlockAudio)
+    window.removeEventListener('keydown', unlockAudio)
+  }
+
+  window.addEventListener('pointerdown', unlockAudio, { passive: true, once: true })
+  window.addEventListener('touchstart', unlockAudio, { passive: true, once: true })
+  window.addEventListener('keydown', unlockAudio, { passive: true, once: true })
+}
+
 export function playLuxuryNotificationChime(): void {
   if (typeof window === 'undefined') return
 
   try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
-    if (!AudioCtx) return
+    const ctx = getAudioContext()
+    if (!ctx) return
 
-    const ctx = new AudioCtx()
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {})
     }
@@ -26,7 +66,7 @@ export function playLuxuryNotificationChime(): void {
     osc1.frequency.exponentialRampToValueAtTime(1318.51, now + 0.08) // E6 (1318.5Hz)
 
     gain1.gain.setValueAtTime(0, now)
-    gain1.gain.linearRampToValueAtTime(0.12, now + 0.015)
+    gain1.gain.linearRampToValueAtTime(0.15, now + 0.015)
     gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.6)
 
     osc1.connect(gain1)
@@ -43,7 +83,7 @@ export function playLuxuryNotificationChime(): void {
     osc2.frequency.setValueAtTime(659.25, now + 0.04) // E5 (659Hz)
 
     gain2.gain.setValueAtTime(0, now + 0.04)
-    gain2.gain.linearRampToValueAtTime(0.06, now + 0.07)
+    gain2.gain.linearRampToValueAtTime(0.08, now + 0.07)
     gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.75)
 
     osc2.connect(gain2)

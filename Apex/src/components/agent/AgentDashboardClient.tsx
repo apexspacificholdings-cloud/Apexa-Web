@@ -57,12 +57,14 @@ interface AgentDashboardClientProps {
   }
   metrics: AgentMetrics
   recentProperties: RecentPropertyItem[]
+  unreadNotificationsCount?: number
 }
 
 export default function AgentDashboardClient({
   agent,
   metrics,
   recentProperties,
+  unreadNotificationsCount = 0,
 }: AgentDashboardClientProps) {
   const isVerified = agent.verificationStatus === 'VERIFIED'
 
@@ -100,7 +102,7 @@ export default function AgentDashboardClient({
   }
 
   return (
-    <AgentLayoutShell agent={agent}>
+    <AgentLayoutShell agent={agent} unreadNotificationsCount={unreadNotificationsCount}>
       <div className="space-y-8">
         {/* Verification Warning Alert if Unverified */}
         {!isVerified && (

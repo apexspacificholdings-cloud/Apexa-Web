@@ -641,7 +641,7 @@ function ThreeDPhotoCarousel({
       </div>
 
       {showControls && (
-        <div className="w-full flex items-center justify-center gap-6 mt-6 sm:mt-8 pt-4 pb-2 shrink-0 pointer-events-auto relative z-20">
+        <div className="w-full flex items-center justify-center gap-6 mt-3 sm:mt-5 pt-2 pb-1 shrink-0 pointer-events-auto relative z-20">
           <button
             type="button"
             onClick={handlePrev}

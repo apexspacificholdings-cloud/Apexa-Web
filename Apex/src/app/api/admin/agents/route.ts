@@ -129,12 +129,49 @@ export async function POST(request: NextRequest) {
 
     const normalizedEmail = email.trim().toLowerCase()
 
-    // 2. Duplicate email check
+    // 2. Duplicate email check:
+    // If converting from an enquiry (enquiryId present), gracefully link and return existing credentials.
+    // If direct agent creation, return HTTP 400 preventing duplicates.
     const existingAgent = await db.agent.findUnique({
       where: { email: normalizedEmail },
     })
 
     if (existingAgent) {
+      if (enquiryId) {
+        await db.enquiry
+          .update({
+            where: { id: enquiryId },
+            data: { status: 'IN_PROGRESS' },
+          })
+          .catch(() => {})
+
+        if (!existingAgent.inquiryId) {
+          await db.agent
+            .update({
+              where: { id: existingAgent.id },
+              data: { inquiryId: enquiryId },
+            })
+            .catch(() => {})
+        }
+
+        return NextResponse.json({
+          success: true,
+          alreadyExists: true,
+          agent: {
+            id: existingAgent.id,
+            agentCode: existingAgent.agentCode,
+            name: existingAgent.name,
+            email: existingAgent.email,
+            phone: existingAgent.phone,
+            verificationStatus: existingAgent.verificationStatus,
+            status: (existingAgent as any).status || 'ACTIVE',
+          },
+          temporaryPassword:
+            existingAgent.tempPassword || 'Account active (Existing credentials)',
+          message: `Agent already registered under Agent ID ${existingAgent.agentCode}. Enquiry linked successfully.`,
+        })
+      }
+
       return NextResponse.json(
         {
           success: false,

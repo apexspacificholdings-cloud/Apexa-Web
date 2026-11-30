@@ -34,6 +34,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { AdminToastProvider } from './AdminToast'
+import AdminNotificationBell from './AdminNotificationBell'
 import { playLuxuryNotificationChime } from '@/lib/audioChime'
 
 interface AdminProfile {
@@ -365,13 +366,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <p className="text-[10px] tracking-widest text-[#0E2A47] uppercase font-mono font-semibold">Admin Portal</p>
           </div>
         </div>
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded border border-black/10 bg-white/40 text-[#0B1320] hover:bg-white/70 transition-colors"
-          aria-label="Toggle Navigation"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <AdminNotificationBell />
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="p-2 rounded border border-black/10 bg-white/40 text-[#0B1320] hover:bg-white/70 transition-colors"
+            aria-label="Toggle Navigation"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Sidebar for Desktop & Mobile Overlay - Sticky and Constant on Desktop */}
@@ -403,13 +407,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 </span>
               </div>
             </div>
-            <button
-              onClick={() => setMobileOpen(false)}
-              className="md:hidden text-gray-700 hover:text-black p-1"
-              aria-label="Close Sidebar"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <AdminNotificationBell />
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="md:hidden text-gray-700 hover:text-black p-1"
+                aria-label="Close Sidebar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Admin User Profile Card */}
@@ -552,6 +559,43 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Desktop Top Header Bar with Prominent Live Notification Desk */}
+        <header className="hidden md:flex items-center justify-between px-8 py-3 bg-[#8FA0B2]/50 backdrop-blur-md border-b border-black/10 sticky top-0 z-30 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#0B1320]/70">
+            <span className="font-semibold text-[#0B1320]">Apex Pacific</span>
+            <span>/</span>
+            <span className="text-[#0E2A47] font-semibold uppercase tracking-wider">
+              {pathname === '/admin'
+                ? 'Dashboard'
+                : pathname === '/admin/submissions'
+                ? 'Agent Submissions'
+                : pathname === '/admin/messages'
+                ? 'Client Enquiries'
+                : pathname === '/admin/properties'
+                ? 'Portfolio Management'
+                : pathname === '/admin/properties/new'
+                ? 'Add Project'
+                : pathname === '/admin/agents'
+                ? 'Agent Network'
+                : pathname.replace('/admin/', '').replace(/-/g, ' ')}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <AdminNotificationBell />
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-[#0B1320]/80 hover:text-[#0B1320] flex items-center gap-1.5 font-mono px-3 py-1.5 rounded-lg border border-black/15 bg-white/40 hover:bg-white/70 transition shadow-2xs"
+              title="Open Public Website"
+            >
+              <span>Live Site</span>
+              <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
+        </header>
+
         {isCmsSubpage && (
           <div className="w-full bg-[#8FA0B2]/95 border-b border-black/10 px-4 md:px-8 py-2.5 backdrop-blur-md sticky top-0 z-30 shadow-sm">
             <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto scrollbar-none py-0.5">
