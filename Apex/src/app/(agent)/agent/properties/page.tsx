@@ -24,6 +24,10 @@ export default async function AgentPropertiesPage() {
       id: true,
       agentCode: true,
       name: true,
+      email: true,
+      phone: true,
+      photoUrl: true,
+      agencyName: true,
       verificationStatus: true,
     },
   })

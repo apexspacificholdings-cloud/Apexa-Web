@@ -28,7 +28,7 @@ import {
   Smartphone,
   Monitor,
 } from 'lucide-react'
-import AgentNavbar from './AgentNavbar'
+import AgentLayoutShell from './AgentLayoutShell'
 import { calculateListingFinancials } from '@/lib/agent/financialCalculator'
 
 interface AgentPropertySubmissionWizardProps {
@@ -84,24 +84,45 @@ export default function AgentPropertySubmissionWizard({
 
   const [description, setDescription] = useState('')
 
-  // Step 3: Legal & Due Diligence
+  // Step 3: Legal & Due Diligence - 4 Categories
   const [mandateType, setMandateType] = useState<'EXCLUSIVE' | 'OPEN' | 'OFF_MARKET_PRIVATE'>('EXCLUSIVE')
-  const [titleDeedUrl, setTitleDeedUrl] = useState('')
-  const [titleDeedFilename, setTitleDeedFilename] = useState('')
-  const [titleDeedUploading, setTitleDeedUploading] = useState(false)
-  const [showManualTitleDeed, setShowManualTitleDeed] = useState(false)
 
-  const [agreementDocUrl, setAgreementDocUrl] = useState('')
-  const [agreementDocFilename, setAgreementDocFilename] = useState('')
-  const [agreementDocUploading, setAgreementDocUploading] = useState(false)
-  const [showManualAgreement, setShowManualAgreement] = useState(false)
+  // 01: Property Ownership Document (Required)
+  const [hasDoc1, setHasDoc1] = useState(true)
+  const [doc1Url, setDoc1Url] = useState('')
+  const [doc1Filename, setDoc1Filename] = useState('')
+  const [doc1Uploading, setDoc1Uploading] = useState(false)
+  const [showManualDoc1, setShowManualDoc1] = useState(false)
+  const doc1InputRef = useRef<HTMLInputElement | null>(null)
+
+  // 02: Property Owner ID (Required)
+  const [hasDoc2, setHasDoc2] = useState(true)
+  const [doc2Url, setDoc2Url] = useState('')
+  const [doc2Filename, setDoc2Filename] = useState('')
+  const [doc2Uploading, setDoc2Uploading] = useState(false)
+  const [showManualDoc2, setShowManualDoc2] = useState(false)
+  const doc2InputRef = useRef<HTMLInputElement | null>(null)
+
+  // 03: Marketing Authorisation (Required)
+  const [hasDoc3, setHasDoc3] = useState(true)
+  const [doc3Url, setDoc3Url] = useState('')
+  const [doc3Filename, setDoc3Filename] = useState('')
+  const [doc3Uploading, setDoc3Uploading] = useState(false)
+  const [showManualDoc3, setShowManualDoc3] = useState(false)
+  const doc3InputRef = useRef<HTMLInputElement | null>(null)
+
+  // 04: Additional Representative Authorisation (Conditional)
+  const [hasDoc4, setHasDoc4] = useState(false)
+  const [doc4Url, setDoc4Url] = useState('')
+  const [doc4Filename, setDoc4Filename] = useState('')
+  const [doc4Uploading, setDoc4Uploading] = useState(false)
+  const [showManualDoc4, setShowManualDoc4] = useState(false)
+  const doc4InputRef = useRef<HTMLInputElement | null>(null)
 
   // File input refs
   const desktopVideoInputRef = useRef<HTMLInputElement | null>(null)
   const mobileVideoInputRef = useRef<HTMLInputElement | null>(null)
   const photosInputRef = useRef<HTMLInputElement | null>(null)
-  const titleDeedInputRef = useRef<HTMLInputElement | null>(null)
-  const agreementInputRef = useRef<HTMLInputElement | null>(null)
 
   // Step 4: Financials & Calculator
   const [askingCurrency, setAskingCurrency] = useState('AED')
@@ -247,39 +268,27 @@ export default function AgentPropertySubmissionWizard({
     setShowManualPhotoInput(false)
   }
 
-  async function handleTitleDeedSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleDocSelect(e: React.ChangeEvent<HTMLInputElement>, docNum: 1 | 2 | 3 | 4) {
     const file = e.target.files?.[0]
     if (!file) return
-    setTitleDeedUploading(true)
+
+    const setUploading = docNum === 1 ? setDoc1Uploading : docNum === 2 ? setDoc2Uploading : docNum === 3 ? setDoc3Uploading : setDoc4Uploading
+    const setUrl = docNum === 1 ? setDoc1Url : docNum === 2 ? setDoc2Url : docNum === 3 ? setDoc3Url : setDoc4Url
+    const setFilename = docNum === 1 ? setDoc1Filename : docNum === 2 ? setDoc2Filename : docNum === 3 ? setDoc3Filename : setDoc4Filename
+    const ref = docNum === 1 ? doc1InputRef : docNum === 2 ? doc2InputRef : docNum === 3 ? doc3InputRef : doc4InputRef
+
+    setUploading(true)
     setErrorMessage(null)
 
     try {
-      const result = await uploadMediaFile(file, 'document')
-      setTitleDeedUrl(result.url)
-      setTitleDeedFilename(result.filename)
+      const result = await uploadMediaFile(file, `doc_category_${docNum}`)
+      setUrl(result.url)
+      setFilename(result.filename)
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to upload title deed.')
+      setErrorMessage(err.message || `Failed to upload document category 0${docNum}.`)
     } finally {
-      setTitleDeedUploading(false)
-      if (titleDeedInputRef.current) titleDeedInputRef.current.value = ''
-    }
-  }
-
-  async function handleAgreementSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setAgreementDocUploading(true)
-    setErrorMessage(null)
-
-    try {
-      const result = await uploadMediaFile(file, 'document')
-      setAgreementDocUrl(result.url)
-      setAgreementDocFilename(result.filename)
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to upload mandate agreement.')
-    } finally {
-      setAgreementDocUploading(false)
-      if (agreementInputRef.current) agreementInputRef.current.value = ''
+      setUploading(false)
+      if (ref.current) ref.current.value = ''
     }
   }
 
@@ -296,8 +305,20 @@ export default function AgentPropertySubmissionWizard({
       }
     }
     if (step === 3) {
-      if (!titleDeedUrl.trim()) {
-        setErrorMessage('Confidential Title Deed / Ownership proof is required for compliance.')
+      if (hasDoc1 && !doc1Url.trim()) {
+        setErrorMessage('Property Ownership Document (Category 01) is marked required. Please upload or provide URL.')
+        return false
+      }
+      if (hasDoc2 && !doc2Url.trim()) {
+        setErrorMessage('Property Owner ID (Category 02) is marked required. Please upload or provide URL.')
+        return false
+      }
+      if (hasDoc3 && !doc3Url.trim()) {
+        setErrorMessage('Marketing Authorisation (Category 03) is marked required. Please upload or provide URL.')
+        return false
+      }
+      if (hasDoc4 && !doc4Url.trim()) {
+        setErrorMessage('Representative Authorisation (Category 04) is marked applicable. Please upload or toggle to No.')
         return false
       }
     }
@@ -341,20 +362,41 @@ export default function AgentPropertySubmissionWizard({
         alt: `${name.trim()} View ${idx + 1}`,
       }))
 
-      const confidentialDocs = [
-        {
-          title: 'Title Deed / Ownership Certificate',
-          documentType: 'TITLE_DEED',
-          url: titleDeedUrl.trim(),
-          filename: titleDeedFilename || undefined,
-        },
-      ]
-      if (agreementDocUrl.trim()) {
+      const confidentialDocs: any[] = []
+      if (doc1Url.trim()) {
         confidentialDocs.push({
-          title: 'Brokerage Mandate Agreement',
-          documentType: 'MANDATE_AGREEMENT',
-          url: agreementDocUrl.trim(),
-          filename: agreementDocFilename || undefined,
+          title: 'Property Ownership Document',
+          documentType: 'PROPERTY_OWNERSHIP_PROOF',
+          url: doc1Url.trim(),
+          filename: doc1Filename || undefined,
+          isMandatory: true,
+        })
+      }
+      if (doc2Url.trim()) {
+        confidentialDocs.push({
+          title: 'Property Owner ID',
+          documentType: 'PROPERTY_OWNER_ID',
+          url: doc2Url.trim(),
+          filename: doc2Filename || undefined,
+          isMandatory: true,
+        })
+      }
+      if (doc3Url.trim()) {
+        confidentialDocs.push({
+          title: 'Marketing Authorisation',
+          documentType: 'MARKETING_AUTHORISATION',
+          url: doc3Url.trim(),
+          filename: doc3Filename || undefined,
+          isMandatory: true,
+        })
+      }
+      if (doc4Url.trim()) {
+        confidentialDocs.push({
+          title: 'Additional Representative Authorisation',
+          documentType: 'REPRESENTATIVE_AUTHORISATION',
+          url: doc4Url.trim(),
+          filename: doc4Filename || undefined,
+          isMandatory: false,
         })
       }
 
@@ -401,14 +443,8 @@ export default function AgentPropertySubmissionWizard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] text-[#0B1320] flex flex-col font-sans">
-      <AgentNavbar
-        agentCode={agent.agentCode}
-        name={agent.name}
-        verificationStatus={agent.verificationStatus}
-      />
-
-      <main className="max-w-4xl w-full mx-auto p-4 sm:p-8 space-y-6 flex-1">
+    <AgentLayoutShell agent={agent}>
+      <div className="max-w-4xl w-full mx-auto p-4 sm:p-8 space-y-6">
         {/* Step Indicator */}
         <div className="bg-white rounded-xl border border-[#0B1320]/10 p-4 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between text-xs">
@@ -1027,13 +1063,16 @@ export default function AgentPropertySubmissionWizard({
                 </div>
               )}
 
-              {/* STEP 3: Legal Due Diligence */}
+              {/* STEP 3: Property Documents */}
               {currentStep === 3 && (
                 <div className="space-y-6">
                   <div className="border-b border-[#0B1320]/10 pb-4">
-                    <h2 className="text-xl font-serif text-[#0B1320]">3. Mandate Agreement & Legal Due Diligence</h2>
-                    <p className="text-xs text-[#0B1320]/50 mt-0.5">
-                      Confidential legal verification. These documents are stored privately and never published publicly.
+                    <h2 className="text-xl font-serif text-[#0B1320]">3. Property Documents</h2>
+                    <p className="text-xs text-[#0B1320]/60 mt-0.5">
+                      Upload the essential documents required for property ownership and marketing verification.
+                      <span className="block text-[11px] text-[#0B1320]/50 font-mono mt-0.5">
+                        Supported formats: PDF, JPG, JPEG, PNG
+                      </span>
                     </p>
                   </div>
 
@@ -1068,183 +1107,482 @@ export default function AgentPropertySubmissionWizard({
                     </div>
                   </div>
 
-                  {/* Title Deed Upload Slot */}
-                  <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
-                        1. Title Deed / Ownership Certificate *
-                      </label>
-                      <span className="text-[11px] font-mono text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
-                        Mandatory Proof
-                      </span>
-                    </div>
+                  {/* 4 Category Document Cards Matching User Mockup */}
+                  <div className="space-y-4">
+                    {/* 01: Property Ownership Document (Required) */}
+                    <div className="border border-[#0B1320]/15 rounded-2xl p-5 bg-white space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-[#0B1320]/50">01</span>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Required
+                        </span>
+                      </div>
 
-                    {titleDeedUrl ? (
-                      <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
-                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            <span className="truncate">{titleDeedFilename || 'Title Deed Document Uploaded'}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setTitleDeedUrl('')
-                              setTitleDeedFilename('')
-                            }}
-                            className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
-                          >
-                            Replace
-                          </button>
-                        </div>
-                        <a
-                          href={titleDeedUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
-                        >
-                          <ExternalLink className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{titleDeedUrl}</span>
-                        </a>
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#0B1320]">Property Ownership Document</h4>
+                        <p className="text-xs text-[#0B1320]/60 mt-0.5">
+                          Upload the official document proving property ownership (Title deed, land registry deed, or purchase certificate).
+                        </p>
                       </div>
-                    ) : titleDeedUploading ? (
-                      <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
-                        <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
-                        <p className="text-xs text-[#0B1320]/60">Uploading title deed document...</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <input
-                          type="file"
-                          ref={titleDeedInputRef}
-                          onChange={handleTitleDeedSelect}
-                          accept="application/pdf,image/jpeg,image/png,image/webp"
-                          className="hidden"
-                        />
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className="text-xs text-[#0B1320]/70 font-medium">Do you have this document now?</span>
                         <button
                           type="button"
-                          onClick={() => titleDeedInputRef.current?.click()}
-                          className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                          onClick={() => setHasDoc1(true)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            hasDoc1 ? 'bg-[#0B1320] text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
                         >
-                          <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
-                          Upload Title Deed from Computer / File Explorer (PDF or Image)
+                          Yes
                         </button>
-
-                        <div className="text-center">
-                          <button
-                            type="button"
-                            onClick={() => setShowManualTitleDeed(!showManualTitleDeed)}
-                            className="text-[11px] text-sky-700 hover:underline font-medium"
-                          >
-                            {showManualTitleDeed ? 'Hide URL input' : 'Or enter secure document URL'}
-                          </button>
-                        </div>
-
-                        {showManualTitleDeed && (
-                          <input
-                            type="text"
-                            placeholder="https://..."
-                            value={titleDeedUrl}
-                            onChange={(e) => {
-                              setTitleDeedUrl(e.target.value)
-                              setTitleDeedFilename('External Document Link')
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                          />
-                        )}
-                      </div>
-                    )}
-                    <p className="text-[11px] text-[#0B1320]/50">
-                      Confidential title deed scan for seller identity and ownership verification.
-                    </p>
-                  </div>
-
-                  {/* Brokerage Mandate Agreement Upload Slot */}
-                  <div className="border border-[#0B1320]/15 rounded-xl p-4 bg-slate-50/50 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
-                        2. Brokerage Mandate Agreement Document (Optional)
-                      </label>
-                      <span className="text-[11px] font-mono text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
-                        Optional
-                      </span>
-                    </div>
-
-                    {agreementDocUrl ? (
-                      <div className="p-3 bg-white rounded-lg border border-emerald-200 space-y-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
-                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            <span className="truncate">{agreementDocFilename || 'Mandate Agreement Uploaded'}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAgreementDocUrl('')
-                              setAgreementDocFilename('')
-                            }}
-                            className="text-rose-600 hover:text-rose-800 text-xs shrink-0"
-                          >
-                            Replace
-                          </button>
-                        </div>
-                        <a
-                          href={agreementDocUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
-                        >
-                          <ExternalLink className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{agreementDocUrl}</span>
-                        </a>
-                      </div>
-                    ) : agreementDocUploading ? (
-                      <div className="py-6 text-center space-y-2 bg-white rounded-lg border border-dashed border-[#0B1320]/20">
-                        <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
-                        <p className="text-xs text-[#0B1320]/60">Uploading mandate agreement...</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <input
-                          type="file"
-                          ref={agreementInputRef}
-                          onChange={handleAgreementSelect}
-                          accept="application/pdf,image/jpeg,image/png,image/webp"
-                          className="hidden"
-                        />
                         <button
                           type="button"
-                          onClick={() => agreementInputRef.current?.click()}
-                          className="w-full py-3 px-4 rounded-lg bg-white border border-dashed border-[#0B1320]/25 hover:border-[#0B1320] transition text-xs font-medium text-[#0B1320] flex items-center justify-center gap-2 shadow-sm"
+                          onClick={() => setHasDoc1(false)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            !hasDoc1 ? 'bg-amber-800 text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
                         >
-                          <UploadCloud className="w-4 h-4 text-[#0B1320]/60" />
-                          Upload Mandate Agreement from Computer / File Explorer (PDF or Image)
+                          No (Upload Later)
                         </button>
-
-                        <div className="text-center">
-                          <button
-                            type="button"
-                            onClick={() => setShowManualAgreement(!showManualAgreement)}
-                            className="text-[11px] text-sky-700 hover:underline font-medium"
-                          >
-                            {showManualAgreement ? 'Hide URL input' : 'Or enter signed agreement URL'}
-                          </button>
-                        </div>
-
-                        {showManualAgreement && (
-                          <input
-                            type="text"
-                            placeholder="https://..."
-                            value={agreementDocUrl}
-                            onChange={(e) => {
-                              setAgreementDocUrl(e.target.value)
-                              setAgreementDocFilename('External Document Link')
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
-                          />
-                        )}
                       </div>
-                    )}
+
+                      {hasDoc1 ? (
+                        doc1Url ? (
+                          <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{doc1Filename || 'Property Ownership Document Uploaded'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDoc1Url('')
+                                  setDoc1Filename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0 font-medium"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={doc1Url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{doc1Url}</span>
+                            </a>
+                          </div>
+                        ) : doc1Uploading ? (
+                          <div className="py-6 text-center space-y-2 bg-slate-50 rounded-xl border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading ownership document...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={doc1InputRef}
+                              onChange={(e) => handleDocSelect(e, 1)}
+                              accept="application/pdf,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                            />
+                            <div
+                              onClick={() => doc1InputRef.current?.click()}
+                              className="border-2 border-dashed border-[#0B1320]/20 hover:border-[#0B1320] rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-slate-50 space-y-1.5"
+                            >
+                              <UploadCloud className="w-6 h-6 text-[#0B1320]/50 mx-auto" />
+                              <div className="text-xs font-semibold text-[#0B1320]">Upload document</div>
+                              <div className="text-[10px] text-[#0B1320]/50 font-mono">PDF, JPG, PNG</div>
+                            </div>
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualDoc1(!showManualDoc1)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualDoc1 ? 'Hide URL input' : 'Or enter secure document URL'}
+                              </button>
+                            </div>
+                            {showManualDoc1 && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={doc1Url}
+                                onChange={(e) => {
+                                  setDoc1Url(e.target.value)
+                                  setDoc1Filename('External Ownership Document')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )
+                      ) : (
+                        <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span>Ownership proof is mandatory before Apex Pacific Administration approves live publication.</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 02: Property Owner ID (Required) */}
+                    <div className="border border-[#0B1320]/15 rounded-2xl p-5 bg-white space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-[#0B1320]/50">02</span>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Required
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#0B1320]">Property Owner ID</h4>
+                        <p className="text-xs text-[#0B1320]/60 mt-0.5">
+                          Upload the owner's passport or national identity document.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className="text-xs text-[#0B1320]/70 font-medium">Do you have this document now?</span>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc2(true)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            hasDoc2 ? 'bg-[#0B1320] text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc2(false)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            !hasDoc2 ? 'bg-amber-800 text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          No (Upload Later)
+                        </button>
+                      </div>
+
+                      {hasDoc2 ? (
+                        doc2Url ? (
+                          <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{doc2Filename || 'Owner Identification Uploaded'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDoc2Url('')
+                                  setDoc2Filename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0 font-medium"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={doc2Url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{doc2Url}</span>
+                            </a>
+                          </div>
+                        ) : doc2Uploading ? (
+                          <div className="py-6 text-center space-y-2 bg-slate-50 rounded-xl border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading owner ID document...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={doc2InputRef}
+                              onChange={(e) => handleDocSelect(e, 2)}
+                              accept="application/pdf,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                            />
+                            <div
+                              onClick={() => doc2InputRef.current?.click()}
+                              className="border-2 border-dashed border-[#0B1320]/20 hover:border-[#0B1320] rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-slate-50 space-y-1.5"
+                            >
+                              <UploadCloud className="w-6 h-6 text-[#0B1320]/50 mx-auto" />
+                              <div className="text-xs font-semibold text-[#0B1320]">Upload document</div>
+                              <div className="text-[10px] text-[#0B1320]/50 font-mono">PDF, JPG, PNG</div>
+                            </div>
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualDoc2(!showManualDoc2)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualDoc2 ? 'Hide URL input' : 'Or enter secure document URL'}
+                              </button>
+                            </div>
+                            {showManualDoc2 && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={doc2Url}
+                                onChange={(e) => {
+                                  setDoc2Url(e.target.value)
+                                  setDoc2Filename('External Owner ID Document')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )
+                      ) : (
+                        <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span>Owner passport/ID verification is required to complete KYC before publishing.</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 03: Marketing Authorisation (Required) */}
+                    <div className="border border-[#0B1320]/15 rounded-2xl p-5 bg-white space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-[#0B1320]/50">03</span>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Required
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#0B1320]">Marketing Authorisation</h4>
+                        <p className="text-xs text-[#0B1320]/60 mt-0.5">
+                          Upload the signed agreement authorising property marketing.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className="text-xs text-[#0B1320]/70 font-medium">Do you have this document now?</span>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc3(true)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            hasDoc3 ? 'bg-[#0B1320] text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc3(false)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            !hasDoc3 ? 'bg-amber-800 text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          No (Upload Later)
+                        </button>
+                      </div>
+
+                      {hasDoc3 ? (
+                        doc3Url ? (
+                          <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{doc3Filename || 'Marketing Authorisation Uploaded'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDoc3Url('')
+                                  setDoc3Filename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0 font-medium"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={doc3Url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{doc3Url}</span>
+                            </a>
+                          </div>
+                        ) : doc3Uploading ? (
+                          <div className="py-6 text-center space-y-2 bg-slate-50 rounded-xl border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading marketing agreement...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={doc3InputRef}
+                              onChange={(e) => handleDocSelect(e, 3)}
+                              accept="application/pdf,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                            />
+                            <div
+                              onClick={() => doc3InputRef.current?.click()}
+                              className="border-2 border-dashed border-[#0B1320]/20 hover:border-[#0B1320] rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-slate-50 space-y-1.5"
+                            >
+                              <UploadCloud className="w-6 h-6 text-[#0B1320]/50 mx-auto" />
+                              <div className="text-xs font-semibold text-[#0B1320]">Upload document</div>
+                              <div className="text-[10px] text-[#0B1320]/50 font-mono">PDF, JPG, PNG</div>
+                            </div>
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualDoc3(!showManualDoc3)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualDoc3 ? 'Hide URL input' : 'Or enter signed agreement URL'}
+                              </button>
+                            </div>
+                            {showManualDoc3 && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={doc3Url}
+                                onChange={(e) => {
+                                  setDoc3Url(e.target.value)
+                                  setDoc3Filename('External Marketing Agreement')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )
+                      ) : (
+                        <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span>Owner marketing mandate agreement must be verified prior to approval.</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 04: Additional Representative Authorisation (Conditional) */}
+                    <div className="border border-[#0B1320]/15 rounded-2xl p-5 bg-white space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-[#0B1320]/50">04</span>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                          Conditional
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#0B1320]">Additional Representative Authorisation</h4>
+                        <p className="text-xs text-[#0B1320]/60 mt-0.5">
+                          POA or other representative authorisation, if applicable.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className="text-xs text-[#0B1320]/70 font-medium">Does this deal involve a Power of Attorney / Representative?</span>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc4(true)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            hasDoc4 ? 'bg-[#0B1320] text-white shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHasDoc4(false)}
+                          className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                            !hasDoc4 ? 'bg-slate-200 text-[#0B1320] font-bold shadow-xs' : 'bg-slate-100 text-[#0B1320]/70 hover:bg-slate-200'
+                          }`}
+                        >
+                          No (Not Applicable)
+                        </button>
+                      </div>
+
+                      {hasDoc4 && (
+                        doc4Url ? (
+                          <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-emerald-800 flex items-center gap-1.5 truncate">
+                                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="truncate">{doc4Filename || 'Representative POA Document Uploaded'}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDoc4Url('')
+                                  setDoc4Filename('')
+                                }}
+                                className="text-rose-600 hover:text-rose-800 text-xs shrink-0 font-medium"
+                              >
+                                Replace
+                              </button>
+                            </div>
+                            <a
+                              href={doc4Url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{doc4Url}</span>
+                            </a>
+                          </div>
+                        ) : doc4Uploading ? (
+                          <div className="py-6 text-center space-y-2 bg-slate-50 rounded-xl border border-dashed border-[#0B1320]/20">
+                            <RefreshCw className="w-5 h-5 animate-spin text-sky-700 mx-auto" />
+                            <p className="text-xs text-[#0B1320]/60">Uploading POA document...</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={doc4InputRef}
+                              onChange={(e) => handleDocSelect(e, 4)}
+                              accept="application/pdf,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                            />
+                            <div
+                              onClick={() => doc4InputRef.current?.click()}
+                              className="border-2 border-dashed border-[#0B1320]/20 hover:border-[#0B1320] rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-slate-50 space-y-1.5"
+                            >
+                              <UploadCloud className="w-6 h-6 text-[#0B1320]/50 mx-auto" />
+                              <div className="text-xs font-semibold text-[#0B1320]">Upload document</div>
+                              <div className="text-[10px] text-[#0B1320]/50 font-mono">PDF, JPG, PNG</div>
+                            </div>
+                            <div className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => setShowManualDoc4(!showManualDoc4)}
+                                className="text-[11px] text-sky-700 hover:underline font-medium"
+                              >
+                                {showManualDoc4 ? 'Hide URL input' : 'Or enter signed POA document URL'}
+                              </button>
+                            </div>
+                            {showManualDoc4 && (
+                              <input
+                                type="text"
+                                placeholder="https://..."
+                                value={doc4Url}
+                                onChange={(e) => {
+                                  setDoc4Url(e.target.value)
+                                  setDoc4Filename('External POA Document')
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                              />
+                            )}
+                          </div>
+                        )
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1411,7 +1749,7 @@ export default function AgentPropertySubmissionWizard({
             </form>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AgentLayoutShell>
   )
 }

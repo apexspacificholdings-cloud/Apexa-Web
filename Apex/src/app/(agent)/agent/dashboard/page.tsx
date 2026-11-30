@@ -28,6 +28,7 @@ export default async function AgentDashboardPage() {
       name: true,
       email: true,
       phone: true,
+      photoUrl: true,
       verificationStatus: true,
       agencyName: true,
       locationCity: true,

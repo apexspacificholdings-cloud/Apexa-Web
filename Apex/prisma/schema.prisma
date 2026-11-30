@@ -668,6 +668,10 @@ model Agent {
   email                String                  @unique
   phone                String
   passwordHash         String
+  tempPassword         String?                 // Plain temporary password or issued credentials viewable by admin
+  passwordUpdatedAt    DateTime?               // Timestamp when password was created or changed
+  resetPasswordToken   String?
+  resetPasswordExpires DateTime?
   verificationStatus   AgentVerificationStatus @default(UNVERIFIED)
   govtIdUrl            String?
   licenseUrl           String?
@@ -675,11 +679,13 @@ model Agent {
   locationCity         String?
   agencyName           String?
   defaultCommissionPct Decimal                 @default(2.00) @db.Decimal(5, 2)
+  additionalDocs       Json?
 
   // Relations
   inquiryId            String?                 @unique
   inquiry              Enquiry?                @relation("EnquiryConvertedToAgent", fields: [inquiryId], references: [id], onDelete: SetNull)
   properties           Property[]
+  notifications        AgentNotification[]
 
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
@@ -687,6 +693,20 @@ model Agent {
   @@index([verificationStatus])
   @@index([agentCode])
   @@index([email])
+}
+
+model AgentNotification {
+  id        String   @id @default(cuid())
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title     String
+  message   String   @db.Text
+  type      String   @default("INFO") // "INFO", "SUCCESS", "WARNING", "DEAL_CLOSED", "EDIT_REQUEST"
+  linkUrl   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([agentId, isRead, createdAt])
 }
 
 

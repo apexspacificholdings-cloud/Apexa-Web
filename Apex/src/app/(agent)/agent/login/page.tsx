@@ -101,9 +101,17 @@ export default function AgentLoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
+                Password
+              </label>
+              <Link
+                href="/agent/forgot-password"
+                className="text-xs text-sky-800 hover:text-sky-950 font-medium hover:underline"
+              >
+                Forgot Password?
+              </Link>
+            </div>
             <div className="relative">
               <input
                 type="password"

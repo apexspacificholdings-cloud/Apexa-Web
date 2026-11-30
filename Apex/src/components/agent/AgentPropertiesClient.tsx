@@ -19,7 +19,7 @@ import {
   RefreshCw,
   Award,
 } from 'lucide-react'
-import AgentNavbar from './AgentNavbar'
+import AgentLayoutShell from './AgentLayoutShell'
 
 export interface AgentPropertyRow {
   id: string
@@ -56,6 +56,10 @@ interface AgentPropertiesClientProps {
     id: string
     agentCode: string
     name: string
+    email?: string
+    phone?: string
+    avatarUrl?: string | null
+    agencyName?: string | null
     verificationStatus: string
   }
   initialProperties: AgentPropertyRow[]
@@ -204,14 +208,8 @@ export default function AgentPropertiesClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] text-[#0B1320] flex flex-col font-sans">
-      <AgentNavbar
-        agentCode={agent.agentCode}
-        name={agent.name}
-        verificationStatus={agent.verificationStatus}
-      />
-
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6 flex-1">
+    <AgentLayoutShell agent={agent}>
+      <div className="space-y-6">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#0B1320]/10">
           <div>
@@ -515,7 +513,7 @@ export default function AgentPropertiesClient({
             </div>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AgentLayoutShell>
   )
 }

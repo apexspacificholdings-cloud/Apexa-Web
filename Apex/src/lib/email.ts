@@ -736,3 +736,86 @@ export async function sendAgentDealClosedEmail(data: AgentDealClosedEmailData): 
     console.error(`[DEAL_EMAIL_FAILED] Failed to send deal closed email to agent ${data.agentEmail}:`, err)
   }
 }
+
+export interface AgentPasswordResetEmailData {
+  agentName: string
+  agentEmail: string
+  agentCode: string
+  resetToken: string
+  resetUrl?: string
+}
+
+/**
+ * Sends a password reset email to an agent with their secure token link.
+ */
+export async function sendAgentPasswordResetEmail(data: AgentPasswordResetEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://191.96.25.68:3005').replace(/\/$/, '')
+  const resetUrl = data.resetUrl || `${siteUrl}/agent/reset-password?token=${data.resetToken}`
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP credentials not configured. Password reset link for agent [${data.agentCode}]: ${resetUrl}`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const safeName = escapeHtml(data.agentName)
+    const safeCode = escapeHtml(data.agentCode)
+
+    const subject = `Password Reset Request — Apex Pacific Agent Portal [Agent ID: ${safeCode}]`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 40px 24px; max-width: 640px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+        <div style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 24px; margin-bottom: 28px;">
+          <h1 style="margin: 0 0 6px 0; font-family: 'Playfair Display', Georgia, serif; color: #D4AF37; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase;">
+            Apex Pacific Holdings
+          </h1>
+          <p style="margin: 0; color: #94A3B8; font-size: 11px; font-family: monospace; letter-spacing: 0.25em; text-transform: uppercase;">
+            Agent Security & Authentication Desk
+          </p>
+        </div>
+
+        <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC; margin-bottom: 16px;">
+          Dear <strong>${safeName}</strong> (Agent ID: <span style="font-family: monospace; color: #D4AF37;">${safeCode}</span>),
+        </p>
+
+        <p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin-bottom: 24px;">
+          We received an authorized request to reset the password for your Apex Pacific Agent CRM account. Click the button below to establish a new password for your portal access.
+        </p>
+
+        <div style="text-align: center; margin: 32px 0;">
+          <a href="${resetUrl}" style="display: inline-block; background: #D4AF37; color: #070E1C; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 6px; text-decoration: none; box-shadow: 0 4px 15px rgba(212,175,55,0.25);">
+            Reset Portal Password &rarr;
+          </a>
+          <p style="font-size: 11px; color: #64748B; margin-top: 14px; font-family: monospace;">
+            Link expires in 60 minutes. If the button does not work, visit: <br />
+            <a href="${resetUrl}" style="color: #7DD3FC; text-decoration: none; word-break: break-all;">${resetUrl}</a>
+          </p>
+        </div>
+
+        <p style="font-size: 12px; line-height: 1.6; color: #94A3B8; margin-bottom: 24px;">
+          If you did not request this password reset, please disregard this communication or alert the Apex Pacific advisory compliance desk immediately.
+        </p>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings Security & Broker Network Desk<br />
+          Dubai &bull; London &bull; Singapore<br />
+          CONFIDENTIAL SECURITY NOTICE
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.agentEmail,
+      subject,
+      html: htmlBody,
+    })
+    console.info(`[RESET_EMAIL_SENT] Password reset email sent to ${data.agentEmail} for agent ${data.agentCode}`)
+  } catch (err) {
+    console.error(`[RESET_EMAIL_FAILED] Failed to send password reset email to ${data.agentEmail}:`, err)
+  }
+}
