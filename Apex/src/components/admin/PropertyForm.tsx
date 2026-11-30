@@ -230,9 +230,20 @@ export default function PropertyForm({
     return 'AED'
   })
   const [customPrice, setCustomPrice] = useState<string>(initialProperty?.price || '')
-  const [beds, setBeds] = useState(initialProperty?.beds || '')
-  const [baths, setBaths] = useState(initialProperty?.baths || '')
-  const [area, setArea] = useState(initialProperty?.area || '')
+  const [beds, setBeds] = useState(
+    initialProperty?.beds ||
+    (initialProperty?.bedroomsCount ? `${initialProperty.bedroomsCount} Beds` : '')
+  )
+  const [baths, setBaths] = useState(
+    initialProperty?.baths ||
+    (initialProperty?.bathroomsCount ? `${initialProperty.bathroomsCount} Baths` : '')
+  )
+  const [area, setArea] = useState(
+    initialProperty?.area ||
+    (initialProperty?.areaNumeric
+      ? `${Number(initialProperty.areaNumeric).toLocaleString()} ${initialProperty.areaUnit || 'sq ft'}`
+      : '')
+  )
 
   // Location & Map
   const [locationLine, setLocationLine] = useState(initialProperty?.locationLine || '')

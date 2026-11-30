@@ -819,3 +819,126 @@ export async function sendAgentPasswordResetEmail(data: AgentPasswordResetEmailD
     console.error(`[RESET_EMAIL_FAILED] Failed to send password reset email to ${data.agentEmail}:`, err)
   }
 }
+
+export interface AgentAttachRequestEmailData {
+  agentName: string
+  agentEmail: string
+  agentCode: string
+  propertyName: string
+  propertyId: string
+  missingDocs: string[]
+  instructions?: string
+  editUrl: string
+}
+
+/**
+ * Sends a formal compliance notification email to an agent requesting missing legal documents
+ * (Title Deed, Owner ID, Marketing Authorisation, POA) with direct link to the upload edit portal.
+ */
+export async function sendAgentAttachRequestEmail(data: AgentAttachRequestEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Compliance <noreply@apexpacificholdings.com>'
+
+  if (!isSmtpConfigured()) {
+    console.info(
+      `[EMAIL_NOTICE] SMTP not configured. Missing document attach request logged for agent [${data.agentCode}] on property [${data.propertyName}]. Edit link: ${data.editUrl}`
+    )
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const safeName = escapeHtml(data.agentName)
+    const safeCode = escapeHtml(data.agentCode)
+    const safePropName = escapeHtml(data.propertyName)
+    const safeInstructions = data.instructions ? escapeHtml(data.instructions) : null
+    const editUrl = data.editUrl
+
+    const subject = `Action Required: Verification Documents Requested — ${safePropName} [${safeCode}]`
+
+    const docItemsHtml = data.missingDocs
+      .map(
+        (doc) => `
+        <li style="margin-bottom: 8px; color: #F8FAFC; font-size: 13px;">
+          <strong style="color: #FBBF24;">[Pending]</strong> ${escapeHtml(doc)}
+        </li>
+      `
+      )
+      .join('')
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #070E1C; color: #F8FAFC; padding: 40px 24px; max-width: 640px; margin: 0 auto; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+        <div style="border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 24px; margin-bottom: 28px;">
+          <h2 style="margin: 0 0 6px 0; color: #D4AF37; font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase;">Apex Pacific Holdings</h2>
+          <p style="margin: 0; color: #94A3B8; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;">Compliance & Legal Mandate Verification</p>
+        </div>
+
+        <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC; margin-bottom: 16px;">
+          Dear <strong>${safeName}</strong> (Agent ID: <span style="font-family: monospace; color: #D4AF37;">${safeCode}</span>),
+        </p>
+
+        <p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin-bottom: 20px;">
+          Our compliance audit desk has reviewed your property submission for <strong>${safePropName}</strong>. To proceed with live public listing and institutional buyer syndication, the following documentation is required:
+        </p>
+
+        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 18px 22px; margin-bottom: 24px;">
+          <h4 style="margin: 0 0 12px 0; color: #D4AF37; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: monospace;">Requested Documents Checklist</h4>
+          <ul style="margin: 0; padding-left: 20px;">
+            ${docItemsHtml}
+          </ul>
+        </div>
+
+        ${
+          safeInstructions
+            ? `
+          <div style="background: rgba(212,175,55,0.06); border-left: 3px solid #D4AF37; padding: 14px 18px; margin-bottom: 24px;">
+            <p style="margin: 0; font-size: 12px; color: #E2E8F0; line-height: 1.6;">
+              <strong style="color: #D4AF37;">Compliance Note:</strong> ${safeInstructions}
+            </p>
+          </div>
+        `
+            : ''
+        }
+
+        <p style="font-size: 13px; line-height: 1.6; color: #CBD5E1; margin-bottom: 28px;">
+          You can securely upload the requested files (PDF, JPG, or PNG up to 25MB) directly through your Agent Portal by clicking the button below:
+        </p>
+
+        <div style="text-align: center; margin: 32px 0;">
+          <a href="${editUrl}" style="display: inline-block; background: #D4AF37; color: #070E1C; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 6px; text-decoration: none; box-shadow: 0 4px 15px rgba(212,175,55,0.25);">
+            Upload Requested Documents &rarr;
+          </a>
+          <p style="font-size: 11px; color: #64748B; margin-top: 14px; font-family: monospace;">
+            Direct URL: <a href="${editUrl}" style="color: #7DD3FC; text-decoration: none;">${editUrl}</a>
+          </p>
+        </div>
+
+        <p style="font-size: 12px; line-height: 1.6; color: #94A3B8; margin-bottom: 24px;">
+          Once the documents are attached, your listing will be queued immediately for final editorial and public approval.
+        </p>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings Legal & Compliance Desk<br />
+          Dubai &bull; London &bull; Singapore<br />
+          CONFIDENTIAL REGULATORY NOTICE
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.agentEmail,
+      subject,
+      html: htmlBody,
+    })
+    console.info(
+      `[ATTACH_REQUEST_EMAIL_SENT] Attach request email sent to ${data.agentEmail} for property ${data.propertyName}`
+    )
+  } catch (err) {
+    console.error(
+      `[ATTACH_REQUEST_EMAIL_FAILED] Failed to send attach request email to ${data.agentEmail}:`,
+      err
+    )
+  }
+}

@@ -21,6 +21,7 @@ import {
   X,
   ExternalLink,
 } from 'lucide-react'
+import AgentNotificationBell from './AgentNotificationBell'
 
 interface AgentLayoutShellProps {
   agent: {
@@ -303,16 +304,7 @@ export default function AgentLayoutShell({
         </Link>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/agent/notifications"
-            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] relative border border-[#0B1320]/10"
-            title="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadNotificationsCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1 right-1 ring-2 ring-white" />
-            )}
-          </Link>
+          <AgentNotificationBell initialUnreadCount={unreadNotificationsCount} />
           <Link
             href="/agent/profile"
             className="w-8 h-8 rounded-full bg-slate-100 border border-[#0B1320]/15 overflow-hidden flex items-center justify-center text-xs font-mono text-[#0B1320] relative shadow-xs"
@@ -331,6 +323,54 @@ export default function AgentLayoutShell({
       {/* MAIN CONTENT WRAPPER - BALANCED & RESPONSIVE             */}
       {/* ======================================================== */}
       <div className="flex-1 md:pl-72 flex flex-col min-w-0 bg-[#FBF9F6]">
+        {/* Desktop Top Status & Notification Bar */}
+        <header className="hidden md:flex h-16 bg-white border-b border-[#0B1320]/10 px-8 items-center justify-between sticky top-0 z-30 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#0B1320]/50">
+            <span>Agent Portal</span>
+            <span>/</span>
+            <span className="text-[#0B1320] font-semibold">
+              {pathname === '/agent/dashboard'
+                ? 'Executive Dashboard'
+                : pathname === '/agent/properties'
+                ? 'Mandate Listings'
+                : pathname === '/agent/properties/new'
+                ? 'Submit Property'
+                : pathname?.includes('/edit')
+                ? 'Upload Documents'
+                : pathname === '/agent/commissions'
+                ? 'Commissions Ledger'
+                : pathname === '/agent/documents'
+                ? 'Compliance Hub'
+                : pathname === '/agent/messages'
+                ? 'Advisory Support'
+                : 'Account Profile'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <AgentNotificationBell initialUnreadCount={unreadNotificationsCount} />
+
+            <div className="h-5 w-px bg-[#0B1320]/10" />
+
+            <Link
+              href="/agent/profile"
+              className="flex items-center gap-2.5 p-1.5 pl-2.5 rounded-xl border border-[#0B1320]/10 hover:border-[#0B1320]/25 transition bg-[#FBF9F6]"
+            >
+              <div className="text-right">
+                <div className="text-xs font-bold text-[#0B1320] leading-none">{agent.name}</div>
+                <div className="text-[10px] font-mono text-[#0B1320]/50 mt-0.5">{agent.agentCode}</div>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-slate-200 border border-[#0B1320]/15 overflow-hidden relative shrink-0">
+                {agentPhoto ? (
+                  <Image src={agentPhoto} alt={agent.name} fill className="object-cover" />
+                ) : (
+                  <User className="w-4 h-4 text-[#0B1320]/60 m-auto mt-2" />
+                )}
+              </div>
+            </Link>
+          </div>
+        </header>
+
         {/* Spacer for mobile top header */}
         <div className="h-16 md:hidden" />
 

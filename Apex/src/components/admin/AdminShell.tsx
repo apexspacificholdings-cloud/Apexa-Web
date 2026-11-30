@@ -34,6 +34,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { AdminToastProvider } from './AdminToast'
+import { playLuxuryNotificationChime } from '@/lib/audioChime'
 
 interface AdminProfile {
   id: string
@@ -71,6 +72,48 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       .catch((err) => {
         console.error('Error fetching admin profile:', err)
       })
+  }, [pathname, router])
+
+  // Real-time notification poller with luxury audio drop chime
+  const previousAlertsRef = React.useRef<number>(0)
+  const [adminAlerts, setAdminAlerts] = useState<{
+    pendingSubmissions: number
+    newEnquiries: number
+  } | null>(null)
+
+  useEffect(() => {
+    if (pathname === '/admin/login') return
+
+    let isMounted = true
+    async function checkAlerts() {
+      try {
+        const res = await fetch('/api/admin/live-check', {
+          credentials: 'include',
+          cache: 'no-store',
+        })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!isMounted || !data.success) return
+
+        const total = Number(data.totalAlerts || 0)
+        if (previousAlertsRef.current > 0 && total > previousAlertsRef.current) {
+          playLuxuryNotificationChime()
+          router.refresh()
+        }
+        previousAlertsRef.current = total
+        setAdminAlerts({
+          pendingSubmissions: data.pendingSubmissions || 0,
+          newEnquiries: data.newEnquiries || 0,
+        })
+      } catch (e) {}
+    }
+
+    checkAlerts()
+    const interval = setInterval(checkAlerts, 12000)
+    return () => {
+      isMounted = false
+      clearInterval(interval)
+    }
   }, [pathname, router])
 
   // If on login page, render clean layout without sidebar
@@ -131,7 +174,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       title: 'Operations',
       icon: Settings,
       items: [
-        { label: 'Messages / Contact', href: '/admin/messages', icon: Mail },
+        {
+          label: 'Messages / Contact',
+          href: '/admin/messages',
+          icon: Mail,
+          badge: adminAlerts?.newEnquiries ? String(adminAlerts.newEnquiries) : undefined,
+        },
         { label: 'Team Management', href: '/admin/users', icon: Users },
         { label: 'Account Management', href: '/admin/account', icon: UserCheck },
         { label: 'Settings Hub', href: '/admin/settings', icon: Settings },
@@ -142,7 +190,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       icon: Users,
       items: [
         { label: 'Agent Network', href: '/admin/agents', icon: Users },
-        { label: 'Agent Submissions', href: '/admin/submissions', icon: FileCheck },
+        {
+          label: 'Agent Submissions',
+          href: '/admin/submissions',
+          icon: FileCheck,
+          badge: adminAlerts?.pendingSubmissions ? String(adminAlerts.pendingSubmissions) : undefined,
+        },
       ],
     },
   ]

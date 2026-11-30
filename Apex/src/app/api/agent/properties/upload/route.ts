@@ -62,32 +62,72 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (!['video_horizontal', 'video_vertical', 'photo', 'document'].includes(category)) {
+    // Normalize category to standard buckets: 'video_horizontal' | 'video_vertical' | 'photo' | 'document'
+    let categoryGroup: 'video_horizontal' | 'video_vertical' | 'photo' | 'document' = 'photo'
+    if (category === 'video_horizontal') {
+      categoryGroup = 'video_horizontal'
+    } else if (category === 'video_vertical') {
+      categoryGroup = 'video_vertical'
+    } else if (category === 'photo') {
+      categoryGroup = 'photo'
+    } else if (
+      category === 'document' ||
+      category.startsWith('doc_category_') ||
+      category === 'legal'
+    ) {
+      categoryGroup = 'document'
+    } else {
       return NextResponse.json(
         { success: false, error: 'Invalid media upload category.' },
         { status: 400 }
       )
     }
 
-    // Validate MIME type
-    const allowedMimes = ALLOWED_MIME_TYPES[category] || []
-    if (!allowedMimes.includes(file.type)) {
-      const allowedStr = category.startsWith('video')
+    // Determine extension and effective MIME type defensively
+    const fileExt = file.name.slice((file.name.lastIndexOf('.') - 1 >>> 0) + 2).toLowerCase()
+    const allowedMimes = ALLOWED_MIME_TYPES[categoryGroup] || []
+    
+    // Valid extensions map
+    const ALLOWED_EXTENSIONS: Record<string, string[]> = {
+      video_horizontal: ['mp4', 'webm', 'mov', 'avi', 'mkv', 'mpeg'],
+      video_vertical: ['mp4', 'webm', 'mov', 'avi', 'mkv', 'mpeg'],
+      photo: ['jpg', 'jpeg', 'png', 'webp', 'avif'],
+      document: ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'avif'],
+    }
+
+    const isMimeValid = allowedMimes.includes(file.type)
+    const isExtValid = ALLOWED_EXTENSIONS[categoryGroup]?.includes(fileExt)
+
+    if (!isMimeValid && !isExtValid) {
+      const allowedStr = categoryGroup.startsWith('video')
         ? 'MP4, MOV, or WEBM'
-        : category === 'photo'
+        : categoryGroup === 'photo'
         ? 'JPG, PNG, or WEBP'
         : 'PDF, JPG, or PNG'
       return NextResponse.json(
         {
           success: false,
-          error: `Unsupported file format (${file.type || 'unknown'}). Please upload a valid ${allowedStr} file.`,
+          error: `Unsupported file format (${file.type || fileExt || 'unknown'}). Please upload a valid ${allowedStr} file.`,
         },
         { status: 400 }
       )
     }
 
+    // Fallback effective content-type if browser provided empty/generic
+    let effectiveContentType = file.type
+    if (!effectiveContentType || effectiveContentType === 'application/octet-stream') {
+      if (fileExt === 'pdf') effectiveContentType = 'application/pdf'
+      else if (fileExt === 'jpg' || fileExt === 'jpeg') effectiveContentType = 'image/jpeg'
+      else if (fileExt === 'png') effectiveContentType = 'image/png'
+      else if (fileExt === 'webp') effectiveContentType = 'image/webp'
+      else if (fileExt === 'mp4') effectiveContentType = 'video/mp4'
+      else if (fileExt === 'webm') effectiveContentType = 'video/webm'
+      else if (fileExt === 'mov') effectiveContentType = 'video/quicktime'
+      else effectiveContentType = 'application/octet-stream'
+    }
+
     // Validate File Size
-    const maxSize = MAX_FILE_SIZES[category] || 25 * 1024 * 1024
+    const maxSize = MAX_FILE_SIZES[categoryGroup] || 25 * 1024 * 1024
     if (file.size > maxSize) {
       const limitMb = Math.round(maxSize / (1024 * 1024))
       return NextResponse.json(
@@ -121,7 +161,7 @@ export async function POST(request: NextRequest) {
           Bucket: bucket,
           Key: objectKey,
           Body: buffer,
-          ContentType: file.type,
+          ContentType: effectiveContentType,
           ContentLength: buffer.length,
           Metadata: {
             agentCode: agentOrRes.agentCode,

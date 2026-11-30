@@ -25,7 +25,57 @@ import {
   Shield,
   Layers,
   Edit3,
+  Send,
+  CheckSquare,
+  Square,
 } from 'lucide-react'
+
+const STANDARD_DOC_CATEGORIES = [
+  {
+    key: 'PROPERTY_OWNERSHIP_PROOF',
+    label: 'Property Ownership Document (Title Deed / Land Registry)',
+    shortName: 'Title Deed / Ownership Proof',
+    isMandatory: true,
+  },
+  {
+    key: 'PROPERTY_OWNER_ID',
+    label: 'Property Owner ID (Passport / National Identity)',
+    shortName: 'Owner Passport / Emirates ID',
+    isMandatory: true,
+  },
+  {
+    key: 'MARKETING_AUTHORISATION',
+    label: 'Marketing Authorisation Agreement',
+    shortName: 'Signed Marketing Mandate',
+    isMandatory: true,
+  },
+  {
+    key: 'REPRESENTATIVE_AUTHORISATION',
+    label: 'Representative Authorisation (Power of Attorney)',
+    shortName: 'Power of Attorney (POA)',
+    isMandatory: false,
+  },
+]
+
+function isCategoryAttached(catKey: string, docs: any[]): boolean {
+  if (!Array.isArray(docs)) return false
+  return docs.some((d: any) => {
+    const t = `${d.title || ''} ${d.documentType || ''} ${d.type || ''} ${d.name || ''}`.toLowerCase()
+    if (catKey === 'PROPERTY_OWNERSHIP_PROOF') {
+      return t.includes('ownership') || t.includes('title') || t.includes('deed') || t.includes('registry')
+    }
+    if (catKey === 'PROPERTY_OWNER_ID') {
+      return t.includes('owner') || t.includes('passport') || t.includes('id') || t.includes('emirates')
+    }
+    if (catKey === 'MARKETING_AUTHORISATION') {
+      return t.includes('marketing') || t.includes('authoris') || t.includes('authoriz') || t.includes('mandate')
+    }
+    if (catKey === 'REPRESENTATIVE_AUTHORISATION') {
+      return t.includes('attorney') || t.includes('poa') || t.includes('representative')
+    }
+    return false
+  })
+}
 
 export interface PropertySubmissionItem {
   id: string
@@ -91,6 +141,11 @@ export default function SubmissionsManagementClient({
   const [statusFilter, setStatusFilter] = useState<string>('PENDING_REVIEW')
   const [selectedSubmission, setSelectedSubmission] = useState<PropertySubmissionItem | null>(null)
 
+  // Attach Request state
+  const [selectedMissingDocs, setSelectedMissingDocs] = useState<string[]>([])
+  const [attachRequestInstructions, setAttachRequestInstructions] = useState('')
+  const [attachRequestSending, setAttachRequestSending] = useState(false)
+
   // Review modal state
   const [actionInProgress, setActionInProgress] = useState<string | null>(null)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
@@ -118,6 +173,70 @@ export default function SubmissionsManagementClient({
 
     return matchesStatus && matchesSearch
   })
+
+  // Synchronize missing documents selection when selecting a submission
+  React.useEffect(() => {
+    if (selectedSubmission) {
+      const missing = STANDARD_DOC_CATEGORIES.filter(
+        (cat) => !isCategoryAttached(cat.key, selectedSubmission.confidentialDocs)
+      ).map((c) => c.label)
+      setSelectedMissingDocs(missing)
+      setAttachRequestInstructions('')
+    }
+  }, [selectedSubmission])
+
+  const handleSendAttachRequest = async () => {
+    if (!selectedSubmission) return
+    if (selectedMissingDocs.length === 0) {
+      setErrorMessage('Please select at least one document to request from the agent.')
+      return
+    }
+
+    try {
+      setAttachRequestSending(true)
+      setErrorMessage(null)
+
+      const res = await fetch(`/api/admin/submissions/${selectedSubmission.id}/request-docs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          missingDocs: selectedMissingDocs,
+          instructions: attachRequestInstructions.trim() || undefined,
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to dispatch attach request')
+
+      setSuccessToast(data.message || 'Attach request sent to agent via email & portal.')
+
+      setSubmissions((prev) =>
+        prev.map((s) =>
+          s.id === selectedSubmission.id
+            ? {
+                ...s,
+                submissionStatus: 'CHANGES_REQUESTED',
+                adminFeedbackNotes: data.adminFeedbackNotes || s.adminFeedbackNotes,
+              }
+            : s
+        )
+      )
+
+      setSelectedSubmission((prev) =>
+        prev
+          ? {
+              ...prev,
+              submissionStatus: 'CHANGES_REQUESTED',
+              adminFeedbackNotes: data.adminFeedbackNotes || prev.adminFeedbackNotes,
+            }
+          : null
+      )
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error dispatching attach request')
+    } finally {
+      setAttachRequestSending(false)
+    }
+  }
 
   const handleApprove = async (submission: PropertySubmissionItem) => {
     try {
@@ -683,6 +802,139 @@ export default function SubmissionsManagementClient({
                       No confidential title deed documents attached.
                     </div>
                   )}
+
+                  {/* Comprehensive 4-Category Legal Documents Audit */}
+                  <div className="space-y-3 pt-3 border-t border-slate-200">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-[#0B1320] font-bold flex items-center gap-1.5">
+                        <FileCheck className="w-4 h-4 text-[#0B1320]/70" />
+                        Document Compliance Checklist
+                      </h4>
+                      <span className="text-[10px] font-mono text-slate-500">
+                        {
+                          STANDARD_DOC_CATEGORIES.filter((c) =>
+                            isCategoryAttached(c.key, selectedSubmission.confidentialDocs)
+                          ).length
+                        }{' '}
+                        of 4 Present
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {STANDARD_DOC_CATEGORIES.map((cat) => {
+                        const attached = isCategoryAttached(cat.key, selectedSubmission.confidentialDocs)
+                        const isSelected = selectedMissingDocs.includes(cat.label)
+
+                        return (
+                          <div
+                            key={cat.key}
+                            className={`p-3 rounded-xl border transition ${
+                              attached
+                                ? 'bg-emerald-50/50 border-emerald-200'
+                                : 'bg-amber-50/50 border-amber-200'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                {!attached ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedMissingDocs((prev) =>
+                                        isSelected
+                                          ? prev.filter((d) => d !== cat.label)
+                                          : [...prev, cat.label]
+                                      )
+                                    }}
+                                    className="mt-0.5 text-amber-900 hover:text-black transition shrink-0 cursor-pointer"
+                                    title="Toggle selection for Attach Request"
+                                  >
+                                    {isSelected ? (
+                                      <CheckSquare className="w-4 h-4 text-amber-800" />
+                                    ) : (
+                                      <Square className="w-4 h-4 text-slate-400" />
+                                    )}
+                                  </button>
+                                ) : (
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="text-xs font-medium text-[#0B1320] flex items-center gap-1.5 flex-wrap">
+                                    <span>{cat.shortName}</span>
+                                    {cat.isMandatory ? (
+                                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-[#0B1320] border border-slate-300">
+                                        Mandatory
+                                      </span>
+                                    ) : (
+                                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                                        Conditional
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">
+                                    {cat.label}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <span
+                                className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold shrink-0 ${
+                                  attached
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                    : 'bg-amber-100 text-amber-800 border border-amber-300'
+                                }`}
+                              >
+                                {attached ? 'Attached' : 'Missing'}
+                              </span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+
+                    {/* Attach Request Action Box */}
+                    <div className="p-4 rounded-xl bg-white border border-[#0B1320]/15 space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs font-semibold text-[#0B1320] flex items-center gap-1.5">
+                          <Send className="w-3.5 h-3.5 text-amber-800" />
+                          <span>Dispatch Attach Request to Agent</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-500">
+                          {selectedMissingDocs.length} selected
+                        </span>
+                      </div>
+
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        Select missing documents above and click Attach Request. The agent will receive an official compliance email and an internal notification with a direct link to upload missing files.
+                      </p>
+
+                      <div>
+                        <input
+                          type="text"
+                          value={attachRequestInstructions}
+                          onChange={(e) => setAttachRequestInstructions(e.target.value)}
+                          placeholder="Optional note: e.g. Please upload the stamped land registry title deed and owner Emirates ID copy."
+                          className="w-full bg-white text-[#0B1320] placeholder-[#0B1320]/40 border border-[#0B1320]/20 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleSendAttachRequest}
+                        disabled={attachRequestSending || selectedMissingDocs.length === 0}
+                        className="w-full py-2.5 px-4 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>
+                          {attachRequestSending
+                            ? 'Dispatching Request...'
+                            : `Send Attach Request (${selectedMissingDocs.length} document${
+                                selectedMissingDocs.length === 1 ? '' : 's'
+                              })`}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -6,6 +6,7 @@ import { runAgentDashboardIsolationTests } from './04-agent-dashboard-isolation.
 import { runPropertySubmissionAndMathTests } from './05-property-submission-and-math.test'
 import { runAdminApprovalGateTests } from './06-admin-approval-gate.test'
 import { runExtendedAgentCrmTests } from './07-extended-agent-crm.test'
+import { runAttachRequestAndGateTests } from './08-attach-request-and-gate.test'
 
 async function runAllAgentTests() {
   await enforceTestSafety('Agent CRM Master Test Suite')
@@ -45,6 +46,10 @@ async function runAllAgentTests() {
   // Phase 7: Extended Agent CRM Features (Profile, Reset, Documents, Support, Commissions)
   const phase7Passed = await runExtendedAgentCrmTests()
   if (!phase7Passed) allPassed = false
+
+  // Phase 8: Document Audit, Attach Request & Verification Gate
+  const phase8Passed = await runAttachRequestAndGateTests()
+  if (!phase8Passed) allPassed = false
 
   console.log(`
 \x1b[36m\x1b[1m========================================================================\x1b[0m

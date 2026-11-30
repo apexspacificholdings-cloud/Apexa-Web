@@ -88,7 +88,7 @@ export default function AgentPropertySubmissionWizard({
   const [mandateType, setMandateType] = useState<'EXCLUSIVE' | 'OPEN' | 'OFF_MARKET_PRIVATE'>('EXCLUSIVE')
 
   // 01: Property Ownership Document (Required)
-  const [hasDoc1, setHasDoc1] = useState(true)
+  const [hasDoc1, setHasDoc1] = useState(false)
   const [doc1Url, setDoc1Url] = useState('')
   const [doc1Filename, setDoc1Filename] = useState('')
   const [doc1Uploading, setDoc1Uploading] = useState(false)
@@ -96,7 +96,7 @@ export default function AgentPropertySubmissionWizard({
   const doc1InputRef = useRef<HTMLInputElement | null>(null)
 
   // 02: Property Owner ID (Required)
-  const [hasDoc2, setHasDoc2] = useState(true)
+  const [hasDoc2, setHasDoc2] = useState(false)
   const [doc2Url, setDoc2Url] = useState('')
   const [doc2Filename, setDoc2Filename] = useState('')
   const [doc2Uploading, setDoc2Uploading] = useState(false)
@@ -104,7 +104,7 @@ export default function AgentPropertySubmissionWizard({
   const doc2InputRef = useRef<HTMLInputElement | null>(null)
 
   // 03: Marketing Authorisation (Required)
-  const [hasDoc3, setHasDoc3] = useState(true)
+  const [hasDoc3, setHasDoc3] = useState(false)
   const [doc3Url, setDoc3Url] = useState('')
   const [doc3Filename, setDoc3Filename] = useState('')
   const [doc3Uploading, setDoc3Uploading] = useState(false)

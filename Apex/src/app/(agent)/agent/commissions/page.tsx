@@ -37,6 +37,11 @@ export default async function AgentCommissionsPage() {
     redirect('/agent/login')
   }
 
+  // Strict verification gate: only VERIFIED agents can access commissions
+  if (agent.verificationStatus !== 'VERIFIED') {
+    redirect('/agent/verify-profile')
+  }
+
   // Fetch all deals tied to properties owned by this agent
   const allDeals = await db.deal.findMany({
     where: {

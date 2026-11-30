@@ -85,3 +85,65 @@ export async function GET(
     )
   }
 }
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const agentOrRes = await requireAgent(request)
+  if (agentOrRes instanceof Response) return agentOrRes
+
+  const agentId = (agentOrRes as any).id
+  const { id } = await params
+
+  try {
+    const property = await db.property.findUnique({
+      where: { id },
+    })
+
+    if (!property) {
+      return NextResponse.json({ success: false, error: 'Property not found.' }, { status: 404 })
+    }
+
+    if (property.agentId !== agentId) {
+      return NextResponse.json({ success: false, error: 'Forbidden.' }, { status: 403 })
+    }
+
+    const body = await request.json()
+    const { confidentialDocs, submitForReview, agentNote } = body
+
+    const updateData: any = {
+      updatedAt: new Date(),
+    }
+
+    if (confidentialDocs !== undefined) {
+      updateData.confidentialDocs = confidentialDocs
+    }
+
+    if (submitForReview) {
+      updateData.submissionStatus = 'PENDING_REVIEW'
+      if (agentNote) {
+        updateData.agentEditNotes = agentNote
+      }
+    }
+
+    const updated = await db.property.update({
+      where: { id },
+      data: updateData,
+    })
+
+    return NextResponse.json({
+      success: true,
+      property: updated,
+      message: submitForReview
+        ? 'Documents attached and listing queued for Apex compliance review.'
+        : 'Documents updated successfully.',
+    })
+  } catch (err: any) {
+    console.error('Error updating property documents:', err)
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Failed to update property documents.' },
+      { status: 500 }
+    )
+  }
+}

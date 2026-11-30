@@ -28,6 +28,7 @@ export interface AgentPropertyRow {
   id: string
   name: string
   slug: string
+  countrySlug?: string | null
   cardLabel: string | null
   tagline: string | null
   cityName: string | null
@@ -66,6 +67,21 @@ interface AgentPropertiesClientProps {
     verificationStatus: string
   }
   initialProperties: AgentPropertyRow[]
+}
+
+function getPropertyLiveUrl(slug: string, cityName?: string | null, countrySlug?: string | null): string {
+  const c =
+    countrySlug ||
+    (cityName?.toLowerCase().includes('london')
+      ? 'united-kingdom'
+      : cityName?.toLowerCase().includes('tbilisi')
+      ? 'georgia'
+      : cityName?.toLowerCase().includes('thailand') || cityName?.toLowerCase().includes('phuket')
+      ? 'thailand'
+      : cityName?.toLowerCase().includes('australia') || cityName?.toLowerCase().includes('sydney')
+      ? 'australia'
+      : 'dubai')
+  return `/collection/${c}/${slug}`
 }
 
 export default function AgentPropertiesClient({
@@ -418,6 +434,16 @@ export default function AgentPropertiesClient({
                     </span>
 
                     <div className="flex items-center gap-2 flex-wrap">
+                      {p.submissionStatus === 'CHANGES_REQUESTED' && (
+                        <Link
+                          href={`/agent/properties/${p.id}/edit`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 transition shadow-xs"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Attach Missing Documents</span>
+                        </Link>
+                      )}
+
                       {p.adminFeedbackNotes && (
                         <button
                           onClick={() => setActiveFeedbackModal(p)}
@@ -453,7 +479,7 @@ export default function AgentPropertiesClient({
 
                       {p.isPublished && (
                         <Link
-                          href={`/collection/${p.slug}`}
+                          href={getPropertyLiveUrl(p.slug, p.cityName, p.countrySlug)}
                           target="_blank"
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1320] text-white text-xs font-medium hover:bg-[#0B1320]/90 transition"
                         >
@@ -516,6 +542,16 @@ export default function AgentPropertiesClient({
                       <td className="py-3.5 px-4">{getStatusBadge(p)}</td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2 flex-wrap">
+                          {p.submissionStatus === 'CHANGES_REQUESTED' && (
+                            <Link
+                              href={`/agent/properties/${p.id}/edit`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-800 hover:bg-amber-900 text-white text-[10px] font-semibold transition shadow-xs"
+                            >
+                              <FileText className="w-3 h-3" />
+                              Attach Docs
+                            </Link>
+                          )}
+
                           {p.adminFeedbackNotes && (
                             <button
                               onClick={() => setActiveFeedbackModal(p)}
@@ -543,7 +579,7 @@ export default function AgentPropertiesClient({
 
                           {p.isPublished && (
                             <Link
-                              href={`/collection/${p.slug}`}
+                              href={getPropertyLiveUrl(p.slug, p.cityName, p.countrySlug)}
                               target="_blank"
                               className="inline-flex items-center gap-1 text-[11px] text-[#0B1320]/70 hover:text-[#0B1320] underline ml-1"
                             >

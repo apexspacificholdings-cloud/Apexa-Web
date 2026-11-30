@@ -129,6 +129,9 @@ export async function POST(request: NextRequest) {
           bathroomsCount: bathroomsCount ? parseFloat(bathroomsCount) : null,
           areaNumeric: areaNumeric ? parseFloat(areaNumeric) : null,
           areaUnit: areaUnit || 'sqft',
+          beds: bedroomsCount ? `${bedroomsCount} Beds` : null,
+          baths: bathroomsCount ? `${bathroomsCount} Baths` : null,
+          area: areaNumeric ? `${Number(areaNumeric).toLocaleString()} ${areaUnit || 'sq ft'}` : null,
 
           // Financial fields
           askingCurrency: currencyCode,

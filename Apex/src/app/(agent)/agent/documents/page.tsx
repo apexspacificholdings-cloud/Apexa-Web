@@ -39,6 +39,11 @@ export default async function AgentDocumentsPage() {
     redirect('/agent/login')
   }
 
+  // Strict verification gate: only VERIFIED agents can access documents hub
+  if (agent.verificationStatus !== 'VERIFIED') {
+    redirect('/agent/verify-profile')
+  }
+
   const rawDocs = (agent as any)?.additionalDocs
   const supplementaryDocs: SupplementaryDoc[] = Array.isArray(rawDocs)
     ? (rawDocs as unknown as SupplementaryDoc[])

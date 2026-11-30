@@ -40,8 +40,8 @@ export default async function AgentDashboardPage() {
     redirect('/agent/login')
   }
 
-  // If unverified, guide to KYC screen
-  if (agent.verificationStatus === 'UNVERIFIED') {
+  // Strict verification gate: only VERIFIED agents can access portal dashboard
+  if (agent.verificationStatus !== 'VERIFIED') {
     redirect('/agent/verify-profile')
   }
 

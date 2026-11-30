@@ -265,13 +265,11 @@ export default function AgentVerifyProfilePage() {
                 <p className="text-xs text-amber-800/80 leading-relaxed">
                   Your government ID and broker license have been submitted and are currently being verified by our compliance desk. You will receive an email confirmation once verified.
                 </p>
-                <div className="pt-2">
-                  <Link
-                    href="/agent/dashboard"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-amber-900 underline hover:text-amber-950"
-                  >
-                    View Agent Dashboard <ArrowRight className="w-3 h-3" />
-                  </Link>
+                <div className="pt-2 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 text-xs font-mono font-medium border border-amber-300">
+                    <Clock className="w-3.5 h-3.5 text-amber-800" />
+                    Pending Apex Admin Review · Access Locked Until Verification
+                  </span>
                 </div>
               </div>
             </div>

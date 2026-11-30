@@ -36,11 +36,19 @@ export default async function AgentPropertiesPage() {
     redirect('/agent/login')
   }
 
+  // Strict verification gate: only VERIFIED agents can access listings
+  if (agent.verificationStatus !== 'VERIFIED') {
+    redirect('/agent/verify-profile')
+  }
+
   // Strict agent-isolated listings query
   const properties = await db.property.findMany({
     where: { agentId: agent.id, isArchived: false },
     orderBy: { updatedAt: 'desc' },
     include: {
+      country: {
+        select: { slug: true },
+      },
       images: {
         take: 1,
         where: { isCover: true },
@@ -56,6 +64,7 @@ export default async function AgentPropertiesPage() {
     id: p.id,
     name: p.name,
     slug: p.slug,
+    countrySlug: p.country?.slug || null,
     cardLabel: p.cardLabel,
     tagline: p.tagline,
     cityName: p.cityName,

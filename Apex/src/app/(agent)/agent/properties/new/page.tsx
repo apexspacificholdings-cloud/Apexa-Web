@@ -33,8 +33,8 @@ export default async function AgentNewPropertyPage() {
     redirect('/agent/login')
   }
 
-  // If unverified, redirect to KYC gate
-  if (agent.verificationStatus === 'UNVERIFIED') {
+  // Strict verification gate: only VERIFIED agents can submit listings
+  if (agent.verificationStatus !== 'VERIFIED') {
     redirect('/agent/verify-profile')
   }
 

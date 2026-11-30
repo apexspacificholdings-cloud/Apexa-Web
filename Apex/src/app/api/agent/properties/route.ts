@@ -39,6 +39,9 @@ export async function GET(request: NextRequest) {
       where,
       orderBy: { updatedAt: 'desc' },
       include: {
+        country: {
+          select: { slug: true },
+        },
         images: {
           take: 1,
           where: { isCover: true },
@@ -56,6 +59,7 @@ export async function GET(request: NextRequest) {
         id: p.id,
         name: p.name,
         slug: p.slug,
+        countrySlug: p.country?.slug || null,
         cardLabel: p.cardLabel,
         tagline: p.tagline,
         cityName: p.cityName,
