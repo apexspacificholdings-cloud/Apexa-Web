@@ -29,10 +29,12 @@ interface NotificationItem {
 
 interface AgentNotificationBellProps {
   initialUnreadCount?: number
+  align?: 'left' | 'right'
 }
 
 export default function AgentNotificationBell({
   initialUnreadCount = 0,
+  align = 'right',
 }: AgentNotificationBellProps) {
   const router = useRouter()
   const [unreadCount, setUnreadCount] = useState<number>(initialUnreadCount)
@@ -207,7 +209,14 @@ export default function AgentNotificationBell({
 
       {/* Popover Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#0B1320]/15 rounded-2xl shadow-xl z-50 overflow-hidden text-[#0B1320] font-sans">
+        <div
+          className={`absolute mt-2 w-80 sm:w-96 max-w-[calc(100vw-32px)] bg-white border border-[#0B1320]/15 rounded-2xl shadow-xl z-50 overflow-hidden text-[#0B1320] font-sans ${
+            align === 'left' ? 'left-0 sm:left-0' : 'right-0'
+          }`}
+          style={{
+            transformOrigin: align === 'left' ? 'top left' : 'top right',
+          }}
+        >
           {/* Header */}
           <div className="p-3.5 px-4 bg-[#FBF9F6] border-b border-[#0B1320]/10 flex items-center justify-between">
             <div className="flex items-center gap-2">

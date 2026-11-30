@@ -146,7 +146,7 @@ export default function AgentLayoutShell({
               </div>
             </Link>
             <div className="shrink-0" title="Top Left Notifications Bell">
-              <AgentNotificationBell initialUnreadCount={unreadNotificationsCount} />
+              <AgentNotificationBell initialUnreadCount={unreadNotificationsCount} align="left" />
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   FileCheck,
   Search,
@@ -184,6 +185,20 @@ export default function SubmissionsManagementClient({
       setAttachRequestInstructions('')
     }
   }, [selectedSubmission])
+
+  const searchParams = useSearchParams()
+
+  // Deep-link / direct redirection from notifications: auto-open target submission
+  React.useEffect(() => {
+    if (!searchParams) return
+    const targetId = searchParams.get('id')
+    if (targetId) {
+      const match = submissions.find((s) => s.id === targetId)
+      if (match) {
+        setSelectedSubmission(match)
+      }
+    }
+  }, [searchParams, submissions])
 
   const handleSendAttachRequest = async () => {
     if (!selectedSubmission) return

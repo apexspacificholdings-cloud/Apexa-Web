@@ -12,29 +12,65 @@ import {
   ExternalLink,
   ShieldCheck,
   CheckCircle2,
+  CheckCheck,
+  Clock,
+  Sparkles,
 } from 'lucide-react'
 import { playLuxuryNotificationChime } from '@/lib/audioChime'
+
+interface RecentEnquiry {
+  id: string
+  enquiryRef: string
+  name: string
+  email: string
+  phone: string
+  serviceInterest?: string | null
+  submittedAt?: string
+  createdAt?: string
+}
+
+interface RecentSubmission {
+  id: string
+  name: string
+  cityName?: string | null
+  agent?: {
+    name: string
+    agentCode: string
+  } | null
+  updatedAt: string
+}
 
 interface AdminAlertsData {
   pendingSubmissions: number
   newEnquiries: number
   totalAlerts: number
+  recentEnquiries: RecentEnquiry[]
+  recentSubmissions: RecentSubmission[]
 }
 
-export default function AdminNotificationBell() {
+interface AdminNotificationBellProps {
+  align?: 'left' | 'right'
+}
+
+export default function AdminNotificationBell({ align = 'right' }: AdminNotificationBellProps) {
   const router = useRouter()
   const [alerts, setAlerts] = useState<AdminAlertsData>({
     pendingSubmissions: 0,
     newEnquiries: 0,
     totalAlerts: 0,
+    recentEnquiries: [],
+    recentSubmissions: [],
   })
   const [isOpen, setIsOpen] = useState(false)
   const [soundTested, setSoundTested] = useState(false)
+  const [markingAll, setMarkingAll] = useState(false)
   const previousAlertsRef = useRef<number>(0)
+  const latestEnquiryIdRef = useRef<string | null>(null)
+  const latestSubmissionIdRef = useRef<string | null>(null)
   const isInitializedRef = useRef<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Polling every 8s for real-time live-check
+  // Fast polling every 3.5 seconds for instant real-time notifications
   useEffect(() => {
     let isMounted = true
 
@@ -49,23 +85,41 @@ export default function AdminNotificationBell() {
         if (!isMounted || !data.success) return
 
         const total = Number(data.totalAlerts || 0)
-        // Trigger chime on any increase after initial load (including from 0 to 1)
-        if (isInitializedRef.current && total > previousAlertsRef.current) {
+        const enquiries: RecentEnquiry[] = data.recentEnquiries || []
+        const submissions: RecentSubmission[] = data.recentSubmissions || []
+
+        const newestEnquiryId = enquiries[0]?.id || null
+        const newestSubmissionId = submissions[0]?.id || null
+
+        // Detect new incoming enquiries or submissions in real-time
+        const hasNewEvent =
+          isInitializedRef.current &&
+          (total > previousAlertsRef.current ||
+            (newestEnquiryId && newestEnquiryId !== latestEnquiryIdRef.current) ||
+            (newestSubmissionId && newestSubmissionId !== latestSubmissionIdRef.current))
+
+        if (hasNewEvent) {
           playLuxuryNotificationChime()
           router.refresh()
         }
+
         isInitializedRef.current = true
+        latestEnquiryIdRef.current = newestEnquiryId
+        latestSubmissionIdRef.current = newestSubmissionId
         previousAlertsRef.current = total
+
         setAlerts({
           pendingSubmissions: Number(data.pendingSubmissions || 0),
           newEnquiries: Number(data.newEnquiries || 0),
           totalAlerts: total,
+          recentEnquiries: enquiries,
+          recentSubmissions: submissions,
         })
       } catch (err) {}
     }
 
     checkAlerts()
-    const interval = setInterval(checkAlerts, 8000)
+    const interval = setInterval(checkAlerts, 3500)
 
     return () => {
       isMounted = false
@@ -95,6 +149,54 @@ export default function AdminNotificationBell() {
     setTimeout(() => setSoundTested(false), 2000)
   }
 
+  // Click on a specific inquiry: mark it as READ immediately in DB, then redirect directly to it
+  const handleSelectEnquiry = async (enq: RecentEnquiry) => {
+    try {
+      await fetch('/api/admin/live-check', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enquiryId: enq.id }),
+      })
+      setAlerts((prev) => ({
+        ...prev,
+        newEnquiries: Math.max(0, prev.newEnquiries - 1),
+        totalAlerts: Math.max(0, prev.totalAlerts - 1),
+        recentEnquiries: prev.recentEnquiries.filter((e) => e.id !== enq.id),
+      }))
+    } catch {}
+    setIsOpen(false)
+    router.push(`/admin/messages?id=${encodeURIComponent(enq.id)}`)
+  }
+
+  // Click on a specific submission: redirect directly to it
+  const handleSelectSubmission = (sub: RecentSubmission) => {
+    setIsOpen(false)
+    router.push(`/admin/submissions?id=${encodeURIComponent(sub.id)}`)
+  }
+
+  // Mark all new enquiries as read
+  const handleMarkAllRead = async () => {
+    try {
+      setMarkingAll(true)
+      await fetch('/api/admin/live-check', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAllEnquiriesRead: true }),
+      })
+      setAlerts((prev) => ({
+        ...prev,
+        newEnquiries: 0,
+        totalAlerts: prev.pendingSubmissions,
+        recentEnquiries: [],
+      }))
+      previousAlertsRef.current = alerts.pendingSubmissions
+      router.refresh()
+    } catch {
+    } finally {
+      setMarkingAll(false)
+    }
+  }
+
   const hasAlerts = alerts.totalAlerts > 0
 
   return (
@@ -115,118 +217,175 @@ export default function AdminNotificationBell() {
         )}
       </button>
 
-      {/* Popover Dropdown */}
+      {/* Popover Dropdown - Aligned safely so it NEVER clips or overflows the screen */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-black/15 rounded-2xl shadow-2xl z-50 overflow-hidden text-[#0B1320] font-sans animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className={`absolute mt-2 w-80 sm:w-96 max-w-[calc(100vw-32px)] bg-white border border-black/15 rounded-2xl shadow-2xl z-50 overflow-hidden text-[#0B1320] font-sans animate-in fade-in zoom-in-95 duration-150 ${
+            align === 'left' ? 'left-0 sm:left-0' : 'right-0'
+          }`}
+          style={{
+            transformOrigin: align === 'left' ? 'top left' : 'top right',
+          }}
+        >
           {/* Header */}
-          <div className="p-4 border-b border-gray-100 bg-[#F8FAFC] flex items-center justify-between">
-            <div>
-              <h3 className="font-serif font-bold text-sm text-[#0B1320] flex items-center gap-1.5">
-                <Bell className="w-4 h-4 text-[#0E2A47]" />
+          <div className="p-3.5 px-4 border-b border-gray-100 bg-[#F8FAFC] flex items-center justify-between">
+            <div className="min-w-0">
+              <h3 className="font-serif font-bold text-xs uppercase tracking-wider text-[#0B1320] flex items-center gap-1.5 truncate">
+                <Bell className="w-3.5 h-3.5 text-[#0E2A47] shrink-0" />
                 Admin Alerts Desk
               </h3>
-              <p className="text-[10px] text-gray-500 font-mono mt-0.5">
-                Real-time agent submissions and client inquiries
+              <p className="text-[10px] text-gray-500 font-mono mt-0.5 truncate">
+                Real-time submissions & inquiries
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleTestSound}
-              className="px-2 py-1 rounded text-[11px] font-mono bg-white hover:bg-gray-100 text-[#0E2A47] border border-gray-200 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
-              title="Test notification audio chime"
-            >
-              <Volume2 className="w-3.5 h-3.5 text-sky-600" />
-              <span>{soundTested ? 'Playing...' : 'Test Sound'}</span>
-            </button>
-          </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleTestSound}
+                className="px-2 py-0.5 rounded text-[10px] font-mono bg-white hover:bg-gray-100 text-[#0E2A47] border border-gray-200 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                title="Test notification audio chime"
+              >
+                <Volume2 className="w-3 h-3 text-sky-600" />
+                <span>{soundTested ? 'Playing...' : 'Test Sound'}</span>
+              </button>
 
-          {/* Alert Cards */}
-          <div className="p-3 space-y-2 max-h-[380px] overflow-y-auto">
-            {/* 1. Pending Agent Submissions */}
-            <Link
-              href="/admin/submissions"
-              onClick={() => setIsOpen(false)}
-              className="p-3 rounded-xl border border-gray-100 bg-white hover:bg-slate-50 transition-all flex items-start gap-3 group shadow-2xs block"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 shrink-0">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#0B1320] group-hover:text-amber-700 transition-colors">
-                    Agent Property Submissions
-                  </span>
-                  {alerts.pendingSubmissions > 0 ? (
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 border border-amber-500/30">
-                      {alerts.pendingSubmissions} Pending
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-mono text-gray-400">All clear</span>
-                  )}
-                </div>
-                <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-                  {alerts.pendingSubmissions > 0
-                    ? `${alerts.pendingSubmissions} new mandates require compliance audit and publishing approval.`
-                    : 'No pending property submissions awaiting review.'}
-                </p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#0B1320] transition-colors shrink-0 mt-1" />
-            </Link>
-
-            {/* 2. New Client Inquiries */}
-            <Link
-              href="/admin/messages"
-              onClick={() => setIsOpen(false)}
-              className="p-3 rounded-xl border border-gray-100 bg-white hover:bg-slate-50 transition-all flex items-start gap-3 group shadow-2xs block"
-            >
-              <div className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-700 shrink-0">
-                <Mail className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#0B1320] group-hover:text-sky-700 transition-colors">
-                    Client & Investor Inquiries
-                  </span>
-                  {alerts.newEnquiries > 0 ? (
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-800 border border-sky-500/30">
-                      {alerts.newEnquiries} New
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-mono text-gray-400">All read</span>
-                  )}
-                </div>
-                <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-                  {alerts.newEnquiries > 0
-                    ? `${alerts.newEnquiries} new client inquiries and acquisition requests await review.`
-                    : 'All inquiries have been reviewed.'}
-                </p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#0B1320] transition-colors shrink-0 mt-1" />
-            </Link>
-
-            {/* 3. Status summary */}
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-gray-600 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Real-time audio chime active for new events.</span>
+              {alerts.newEnquiries > 0 && (
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  disabled={markingAll}
+                  className="px-2 py-0.5 rounded text-[10px] font-mono bg-white hover:bg-gray-100 text-[#0E2A47] border border-gray-200 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                  title="Mark all new inquiries as read"
+                >
+                  <CheckCheck className="w-3 h-3 text-emerald-600" />
+                  <span>{markingAll ? 'Clearing...' : 'Clear New'}</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Footer */}
+          {/* Feed Content */}
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100 p-1">
+            {/* 1. Recent Client Inquiries Section */}
+            {alerts.recentEnquiries.length > 0 && (
+              <div className="p-2 space-y-1.5">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-sky-900 font-bold flex items-center gap-1">
+                    <Mail className="w-3 h-3 text-sky-600" />
+                    New Inquiries ({alerts.newEnquiries})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Click to Review & Read</span>
+                </div>
+                {alerts.recentEnquiries.map((enq) => (
+                  <div
+                    key={enq.id}
+                    onClick={() => handleSelectEnquiry(enq)}
+                    className="p-2.5 rounded-xl bg-sky-50/60 hover:bg-sky-100/70 border border-sky-100 transition-all cursor-pointer flex items-start gap-2.5 group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                      <Mail className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-semibold text-[#0B1320] truncate group-hover:text-sky-800 transition-colors">
+                          {enq.name}
+                        </span>
+                        <span className="text-[9px] font-mono text-gray-400 shrink-0">
+                          {new Date(enq.submittedAt || enq.createdAt || Date.now()).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-gray-600 truncate mt-0.5 font-mono">
+                        {enq.serviceInterest || 'General Property Inquiry'}
+                      </div>
+                      <div className="text-[10px] text-sky-700 font-mono mt-0.5 flex items-center gap-1">
+                        <span className="font-bold">{enq.enquiryRef}</span>
+                        <span>· {enq.email}</span>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-sky-700 transition-colors shrink-0 mt-2" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 2. Recent Property Submissions Section */}
+            {alerts.recentSubmissions.length > 0 && (
+              <div className="p-2 space-y-1.5">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-900 font-bold flex items-center gap-1">
+                    <Building2 className="w-3 h-3 text-amber-600" />
+                    Pending Submissions ({alerts.pendingSubmissions})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Click to Audit</span>
+                </div>
+                {alerts.recentSubmissions.map((sub) => (
+                  <div
+                    key={sub.id}
+                    onClick={() => handleSelectSubmission(sub)}
+                    className="p-2.5 rounded-xl bg-amber-50/60 hover:bg-amber-100/70 border border-amber-100 transition-all cursor-pointer flex items-start gap-2.5 group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                      <Building2 className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-semibold text-[#0B1320] truncate group-hover:text-amber-800 transition-colors">
+                          {sub.name}
+                        </span>
+                        <span className="text-[9px] font-mono text-gray-400 shrink-0">
+                          {new Date(sub.updatedAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-gray-600 truncate mt-0.5">
+                        {sub.cityName || 'Prime Location'}
+                      </div>
+                      {sub.agent && (
+                        <div className="text-[10px] text-amber-800 font-mono mt-0.5">
+                          Agent: {sub.agent.name} ({sub.agent.agentCode})
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-amber-800 transition-colors shrink-0 mt-2" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Zero State */}
+            {alerts.totalAlerts === 0 && (
+              <div className="py-8 px-4 text-center space-y-2">
+                <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto" />
+                <p className="text-xs font-semibold text-[#0B1320]">All Desk Alerts Cleared</p>
+                <p className="text-[11px] text-gray-500 max-w-xs mx-auto">
+                  No unreviewed client inquiries or pending property submissions at this time.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Footer Navigation */}
           <div className="p-3 border-t border-gray-100 bg-[#F8FAFC] flex items-center justify-between">
             <Link
               href="/admin/submissions"
               onClick={() => setIsOpen(false)}
               className="text-xs font-medium text-[#0E2A47] hover:underline flex items-center gap-1"
             >
-              View All Submissions
+              All Submissions
               <ExternalLink className="w-3 h-3" />
             </Link>
             <Link
               href="/admin/messages"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-medium text-gray-600 hover:text-black hover:underline"
+              className="text-xs font-medium text-gray-600 hover:text-black hover:underline flex items-center gap-1"
             >
-              Enquiries Desk
+              All Enquiries
+              <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
         </div>

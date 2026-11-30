@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { copyTextToClipboard } from '@/lib/clipboard'
 import {
   Mail,
@@ -269,6 +270,34 @@ ${contactPhone}
       setUpdatingId(null)
     }
   }
+
+  // Opens an enquiry in the detailed review drawer and automatically marks it as READ if currently NEW
+  const handleOpenEnquiry = (enq: EnquiryItem) => {
+    setSelectedEnquiry(enq)
+    if (enq.assignedAdmin) {
+      setSelectedAdminId(enq.assignedAdmin.id)
+    } else {
+      setSelectedAdminId('')
+    }
+    if (enq.status?.toUpperCase() === 'NEW') {
+      handleUpdateStatus(enq.id, 'READ')
+    }
+  }
+
+  const searchParams = useSearchParams()
+
+  // Deep-link / direct redirection from notifications: auto-open and auto-read target enquiry
+  useEffect(() => {
+    if (!searchParams) return
+    const targetId = searchParams.get('id')
+    const targetRef = searchParams.get('ref')
+    if (targetId || targetRef) {
+      const match = enquiries.find((e) => e.id === targetId || e.enquiryRef === targetRef)
+      if (match) {
+        handleOpenEnquiry(match)
+      }
+    }
+  }, [searchParams, enquiries])
 
   const handleAssign = async (adminId: string) => {
     if (!selectedEnquiry || !adminId) return
@@ -559,14 +588,7 @@ ${contactPhone}
                   return (
                     <tr
                       key={enq.id}
-                      onClick={() => {
-                        setSelectedEnquiry(enq)
-                        if (enq.assignedAdmin) {
-                          setSelectedAdminId(enq.assignedAdmin.id)
-                        } else {
-                          setSelectedAdminId('')
-                        }
-                      }}
+                      onClick={() => handleOpenEnquiry(enq)}
                       className={`hover:bg-white/[0.03] transition-colors cursor-pointer ${
                         normStatus === 'NEW' ? 'bg-rose-500/[0.03]' : ''
                       }`}

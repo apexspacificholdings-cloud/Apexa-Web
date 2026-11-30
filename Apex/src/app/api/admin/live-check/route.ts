@@ -14,27 +14,100 @@ export async function GET(request: NextRequest) {
   if (adminOrRes instanceof Response) return adminOrRes
 
   try {
-    const [pendingSubmissions, newEnquiries] = await Promise.all([
-      db.property.count({
-        where: {
-          submissionStatus: 'PENDING_REVIEW',
-          isArchived: false,
-        },
-      }),
-      db.enquiry.count({
-        where: {
-          status: 'NEW',
-        },
-      }),
-    ])
+    const [pendingSubmissions, newEnquiries, recentEnquiries, recentSubmissions] =
+      await Promise.all([
+        db.property.count({
+          where: {
+            submissionStatus: 'PENDING_REVIEW',
+            isArchived: false,
+          },
+        }),
+        db.enquiry.count({
+          where: {
+            status: 'NEW',
+          },
+        }),
+        db.enquiry.findMany({
+          where: {
+            status: 'NEW',
+          },
+          orderBy: { submittedAt: 'desc' },
+          take: 6,
+          select: {
+            id: true,
+            enquiryRef: true,
+            name: true,
+            email: true,
+            phone: true,
+            serviceInterest: true,
+            submittedAt: true,
+          },
+        }),
+        db.property.findMany({
+          where: {
+            submissionStatus: 'PENDING_REVIEW',
+            isArchived: false,
+          },
+          orderBy: { updatedAt: 'desc' },
+          take: 6,
+          select: {
+            id: true,
+            name: true,
+            cityName: true,
+            agent: {
+              select: {
+                name: true,
+                agentCode: true,
+              },
+            },
+            updatedAt: true,
+          },
+        }),
+      ])
 
     return NextResponse.json({
       success: true,
       pendingSubmissions,
       newEnquiries,
       totalAlerts: pendingSubmissions + newEnquiries,
+      recentEnquiries,
+      recentSubmissions,
     })
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Live check failed' }, { status: 500 })
+  }
+}
+
+/**
+ * PATCH /api/admin/live-check
+ * Quickly marks an enquiry as READ or all as READ from the notification bell
+ */
+export async function PATCH(request: NextRequest) {
+  const adminOrRes = await requireAdmin(request)
+  if (adminOrRes instanceof Response) return adminOrRes
+
+  try {
+    const body = await request.json().catch(() => ({}))
+    const { enquiryId, markAllEnquiriesRead } = body
+
+    if (markAllEnquiriesRead) {
+      await db.enquiry.updateMany({
+        where: { status: 'NEW' },
+        data: { status: 'READ' },
+      })
+      return NextResponse.json({ success: true, message: 'All new enquiries marked as read' })
+    }
+
+    if (enquiryId) {
+      await db.enquiry.update({
+        where: { id: enquiryId },
+        data: { status: 'READ' },
+      })
+      return NextResponse.json({ success: true, message: 'Enquiry marked as read' })
+    }
+
+    return NextResponse.json({ success: false, error: 'Missing parameters' }, { status: 400 })
+  } catch (error) {
+    return NextResponse.json({ success: false, error: 'Failed to update enquiry' }, { status: 500 })
   }
 }

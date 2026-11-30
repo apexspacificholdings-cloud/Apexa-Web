@@ -404,7 +404,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <AdminNotificationBell />
+              <AdminNotificationBell align="left" />
               <button
                 onClick={() => setMobileOpen(false)}
                 className="md:hidden text-gray-700 hover:text-black p-1"
