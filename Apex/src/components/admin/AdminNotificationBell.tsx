@@ -31,9 +31,10 @@ export default function AdminNotificationBell() {
   const [isOpen, setIsOpen] = useState(false)
   const [soundTested, setSoundTested] = useState(false)
   const previousAlertsRef = useRef<number>(0)
+  const isInitializedRef = useRef<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Polling every 10s for real-time live-check
+  // Polling every 8s for real-time live-check
   useEffect(() => {
     let isMounted = true
 
@@ -48,10 +49,12 @@ export default function AdminNotificationBell() {
         if (!isMounted || !data.success) return
 
         const total = Number(data.totalAlerts || 0)
-        if (previousAlertsRef.current > 0 && total > previousAlertsRef.current) {
+        // Trigger chime on any increase after initial load (including from 0 to 1)
+        if (isInitializedRef.current && total > previousAlertsRef.current) {
           playLuxuryNotificationChime()
           router.refresh()
         }
+        isInitializedRef.current = true
         previousAlertsRef.current = total
         setAlerts({
           pendingSubmissions: Number(data.pendingSubmissions || 0),
@@ -62,7 +65,7 @@ export default function AdminNotificationBell() {
     }
 
     checkAlerts()
-    const interval = setInterval(checkAlerts, 10000)
+    const interval = setInterval(checkAlerts, 8000)
 
     return () => {
       isMounted = false

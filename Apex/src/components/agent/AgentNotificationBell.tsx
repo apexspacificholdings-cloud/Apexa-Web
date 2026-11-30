@@ -41,9 +41,30 @@ export default function AgentNotificationBell({
   const [loading, setLoading] = useState(false)
   const [soundTested, setSoundTested] = useState(false)
   const previousCountRef = useRef<number>(initialUnreadCount)
+  const latestIdRef = useRef<string | null>(null)
+  const isInitializedRef = useRef<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Polling every 10 seconds for real-time notifications
+  // Listen for real-time notification sync events across all bell instances and tabs
+  useEffect(() => {
+    const handleSync = (e: any) => {
+      if (e?.detail?.unreadCount !== undefined) {
+        const newCount = Number(e.detail.unreadCount)
+        setUnreadCount(newCount)
+        previousCountRef.current = newCount
+        if (newCount === 0) {
+          setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
+        }
+      }
+    }
+
+    window.addEventListener('apex-notifications-updated', handleSync)
+    return () => {
+      window.removeEventListener('apex-notifications-updated', handleSync)
+    }
+  }, [])
+
+  // Polling every 8 seconds for real-time notifications
   useEffect(() => {
     let isMounted = true
 
@@ -52,17 +73,25 @@ export default function AgentNotificationBell({
         const res = await fetch('/api/agent/notifications', { cache: 'no-store' })
         if (!res.ok) return
         const data = await res.json()
-        if (!isMounted || !data.success) return
+        if (!isMounted) return
 
-        const currentUnread = Number(data.unreadCount || 0)
-        const items = data.notifications || []
+        const currentUnread = Number(data.unreadCount ?? 0)
+        const items: NotificationItem[] = data.notifications || []
+        const newestId = items[0]?.id || null
 
-        // If new notifications arrived, play the luxury drop chime and refresh router
-        if (currentUnread > previousCountRef.current) {
+        // Detect if a brand new unread notification arrived
+        const hasNewNotification =
+          isInitializedRef.current &&
+          ((newestId && newestId !== latestIdRef.current && !items[0]?.isRead) ||
+            currentUnread > previousCountRef.current)
+
+        if (hasNewNotification) {
           playLuxuryNotificationChime()
           router.refresh()
         }
 
+        isInitializedRef.current = true
+        latestIdRef.current = newestId
         previousCountRef.current = currentUnread
         setUnreadCount(currentUnread)
         setNotifications(items.slice(0, 8))
@@ -73,7 +102,7 @@ export default function AgentNotificationBell({
 
     // Initial fetch
     fetchNotifications()
-    const interval = setInterval(fetchNotifications, 10000)
+    const interval = setInterval(fetchNotifications, 8000)
 
     return () => {
       isMounted = false
@@ -99,12 +128,22 @@ export default function AgentNotificationBell({
   async function handleNotificationClick(n: NotificationItem) {
     if (!n.isRead) {
       try {
-        await fetch(`/api/agent/notifications/${n.id}/read`, { method: 'POST' })
+        await fetch('/api/agent/notifications', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: n.id }),
+        })
+        const newCount = Math.max(0, unreadCount - 1)
         setNotifications((prev) =>
           prev.map((item) => (item.id === n.id ? { ...item, isRead: true } : item))
         )
-        setUnreadCount((prev) => Math.max(0, prev - 1))
-        previousCountRef.current = Math.max(0, previousCountRef.current - 1)
+        setUnreadCount(newCount)
+        previousCountRef.current = newCount
+        window.dispatchEvent(
+          new CustomEvent('apex-notifications-updated', {
+            detail: { unreadCount: newCount },
+          })
+        )
       } catch (e) {}
     }
     setIsOpen(false)
@@ -116,10 +155,19 @@ export default function AgentNotificationBell({
   async function handleMarkAllAsRead() {
     try {
       setLoading(true)
-      await fetch('/api/agent/notifications/read-all', { method: 'POST' })
+      await fetch('/api/agent/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAllRead: true }),
+      })
       setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
       setUnreadCount(0)
       previousCountRef.current = 0
+      window.dispatchEvent(
+        new CustomEvent('apex-notifications-updated', {
+          detail: { unreadCount: 0 },
+        })
+      )
     } catch (e) {
     } finally {
       setLoading(false)

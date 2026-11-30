@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Bell,
@@ -49,6 +49,22 @@ export default function AgentNotificationsClient({
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const [markingAll, setMarkingAll] = useState(false)
 
+  // Sync with global notification updates (from bells or other components)
+  useEffect(() => {
+    const handleSync = (e: any) => {
+      if (e?.detail?.unreadCount !== undefined) {
+        setUnreadCount(Number(e.detail.unreadCount))
+        if (e.detail.unreadCount === 0) {
+          setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+        }
+      }
+    }
+    window.addEventListener('apex-notifications-updated', handleSync)
+    return () => {
+      window.removeEventListener('apex-notifications-updated', handleSync)
+    }
+  }, [])
+
   async function handleMarkAsRead(id: string) {
     try {
       await fetch('/api/agent/notifications', {
@@ -56,10 +72,16 @@ export default function AgentNotificationsClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       })
+      const newCount = Math.max(0, unreadCount - 1)
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
       )
-      setUnreadCount((c) => Math.max(0, c - 1))
+      setUnreadCount(newCount)
+      window.dispatchEvent(
+        new CustomEvent('apex-notifications-updated', {
+          detail: { unreadCount: newCount },
+        })
+      )
     } catch (e) {
       console.error('Failed to mark notification as read', e)
     }
@@ -75,6 +97,11 @@ export default function AgentNotificationsClient({
       })
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
       setUnreadCount(0)
+      window.dispatchEvent(
+        new CustomEvent('apex-notifications-updated', {
+          detail: { unreadCount: 0 },
+        })
+      )
     } catch (e) {
       console.error('Failed to mark all as read', e)
     } finally {

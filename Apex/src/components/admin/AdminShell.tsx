@@ -97,10 +97,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         if (!isMounted || !data.success) return
 
         const total = Number(data.totalAlerts || 0)
-        if (previousAlertsRef.current > 0 && total > previousAlertsRef.current) {
-          playLuxuryNotificationChime()
-          router.refresh()
-        }
         previousAlertsRef.current = total
         setAdminAlerts({
           pendingSubmissions: data.pendingSubmissions || 0,

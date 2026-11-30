@@ -22,6 +22,7 @@ export async function GET(req: NextRequest) {
     })
 
     return NextResponse.json({
+      success: true,
       notifications,
       unreadCount,
     })
@@ -68,4 +69,8 @@ export async function PATCH(req: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+export async function POST(req: NextRequest) {
+  return PATCH(req)
 }
