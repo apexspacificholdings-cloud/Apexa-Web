@@ -35,10 +35,13 @@ interface AgentDocumentsClientProps {
     email?: string
     phone?: string
     avatarUrl?: string | null
+    photoUrl?: string | null
     agencyName?: string | null
     verificationStatus: string
     govtIdDocUrl?: string | null
     licenseDocUrl?: string | null
+    govtIdUrl?: string | null
+    licenseUrl?: string | null
   }
   initialSupplementaryDocs: SupplementaryDoc[]
 }
@@ -47,8 +50,8 @@ export default function AgentDocumentsClient({
   agent,
   initialSupplementaryDocs,
 }: AgentDocumentsClientProps) {
-  const [govtIdUrl, setGovtIdUrl] = useState(agent.govtIdDocUrl || '')
-  const [licenseUrl, setLicenseUrl] = useState(agent.licenseDocUrl || '')
+  const [govtIdUrl, setGovtIdUrl] = useState(agent.govtIdUrl || agent.govtIdDocUrl || '')
+  const [licenseUrl, setLicenseUrl] = useState(agent.licenseUrl || agent.licenseDocUrl || '')
   const [supplementaryDocs, setSupplementaryDocs] = useState<SupplementaryDoc[]>(initialSupplementaryDocs)
 
   // Replace KYC Modal State

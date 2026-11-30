@@ -39,8 +39,9 @@ export default async function AgentDocumentsPage() {
     redirect('/agent/login')
   }
 
-  const supplementaryDocs: SupplementaryDoc[] = Array.isArray(agent.additionalDocs)
-    ? (agent.additionalDocs as unknown as SupplementaryDoc[])
+  const rawDocs = (agent as any)?.additionalDocs
+  const supplementaryDocs: SupplementaryDoc[] = Array.isArray(rawDocs)
+    ? (rawDocs as unknown as SupplementaryDoc[])
     : []
 
   return (
