@@ -2257,7 +2257,7 @@ export function LaunchesCinematicStack({
               </>
             )}
 
-            <div className="relative w-full h-[min(54dvh,310px)] sm:h-[min(56dvh,360px)] md:h-[min(60dvh,440px)] lg:h-[min(62dvh,480px)] flex items-center justify-center">
+            <div className="relative w-full h-[185px] sm:h-[200px] md:h-[335px] lg:h-[360px] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
@@ -2276,7 +2276,7 @@ export function LaunchesCinematicStack({
                   const isWrappingAround = Math.abs(diff - prevDiff) > Math.max(2, totalItems / 2)
 
                   const isActive = diff === 0
-                  const spacing = isMobile ? 195 : 340
+                  const spacing = isMobile ? 215 : 440
                   const tx = diff * spacing
                   const scale = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.86 : 0.74
                   const opacity = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.50 : 0.20
@@ -2320,7 +2320,7 @@ export function LaunchesCinematicStack({
                         zIndex,
                       }}
                       className={cn(
-                        'absolute h-[min(54dvh,310px)] sm:h-[min(56dvh,360px)] md:h-[min(60dvh,440px)] lg:h-[min(62dvh,480px)] aspect-[2/3] w-auto rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
+                        'absolute w-[260px] h-[180px] md:w-[500px] md:h-[330px] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
                         themeTokens.collection.carouselCard(isLight, isActive)
                       )}
                     >
@@ -2329,8 +2329,8 @@ export function LaunchesCinematicStack({
                           src={item.image}
                           alt={`${item.displayName || item.countryName} Collection`}
                           fill
-                          className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                          sizes="(max-width: 768px) 240px, 340px"
+                          className="object-fill transition-transform duration-700 group-hover:scale-105"
+                          sizes="(max-width: 768px) 280px, 540px"
                           priority={isActive}
                         />
                       ) : (
