@@ -40,12 +40,23 @@ interface RecentSubmission {
   updatedAt: string
 }
 
+interface RecentAgentVerification {
+  id: string
+  agentCode: string
+  name: string
+  email: string
+  locationCity?: string | null
+  updatedAt: string
+}
+
 interface AdminAlertsData {
   pendingSubmissions: number
   newEnquiries: number
+  pendingAgentVerifications: number
   totalAlerts: number
   recentEnquiries: RecentEnquiry[]
   recentSubmissions: RecentSubmission[]
+  recentAgentVerifications: RecentAgentVerification[]
 }
 
 interface AdminNotificationBellProps {
@@ -57,9 +68,11 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
   const [alerts, setAlerts] = useState<AdminAlertsData>({
     pendingSubmissions: 0,
     newEnquiries: 0,
+    pendingAgentVerifications: 0,
     totalAlerts: 0,
     recentEnquiries: [],
     recentSubmissions: [],
+    recentAgentVerifications: [],
   })
   const [isOpen, setIsOpen] = useState(false)
   const [soundTested, setSoundTested] = useState(false)
@@ -67,6 +80,7 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
   const previousAlertsRef = useRef<number>(0)
   const latestEnquiryIdRef = useRef<string | null>(null)
   const latestSubmissionIdRef = useRef<string | null>(null)
+  const latestAgentIdRef = useRef<string | null>(null)
   const isInitializedRef = useRef<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -87,33 +101,40 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
         const total = Number(data.totalAlerts || 0)
         const enquiries: RecentEnquiry[] = data.recentEnquiries || []
         const submissions: RecentSubmission[] = data.recentSubmissions || []
+        const agentVerifications: RecentAgentVerification[] = data.recentAgentVerifications || []
 
         const newestEnquiryId = enquiries[0]?.id || null
         const newestSubmissionId = submissions[0]?.id || null
+        const newestAgentId = agentVerifications[0]?.id || null
 
-        // Detect new incoming enquiries or submissions in real-time
+        // Detect new incoming enquiries, property submissions, or agent KYC verifications in real-time
         const hasNewEvent =
           isInitializedRef.current &&
           (total > previousAlertsRef.current ||
             (newestEnquiryId && newestEnquiryId !== latestEnquiryIdRef.current) ||
-            (newestSubmissionId && newestSubmissionId !== latestSubmissionIdRef.current))
+            (newestSubmissionId && newestSubmissionId !== latestSubmissionIdRef.current) ||
+            (newestAgentId && newestAgentId !== latestAgentIdRef.current))
 
         if (hasNewEvent) {
           playLuxuryNotificationChime()
+          window.dispatchEvent(new CustomEvent('apex:admin-live-update', { detail: data }))
           router.refresh()
         }
 
         isInitializedRef.current = true
         latestEnquiryIdRef.current = newestEnquiryId
         latestSubmissionIdRef.current = newestSubmissionId
+        latestAgentIdRef.current = newestAgentId
         previousAlertsRef.current = total
 
         setAlerts({
           pendingSubmissions: Number(data.pendingSubmissions || 0),
           newEnquiries: Number(data.newEnquiries || 0),
+          pendingAgentVerifications: Number(data.pendingAgentVerifications || 0),
           totalAlerts: total,
           recentEnquiries: enquiries,
           recentSubmissions: submissions,
+          recentAgentVerifications: agentVerifications,
         })
       } catch (err) {}
     }
@@ -166,12 +187,21 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
     } catch {}
     setIsOpen(false)
     router.push(`/admin/messages?id=${encodeURIComponent(enq.id)}`)
+    router.refresh()
   }
 
   // Click on a specific submission: redirect directly to it
   const handleSelectSubmission = (sub: RecentSubmission) => {
     setIsOpen(false)
     router.push(`/admin/submissions?id=${encodeURIComponent(sub.id)}`)
+    router.refresh()
+  }
+
+  // Click on a specific agent KYC verification: redirect directly to agent dossier
+  const handleSelectAgentVerification = (agent: RecentAgentVerification) => {
+    setIsOpen(false)
+    router.push(`/admin/agents?id=${encodeURIComponent(agent.id)}`)
+    router.refresh()
   }
 
   // Mark all new enquiries as read
@@ -186,10 +216,10 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
       setAlerts((prev) => ({
         ...prev,
         newEnquiries: 0,
-        totalAlerts: prev.pendingSubmissions,
+        totalAlerts: prev.pendingSubmissions + prev.pendingAgentVerifications,
         recentEnquiries: [],
       }))
-      previousAlertsRef.current = alerts.pendingSubmissions
+      previousAlertsRef.current = alerts.pendingSubmissions + alerts.pendingAgentVerifications
       router.refresh()
     } catch {
     } finally {
@@ -352,6 +382,50 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
                       )}
                     </div>
                     <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-amber-800 transition-colors shrink-0 mt-2" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 3. Recent Agent KYC Verifications Section */}
+            {alerts.recentAgentVerifications.length > 0 && (
+              <div className="p-2 space-y-1.5">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-900 font-bold flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-indigo-600" />
+                    Agent Verifications ({alerts.pendingAgentVerifications})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Click to Inspect</span>
+                </div>
+                {alerts.recentAgentVerifications.map((agent) => (
+                  <div
+                    key={agent.id}
+                    onClick={() => handleSelectAgentVerification(agent)}
+                    className="p-2.5 rounded-xl bg-indigo-50/60 hover:bg-indigo-100/70 border border-indigo-100 transition-all cursor-pointer flex items-start gap-2.5 group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-semibold text-[#0B1320] truncate group-hover:text-indigo-800 transition-colors">
+                          {agent.name}
+                        </span>
+                        <span className="text-[9px] font-mono text-gray-400 shrink-0">
+                          {new Date(agent.updatedAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-gray-600 truncate mt-0.5">
+                        Submitted initial document verification
+                      </div>
+                      <div className="text-[10px] text-indigo-800 font-mono mt-0.5">
+                        {agent.agentCode} {agent.locationCity ? `· ${agent.locationCity}` : ''}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-indigo-800 transition-colors shrink-0 mt-2" />
                   </div>
                 ))}
               </div>

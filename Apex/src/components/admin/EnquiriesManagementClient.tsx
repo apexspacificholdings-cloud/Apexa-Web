@@ -59,6 +59,8 @@ interface EnquiryItem {
   email: string
   phone: string
   country: string | null
+  subject?: string | null
+  source?: string | null
   serviceInterest: string | null
   message: string | null
   status: 'NEW' | 'READ' | 'IN_PROGRESS' | 'CLOSED' | string
@@ -86,6 +88,63 @@ interface EnquiriesProps {
 }
 
 type FilterStatus = 'ALL' | 'NEW' | 'READ' | 'IN_PROGRESS' | 'CLOSED' | 'CONSENT_WITHDRAWN'
+
+type EnquiryIntentKind =
+  | 'LIST_PROPERTY'
+  | 'ACQUIRE_RESIDENCE'
+  | 'PROPERTY_ENQUIRY'
+  | 'GENERAL_ADVISORY'
+
+function detectEnquiryIntent(enq: EnquiryItem): {
+  kind: EnquiryIntentKind
+  label: string
+  badgeClass: string
+} {
+  const haystack = `${enq.subject || ''} ${enq.message || ''} ${enq.source || ''}`.toLowerCase()
+
+  if (
+    haystack.includes('list property') ||
+    haystack.includes('listing mandate') ||
+    haystack.includes('list/market') ||
+    haystack.includes('owner wishes to list') ||
+    haystack.includes('sell my property') ||
+    haystack.includes('list with apex')
+  ) {
+    return {
+      kind: 'LIST_PROPERTY',
+      label: 'Intent: List Property Mandate',
+      badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    }
+  }
+
+  if (
+    haystack.includes('acquisition') ||
+    haystack.includes('acquire') ||
+    haystack.includes('off-market portfolio') ||
+    haystack.includes('buyer requesting') ||
+    haystack.includes('looking to buy')
+  ) {
+    return {
+      kind: 'ACQUIRE_RESIDENCE',
+      label: 'Intent: Acquire Residence / Portfolio',
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    }
+  }
+
+  if (enq.property?.name) {
+    return {
+      kind: 'PROPERTY_ENQUIRY',
+      label: `Intent: Property Enquiry (${enq.property.name})`,
+      badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    }
+  }
+
+  return {
+    kind: 'GENERAL_ADVISORY',
+    label: `Intent: ${enq.serviceInterest || 'General Advisory'}`,
+    badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  }
+}
 
 export default function EnquiriesManagementClient({
   initialEnquiries,
@@ -168,7 +227,54 @@ export default function EnquiriesManagementClient({
     }
   }
 
-  // Auto-populate reply template when an enquiry is opened
+  // Sync server-refreshed enquiries into client state
+  useEffect(() => {
+    setEnquiries(initialEnquiries)
+    setSelectedEnquiry((prev) => {
+      if (!prev) return null
+      return initialEnquiries.find((e) => e.id === prev.id) || prev
+    })
+  }, [initialEnquiries])
+
+  // Real-time polling & live-event listener so new messages appear without page refresh
+  useEffect(() => {
+    let isMounted = true
+
+    async function fetchLatestEnquiries() {
+      try {
+        const res = await fetch('/api/admin/enquiries?limit=100&include=details', {
+          credentials: 'include',
+          cache: 'no-store',
+        })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!isMounted || !Array.isArray(data.enquiries)) return
+
+        setEnquiries(data.enquiries)
+        setSelectedEnquiry((prev) => {
+          if (!prev) return null
+          return data.enquiries.find((e: EnquiryItem) => e.id === prev.id) || prev
+        })
+      } catch {
+        // Ignore transient polling errors
+      }
+    }
+
+    const handleLiveUpdate = () => {
+      fetchLatestEnquiries()
+    }
+
+    window.addEventListener('apex:admin-live-update', handleLiveUpdate)
+    const interval = setInterval(fetchLatestEnquiries, 4000)
+
+    return () => {
+      isMounted = false
+      window.removeEventListener('apex:admin-live-update', handleLiveUpdate)
+      clearInterval(interval)
+    }
+  }, [])
+
+  // Auto-populate intent-aware reply template only when switching to a different enquiry
   useEffect(() => {
     if (!selectedEnquiry) {
       setReplySubject('')
@@ -177,35 +283,103 @@ export default function EnquiriesManagementClient({
     }
     const clientName = selectedEnquiry.name || 'Valued Client'
     const propName = selectedEnquiry.property?.name || 'Selected Portfolio Property'
-    const propType = selectedEnquiry.serviceInterest || 'Luxury Residential'
-    const propLocation = selectedEnquiry.property?.locationLine || selectedEnquiry.country || 'Global Portfolio'
-    const propId = selectedEnquiry.enquiryRef || ''
+    const propType = selectedEnquiry.serviceInterest || 'Luxury Real Estate'
+    const propLocation =
+      selectedEnquiry.property?.locationLine || selectedEnquiry.country || 'Global Portfolio'
+    const refId = selectedEnquiry.enquiryRef || ''
     const websiteUrl = 'https://apexpacificholdings.com'
     const contactEmail = 'apexspacificholdings@gmail.com'
     const contactPhone = '+971 4 000 0000'
 
-    setReplySubject(`Re: Enquiry Acknowledgement – ${propName} [Ref: ${propId}]`)
-    setReplyMessage(
+    const intent = detectEnquiryIntent(selectedEnquiry)
+
+    if (intent.kind === 'LIST_PROPERTY') {
+      setReplySubject(`Re: Property Listing Mandate – ${propType} [Ref: ${refId}]`)
+      setReplyMessage(
 `Dear ${clientName},
 
-Thank you for expressing your interest in a property listed with Apex Pacific Holdings.
+Thank you for contacting Apex Pacific Holdings regarding listing your property with our private brokerage desk.
 
-We are pleased to know that you are considering **${propName}**. Our team has received your enquiry and would be delighted to assist you with further information.
+We have received your **Property Listing Mandate** request and our portfolio advisory team would be pleased to assist with positioning, valuation, and discreetly marketing your asset to qualified global buyers.
+
+**MANDATE SUMMARY**
+
+- Request Type: Property Listing Mandate
+- Property Category: ${propType}
+- Location / Market: ${propLocation}
+- Reference Number: ${refId}
+
+**WHAT HAPPENS NEXT?**
+
+A senior listing advisor will contact you shortly to review property specifications, ownership documentation, expected net valuation, and bespoke marketing strategy.
+
+If you would like to share floor plans, photos, or preferred consultation times in advance, simply reply to this email.
+
+Warm regards,
+
+**Private Listing Advisory Team**
+Apex Pacific Holdings
+${websiteUrl}
+${contactEmail}
+${contactPhone}`
+      )
+      return
+    }
+
+    if (intent.kind === 'ACQUIRE_RESIDENCE') {
+      setReplySubject(`Re: Private Acquisition & Portfolio Dossier [Ref: ${refId}]`)
+      setReplyMessage(
+`Dear ${clientName},
+
+Thank you for reaching out to Apex Pacific Holdings regarding your interest in acquiring a residence through our private portfolio.
+
+We have received your **Private Acquisition Mandate** and are preparing a curated selection of on-market and off-market opportunities tailored to your criteria.
+
+**ACQUISITION BRIEF**
+
+- Request Type: Private Acquisition & Portfolio Dossier
+- Preferred Category: ${propType}
+- Target Market: ${propLocation}
+- Reference Number: ${refId}
+
+**WHAT HAPPENS NEXT?**
+
+Our private client advisory team will connect with you shortly to refine your investment or lifestyle requirements and share confidential dossiers and floor plans.
+
+Simply reply to this email with your preferred budget range, timeline, or viewing preferences.
+
+Warm regards,
+
+**Private Client Advisory Team**
+Apex Pacific Holdings
+${websiteUrl}
+${contactEmail}
+${contactPhone}`
+      )
+      return
+    }
+
+    if (intent.kind === 'PROPERTY_ENQUIRY') {
+      setReplySubject(`Re: Enquiry Acknowledgement – ${propName} [Ref: ${refId}]`)
+      setReplyMessage(
+`Dear ${clientName},
+
+Thank you for expressing your interest in **${propName}** with Apex Pacific Holdings.
+
+Our team has received your enquiry and would be delighted to assist you with detailed specifications, floor plans, and private viewing arrangements.
 
 **PROPERTY DETAILS**
 
 - Property Name: ${propName}
 - Property Type: ${propType}
 - Location: ${propLocation}
-- Property Reference: ${propId}
+- Reference Number: ${refId}
 
 **WHAT HAPPENS NEXT?**
 
-Our property advisory team will review your enquiry and get in touch with you shortly to understand your requirements and provide relevant information.
+Our property advisory team will review your enquiry and get in touch with you shortly to provide relevant documentation and schedule a private consultation.
 
-If you would like to receive additional details, arrange a private viewing, or discuss this property with our advisory team, simply reply to this email.
-
-Thank you for considering Apex Pacific Holdings. We look forward to assisting you in finding the right investment opportunity.
+If you would like to arrange a viewing or discuss this asset with our team, simply reply to this email.
 
 Warm regards,
 
@@ -213,11 +387,38 @@ Warm regards,
 Apex Pacific Holdings
 ${websiteUrl}
 ${contactEmail}
-${contactPhone}
+${contactPhone}`
+      )
+      return
+    }
 
-*This is an automated acknowledgement of your property enquiry. Our team will follow up with you shortly.*`
+    setReplySubject(`Re: Advisory Enquiry – ${propType} [Ref: ${refId}]`)
+    setReplyMessage(
+`Dear ${clientName},
+
+Thank you for contacting Apex Pacific Holdings regarding **${propType}**.
+
+Our private client advisory team has received your enquiry and will review your requirements carefully.
+
+**ENQUIRY SUMMARY**
+
+- Service / Category: ${propType}
+- Market / Country: ${propLocation}
+- Reference Number: ${refId}
+
+**WHAT HAPPENS NEXT?**
+
+An advisor from our team will reach out to you shortly to assist with your request. You may also reply directly to this email with any additional details.
+
+Warm regards,
+
+**Client Relations Team**
+Apex Pacific Holdings
+${websiteUrl}
+${contactEmail}
+${contactPhone}`
     )
-  }, [selectedEnquiry])
+  }, [selectedEnquiry?.id])
 
   // Assign form
   const [selectedAdminId, setSelectedAdminId] = useState('')
@@ -877,9 +1078,21 @@ ${contactPhone}
 
               {/* Client Original Message */}
               <div className="p-4 rounded-lg bg-[#040810] border border-white/5 space-y-2">
-                <span className="text-gray-400 block text-[10px] font-mono uppercase tracking-wider">
-                  Client Inbound Message:
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-gray-400 block text-[10px] font-mono uppercase tracking-wider">
+                    Client Inbound Message:
+                  </span>
+                  {(() => {
+                    const intent = detectEnquiryIntent(selectedEnquiry)
+                    return (
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono border ${intent.badgeClass}`}
+                      >
+                        {intent.label}
+                      </span>
+                    )
+                  })()}
+                </div>
                 <p className="font-sans text-xs text-gray-200 leading-relaxed whitespace-pre-wrap">
                   {selectedEnquiry.message || 'No written message provided.'}
                 </p>

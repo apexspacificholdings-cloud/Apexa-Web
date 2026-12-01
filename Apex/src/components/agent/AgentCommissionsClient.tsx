@@ -15,6 +15,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
+import { formatCurrencyAmount, formatMultiCurrencyTotals } from '@/lib/currency'
 
 export interface CommissionRecord {
   id: string
@@ -168,67 +169,77 @@ export default function AgentCommissionsClient({
         </div>
 
         {/* Remuneration Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs text-[#0B1320]/60">
-              <span>Total Earned</span>
-              <Award className="w-4 h-4 text-[#0B1320]/50" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-[#0B1320]">
-              {summary.totalCommissionEarned.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
-            </div>
-            <p className="text-[11px] text-[#0B1320]/50">Transacted mandate closures</p>
-          </div>
+        {(() => {
+          const sumByCur = (filterFn?: (r: CommissionRecord) => boolean) => {
+            const map: Record<string, number> = {}
+            for (const r of records) {
+              if (filterFn && !filterFn(r)) continue
+              const cur = (r.currency || summary.currency || 'USD').toUpperCase()
+              map[cur] = (map[cur] || 0) + Number(r.commissionAmount || 0)
+            }
+            return map
+          }
+          const earnedText = records.length > 0
+            ? formatMultiCurrencyTotals(sumByCur(), '—')
+            : (summary.totalCommissionEarned > 0 ? formatCurrencyAmount(summary.totalCommissionEarned, summary.currency) : '—')
+          const settledText = records.length > 0
+            ? formatMultiCurrencyTotals(sumByCur((r) => r.settlementStatus === 'SETTLED_OFFLINE'), '—')
+            : (summary.totalSettledOffline > 0 ? formatCurrencyAmount(summary.totalSettledOffline, summary.currency) : '—')
+          const pendingText = records.length > 0
+            ? formatMultiCurrencyTotals(sumByCur((r) => r.settlementStatus !== 'SETTLED_OFFLINE'), '—')
+            : (summary.totalPendingAudit > 0 ? formatCurrencyAmount(summary.totalPendingAudit, summary.currency) : '—')
+          const pipelineText = summary.totalPipelineEst > 0
+            ? formatCurrencyAmount(summary.totalPipelineEst, records[0]?.currency || summary.currency)
+            : '—'
 
-          <div className="p-5 bg-white rounded-xl border border-emerald-200/80 bg-emerald-50/20 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs text-emerald-800">
-              <span className="font-medium">Settled Offline</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-emerald-950">
-              {summary.totalSettledOffline.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
-            </div>
-            <p className="text-[11px] text-emerald-700/70">Wire remittance completed</p>
-          </div>
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-xs text-[#0B1320]/60">
+                  <span>Total Earned</span>
+                  <Award className="w-4 h-4 text-[#0B1320]/50" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-[#0B1320] truncate" title={earnedText}>
+                  {earnedText}
+                </div>
+                <p className="text-[11px] text-[#0B1320]/50">Transacted mandate closures</p>
+              </div>
 
-          <div className="p-5 bg-white rounded-xl border border-amber-200/80 bg-amber-50/20 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs text-amber-800">
-              <span className="font-medium">Pending Escrow</span>
-              <Clock className="w-4 h-4 text-amber-600" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-amber-950">
-              {summary.totalPendingAudit.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
-            </div>
-            <p className="text-[11px] text-amber-700/70">Awaiting conveyance clearance</p>
-          </div>
+              <div className="p-5 bg-white rounded-xl border border-emerald-200/80 bg-emerald-50/20 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-xs text-emerald-800">
+                  <span className="font-medium">Settled Offline</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-emerald-950 truncate" title={settledText}>
+                  {settledText}
+                </div>
+                <p className="text-[11px] text-emerald-700/70">Wire remittance completed</p>
+              </div>
 
-          <div className="p-5 bg-white rounded-xl border border-sky-200/80 bg-sky-50/20 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs text-sky-800">
-              <span className="font-medium">Pipeline Opportunity</span>
-              <TrendingUp className="w-4 h-4 text-sky-600" />
+              <div className="p-5 bg-white rounded-xl border border-amber-200/80 bg-amber-50/20 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-xs text-amber-800">
+                  <span className="font-medium">Pending Escrow</span>
+                  <Clock className="w-4 h-4 text-amber-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-amber-950 truncate" title={pendingText}>
+                  {pendingText}
+                </div>
+                <p className="text-[11px] text-amber-700/70">Awaiting conveyance clearance</p>
+              </div>
+
+              <div className="p-5 bg-white rounded-xl border border-sky-200/80 bg-sky-50/20 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-xs text-sky-800">
+                  <span className="font-medium">Pipeline Opportunity</span>
+                  <TrendingUp className="w-4 h-4 text-sky-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-sky-950 truncate" title={pipelineText}>
+                  {pipelineText}
+                </div>
+                <p className="text-[11px] text-sky-700/70">Approved live mandates</p>
+              </div>
             </div>
-            <div className="text-2xl font-serif font-bold text-sky-950">
-              {summary.totalPipelineEst.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
-            </div>
-            <p className="text-[11px] text-sky-700/70">Approved live mandates</p>
-          </div>
-        </div>
+          )
+        })()}
 
         {/* Ledger Table */}
         <div className="bg-white rounded-xl border border-[#0B1320]/10 shadow-sm overflow-hidden">
@@ -297,11 +308,7 @@ export default function AgentCommissionsClient({
                       <div>
                         <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">Broker Cut ({r.agentCommissionPct}%)</span>
                         <span className="font-mono font-bold text-emerald-800">
-                          {r.commissionAmount.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'AED',
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatCurrencyAmount(r.commissionAmount, r.currency)}
                         </span>
                       </div>
                     </div>
@@ -323,7 +330,7 @@ export default function AgentCommissionsClient({
                       <th className="py-3 px-4">Closing Date</th>
                       <th className="py-3 px-4">Transacted Price</th>
                       <th className="py-3 px-4">Agent Cut</th>
-                      <th className="py-3 px-4">Commission (AED)</th>
+                      <th className="py-3 px-4">Commission</th>
                       <th className="py-3 px-4">Settlement Channel</th>
                       <th className="py-3 px-4">Remittance Status</th>
                     </tr>
@@ -353,11 +360,7 @@ export default function AgentCommissionsClient({
                           {r.agentCommissionPct}%
                         </td>
                         <td className="py-3.5 px-4 font-mono font-bold text-emerald-800">
-                          {r.commissionAmount.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'AED',
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatCurrencyAmount(r.commissionAmount, r.currency)}
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="text-[11px] text-[#0B1320]/80">

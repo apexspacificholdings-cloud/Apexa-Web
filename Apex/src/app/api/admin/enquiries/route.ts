@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/admin/enquiries
  * Retrieves enquiries with comprehensive filtering, searching, and pagination.
@@ -25,6 +27,7 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit
     const sortBy = searchParams.get('sortBy') || 'submittedAt'
     const sortOrder = searchParams.get('sortOrder')?.toLowerCase() === 'asc' ? 'asc' : 'desc'
+    const includeDetails = searchParams.get('include') === 'details'
 
     const where: any = {}
 
@@ -104,6 +107,22 @@ export async function GET(request: NextRequest) {
           closedBy: {
             select: { id: true, name: true, email: true },
           },
+          ...(includeDetails
+            ? {
+                notes: {
+                  include: {
+                    author: { select: { id: true, name: true, email: true } },
+                  },
+                  orderBy: { createdAt: 'desc' as const },
+                },
+                replies: {
+                  include: {
+                    sender: { select: { id: true, name: true, email: true } },
+                  },
+                  orderBy: { sentAt: 'desc' as const },
+                },
+              }
+            : {}),
           _count: {
             select: { notes: true, replies: true },
           },

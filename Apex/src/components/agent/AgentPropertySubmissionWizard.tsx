@@ -637,6 +637,12 @@ export default function AgentPropertySubmissionWizard({
                         <option value="INR">INR (Indian Rupee)</option>
                         <option value="GBP">GBP (British Pound)</option>
                         <option value="GEL">GEL (Georgian Lari)</option>
+                        <option value="SAR">SAR (Saudi Riyal)</option>
+                        <option value="QAR">QAR (Qatari Riyal)</option>
+                        <option value="SGD">SGD (Singapore Dollar)</option>
+                        <option value="CHF">CHF (Swiss Franc)</option>
+                        <option value="AUD">AUD (Australian Dollar)</option>
+                        <option value="CAD">CAD (Canadian Dollar)</option>
                       </select>
                     </div>
                   </div>
@@ -1613,6 +1619,12 @@ export default function AgentPropertySubmissionWizard({
                         <option value="INR">INR (Indian Rupee)</option>
                         <option value="GBP">GBP (British Pound)</option>
                         <option value="GEL">GEL (Georgian Lari)</option>
+                        <option value="SAR">SAR (Saudi Riyal)</option>
+                        <option value="QAR">QAR (Qatari Riyal)</option>
+                        <option value="SGD">SGD (Singapore Dollar)</option>
+                        <option value="CHF">CHF (Swiss Franc)</option>
+                        <option value="AUD">AUD (Australian Dollar)</option>
+                        <option value="CAD">CAD (Canadian Dollar)</option>
                       </select>
                     </div>
 

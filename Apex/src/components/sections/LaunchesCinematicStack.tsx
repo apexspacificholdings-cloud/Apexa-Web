@@ -362,13 +362,11 @@ export function LaunchesCinematicStack({
 
   useEffect(() => {
     setMounted(true)
-    console.log('[Apex Lifecycle] Mounted LaunchesCinematicStack')
   }, [])
 
   // Mark homepage ready when GSAP is initialized and hero video (if configured) has loaded
   useEffect(() => {
     if (isGsapReady && (videoLoaded || !activeHeroVideoUrl)) {
-      console.log('[Apex Lifecycle] Homepage ready. Dismissing loader.')
       setIsPageReady(true)
     }
   }, [isGsapReady, videoLoaded, activeHeroVideoUrl])
@@ -376,7 +374,6 @@ export function LaunchesCinematicStack({
   // Safety fallback timer ensuring loading overlay dismisses cleanly after at most 2500ms
   useEffect(() => {
     const timer = setTimeout(() => {
-      console.log('[Apex Lifecycle] Homepage safety fallback triggered, dismissing loader.')
       setIsPageReady(true)
     }, 2500)
     return () => clearTimeout(timer)
@@ -395,7 +392,6 @@ export function LaunchesCinematicStack({
   const handleExploreCountry = (e: React.MouseEvent, href: string, title?: string) => {
     e.preventDefault()
     e.stopPropagation()
-    console.log('[Apex Navigation] Navigating to collection:', href, title || '')
     setNavigatingHref(href)
     if (title) {
       setNavigatingMessage(`Opening ${title}...`)
@@ -408,7 +404,6 @@ export function LaunchesCinematicStack({
   const handleExploreLaunch = (e: React.MouseEvent, href: string, title?: string) => {
     e.preventDefault()
     e.stopPropagation()
-    console.log('[Apex Navigation] Navigating to launch:', href, title || '')
     setNavigatingHref(href)
     setNavigatingMessage(title ? `Entering ${title}...` : 'Entering Residence...')
     router.push(href)
@@ -417,7 +412,6 @@ export function LaunchesCinematicStack({
   const handleServiceCardClick = (e: React.MouseEvent, href: string, title: string) => {
     e.preventDefault()
     e.stopPropagation()
-    console.log('[Apex Navigation] Navigating to service:', href, title)
     setNavigatingHref(href)
     setNavigatingMessage(`Opening ${title}...`)
     router.push(href)
@@ -850,7 +844,6 @@ export function LaunchesCinematicStack({
     e.stopPropagation()
     if (!href) return
     const targetHref = href.includes('?') ? href : `${href}?from=spaces`
-    console.log('[Apex Navigation] Visiting round property:', targetHref)
     setRoundVisitingHref(targetHref)
     router.push(targetHref)
   }, [router])
@@ -916,7 +909,8 @@ export function LaunchesCinematicStack({
             <img
               src={item.image}
               alt={item.title || 'Property'}
-              className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
             <div className="w-full h-full bg-[#070E1C]" />
@@ -1468,7 +1462,6 @@ export function LaunchesCinematicStack({
                 playsInline
                 preload="auto"
                 onLoadedData={() => {
-                  console.log('[Apex Lifecycle] Homepage hero video loaded successfully')
                   setVideoLoaded(true)
                   playSafely(heroVideoRef.current)
                 }}
@@ -1476,8 +1469,7 @@ export function LaunchesCinematicStack({
                   setVideoLoaded(true)
                   playSafely(heroVideoRef.current)
                 }}
-                onError={(e) => {
-                  console.warn('[Apex Lifecycle] Hero video error or cache bypass, proceeding:', e)
+                onError={() => {
                   setVideoLoaded(true)
                 }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
@@ -2265,7 +2257,7 @@ export function LaunchesCinematicStack({
               </>
             )}
 
-            <div className="relative w-full h-[185px] sm:h-[260px] md:h-[320px] lg:h-[360px] flex items-center justify-center">
+            <div className="relative w-full h-[185px] sm:h-[200px] md:h-[335px] lg:h-[360px] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">

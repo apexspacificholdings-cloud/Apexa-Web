@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAgent } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
 import { logAdminActivity } from '@/lib/activityLog'
+import { sendAdminAgentKycSubmittedEmail } from '@/lib/email'
 
 export async function POST(request: NextRequest) {
   const agentOrRes = await requireAgent(request)
@@ -49,6 +50,20 @@ export async function POST(request: NextRequest) {
         govtIdUrl: updatedAgent.govtIdUrl,
         licenseUrl: updatedAgent.licenseUrl,
       },
+    })
+
+    // Non-blocking admin email notification
+    const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+    sendAdminAgentKycSubmittedEmail({
+      agentId: updatedAgent.id,
+      agentCode: updatedAgent.agentCode,
+      name: updatedAgent.name,
+      email: updatedAgent.email,
+      locationCity: updatedAgent.locationCity,
+      agencyName: updatedAgent.agencyName,
+      baseUrl: requestOrigin,
+    }).catch((err) => {
+      console.error('[AGENT_KYC_ADMIN_EMAIL_ERROR]', updatedAgent.agentCode, err)
     })
 
     return NextResponse.json({

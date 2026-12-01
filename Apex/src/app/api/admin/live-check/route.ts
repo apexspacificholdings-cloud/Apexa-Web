@@ -14,64 +14,92 @@ export async function GET(request: NextRequest) {
   if (adminOrRes instanceof Response) return adminOrRes
 
   try {
-    const [pendingSubmissions, newEnquiries, recentEnquiries, recentSubmissions] =
-      await Promise.all([
-        db.property.count({
-          where: {
-            submissionStatus: 'PENDING_REVIEW',
-            isArchived: false,
-          },
-        }),
-        db.enquiry.count({
-          where: {
-            status: 'NEW',
-          },
-        }),
-        db.enquiry.findMany({
-          where: {
-            status: 'NEW',
-          },
-          orderBy: { submittedAt: 'desc' },
-          take: 6,
-          select: {
-            id: true,
-            enquiryRef: true,
-            name: true,
-            email: true,
-            phone: true,
-            serviceInterest: true,
-            submittedAt: true,
-          },
-        }),
-        db.property.findMany({
-          where: {
-            submissionStatus: 'PENDING_REVIEW',
-            isArchived: false,
-          },
-          orderBy: { updatedAt: 'desc' },
-          take: 6,
-          select: {
-            id: true,
-            name: true,
-            cityName: true,
-            agent: {
-              select: {
-                name: true,
-                agentCode: true,
-              },
+    const [
+      pendingSubmissions,
+      newEnquiries,
+      pendingAgentVerifications,
+      recentEnquiries,
+      recentSubmissions,
+      recentAgentVerifications,
+    ] = await Promise.all([
+      db.property.count({
+        where: {
+          submissionStatus: 'PENDING_REVIEW',
+          isArchived: false,
+        },
+      }),
+      db.enquiry.count({
+        where: {
+          status: 'NEW',
+        },
+      }),
+      db.agent.count({
+        where: {
+          verificationStatus: 'PENDING_REVIEW',
+        },
+      }),
+      db.enquiry.findMany({
+        where: {
+          status: 'NEW',
+        },
+        orderBy: { submittedAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          enquiryRef: true,
+          name: true,
+          email: true,
+          phone: true,
+          serviceInterest: true,
+          submittedAt: true,
+        },
+      }),
+      db.property.findMany({
+        where: {
+          submissionStatus: 'PENDING_REVIEW',
+          isArchived: false,
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          name: true,
+          cityName: true,
+          agent: {
+            select: {
+              name: true,
+              agentCode: true,
             },
-            updatedAt: true,
           },
-        }),
-      ])
+          updatedAt: true,
+        },
+      }),
+      db.agent.findMany({
+        where: {
+          verificationStatus: 'PENDING_REVIEW',
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          agentCode: true,
+          name: true,
+          email: true,
+          locationCity: true,
+          updatedAt: true,
+        },
+      }),
+    ])
 
     return NextResponse.json({
       success: true,
       pendingSubmissions,
       newEnquiries,
-      totalAlerts: pendingSubmissions + newEnquiries,
+      pendingAgentVerifications,
+      totalAlerts: pendingSubmissions + newEnquiries + pendingAgentVerifications,
       recentEnquiries,
       recentSubmissions,
+      recentAgentVerifications,
     })
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Live check failed' }, { status: 500 })

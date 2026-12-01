@@ -12,14 +12,12 @@ const bodoniModa = Bodoni_Moda({
   weight: ['400', '500', '600', '700', '800', '900'],
   variable: '--font-serif-display',
   display: 'swap',
-  adjustFontFallback: false,
 })
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
-  adjustFontFallback: false,
 })
 
 const dmMono = DM_Mono({
@@ -27,7 +25,6 @@ const dmMono = DM_Mono({
   weight: ['300', '400', '500'],
   variable: '--font-dm-mono',
   display: 'swap',
-  adjustFontFallback: false,
 })
 
 export const metadata: Metadata = {

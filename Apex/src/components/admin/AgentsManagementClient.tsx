@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { copyTextToClipboard } from '@/lib/clipboard'
@@ -54,6 +55,19 @@ export default function AgentsManagementClient({
   initialAgents,
 }: AgentsManagementClientProps) {
   const [agents, setAgents] = useState<AgentListItem[]>(initialAgents)
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    setAgents(initialAgents)
+  }, [initialAgents])
+
+  useEffect(() => {
+    const targetId = searchParams?.get('id')
+    if (targetId) {
+      handleOpenDossier(targetId)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)

@@ -82,6 +82,7 @@ export async function GET(request: NextRequest) {
         select: {
           ownerExpectedPrice: true,
           agentCommissionPct: true,
+          askingCurrency: true,
         },
       }),
     ])
@@ -94,13 +95,17 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    // 4. Calculate estimated pipeline commission
+    // 4. Calculate estimated pipeline commission grouped by currency
     let estimatedCommissionPipeline = 0
+    const pipelineByCurrency: Record<string, number> = {}
     for (const p of propertiesForCommission) {
       if (p.ownerExpectedPrice && p.agentCommissionPct) {
         const ownerVal = Number(p.ownerExpectedPrice)
         const commRate = Number(p.agentCommissionPct)
-        estimatedCommissionPipeline += (ownerVal * commRate) / 100
+        const cut = (ownerVal * commRate) / 100
+        const cur = (p.askingCurrency || 'USD').toUpperCase()
+        estimatedCommissionPipeline += cut
+        pipelineByCurrency[cur] = Math.round(((pipelineByCurrency[cur] || 0) + cut) * 100) / 100
       }
     }
 
@@ -117,6 +122,7 @@ export async function GET(request: NextRequest) {
         approvedPublished,
         dealsClosed,
         estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
+        pipelineByCurrency,
       },
       recentProperties: recentProperties.map((p) => ({
         id: p.id,

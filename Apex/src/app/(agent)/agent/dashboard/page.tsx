@@ -96,6 +96,7 @@ export default async function AgentDashboardPage() {
       select: {
         ownerExpectedPrice: true,
         agentCommissionPct: true,
+        askingCurrency: true,
       },
     }),
     db.agentNotification.count({
@@ -120,16 +121,24 @@ export default async function AgentDashboardPage() {
 
   const dealsClosed = completedDeals.length
   let receivedCommissionTotal = 0
+  const receivedByCurrency: Record<string, number> = {}
   for (const d of completedDeals) {
     const salePrice = Number(d.actualSalePrice || 0)
     const pct = Number(d.property?.agentCommissionPct || 2.0)
-    receivedCommissionTotal += (salePrice * pct) / 100
+    const cut = (salePrice * pct) / 100
+    const cur = (d.saleCurrency || d.property?.askingCurrency || 'USD').toUpperCase()
+    receivedCommissionTotal += cut
+    receivedByCurrency[cur] = Math.round(((receivedByCurrency[cur] || 0) + cut) * 100) / 100
   }
 
   let estimatedCommissionPipeline = 0
+  const pipelineByCurrency: Record<string, number> = {}
   for (const p of propertiesForCommission) {
     if (p.ownerExpectedPrice && p.agentCommissionPct) {
-      estimatedCommissionPipeline += (Number(p.ownerExpectedPrice) * Number(p.agentCommissionPct)) / 100
+      const cut = (Number(p.ownerExpectedPrice) * Number(p.agentCommissionPct)) / 100
+      const cur = (p.askingCurrency || 'USD').toUpperCase()
+      estimatedCommissionPipeline += cut
+      pipelineByCurrency[cur] = Math.round(((pipelineByCurrency[cur] || 0) + cut) * 100) / 100
     }
   }
 
@@ -147,6 +156,8 @@ export default async function AgentDashboardPage() {
         dealsClosed,
         receivedCommissionTotal: Math.round(receivedCommissionTotal * 100) / 100,
         estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
+        pipelineByCurrency,
+        receivedByCurrency,
       }}
       unreadNotificationsCount={unreadNotificationsCount}
       recentProperties={recentProperties.map((p) => ({

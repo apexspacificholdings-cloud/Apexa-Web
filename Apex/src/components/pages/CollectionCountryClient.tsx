@@ -104,13 +104,11 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
 
   useEffect(() => {
     setMounted(true)
-    console.log('[Apex Lifecycle] Mounted CollectionCountryClient for:', country.slug)
   }, [country.slug])
 
   // Mark collection page ready when both GSAP is initialized and hero video/fallback has loaded
   useEffect(() => {
     if (isGsapReady) {
-      console.log('[Apex Lifecycle] Collection page ready (GSAP ready). Dismissing loader.')
       setIsPageReady(true)
     }
   }, [isGsapReady])
@@ -118,7 +116,6 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
   // Safety fallback timer ensuring loading overlay dismisses cleanly after at most 250ms
   useEffect(() => {
     const timer = setTimeout(() => {
-      console.log('[Apex Lifecycle] Collection safety fallback triggered, dismissing loader.')
       setIsPageReady(true)
     }, 250)
     return () => clearTimeout(timer)
@@ -430,7 +427,6 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       playsInline
                       preload="auto"
                       onLoadedData={() => {
-                        console.log('[Apex Lifecycle] Hero video loaded for:', country.slug)
                         setVideoLoaded(true)
                       }}
                       className="w-full h-full object-cover object-center pointer-events-none"

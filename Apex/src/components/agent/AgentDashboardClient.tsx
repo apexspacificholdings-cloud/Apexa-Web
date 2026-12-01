@@ -17,6 +17,7 @@ import {
   MapPin,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
+import { formatMultiCurrencyTotals } from '@/lib/currency'
 
 interface AgentMetrics {
   totalProperties: number
@@ -26,6 +27,8 @@ interface AgentMetrics {
   dealsClosed: number
   estimatedCommissionPipeline: number
   receivedCommissionTotal?: number
+  pipelineByCurrency?: Record<string, number>
+  receivedByCurrency?: Record<string, number>
 }
 
 interface RecentPropertyItem {
@@ -273,15 +276,11 @@ export default function AgentDashboardClient({
               <span className="group-hover:underline">Pipeline Cut</span>
               <TrendingUp className="w-4 h-4 text-sky-600" />
             </div>
-            <div className="text-lg sm:text-xl font-serif font-bold text-sky-950 truncate">
-              {metrics.estimatedCommissionPipeline.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
+            <div className="text-lg sm:text-xl font-serif font-bold text-sky-950 truncate" title={formatMultiCurrencyTotals(metrics.pipelineByCurrency, 'No active pipeline')}>
+              {formatMultiCurrencyTotals(metrics.pipelineByCurrency, '—')}
             </div>
             <p className="text-[11px] text-sky-800/60 flex items-center justify-between">
-              <span>Est. pipeline</span>
+              <span>{metrics.totalProperties === 0 ? 'Add property to set currency' : 'Est. pipeline'}</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-sky-600" />
             </p>
           </Link>
@@ -296,12 +295,8 @@ export default function AgentDashboardClient({
               <span className="group-hover:underline">Received Cut</span>
               <Award className="w-4 h-4 text-emerald-700" />
             </div>
-            <div className="text-lg sm:text-xl font-serif font-bold text-emerald-950 truncate">
-              {(metrics.receivedCommissionTotal || 0).toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'AED',
-                maximumFractionDigits: 0,
-              })}
+            <div className="text-lg sm:text-xl font-serif font-bold text-emerald-950 truncate" title={formatMultiCurrencyTotals(metrics.receivedByCurrency, 'No payouts yet')}>
+              {formatMultiCurrencyTotals(metrics.receivedByCurrency, '—')}
             </div>
             <div className="text-[11px] text-emerald-800 flex items-center justify-between font-medium">
               <span>{metrics.dealsClosed} Sold Projects</span>

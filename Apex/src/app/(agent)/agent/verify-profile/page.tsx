@@ -60,7 +60,7 @@ export default function AgentVerifyProfilePage() {
   const photoInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    fetch('/api/agent/auth/me')
+    fetch('/api/agent/auth/me', { cache: 'no-store' })
       .then((res) => {
         if (!res.ok) {
           router.push('/agent/login')
@@ -111,6 +111,31 @@ export default function AgentVerifyProfilePage() {
       .catch(() => router.push('/agent/login'))
       .finally(() => setLoading(false))
   }, [router])
+
+  // Real-time polling while waiting for admin approval
+  useEffect(() => {
+    if (!agent || agent.verificationStatus === 'VERIFIED') return
+    let isMounted = true
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch('/api/agent/auth/me', { cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!isMounted || !data?.agent) return
+        if (data.agent.verificationStatus !== agent.verificationStatus) {
+          setAgent(data.agent)
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 4000)
+
+    return () => {
+      isMounted = false
+      clearInterval(interval)
+    }
+  }, [agent?.verificationStatus, agent])
 
   async function handleFileUpload(file: File, documentType: 'govtId' | 'license' | 'photo') {
     setErrorMessage(null)
@@ -214,6 +239,7 @@ export default function AgentVerifyProfilePage() {
   }
 
   const isPendingReview = agent?.verificationStatus === 'PENDING_REVIEW'
+  const isVerified = agent?.verificationStatus === 'VERIFIED'
 
   return (
     <div className="min-h-screen bg-[#FBF9F6] text-[#0B1320] flex flex-col font-sans">
@@ -253,6 +279,21 @@ export default function AgentVerifyProfilePage() {
               To protect high-net-worth sellers and maintain regulatory compliance across our global markets (Dubai, London, and Georgia), all agents must submit proof of identity and broker licensing before submitting property mandates.
             </p>
           </div>
+
+          {/* Approved Notice */}
+          {isVerified && (
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold text-emerald-950">
+                  Approval Completed — Welcome to Apex Pacific Holdings
+                </h4>
+                <p className="text-xs text-emerald-800/90 leading-relaxed">
+                  Your identity and regulatory credentials have been verified and approved. Click below to enter your Agent Portal.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Under Review Notice */}
           {isPendingReview && (
@@ -577,16 +618,40 @@ export default function AgentVerifyProfilePage() {
               )}
             </div>
 
-            {/* Submit Button */}
+            {/* Submit / Status Button */}
             <div className="pt-4">
-              <button
-                type="submit"
-                disabled={submitting || uploadingGovtId || uploadingLicense || uploadingPhoto || !govtIdUrl || !licenseUrl}
-                className="w-full py-3 rounded-lg bg-[#0B1320] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#0B1320]/90 transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{submitting ? 'Submitting Verification...' : 'Submit Verification for Approval'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {isVerified ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    router.push('/agent/dashboard')
+                    router.refresh()
+                  }}
+                  className="w-full py-3.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold tracking-wider uppercase hover:bg-emerald-800 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Welcome to Apex · Enter Agent Portal</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : isPendingReview ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold tracking-wider uppercase cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <Clock className="w-4 h-4" />
+                  <span>Waiting for Approval by Apex</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={submitting || uploadingGovtId || uploadingLicense || uploadingPhoto || !govtIdUrl || !licenseUrl}
+                  className="w-full py-3 rounded-lg bg-[#0B1320] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#0B1320]/90 transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{submitting ? 'Submitting Verification...' : 'Submit Verification for Approval'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </form>
         </div>

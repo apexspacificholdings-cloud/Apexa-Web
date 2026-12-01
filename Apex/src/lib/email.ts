@@ -270,7 +270,10 @@ export async function sendEnquiryReply(options: SendEnquiryReplyOptions): Promis
     const safeRef = escapeHtml(enquiryRef)
     const safeAdminName = escapeHtml(adminName || 'Private Client Advisory')
     const safeSubject = escapeHtml(subject)
-    const safeMessage = escapeHtml(message).replace(/\n/g, '<br />')
+    const safeMessage = escapeHtml(message)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br />')
 
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #F4F4F5; padding: 36px 16px; margin: 0; min-height: 100%;">
@@ -940,5 +943,154 @@ export async function sendAgentAttachRequestEmail(data: AgentAttachRequestEmailD
       `[ATTACH_REQUEST_EMAIL_FAILED] Failed to send attach request email to ${data.agentEmail}:`,
       err
     )
+  }
+}
+
+export interface AdminAgentKycEmailData {
+  agentId: string
+  agentCode: string
+  name: string
+  email: string
+  locationCity?: string | null
+  agencyName?: string | null
+  baseUrl?: string
+}
+
+/**
+ * Notifies internal admin when an agent submits initial KYC verification documents.
+ */
+export async function sendAdminAgentKycSubmittedEmail(data: AdminAgentKycEmailData): Promise<void> {
+  const adminEmail = process.env.ADMIN_EMAIL || process.env.INITIAL_ADMIN_EMAIL || 'admin@apexpacificholdings.com'
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP not configured. Agent KYC submission [${data.agentCode}] logged without email.`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const siteUrl = (data.baseUrl || process.env.NEXT_PUBLIC_SITE_URL || 'https://apexpacificholdings.com').replace(/\/$/, '')
+    const inspectUrl = `${siteUrl}/admin/agents?id=${encodeURIComponent(data.agentId)}`
+    const safeName = escapeHtml(data.name)
+    const safeCode = escapeHtml(data.agentCode)
+    const safeEmail = escapeHtml(data.email)
+    const safeCity = escapeHtml(data.locationCity || 'Not specified')
+    const safeAgency = escapeHtml(data.agencyName || 'Independent / NA')
+
+    const subject = `Agent Verification Submitted: ${safeName} (${safeCode})`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #040810; color: #F8FAFC; padding: 32px 24px; max-width: 600px; margin: 0 auto; border-radius: 8px;">
+        <div style="border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 18px; margin-bottom: 22px;">
+          <h2 style="margin: 0 0 6px 0; color: #7DD3FC; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase;">Apex Pacific Holdings</h2>
+          <p style="margin: 0; color: #94A3B8; font-size: 12px;">Agent Network · Initial Document Verification Submitted</p>
+        </div>
+        <p style="font-size: 14px; line-height: 1.7; color: #E2E8F0; margin: 0 0 18px 0;">
+          <strong>${safeName}</strong> (<code style="color: #7DD3FC;">${safeCode}</code>) has submitted their initial KYC verification documents (Government ID &amp; Regulatory License) for compliance review.
+        </p>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px;">
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <td style="padding: 8px 0; color: #94A3B8; width: 130px;">Agent Code</td>
+            <td style="padding: 8px 0; color: #7DD3FC; font-family: monospace; font-weight: bold;">${safeCode}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <td style="padding: 8px 0; color: #94A3B8;">Email</td>
+            <td style="padding: 8px 0; color: #FFFFFF;">${safeEmail}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <td style="padding: 8px 0; color: #94A3B8;">Location</td>
+            <td style="padding: 8px 0; color: #FFFFFF;">${safeCity}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #94A3B8;">Agency</td>
+            <td style="padding: 8px 0; color: #FFFFFF;">${safeAgency}</td>
+          </tr>
+        </table>
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${inspectUrl}" style="display: inline-block; background: #7DD3FC; color: #040810; padding: 12px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px;">
+            Inspect Agent Dossier &rarr;
+          </a>
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: adminEmail,
+      subject,
+      html: htmlBody,
+    })
+  } catch (err) {
+    console.error(`[AGENT_KYC_ADMIN_EMAIL_FAILED] ${data.agentCode}:`, err)
+  }
+}
+
+export interface AgentVerificationApprovedEmailData {
+  agentCode: string
+  name: string
+  email: string
+  baseUrl?: string
+}
+
+/**
+ * Notifies an agent when their KYC verification has been approved by Apex Admin.
+ */
+export async function sendAgentVerificationApprovedEmail(data: AgentVerificationApprovedEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP not configured. Agent approval email for [${data.agentCode}] skipped.`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const siteUrl = (data.baseUrl || process.env.NEXT_PUBLIC_SITE_URL || 'https://apexpacificholdings.com').replace(/\/$/, '')
+    const portalUrl = `${siteUrl}/agent/dashboard`
+    const safeName = escapeHtml(data.name)
+    const safeCode = escapeHtml(data.agentCode)
+
+    const subject = `Verification Approved — Welcome to Apex Pacific Holdings (${safeCode})`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #040810; color: #F8FAFC; padding: 36px 24px; max-width: 600px; margin: 0 auto; border-radius: 8px;">
+        <div style="border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 20px; margin-bottom: 24px; text-align: center;">
+          <h2 style="margin: 0 0 6px 0; color: #7DD3FC; font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase;">Apex Pacific Holdings</h2>
+          <p style="margin: 0; color: #34D399; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: bold;">Verification Approved · Full Portal Access Granted</p>
+        </div>
+        <p style="font-size: 15px; line-height: 1.7; color: #FFFFFF; margin: 0 0 16px 0;">
+          Dear ${safeName},
+        </p>
+        <p style="font-size: 14px; line-height: 1.7; color: #CBD5E1; margin: 0 0 20px 0;">
+          Congratulations! Your compliance documents and broker credentials (<strong style="color: #7DD3FC;">${safeCode}</strong>) have been reviewed and <strong>approved</strong> by Apex Pacific Holdings.
+        </p>
+        <p style="font-size: 14px; line-height: 1.7; color: #CBD5E1; margin: 0 0 28px 0;">
+          Your Agent Portal is now unlocked. You can submit luxury property mandates, manage multi-currency listings, and track your commission pipeline directly.
+        </p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${portalUrl}" style="display: inline-block; background: #7DD3FC; color: #040810; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;">
+            Welcome to Apex · Access Agent Portal &rarr;
+          </a>
+        </div>
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 18px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings Private Partner Desk<br />
+          Dubai &bull; London &bull; Singapore &bull; India &bull; Georgia
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.email,
+      subject,
+      html: htmlBody,
+    })
+  } catch (err) {
+    console.error(`[AGENT_APPROVED_EMAIL_FAILED] ${data.agentCode}:`, err)
   }
 }

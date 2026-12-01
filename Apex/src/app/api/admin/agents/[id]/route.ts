@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requireAdmin } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
+import { sendAgentVerificationApprovedEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
@@ -149,10 +150,41 @@ export async function PATCH(
       dataToUpdate.locationCity = locationCity ? String(locationCity).trim() : null
     }
 
+    const existingAgent = await db.agent.findUnique({
+      where: { id },
+      select: { verificationStatus: true },
+    })
+
     const updated = await db.agent.update({
       where: { id },
       data: dataToUpdate,
     })
+
+    if (
+      verificationStatus === 'VERIFIED' &&
+      existingAgent?.verificationStatus !== 'VERIFIED'
+    ) {
+      await db.agentNotification.create({
+        data: {
+          agentId: updated.id,
+          title: 'Verification Approved — Welcome to Apex',
+          message:
+            'Your compliance documents have been verified and approved. Your Agent Portal is now fully unlocked.',
+          type: 'PROFILE_VERIFIED',
+          linkUrl: '/agent/dashboard',
+        },
+      }).catch(() => {})
+
+      const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+      sendAgentVerificationApprovedEmail({
+        agentCode: updated.agentCode,
+        name: updated.name,
+        email: updated.email,
+        baseUrl: requestOrigin,
+      }).catch((err) => {
+        console.error('[AGENT_APPROVED_EMAIL_ERROR]', updated.agentCode, err)
+      })
+    }
 
     await logAdminActivity({
       adminId: (adminOrRes as any).id || null,
