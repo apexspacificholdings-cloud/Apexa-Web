@@ -4,6 +4,7 @@ import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
+import { sendAgentPropertyPublishedEmail } from '@/lib/email'
 
 /**
  * POST /api/admin/projects/[id]/publish
@@ -20,7 +21,10 @@ export async function POST(
     const { id } = await params
     const project = await db.property.findUnique({
       where: { id },
-      include: { country: { select: { slug: true } } },
+      include: {
+        country: { select: { slug: true } },
+        agent: { select: { id: true, name: true, email: true, agentCode: true } },
+      },
     })
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 })
@@ -68,6 +72,32 @@ export async function POST(
       countrySlug: project.country?.slug,
     })
     revalidateHomepageCms()
+
+    if (project.agent && !project.isPublished) {
+      await db.agentNotification.create({
+        data: {
+          agentId: project.agent.id,
+          title: 'Project Published Live',
+          message: `Your property "${updated.name}" has been approved and published live on Apex Pacific Holdings.`,
+          type: 'PROPERTY_PUBLISHED',
+          linkUrl: '/agent/properties',
+        },
+      }).catch(() => {})
+
+      const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+      sendAgentPropertyPublishedEmail({
+        agentName: project.agent.name,
+        agentEmail: project.agent.email,
+        agentCode: project.agent.agentCode,
+        propertyName: updated.name,
+        city: updated.cityName,
+        propertySlug: updated.slug,
+        countrySlug: project.country?.slug,
+        baseUrl: requestOrigin,
+      }).catch((err) => {
+        console.error('[AGENT_PROPERTY_PUBLISHED_EMAIL_ERROR]', updated.id, err)
+      })
+    }
 
     return NextResponse.json({
       ok: true,

@@ -631,9 +631,9 @@ export interface AgentDealClosedEmailData {
  * Sends a luxury deal completion & commission entitlement notification email
  * to an agent when their submitted property is marked sold / deal closed.
  */
-export async function sendAgentDealClosedEmail(data: AgentDealClosedEmailData): Promise<void> {
+export async function sendAgentDealClosedEmail(data: AgentDealClosedEmailData & { baseUrl?: string }): Promise<void> {
   const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://191.96.25.68:3005').replace(/\/$/, '')
+  const siteUrl = (data.baseUrl || process.env.NEXT_PUBLIC_SITE_URL || 'https://apexpacificholdings.com').replace(/\/$/, '')
   const dashboardUrl = `${siteUrl}/agent/properties?status=SOLD`
 
   if (!isSmtpConfigured()) {
@@ -673,7 +673,7 @@ export async function sendAgentDealClosedEmail(data: AgentDealClosedEmailData): 
         </p>
 
         <p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin-bottom: 24px;">
-          Congratulations. We are pleased to formally advise you that the acquisition transaction for your listed mandate, <strong>${safeProperty}</strong>, has successfully closed.
+          Congratulations! Your listed project <strong>${safeProperty}</strong> has been marked as <strong>SOLD</strong>. You will receive a confirmation call soon from our settlement team to discuss your commission payout and remittance details.
         </p>
 
         <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 22px 24px; margin-bottom: 28px;">
@@ -1092,5 +1092,94 @@ export async function sendAgentVerificationApprovedEmail(data: AgentVerification
     })
   } catch (err) {
     console.error(`[AGENT_APPROVED_EMAIL_FAILED] ${data.agentCode}:`, err)
+  }
+}
+
+export interface AgentPropertyPublishedEmailData {
+  agentName: string
+  agentEmail: string
+  agentCode: string
+  propertyName: string
+  city?: string | null
+  propertySlug?: string | null
+  countrySlug?: string | null
+  baseUrl?: string
+}
+
+/**
+ * Notifies an agent via email when their submitted property/project is approved and published live.
+ */
+export async function sendAgentPropertyPublishedEmail(data: AgentPropertyPublishedEmailData): Promise<void> {
+  const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+  if (!isSmtpConfigured()) {
+    console.info(`[EMAIL_NOTICE] SMTP not configured. Property published email for "${data.propertyName}" skipped for [${data.agentCode}].`)
+    return
+  }
+
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+
+    const siteUrl = (data.baseUrl || process.env.NEXT_PUBLIC_SITE_URL || 'https://apexpacificholdings.com').replace(/\/$/, '')
+    const portalUrl = `${siteUrl}/agent/properties`
+    const publicUrl =
+      data.countrySlug && data.propertySlug
+        ? `${siteUrl}/collection/${encodeURIComponent(data.countrySlug)}/${encodeURIComponent(data.propertySlug)}`
+        : null
+
+    const safeName = escapeHtml(data.agentName)
+    const safeCode = escapeHtml(data.agentCode)
+    const safeProperty = escapeHtml(data.propertyName)
+    const safeCity = escapeHtml(data.city || 'Global Portfolio')
+
+    const subject = `Project Published Live: ${safeProperty} [Agent: ${safeCode}]`
+
+    const htmlBody = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 36px 24px; max-width: 620px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+        <div style="text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 24px;">
+          <h1 style="margin: 0 0 6px 0; font-family: Georgia, serif; color: #7DD3FC; font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase;">
+            Apex Pacific Holdings
+          </h1>
+          <p style="margin: 0; color: #34D399; font-size: 11px; font-family: monospace; letter-spacing: 0.2em; text-transform: uppercase; font-weight: bold;">
+            Listing Approved &amp; Published Live
+          </p>
+        </div>
+
+        <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC; margin-bottom: 14px;">
+          Dear <strong>${safeName}</strong>,
+        </p>
+
+        <p style="font-size: 14px; line-height: 1.7; color: #CBD5E1; margin-bottom: 22px;">
+          Great news! Your submitted property <strong>${safeProperty}</strong> (${safeCity}) has passed compliance and editorial review and is now <strong>published live</strong> on Apex Pacific Holdings.
+        </p>
+
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${portalUrl}" style="display: inline-block; background: #7DD3FC; color: #040810; padding: 12px 26px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin: 4px;">
+            View in Agent CRM &rarr;
+          </a>
+          ${
+            publicUrl
+              ? `<a href="${publicUrl}" style="display: inline-block; background: transparent; color: #7DD3FC; border: 1px solid rgba(125,211,252,0.5); padding: 11px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin: 4px;">
+                  View Live Listing &rarr;
+                </a>`
+              : ''
+          }
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 18px; font-size: 11px; color: #64748B; text-align: center; line-height: 1.6;">
+          Apex Pacific Holdings · Private Partner &amp; Portfolio Desk
+        </div>
+      </div>
+    `
+
+    await transporter.sendMail({
+      from,
+      to: data.agentEmail,
+      subject,
+      html: htmlBody,
+    })
+  } catch (err) {
+    console.error(`[AGENT_PROPERTY_PUBLISHED_EMAIL_FAILED] ${data.agentCode}:`, err)
   }
 }

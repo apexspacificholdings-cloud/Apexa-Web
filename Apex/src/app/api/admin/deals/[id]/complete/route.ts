@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { closeDealTransaction } from '@/../prisma/deal_service'
 import { revalidatePropertyCms } from '@/lib/revalidate'
+import { sendAgentDealClosedEmail } from '@/lib/email'
 
 /**
  * POST /api/admin/deals/[id]/complete
@@ -40,9 +41,20 @@ export async function POST(
       where: { id },
       select: {
         id: true,
+        dealRef: true,
         propertyId: true,
         status: true,
-        property: { select: { slug: true, country: { select: { slug: true } } } },
+        property: {
+          select: {
+            name: true,
+            cityName: true,
+            slug: true,
+            agentId: true,
+            agentCommissionPct: true,
+            country: { select: { slug: true } },
+            agent: { select: { name: true, email: true, agentCode: true } },
+          },
+        },
       },
     })
 
@@ -65,6 +77,39 @@ export async function POST(
       slug: deal.property?.slug,
       countrySlug: deal.property?.country?.slug,
     })
+
+    if (deal.property?.agentId && deal.property?.agent) {
+      const commissionPct = Number(deal.property.agentCommissionPct || 2.0)
+      const salePriceNum = Number(actualSalePrice) || 0
+      const commissionAmount = (salePriceNum * commissionPct) / 100
+
+      await db.agentNotification.create({
+        data: {
+          agentId: deal.property.agentId,
+          title: 'Congratulations — Your Project Got Sold!',
+          message: `Your property "${deal.property.name}" has been marked SOLD (${currency} ${salePriceNum.toLocaleString()}). You will receive a confirmation call soon from our team to discuss your commission (${commissionPct}%) and settlement details.`,
+          type: 'DEAL_CLOSED',
+          linkUrl: '/agent/commissions',
+        },
+      }).catch(() => {})
+
+      const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+      sendAgentDealClosedEmail({
+        agentName: deal.property.agent.name,
+        agentEmail: deal.property.agent.email,
+        agentCode: deal.property.agent.agentCode,
+        propertyName: deal.property.name,
+        city: deal.property.cityName,
+        salePrice: salePriceNum,
+        currency,
+        agentCommissionPct: commissionPct,
+        commissionAmount,
+        dealRef: deal.dealRef,
+        baseUrl: requestOrigin,
+      }).catch((err) => {
+        console.error('Non-fatal: Failed to send deal closed email to agent:', err)
+      })
+    }
 
     return NextResponse.json({
       ok: true,

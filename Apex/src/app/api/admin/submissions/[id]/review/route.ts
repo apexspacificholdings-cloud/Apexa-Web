@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requireAdmin } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
+import { sendAgentPropertyPublishedEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +40,7 @@ export async function POST(
     const property = await db.property.findUnique({
       where: { id },
       include: {
+        country: { select: { slug: true } },
         agent: {
           select: {
             id: true,
@@ -92,6 +94,32 @@ export async function POST(
         },
         ipAddress: request.headers.get('x-forwarded-for') || null,
       })
+
+      if (property.agent) {
+        await db.agentNotification.create({
+          data: {
+            agentId: property.agent.id,
+            title: 'Project Published Live',
+            message: `Your property "${property.name}" has been approved and published live on Apex Pacific Holdings.`,
+            type: 'PROPERTY_PUBLISHED',
+            linkUrl: '/agent/properties',
+          },
+        }).catch(() => {})
+
+        const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+        sendAgentPropertyPublishedEmail({
+          agentName: property.agent.name,
+          agentEmail: property.agent.email,
+          agentCode: property.agent.agentCode,
+          propertyName: property.name,
+          city: property.cityName,
+          propertySlug: property.slug,
+          countrySlug: property.country?.slug,
+          baseUrl: requestOrigin,
+        }).catch((err) => {
+          console.error('[AGENT_PROPERTY_PUBLISHED_EMAIL_ERROR]', property.id, err)
+        })
+      }
     } else if (action === 'REQUEST_CHANGES') {
       const feedback = notes?.trim()
       if (!feedback) {
@@ -124,6 +152,18 @@ export async function POST(
         },
         ipAddress: request.headers.get('x-forwarded-for') || null,
       })
+
+      if (property.agent) {
+        await db.agentNotification.create({
+          data: {
+            agentId: property.agent.id,
+            title: 'Revisions Requested on Listing',
+            message: `Admin requested updates on "${property.name}": ${feedback}`,
+            type: 'CHANGES_REQUESTED',
+            linkUrl: '/agent/properties',
+          },
+        }).catch(() => {})
+      }
     } else if (action === 'REJECT') {
       const reason = notes?.trim() || 'Submission rejected by administrator'
 
@@ -152,6 +192,18 @@ export async function POST(
         },
         ipAddress: request.headers.get('x-forwarded-for') || null,
       })
+
+      if (property.agent) {
+        await db.agentNotification.create({
+          data: {
+            agentId: property.agent.id,
+            title: 'Listing Submission Declined',
+            message: `Your submission "${property.name}" was declined: ${reason}`,
+            type: 'SUBMISSION_REJECTED',
+            linkUrl: '/agent/properties',
+          },
+        }).catch(() => {})
+      }
     }
 
     return NextResponse.json({

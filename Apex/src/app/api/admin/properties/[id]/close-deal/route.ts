@@ -117,6 +117,17 @@ export async function POST(
           const salePriceNum = Number(actualSalePrice) || 0
           const commissionAmount = (salePriceNum * commissionPct) / 100
 
+          await db.agentNotification.create({
+            data: {
+              agentId: property.agentId,
+              title: 'Congratulations — Your Project Got Sold!',
+              message: `Your property "${property.name}" has been marked SOLD (${currency} ${salePriceNum.toLocaleString()}). You will receive a confirmation call soon from our team to discuss your commission (${commissionPct}%) and settlement details.`,
+              type: 'DEAL_CLOSED',
+              linkUrl: '/agent/commissions',
+            },
+          }).catch(() => {})
+
+          const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
           sendAgentDealClosedEmail({
             agentName: agent.name,
             agentEmail: agent.email,
@@ -128,6 +139,7 @@ export async function POST(
             agentCommissionPct: commissionPct,
             commissionAmount,
             dealRef: targetDeal.dealRef,
+            baseUrl: requestOrigin,
           }).catch((err) => {
             console.error('Non-fatal: Failed to send deal closed notification email to agent:', err)
           })

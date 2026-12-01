@@ -104,7 +104,7 @@ export default function AgentNotificationBell({
 
     // Initial fetch
     fetchNotifications()
-    const interval = setInterval(fetchNotifications, 8000)
+    const interval = setInterval(fetchNotifications, 4000)
 
     return () => {
       isMounted = false
