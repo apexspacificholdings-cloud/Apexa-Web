@@ -137,8 +137,33 @@ export default function PropertiesListClient({
   const [dealKeepVisible, setDealKeepVisible] = useState<boolean>(true) // Option A default
   const [dealBuyerName, setDealBuyerName] = useState<string>('')
   const [dealBuyerContact, setDealBuyerContact] = useState<string>('')
+  const [dealLeadId, setDealLeadId] = useState<string | null>(null)
+  const [dealLeadOptions, setDealLeadOptions] = useState<
+    Array<{ id: string; leadRef: string; name: string; email: string | null; phone: string | null }>
+  >([])
+  const [dealLeadDropdownOpen, setDealLeadDropdownOpen] = useState<boolean>(false)
   const [dealNotes, setDealNotes] = useState<string>('')
   const [dealLoading, setDealLoading] = useState<boolean>(false)
+
+  useEffect(() => {
+    if (!closeDealItem) return
+    const timer = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({ limit: '25' })
+        if (dealBuyerName.trim() && !dealLeadId) {
+          qs.set('search', dealBuyerName.trim())
+        }
+        const res = await fetch(`/api/admin/leads?${qs.toString()}`, { cache: 'no-store' })
+        if (res.ok) {
+          const data = await res.json()
+          setDealLeadOptions(data.leads || [])
+        }
+      } catch {
+        // Non-fatal: manual entry remains available
+      }
+    }, 180)
+    return () => clearTimeout(timer)
+  }, [closeDealItem, dealBuyerName, dealLeadId])
 
   // Categorize Properties
   const currentProjects = properties.filter((p) => !p.isArchived && p.deals.length === 0)
@@ -383,6 +408,8 @@ export default function PropertiesListClient({
     setDealKeepVisible(true) // Option A default
     setDealBuyerName('')
     setDealBuyerContact('')
+    setDealLeadId(null)
+    setDealLeadDropdownOpen(false)
     setDealNotes('')
   }
 
@@ -405,6 +432,15 @@ export default function PropertiesListClient({
           keepPubliclyVisible: dealKeepVisible,
           buyerName: dealBuyerName.trim(),
           buyerContact: dealBuyerContact.trim(),
+          leadId: dealLeadId,
+          createLead:
+            !dealLeadId && dealBuyerName.trim().length >= 2
+              ? {
+                  name: dealBuyerName.trim(),
+                  email: dealBuyerContact.includes('@') ? dealBuyerContact.trim() : null,
+                  phone: !dealBuyerContact.includes('@') && dealBuyerContact.trim() ? dealBuyerContact.trim() : null,
+                }
+              : null,
           notes: dealNotes.trim(),
         }),
       })
@@ -1208,25 +1244,64 @@ export default function PropertiesListClient({
                 </div>
               </div>
 
-              {/* Buyer Information */}
+              {/* Buyer Information (Searchable Lead Dropdown + Auto-fill Contact) */}
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-gray-300 block mb-1 font-medium">Buyer / Client Name</label>
+                <div className="relative">
+                  <label className="text-gray-300 block mb-1 font-medium">
+                    Buyer / Client Name{' '}
+                    {dealLeadId && (
+                      <span className="text-[10px] font-mono text-emerald-400 ml-1">(Lead Linked)</span>
+                    )}
+                  </label>
                   <input
                     type="text"
                     value={dealBuyerName}
-                    onChange={(e) => setDealBuyerName(e.target.value)}
-                    placeholder="e.g. Al Habtoor Investment Office"
+                    onFocus={() => setDealLeadDropdownOpen(true)}
+                    onBlur={() => setTimeout(() => setDealLeadDropdownOpen(false), 180)}
+                    onChange={(e) => {
+                      setDealBuyerName(e.target.value)
+                      setDealLeadId(null)
+                      setDealLeadDropdownOpen(true)
+                    }}
+                    placeholder="Search existing lead or type buyer..."
                     className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
                   />
+                  {dealLeadDropdownOpen && dealLeadOptions.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-xl bg-[#040810] border border-white/15 shadow-2xl divide-y divide-white/5">
+                      {dealLeadOptions.map((lead) => (
+                        <button
+                          key={lead.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault()
+                            setDealLeadId(lead.id)
+                            setDealBuyerName(lead.name)
+                            setDealBuyerContact(lead.email || lead.phone || '')
+                            setDealLeadDropdownOpen(false)
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-white/10 transition flex flex-col gap-0.5 cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-white truncate">{lead.name}</span>
+                            <span className="text-[10px] font-mono text-[#7DD3FC] shrink-0">
+                              {lead.leadRef}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-gray-400 truncate">
+                            {lead.email || lead.phone || 'No contact on file'}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
-                  <label className="text-gray-300 block mb-1 font-medium">Buyer Contact</label>
+                  <label className="text-gray-300 block mb-1 font-medium">Buyer Contact (Email / Phone)</label>
                   <input
                     type="text"
                     value={dealBuyerContact}
                     onChange={(e) => setDealBuyerContact(e.target.value)}
-                    placeholder="e.g. contact@office.ae"
+                    placeholder="Auto-filled on lead selection..."
                     className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
                   />
                 </div>

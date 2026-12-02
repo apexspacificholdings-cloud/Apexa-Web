@@ -1,0 +1,238 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { db } from '@/lib/db'
+import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { logAdminActivity } from '@/lib/activityLog'
+import { normalizeLeadEmail, normalizeLeadPhone } from '@/lib/leads'
+import { LeadSource, LeadStatus } from '@prisma/client'
+
+const updateLeadSchema = z.object({
+  name: z.string().trim().min(2).optional(),
+  email: z.string().trim().email().optional().nullable().or(z.literal('')),
+  phone: z.string().trim().min(5).optional().nullable().or(z.literal('')),
+  country: z.string().trim().optional().nullable(),
+  status: z.nativeEnum(LeadStatus).optional(),
+  source: z.nativeEnum(LeadSource).optional(),
+  notes: z.string().trim().optional().nullable(),
+  assignedAdminId: z.string().trim().optional().nullable(),
+  lostReason: z.string().trim().optional().nullable(),
+  addPropertyId: z.string().trim().min(1).optional(),
+  removePropertyId: z.string().trim().min(1).optional(),
+})
+
+/**
+ * GET /api/admin/leads/[id]
+ * Returns full customer profile: interested properties, linked messages,
+ * follow-ups, deals, and audit logs.
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requirePermission(request, PERMISSIONS.LEADS_READ)
+  if (auth instanceof Response) return auth
+
+  try {
+    const { id } = await params
+
+    const [lead, auditLogs] = await Promise.all([
+      db.lead.findUnique({
+        where: { id },
+        include: {
+          assignedAdmin: { select: { id: true, name: true, email: true } },
+          propertyInterests: {
+            include: {
+              property: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                  cityName: true,
+                  price: true,
+                  hasCompletedDeal: true,
+                  country: { select: { name: true, slug: true } },
+                },
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+          },
+          enquiries: {
+            include: {
+              property: { select: { id: true, name: true, slug: true } },
+              notes: {
+                include: { author: { select: { id: true, name: true, email: true } } },
+                orderBy: { createdAt: 'desc' },
+              },
+              replies: {
+                include: { sender: { select: { id: true, name: true, email: true } } },
+                orderBy: { sentAt: 'desc' },
+              },
+            },
+            orderBy: { submittedAt: 'desc' },
+          },
+          followUps: {
+            include: {
+              property: { select: { id: true, name: true, slug: true } },
+              assignedAdmin: { select: { id: true, name: true, email: true } },
+            },
+            orderBy: { dueAt: 'asc' },
+          },
+          deals: {
+            include: {
+              property: { select: { id: true, name: true, slug: true, cityName: true } },
+              adjustments: { orderBy: { adjustmentSequence: 'desc' } },
+            },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      }),
+      db.adminActivityLog.findMany({
+        where: { entityType: 'LEAD', entityId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+      }),
+    ])
+
+    if (!lead) {
+      return NextResponse.json({ error: 'Lead not found.' }, { status: 404 })
+    }
+
+    return NextResponse.json({ lead, auditLogs })
+  } catch (error) {
+    console.error('Error fetching lead profile:', error)
+    return NextResponse.json({ error: 'Failed to load lead profile.' }, { status: 500 })
+  }
+}
+
+/**
+ * PATCH /api/admin/leads/[id]
+ * Updates lead details, status, assignment, or property interests.
+ */
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requirePermission(request, PERMISSIONS.LEADS_UPDATE)
+  if (auth instanceof Response) return auth
+
+  try {
+    const { id } = await params
+    const existing = await db.lead.findUnique({ where: { id } })
+    if (!existing) {
+      return NextResponse.json({ error: 'Lead not found.' }, { status: 404 })
+    }
+
+    const rawBody = await request.json()
+    const parsed = updateLeadSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid update payload.' },
+        { status: 400 }
+      )
+    }
+
+    const data = parsed.data
+    const updateData: Record<string, any> = {}
+
+    if (data.name !== undefined) updateData.name = data.name
+    if (data.email !== undefined) updateData.email = normalizeLeadEmail(data.email || null)
+    if (data.phone !== undefined) updateData.phone = normalizeLeadPhone(data.phone || null)
+    if (data.country !== undefined) updateData.country = data.country?.trim() || null
+    if (data.source !== undefined) updateData.source = data.source
+    if (data.notes !== undefined) updateData.notes = data.notes?.trim() || null
+    if (data.assignedAdminId !== undefined) updateData.assignedAdminId = data.assignedAdminId || null
+    if (data.lostReason !== undefined) updateData.lostReason = data.lostReason?.trim() || null
+
+    if (data.status !== undefined) {
+      updateData.status = data.status
+      if (data.status === LeadStatus.CONVERTED && !existing.convertedAt) {
+        updateData.convertedAt = new Date()
+      } else if (data.status !== LeadStatus.CONVERTED && existing.status === LeadStatus.CONVERTED) {
+        updateData.convertedAt = null
+      }
+    }
+
+    const updated = await db.$transaction(async (tx) => {
+      if (data.addPropertyId) {
+        await tx.leadPropertyInterest.upsert({
+          where: {
+            leadId_propertyId: { leadId: id, propertyId: data.addPropertyId },
+          },
+          update: {},
+          create: { leadId: id, propertyId: data.addPropertyId, source: 'ADMIN_LINKED' },
+        })
+      }
+
+      if (data.removePropertyId) {
+        await tx.leadPropertyInterest.deleteMany({
+          where: { leadId: id, propertyId: data.removePropertyId },
+        })
+      }
+
+      return tx.lead.update({
+        where: { id },
+        data: updateData,
+        include: {
+          assignedAdmin: { select: { id: true, name: true, email: true } },
+          propertyInterests: {
+            include: { property: { select: { id: true, name: true, slug: true } } },
+          },
+        },
+      })
+    })
+
+    await logAdminActivity({
+      adminId: auth.id,
+      adminEmail: auth.email,
+      action: data.status && data.status !== existing.status ? 'LEAD_STATUS_CHANGE' : 'UPDATE_LEAD',
+      entityType: 'LEAD',
+      entityId: id,
+      summary: `Updated lead ${existing.leadRef}${data.status ? ` (status: ${data.status})` : ''}`,
+      metadata: { previousStatus: existing.status, newStatus: updated.status },
+    })
+
+    return NextResponse.json({ lead: updated })
+  } catch (error) {
+    console.error('Error updating lead:', error)
+    return NextResponse.json({ error: 'Failed to update lead.' }, { status: 500 })
+  }
+}
+
+/**
+ * DELETE /api/admin/leads/[id]
+ * Deletes a lead record (cascades property interests & follow-ups; unlinks enquiries/deals).
+ */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requirePermission(request, PERMISSIONS.LEADS_DELETE)
+  if (auth instanceof Response) return auth
+
+  try {
+    const { id } = await params
+    const existing = await db.lead.findUnique({
+      where: { id },
+      select: { id: true, leadRef: true, name: true },
+    })
+    if (!existing) {
+      return NextResponse.json({ error: 'Lead not found.' }, { status: 404 })
+    }
+
+    await db.lead.delete({ where: { id } })
+
+    await logAdminActivity({
+      adminId: auth.id,
+      adminEmail: auth.email,
+      action: 'DELETE_LEAD',
+      entityType: 'LEAD',
+      entityId: id,
+      summary: `Deleted lead ${existing.leadRef} (${existing.name})`,
+    })
+
+    return NextResponse.json({ ok: true, deletedId: id })
+  } catch (error) {
+    console.error('Error deleting lead:', error)
+    return NextResponse.json({ error: 'Failed to delete lead.' }, { status: 500 })
+  }
+}

@@ -1,4 +1,5 @@
 import { PrismaClient, Prisma, DealStatus } from '@prisma/client'
+import { upsertLeadFromEnquiry } from '@/lib/leads'
 import {
   SUPPORTED_CURRENCY_CODES,
   SUPPORTED_CURRENCY_REGISTRY,
@@ -26,6 +27,13 @@ export interface CloseDealInput {
   currency: string
   keepPubliclyVisible: boolean // Option A: true (keep visible on site with Acquired badge); Option B: false (unpublish & move to Sold archive)
   notes?: string
+  leadId?: string | null
+  createLead?: {
+    name: string
+    email?: string | null
+    phone?: string | null
+    country?: string | null
+  } | null
 }
 
 export interface CloseDealResult {
@@ -33,6 +41,9 @@ export interface CloseDealResult {
     id: string
     dealRef: string
     propertyId: string
+    leadId: string | null
+    buyerName: string | null
+    buyerContact: string | null
     status: DealStatus
     actualSalePrice: Prisma.Decimal | null
     saleCurrency: string | null
@@ -47,6 +58,13 @@ export interface CloseDealResult {
     isPublished: boolean
     isPubliclyVisible: boolean
   }
+  lead: {
+    id: string
+    leadRef: string
+    name: string
+    status: string
+    convertedAt: Date | null
+  } | null
 }
 
 export interface CreateDealAdjustmentInput {
@@ -173,11 +191,83 @@ export async function closeDealTransaction(
       )
     }
 
-    // 5. Update Deal to COMPLETED (terminal state)
+    // 5. Resolve optional Lead (existing leadId or inline createLead) and convert to CONVERTED
+    let resolvedLeadId: string | null = input.leadId || deal.leadId || null
+    let convertedLead: {
+      id: string
+      leadRef: string
+      name: string
+      status: string
+      convertedAt: Date | null
+    } | null = null
+
+    if (!resolvedLeadId && input.createLead?.name && input.createLead.name.trim().length >= 2) {
+      const upserted = await upsertLeadFromEnquiry(tx, {
+        name: input.createLead.name.trim(),
+        email: input.createLead.email || null,
+        phone: input.createLead.phone || null,
+        country: input.createLead.country || null,
+        source: 'MANUAL',
+        propertyId: input.propertyId,
+      })
+      resolvedLeadId = upserted.lead.id
+    }
+
+    let resolvedBuyerName = deal.buyerName
+    let resolvedBuyerContact = deal.buyerContact
+
+    if (resolvedLeadId) {
+      const targetLead = await tx.lead.findUnique({
+        where: { id: resolvedLeadId },
+      })
+      if (!targetLead) {
+        throw new Error(`Lead "${resolvedLeadId}" not found`)
+      }
+
+      const now = new Date()
+      const updatedLead = await tx.lead.update({
+        where: { id: resolvedLeadId },
+        data: {
+          status: 'CONVERTED',
+          convertedAt: targetLead.convertedAt || now,
+        },
+        select: {
+          id: true,
+          leadRef: true,
+          name: true,
+          status: true,
+          convertedAt: true,
+        },
+      })
+      convertedLead = updatedLead
+
+      await tx.leadPropertyInterest.upsert({
+        where: {
+          leadId_propertyId: {
+            leadId: resolvedLeadId,
+            propertyId: input.propertyId,
+          },
+        },
+        update: {},
+        create: {
+          leadId: resolvedLeadId,
+          propertyId: input.propertyId,
+          source: 'DEAL_CLOSED',
+        },
+      })
+
+      if (!resolvedBuyerName) resolvedBuyerName = targetLead.name
+      if (!resolvedBuyerContact) resolvedBuyerContact = targetLead.email || targetLead.phone || null
+    }
+
+    // 6. Update Deal to COMPLETED (terminal state)
     const updatedDeal = await tx.deal.update({
       where: { id: input.dealId },
       data: {
         status: 'COMPLETED',
+        leadId: resolvedLeadId,
+        buyerName: resolvedBuyerName,
+        buyerContact: resolvedBuyerContact,
         actualSalePrice: salePriceDecimal,
         saleCurrency: currencyCode,
         keepPubliclyVisible: input.keepPubliclyVisible,
@@ -189,6 +279,9 @@ export async function closeDealTransaction(
         id: true,
         dealRef: true,
         propertyId: true,
+        leadId: true,
+        buyerName: true,
+        buyerContact: true,
         status: true,
         actualSalePrice: true,
         saleCurrency: true,
@@ -199,7 +292,7 @@ export async function closeDealTransaction(
       },
     })
 
-    // 6. Synchronize Property cached state and public visibility
+    // 7. Synchronize Property cached state and public visibility
     // Option A (keepPubliclyVisible: true): remains published and publicly visible with Acquired badge
     // Option B (keepPubliclyVisible: false): unpublished and removed from public site; moved to Sold Projects archive
     const updatedProperty = await tx.property.update({
@@ -217,7 +310,7 @@ export async function closeDealTransaction(
       },
     })
 
-    // 7. Immutable audit trail entry
+    // 8. Immutable audit trail entry
     await tx.adminActivityLog.create({
       data: {
         adminId: input.adminUserId,
@@ -230,6 +323,7 @@ export async function closeDealTransaction(
           dealId: input.dealId,
           dealRef: updatedDeal.dealRef,
           propertyId: input.propertyId,
+          leadId: resolvedLeadId,
           actualSalePrice: salePriceDecimal.toString(),
           saleCurrency: currencyCode,
           keepPubliclyVisible: input.keepPubliclyVisible,
@@ -240,7 +334,7 @@ export async function closeDealTransaction(
       },
     })
 
-    return { deal: updatedDeal, property: updatedProperty }
+    return { deal: updatedDeal, property: updatedProperty, lead: convertedLead }
   })
 }
 

@@ -32,6 +32,7 @@ import {
   Briefcase,
   BookOpen,
   ChevronDown,
+  Target,
 } from 'lucide-react'
 import { AdminToastProvider } from './AdminToast'
 import AdminNotificationBell from './AdminNotificationBell'
@@ -186,12 +187,32 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       title: 'CRM',
       icon: Users,
       items: [
-        { label: 'Agent Network', href: '/admin/agents', icon: Users },
         {
-          label: 'Agent Submissions',
-          href: '/admin/submissions',
-          icon: FileCheck,
+          label: 'Lead Management',
+          href: '/admin/leads',
+          icon: Target,
+          children: [
+            { label: 'Overview', href: '/admin/leads' },
+            { label: 'All Leads', href: '/admin/leads/all' },
+            { label: 'Lead Messages', href: '/admin/leads/messages' },
+            { label: 'Follow-ups', href: '/admin/leads/follow-ups' },
+            { label: 'Deals & Revenue', href: '/admin/leads/deals' },
+            { label: 'Reports', href: '/admin/leads/reports' },
+          ],
+        },
+        {
+          label: 'Agent Management',
+          href: '/admin/agents',
+          icon: Users,
           badge: adminAlerts?.pendingSubmissions ? String(adminAlerts.pendingSubmissions) : undefined,
+          children: [
+            { label: 'Agent Network', href: '/admin/agents' },
+            {
+              label: 'Agent Submissions',
+              href: '/admin/submissions',
+              badge: adminAlerts?.pendingSubmissions ? String(adminAlerts.pendingSubmissions) : undefined,
+            },
+          ],
         },
       ],
     },
@@ -267,6 +288,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     if (item.label === 'Media Library') {
       return pathname.startsWith('/admin/media')
     }
+    if (item.label === 'Lead Management') {
+      return pathname.startsWith('/admin/leads')
+    }
+    if (item.label === 'Agent Management') {
+      return pathname.startsWith('/admin/agents') || pathname.startsWith('/admin/submissions')
+    }
     if (item.label === 'Agent Network') {
       return pathname.startsWith('/admin/agents')
     }
@@ -291,6 +318,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // Collapsible dropdown states for sidebar sections
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const isCrm =
+      pathname.startsWith('/admin/leads') ||
       pathname.startsWith('/admin/agents') ||
       pathname.startsWith('/admin/submissions')
 
@@ -333,6 +361,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       }
     })
   }, [pathname, currentTab])
+
+  const [openSubMenus, setOpenSubMenus] = useState<Record<string, boolean>>(() => ({
+    'Lead Management': pathname.startsWith('/admin/leads'),
+    'Agent Management': pathname.startsWith('/admin/agents') || pathname.startsWith('/admin/submissions'),
+  }))
+
+  const toggleSubMenu = (label: string) => {
+    setOpenSubMenus((prev) => ({ ...prev, [label]: !prev[label] }))
+  }
 
   const toggleGroup = (title: string) => {
     setOpenGroups((prev) => ({
@@ -486,9 +523,74 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 {/* Dropdown Sub-Items */}
                 {isOpen && (
                   <div className="px-2 py-1.5 space-y-0.5 border-t border-black/5 bg-black/[0.02] animate-in fade-in slide-in-from-top-1 duration-150">
-                    {group.items.map((item) => {
+                    {group.items.map((item: any) => {
                       const Icon = item.icon
                       const active = isNavItemActive(item)
+                      const hasChildren = Array.isArray(item.children) && item.children.length > 0
+
+                      if (hasChildren) {
+                        const subOpen = !!openSubMenus[item.label]
+                        return (
+                          <div key={item.label} className="space-y-0.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleSubMenu(item.label)}
+                              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+                                active
+                                  ? 'bg-white text-[#0B1320] border border-black/15 shadow-sm font-semibold'
+                                  : 'text-[#1E293B] hover:text-[#0B1320] hover:bg-white/50 border border-transparent'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#0B1320]' : 'text-[#334155]'}`} />
+                                <span>{item.label}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                {item.badge && (
+                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-800 font-mono font-semibold uppercase border border-emerald-600/30">
+                                    {item.badge}
+                                  </span>
+                                )}
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 text-[#334155] transition-transform duration-150 ${
+                                    subOpen ? 'rotate-180' : 'rotate-0'
+                                  }`}
+                                />
+                              </div>
+                            </button>
+                            {subOpen && (
+                              <div className="pl-5 pr-1 py-0.5 space-y-0.5">
+                                {item.children.map((sub: { label: string; href: string; badge?: string }) => {
+                                  const subActive =
+                                    sub.href === '/admin/leads'
+                                      ? pathname === '/admin/leads'
+                                      : pathname === sub.href || pathname.startsWith(`${sub.href}/`)
+                                  return (
+                                    <Link
+                                      key={sub.label}
+                                      href={sub.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${
+                                        subActive
+                                          ? 'bg-white text-[#0B1320] border border-black/15 shadow-xs font-semibold'
+                                          : 'text-[#1E293B]/90 hover:text-[#0B1320] hover:bg-white/50 border border-transparent'
+                                      }`}
+                                    >
+                                      <span>{sub.label}</span>
+                                      {sub.badge && (
+                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-800 font-mono font-semibold uppercase border border-emerald-600/30">
+                                          {sub.badge}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  )
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      }
+
                       return (
                         <Link
                           key={item.label}
@@ -573,6 +675,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 ? 'Add Project'
                 : pathname === '/admin/agents'
                 ? 'Agent Network'
+                : pathname.startsWith('/admin/leads')
+                ? 'CRM / Lead Management'
                 : pathname.replace('/admin/', '').replace(/-/g, ' ')}
             </span>
           </div>

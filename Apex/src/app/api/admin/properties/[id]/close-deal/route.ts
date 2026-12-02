@@ -25,6 +25,8 @@ export async function POST(
       buyerName,
       buyerContact,
       notes,
+      leadId,
+      createLead,
     } = body
 
     if (actualSalePrice === undefined || actualSalePrice === null) {
@@ -97,6 +99,11 @@ export async function POST(
       currency,
       keepPubliclyVisible,
       notes: notes?.trim(),
+      leadId: typeof leadId === 'string' && leadId.trim() ? leadId.trim() : null,
+      createLead:
+        createLead && typeof createLead === 'object' && typeof createLead.name === 'string'
+          ? createLead
+          : null,
     })
 
     revalidatePropertyCms({
@@ -154,6 +161,7 @@ export async function POST(
       message: `Deal closed successfully (${keepPubliclyVisible ? 'Option A: Public Acquired' : 'Option B: Unlisted Sold'}).`,
       deal: result.deal,
       property: result.property,
+      lead: result.lead,
     })
   } catch (error: any) {
     console.error('Error closing deal on property:', error)

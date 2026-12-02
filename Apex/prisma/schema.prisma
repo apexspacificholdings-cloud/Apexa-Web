@@ -28,6 +28,8 @@ model AdminUser {
   enquiryReplies EnquiryReply[]
   assignedEnquiries Enquiry[]         @relation("EnquiryAssignedTo")
   closedEnquiries   Enquiry[]         @relation("EnquiryClosedBy")
+  assignedLeads     Lead[]            @relation("LeadAssignedTo")
+  assignedFollowUps LeadFollowUp[]    @relation("FollowUpAssignedTo")
   authorizedAdjustments DealFinancialAdjustment[] @relation("AdjustmentAuthorizedBy")
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
@@ -227,6 +229,8 @@ model Property {
   services           PropertyService[]
   enquiries          Enquiry[]
   deals              Deal[]
+  leadInterests      LeadPropertyInterest[]
+  leadFollowUps      LeadFollowUp[]
   valuationSnapshots PropertyValuationSnapshot[]
 
   createdAt DateTime @default(now())
@@ -331,6 +335,8 @@ model Deal {
   dealRef             String     @unique
   propertyId          String
   property            Property   @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  leadId              String?
+  lead                Lead?      @relation(fields: [leadId], references: [id], onDelete: SetNull)
   buyerName           String?
   buyerContact        String?
   actualSalePrice     Decimal?   @db.Decimal(18, 2)
@@ -348,6 +354,7 @@ model Deal {
 
   @@index([status, closedAt])
   @@index([propertyId])
+  @@index([leadId])
   @@index([closedAt])
 }
 
@@ -462,9 +469,12 @@ model Enquiry {
   serviceInterest String?
   message         String?
   propertyId      String?
-  property        Property?      @relation(fields: [propertyId], references: [id], onDelete: SetNull)
-  status          String         @default("NEW") // "NEW", "READ", "IN_PROGRESS", "CLOSED"
-  isRead          Boolean        @default(false)
+  property        Property?             @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  leadId          String?
+  lead            Lead?                 @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  status          String                @default("NEW") // "NEW", "READ", "IN_PROGRESS", "CLOSED"
+  messageStatus   MessageWorkflowStatus @default(NEW_INTEREST)
+  isRead          Boolean               @default(false)
   readAt          DateTime?
   assignedAdminId String?
   assignedAdmin   AdminUser?     @relation("EnquiryAssignedTo", fields: [assignedAdminId], references: [id], onDelete: SetNull)
@@ -474,13 +484,16 @@ model Enquiry {
   closedBy        AdminUser?     @relation("EnquiryClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   notes           EnquiryNote[]
   replies         EnquiryReply[]
+  followUps       LeadFollowUp[]
   convertedAgent  Agent?         @relation("EnquiryConvertedToAgent")
   submittedAt     DateTime       @default(now())
   updatedAt       DateTime       @updatedAt @default(now())
   ipAddress       String?
 
   @@index([status, submittedAt(sort: Desc)])
+  @@index([messageStatus, submittedAt(sort: Desc)])
   @@index([propertyId])
+  @@index([leadId])
   @@index([assignedAdminId])
   @@index([country])
   @@index([submittedAt(sort: Desc)])
@@ -707,6 +720,116 @@ model AgentNotification {
   createdAt DateTime @default(now())
 
   @@index([agentId, isRead, createdAt])
+}
+
+// ==========================================
+// MODULE K: LEAD MANAGEMENT CRM
+// ==========================================
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
+enum LeadSource {
+  PROPERTY_INTEREST
+  WEBSITE_CONTACT
+  PHONE_INQUIRY
+  DIRECT_EMAIL
+  REFERRAL
+  MANUAL
+}
+
+enum MessageWorkflowStatus {
+  NEW_INTEREST
+  IN_PROGRESS
+  ALREADY_CONTACTED
+  AWAITING_RESPONSE
+  RESOLVED
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum FollowUpChannel {
+  CALL
+  EMAIL
+  WHATSAPP
+  MEETING
+  SITE_VISIT
+}
+
+model Lead {
+  id              String                 @id @default(cuid())
+  leadRef         String                 @unique // e.g. "LEAD-A1B2C3D4"
+  name            String
+  email           String?
+  phone           String?
+  country         String?
+  status          LeadStatus             @default(NEW)
+  source          LeadSource             @default(WEBSITE_CONTACT)
+  notes           String?                @db.Text
+  assignedAdminId String?
+  assignedAdmin   AdminUser?             @relation("LeadAssignedTo", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  convertedAt     DateTime?
+  lostReason      String?
+  propertyInterests LeadPropertyInterest[]
+  enquiries       Enquiry[]
+  followUps       LeadFollowUp[]
+  deals           Deal[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  @@index([email])
+  @@index([phone])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([assignedAdminId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model LeadPropertyInterest {
+  id         String   @id @default(cuid())
+  leadId     String
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  source     String?
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@unique([leadId, propertyId])
+  @@index([propertyId])
+}
+
+model LeadFollowUp {
+  id              String          @id @default(cuid())
+  leadId          String
+  lead            Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  enquiryId       String?
+  enquiry         Enquiry?        @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  propertyId      String?
+  property        Property?       @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  assignedAdminId String?
+  assignedAdmin   AdminUser?      @relation("FollowUpAssignedTo", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  channel         FollowUpChannel @default(CALL)
+  title           String
+  notes           String?         @db.Text
+  dueAt           DateTime
+  status          FollowUpStatus  @default(PENDING)
+  completedAt     DateTime?
+  outcome         String?         @db.Text
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([leadId, status, dueAt])
+  @@index([status, dueAt])
+  @@index([assignedAdminId, status, dueAt])
 }
 
 

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { sendEnquiryNotification, sendEnquiryConfirmation } from '@/lib/email'
+import { isAgentMandateEnquiry, upsertLeadFromEnquiry } from '@/lib/leads'
+import { MessageWorkflowStatus } from '@prisma/client'
 
 // Simple in-memory rate limiting map (IP -> timestamps[])
 const rateLimitMap = new Map<string, number[]>()
@@ -110,23 +112,47 @@ export async function POST(request: Request) {
       }
     }
 
-    // 11. Store in Database
-    const savedEnquiry = await db.enquiry.create({
-      data: {
-        enquiryRef: enquiryId,
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        country: country && typeof country === 'string' ? country.trim() : null,
-        subject: subject && typeof subject === 'string' ? subject.trim() : null,
-        source: typeof source === 'string' ? source.trim() : 'WEBSITE_CONTACT',
-        serviceInterest: selectedService,
-        message: message && typeof message === 'string' ? message.trim() : null,
-        propertyId: validPropertyId,
-        status: 'NEW',
-        isRead: false,
-        ipAddress: ip,
-      },
+    // 11. Store in Database (atomically link/create buyer Lead unless this is an agent listing mandate)
+    const isAgentMandate = isAgentMandateEnquiry({
+      source: typeof source === 'string' ? source : null,
+      subject: typeof subject === 'string' ? subject : null,
+      message: typeof message === 'string' ? message : null,
+    })
+
+    const savedEnquiry = await db.$transaction(async (tx) => {
+      let linkedLeadId: string | null = null
+
+      if (!isAgentMandate) {
+        const { lead } = await upsertLeadFromEnquiry(tx, {
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          country: country && typeof country === 'string' ? country.trim() : null,
+          source: typeof source === 'string' ? source.trim() : 'WEBSITE_CONTACT',
+          propertyId: validPropertyId,
+        })
+        linkedLeadId = lead.id
+      }
+
+      return tx.enquiry.create({
+        data: {
+          enquiryRef: enquiryId,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          country: country && typeof country === 'string' ? country.trim() : null,
+          subject: subject && typeof subject === 'string' ? subject.trim() : null,
+          source: typeof source === 'string' ? source.trim() : 'WEBSITE_CONTACT',
+          serviceInterest: selectedService,
+          message: message && typeof message === 'string' ? message.trim() : null,
+          propertyId: validPropertyId,
+          leadId: linkedLeadId,
+          status: 'NEW',
+          messageStatus: MessageWorkflowStatus.NEW_INTEREST,
+          isRead: false,
+          ipAddress: ip,
+        },
+      })
     })
 
     // 12. Non-blocking email dispatch (never fails API response if email transport fails)
