@@ -21,6 +21,7 @@ import { playLuxuryNotificationChime } from '@/lib/audioChime'
 interface RecentEnquiry {
   id: string
   enquiryRef: string
+  leadId?: string | null
   name: string
   email: string
   phone: string
@@ -186,7 +187,10 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
       }))
     } catch {}
     setIsOpen(false)
-    router.push(`/admin/messages?id=${encodeURIComponent(enq.id)}`)
+    const targetUrl = enq.leadId
+      ? `/admin/leads/messages?id=${encodeURIComponent(enq.id)}`
+      : `/admin/messages?id=${encodeURIComponent(enq.id)}`
+    router.push(targetUrl)
     router.refresh()
   }
 

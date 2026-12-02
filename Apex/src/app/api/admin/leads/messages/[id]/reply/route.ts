@@ -5,7 +5,14 @@ import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { sendEnquiryReply } from '@/lib/email'
 import { sendWhatsAppMessage, isWhatsAppConfigured } from '@/lib/whatsapp'
+import { SlidingWindowRateLimiter } from '@/lib/rateLimit'
 import { LeadStatus, MessageWorkflowStatus } from '@prisma/client'
+
+const replyBurstLimiter = new SlidingWindowRateLimiter({
+  maxRequests: 30,
+  windowMs: 5 * 60 * 1000,
+  maxKeys: 1000,
+})
 
 const replySchema = z.object({
   mode: z.enum(['EMAIL', 'WHATSAPP', 'LOG_COMMUNICATION', 'INTERNAL_NOTE']).default('EMAIL'),
@@ -28,6 +35,14 @@ export async function POST(
 ) {
   const auth = await requirePermission(request, PERMISSIONS.LEADS_REPLY)
   if (auth instanceof Response) return auth
+
+  const rate = replyBurstLimiter.check(auth.id)
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many reply requests. Please wait a moment before sending again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+    )
+  }
 
   try {
     const { id } = await params

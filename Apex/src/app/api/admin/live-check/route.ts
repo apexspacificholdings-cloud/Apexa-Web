@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
     const [
       pendingSubmissions,
       newEnquiries,
+      newLeadMessages,
       pendingAgentVerifications,
       recentEnquiries,
       recentSubmissions,
@@ -33,6 +34,12 @@ export async function GET(request: NextRequest) {
           status: 'NEW',
         },
       }),
+      db.enquiry.count({
+        where: {
+          leadId: { not: null },
+          isRead: false,
+        },
+      }),
       db.agent.count({
         where: {
           verificationStatus: 'PENDING_REVIEW',
@@ -47,6 +54,7 @@ export async function GET(request: NextRequest) {
         select: {
           id: true,
           enquiryRef: true,
+          leadId: true,
           name: true,
           email: true,
           phone: true,
@@ -95,6 +103,7 @@ export async function GET(request: NextRequest) {
       success: true,
       pendingSubmissions,
       newEnquiries,
+      newLeadMessages,
       pendingAgentVerifications,
       totalAlerts: pendingSubmissions + newEnquiries + pendingAgentVerifications,
       recentEnquiries,

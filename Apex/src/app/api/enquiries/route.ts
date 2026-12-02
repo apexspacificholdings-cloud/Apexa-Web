@@ -2,10 +2,14 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { sendEnquiryNotification, sendEnquiryConfirmation } from '@/lib/email'
 import { isAgentMandateEnquiry, upsertLeadFromEnquiry } from '@/lib/leads'
+import { SlidingWindowRateLimiter } from '@/lib/rateLimit'
 import { MessageWorkflowStatus } from '@prisma/client'
 
-// Simple in-memory rate limiting map (IP -> timestamps[])
-const rateLimitMap = new Map<string, number[]>()
+const enquiryRateLimiter = new SlidingWindowRateLimiter({
+  maxRequests: 10,
+  windowMs: 10 * 60 * 1000,
+  maxKeys: 5000,
+})
 
 const ALLOWED_SERVICES = [
   'Luxury Villas',
@@ -17,19 +21,15 @@ const ALLOWED_SERVICES = [
 
 export async function POST(request: Request) {
   try {
-    // 1. IP rate limiting (max 10 requests per 10 minutes per IP)
+    // 1. Bounded IP rate limiting (max 10 requests per 10 minutes per IP)
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'anonymous'
-    const now = Date.now()
-    const windowMs = 10 * 60 * 1000
-    const timestamps = (rateLimitMap.get(ip) || []).filter((t) => now - t < windowMs)
-    if (timestamps.length >= 10) {
+    const rate = enquiryRateLimiter.check(ip)
+    if (!rate.allowed) {
       return NextResponse.json(
         { success: false, error: 'Too many requests. Please try again later.' },
-        { status: 429 }
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
       )
     }
-    timestamps.push(now)
-    rateLimitMap.set(ip, timestamps)
 
     // 2. Parse body
     const body = await request.json()

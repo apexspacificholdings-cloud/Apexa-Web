@@ -81,6 +81,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [adminAlerts, setAdminAlerts] = useState<{
     pendingSubmissions: number
     newEnquiries: number
+    newLeadMessages: number
   } | null>(null)
 
   useEffect(() => {
@@ -102,6 +103,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         setAdminAlerts({
           pendingSubmissions: data.pendingSubmissions || 0,
           newEnquiries: data.newEnquiries || 0,
+          newLeadMessages: data.newLeadMessages || 0,
         })
       } catch (e) {}
     }
@@ -191,10 +193,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           label: 'Lead Management',
           href: '/admin/leads',
           icon: Target,
+          badge: adminAlerts?.newLeadMessages ? String(adminAlerts.newLeadMessages) : undefined,
           children: [
             { label: 'Overview', href: '/admin/leads' },
             { label: 'All Leads', href: '/admin/leads/all' },
-            { label: 'Lead Messages', href: '/admin/leads/messages' },
+            {
+              label: 'Lead Messages',
+              href: '/admin/leads/messages',
+              badge: adminAlerts?.newLeadMessages ? String(adminAlerts.newLeadMessages) : undefined,
+            },
             { label: 'Follow-ups', href: '/admin/leads/follow-ups' },
             { label: 'Deals & Revenue', href: '/admin/leads/deals' },
             { label: 'Reports', href: '/admin/leads/reports' },

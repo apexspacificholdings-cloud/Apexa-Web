@@ -20,8 +20,12 @@ function getStartDateFromRange(range: string): Date | null {
 }
 
 function escapeCsv(val: unknown): string {
-  const str = val === null || val === undefined ? '' : String(val)
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  let str = val === null || val === undefined ? '' : String(val)
+  // Guard against CSV/Excel formula injection (=, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`
+  }
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`
   }
   return str

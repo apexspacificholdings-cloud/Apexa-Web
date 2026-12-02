@@ -9,6 +9,7 @@ import { POST as closeDealRoute } from '../../src/app/api/admin/properties/[id]/
 import { GET as getLeadProfile } from '../../src/app/api/admin/leads/[id]/route'
 import { GET as getLeadDeals } from '../../src/app/api/admin/leads/deals/route'
 import { GET as getLeadReports } from '../../src/app/api/admin/leads/reports/route'
+import { SlidingWindowRateLimiter } from '../../src/lib/rateLimit'
 
 export async function runLeadsPhase5Tests(): Promise<boolean> {
   await enforceTestSafety('Leads Phase 5 Test Suite')
@@ -171,6 +172,37 @@ export async function runLeadsPhase5Tests(): Promise<boolean> {
       assert(csvText.includes(BUYER_EMAIL_1))
       assert(csvText.includes(BUYER_EMAIL_2))
       assert(inlineLeadId.length > 0)
+    })
+
+    await reporter.runTest('Security: CSV formula injection escaping and bounded rate limiter', async () => {
+      const formulaLead = await db.lead.create({
+        data: {
+          leadRef: `LEAD-CSV-${runTag.toString().slice(-6)}`,
+          name: '=CMD("calc")',
+          email: `csv.sec.${runTag}@apexpacific.test`,
+          source: 'MANUAL',
+        },
+      })
+
+      try {
+        const csvRes = await getLeadReports(
+          new NextRequest('http://localhost:3000/api/admin/leads/reports?range=all&format=csv', {
+            headers: { cookie: adminSession.cookieHeader },
+          })
+        )
+        assert.strictEqual(csvRes.status, 200)
+        const csvText = await csvRes.text()
+        assert(csvText.includes("'=CMD"), 'Leading = must be neutralized with single quote in CSV')
+      } finally {
+        await db.lead.delete({ where: { id: formulaLead.id } })
+      }
+
+      const limiter = new SlidingWindowRateLimiter({ maxRequests: 2, windowMs: 60_000, maxKeys: 3 })
+      assert.strictEqual(limiter.check('ip-1').allowed, true)
+      assert.strictEqual(limiter.check('ip-1').allowed, true)
+      const blocked = limiter.check('ip-1')
+      assert.strictEqual(blocked.allowed, false)
+      assert(blocked.retryAfterSeconds >= 1)
     })
   } finally {
     await cleanup()
