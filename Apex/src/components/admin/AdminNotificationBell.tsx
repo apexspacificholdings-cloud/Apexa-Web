@@ -50,14 +50,27 @@ interface RecentAgentVerification {
   updatedAt: string
 }
 
+interface RecentSubmittedDeal {
+  id: string
+  dealRef: string
+  actualSalePrice: number | null
+  saleCurrency: string | null
+  submittedAt: string | null
+  property: { id: string; name: string }
+  lead: { id: string; leadRef: string; name: string } | null
+  submittedByAgent: { id: string; name: string; agentCode: string } | null
+}
+
 interface AdminAlertsData {
   pendingSubmissions: number
   newEnquiries: number
   pendingAgentVerifications: number
+  submittedDealsCount?: number
   totalAlerts: number
   recentEnquiries: RecentEnquiry[]
   recentSubmissions: RecentSubmission[]
   recentAgentVerifications: RecentAgentVerification[]
+  recentSubmittedDeals?: RecentSubmittedDeal[]
 }
 
 interface AdminNotificationBellProps {
@@ -345,7 +358,49 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
               </div>
             )}
 
-            {/* 2. Recent Property Submissions Section */}
+            {/* 2. Agent Deal Submissions for Closure */}
+            {(alerts.recentSubmittedDeals?.length || 0) > 0 && (
+              <div className="p-2 space-y-1.5">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-900 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                    Agent Deal Submissions ({alerts.submittedDealsCount || alerts.recentSubmittedDeals?.length})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Click to Close Deal</span>
+                </div>
+                {alerts.recentSubmittedDeals?.map((deal) => (
+                  <div
+                    key={deal.id}
+                    onClick={() => {
+                      setIsOpen(false)
+                      router.push('/admin/properties?tab=current')
+                      router.refresh()
+                    }}
+                    className="p-2.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 transition-all cursor-pointer flex items-start gap-2.5 group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold text-[#0B1320] truncate">
+                        {deal.property.name}
+                      </div>
+                      <div className="text-[11px] text-emerald-900 font-mono mt-0.5">
+                        {deal.saleCurrency} {deal.actualSalePrice?.toLocaleString()} · {deal.lead?.name || deal.dealRef}
+                      </div>
+                      {deal.submittedByAgent && (
+                        <div className="text-[10px] text-gray-500 font-mono">
+                          By {deal.submittedByAgent.name} ({deal.submittedByAgent.agentCode})
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-emerald-700 shrink-0 mt-2" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 3. Recent Property Submissions Section */}
             {alerts.recentSubmissions.length > 0 && (
               <div className="p-2 space-y-1.5">
                 <div className="flex items-center justify-between px-2 pt-1 pb-0.5">

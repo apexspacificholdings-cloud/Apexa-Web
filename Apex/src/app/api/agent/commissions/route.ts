@@ -29,10 +29,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Agent record not found' }, { status: 404 })
     }
 
-    // Fetch all deals tied to properties owned by this agent
+    // Fetch all deals tied to properties owned by this agent OR buyer-lead deals closed by this agent
     const allDeals = await db.deal.findMany({
       where: {
-        property: { agentId: agent.id },
+        OR: [
+          { property: { agentId: agent.id } },
+          { submittedByAgentId: agent.id },
+        ],
       },
       include: {
         property: {

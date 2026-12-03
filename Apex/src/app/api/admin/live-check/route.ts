@@ -19,9 +19,11 @@ export async function GET(request: NextRequest) {
       newEnquiries,
       newLeadMessages,
       pendingAgentVerifications,
+      submittedDealsCount,
       recentEnquiries,
       recentSubmissions,
       recentAgentVerifications,
+      recentSubmittedDeals,
     ] = await Promise.all([
       db.property.count({
         where: {
@@ -43,6 +45,12 @@ export async function GET(request: NextRequest) {
       db.agent.count({
         where: {
           verificationStatus: 'PENDING_REVIEW',
+        },
+      }),
+      db.deal.count({
+        where: {
+          submittedByAgentId: { not: null },
+          status: { notIn: ['COMPLETED', 'LOST'] },
         },
       }),
       db.enquiry.findMany({
@@ -97,6 +105,24 @@ export async function GET(request: NextRequest) {
           updatedAt: true,
         },
       }),
+      db.deal.findMany({
+        where: {
+          submittedByAgentId: { not: null },
+          status: { notIn: ['COMPLETED', 'LOST'] },
+        },
+        orderBy: { submittedAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          dealRef: true,
+          actualSalePrice: true,
+          saleCurrency: true,
+          submittedAt: true,
+          property: { select: { id: true, name: true } },
+          lead: { select: { id: true, leadRef: true, name: true } },
+          submittedByAgent: { select: { id: true, name: true, agentCode: true } },
+        },
+      }),
     ])
 
     return NextResponse.json({
@@ -105,10 +131,15 @@ export async function GET(request: NextRequest) {
       newEnquiries,
       newLeadMessages,
       pendingAgentVerifications,
-      totalAlerts: pendingSubmissions + newEnquiries + pendingAgentVerifications,
+      submittedDealsCount,
+      totalAlerts: pendingSubmissions + newEnquiries + pendingAgentVerifications + submittedDealsCount,
       recentEnquiries,
       recentSubmissions,
       recentAgentVerifications,
+      recentSubmittedDeals: recentSubmittedDeals.map((d) => ({
+        ...d,
+        actualSalePrice: d.actualSalePrice ? Number(d.actualSalePrice) : null,
+      })),
     })
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Live check failed' }, { status: 500 })

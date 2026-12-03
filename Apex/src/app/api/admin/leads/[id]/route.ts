@@ -15,6 +15,7 @@ const updateLeadSchema = z.object({
   source: z.nativeEnum(LeadSource).optional(),
   notes: z.string().trim().optional().nullable(),
   assignedAdminId: z.string().trim().optional().nullable(),
+  assignedAgentId: z.string().trim().optional().nullable(),
   lostReason: z.string().trim().optional().nullable(),
   addPropertyId: z.string().trim().min(1).optional(),
   removePropertyId: z.string().trim().min(1).optional(),
@@ -40,6 +41,9 @@ export async function GET(
         where: { id },
         include: {
           assignedAdmin: { select: { id: true, name: true, email: true } },
+          assignedAgent: {
+            select: { id: true, agentCode: true, name: true, email: true, verificationStatus: true },
+          },
           propertyInterests: {
             include: {
               property: {
@@ -53,8 +57,16 @@ export async function GET(
                   country: { select: { name: true, slug: true } },
                 },
               },
+              recommendedByAgent: { select: { id: true, name: true, agentCode: true } },
             },
             orderBy: { createdAt: 'desc' },
+          },
+          communications: {
+            include: {
+              agent: { select: { id: true, name: true, agentCode: true } },
+              admin: { select: { id: true, name: true, email: true } },
+            },
+            orderBy: { createdAt: 'asc' },
           },
           enquiries: {
             include: {
@@ -80,6 +92,7 @@ export async function GET(
           deals: {
             include: {
               property: { select: { id: true, name: true, slug: true, cityName: true } },
+              submittedByAgent: { select: { id: true, name: true, agentCode: true } },
               adjustments: { orderBy: { adjustmentSequence: 'desc' } },
             },
             orderBy: { createdAt: 'desc' },
@@ -143,6 +156,28 @@ export async function PATCH(
     if (data.assignedAdminId !== undefined) updateData.assignedAdminId = data.assignedAdminId || null
     if (data.lostReason !== undefined) updateData.lostReason = data.lostReason?.trim() || null
 
+    let newlyAssignedAgent: { id: string; agentCode: string; name: string } | null = null
+    if (data.assignedAgentId !== undefined) {
+      const cleanAgentId = data.assignedAgentId?.trim() || null
+      if (cleanAgentId) {
+        const targetAgent = await db.agent.findUnique({
+          where: { id: cleanAgentId },
+          select: { id: true, agentCode: true, name: true },
+        })
+        if (!targetAgent) {
+          return NextResponse.json({ error: 'Selected agent not found.' }, { status: 404 })
+        }
+        updateData.assignedAgentId = targetAgent.id
+        if (existing.assignedAgentId !== targetAgent.id) {
+          updateData.assignedAgentAt = new Date()
+          newlyAssignedAgent = targetAgent
+        }
+      } else {
+        updateData.assignedAgentId = null
+        updateData.assignedAgentAt = null
+      }
+    }
+
     if (data.status !== undefined) {
       updateData.status = data.status
       if (data.status === LeadStatus.CONVERTED && !existing.convertedAt) {
@@ -174,6 +209,9 @@ export async function PATCH(
         data: updateData,
         include: {
           assignedAdmin: { select: { id: true, name: true, email: true } },
+          assignedAgent: {
+            select: { id: true, agentCode: true, name: true, email: true, verificationStatus: true },
+          },
           propertyInterests: {
             include: { property: { select: { id: true, name: true, slug: true } } },
           },
@@ -181,14 +219,47 @@ export async function PATCH(
       })
     })
 
+    if (newlyAssignedAgent) {
+      const interestedNames = updated.propertyInterests
+        .map((pi) => pi.property.name)
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(', ')
+      await db.agentNotification
+        .create({
+          data: {
+            agentId: newlyAssignedAgent.id,
+            title: 'New Lead Assigned to You',
+            message: `Admin assigned buyer lead "${updated.name}" (${updated.leadRef})${
+              interestedNames ? ` interested in ${interestedNames}` : ''
+            }. Open Assigned Leads to review contact details and follow up.`,
+            type: 'LEAD_ASSIGNED',
+            linkUrl: '/agent/leads',
+          },
+        })
+        .catch((err) => {
+          console.error('Non-fatal: Failed to create agent lead notification:', err)
+        })
+    }
+
     await logAdminActivity({
       adminId: auth.id,
       adminEmail: auth.email,
-      action: data.status && data.status !== existing.status ? 'LEAD_STATUS_CHANGE' : 'UPDATE_LEAD',
+      action: newlyAssignedAgent
+        ? 'ASSIGN_LEAD_TO_AGENT'
+        : data.status && data.status !== existing.status
+          ? 'LEAD_STATUS_CHANGE'
+          : 'UPDATE_LEAD',
       entityType: 'LEAD',
       entityId: id,
-      summary: `Updated lead ${existing.leadRef}${data.status ? ` (status: ${data.status})` : ''}`,
-      metadata: { previousStatus: existing.status, newStatus: updated.status },
+      summary: newlyAssignedAgent
+        ? `Assigned lead ${existing.leadRef} to agent ${newlyAssignedAgent.name} (${newlyAssignedAgent.agentCode})`
+        : `Updated lead ${existing.leadRef}${data.status ? ` (status: ${data.status})` : ''}`,
+      metadata: {
+        previousStatus: existing.status,
+        newStatus: updated.status,
+        assignedAgentId: updated.assignedAgentId,
+      },
     })
 
     return NextResponse.json({ lead: updated })

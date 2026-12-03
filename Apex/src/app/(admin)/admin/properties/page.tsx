@@ -12,11 +12,12 @@ export default async function AdminPropertiesPage() {
           select: { id: true, name: true, displayName: true, slug: true },
         },
         deals: {
-          where: { status: 'COMPLETED' },
+          where: { status: { in: ['COMPLETED', 'UNDER_CONTRACT'] } },
           include: {
             closedBy: { select: { id: true, name: true, email: true } },
             adjustments: { orderBy: { adjustmentSequence: 'desc' }, take: 1 },
           },
+          orderBy: { createdAt: 'desc' },
         },
         archivedBy: {
           select: { id: true, name: true, email: true },

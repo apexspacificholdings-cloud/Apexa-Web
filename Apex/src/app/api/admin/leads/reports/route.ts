@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { createEmptyLeadStatusCounts } from '@/lib/leads'
 import { DealStatus, LeadStatus, Prisma } from '@prisma/client'
 
 function getStartDateFromRange(range: string): Date | null {
@@ -96,13 +97,7 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    const funnel: Record<LeadStatus, number> = {
-      NEW: 0,
-      IN_PROGRESS: 0,
-      QUALIFIED: 0,
-      CONVERTED: 0,
-      LOST: 0,
-    }
+    const funnel: Record<LeadStatus, number> = createEmptyLeadStatusCounts()
     const sourceMap = new Map<string, { source: string; total: number; converted: number }>()
     const countryMap = new Map<string, { country: string; total: number; converted: number }>()
     const propertyMap = new Map<

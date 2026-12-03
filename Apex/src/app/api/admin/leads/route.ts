@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     const statusParam = sp.get('status')?.trim().toUpperCase()
     const sourceParam = sp.get('source')?.trim().toUpperCase()
     const assignedAdminId = sp.get('assignedAdminId')?.trim()
+    const assignedAgentId = sp.get('assignedAgentId')?.trim()
     const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1)
     const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '20', 10) || 20))
     const skip = (page - 1) * limit
@@ -60,11 +61,18 @@ export async function GET(request: NextRequest) {
       where.assignedAdminId = assignedAdminId
     }
 
+    if (assignedAgentId && assignedAgentId !== 'ALL') {
+      where.assignedAgentId = assignedAgentId === 'UNASSIGNED' ? null : assignedAgentId
+    }
+
     const [leads, total] = await Promise.all([
       db.lead.findMany({
         where,
         include: {
           assignedAdmin: { select: { id: true, name: true, email: true } },
+          assignedAgent: {
+            select: { id: true, agentCode: true, name: true, email: true, verificationStatus: true },
+          },
           propertyInterests: {
             include: {
               property: { select: { id: true, name: true, slug: true, cityName: true } },

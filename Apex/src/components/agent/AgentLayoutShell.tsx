@@ -20,6 +20,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  Target,
 } from 'lucide-react'
 import AgentNotificationBell from './AgentNotificationBell'
 
@@ -80,6 +81,12 @@ export default function AgentLayoutShell({
       href: '/agent/properties',
       icon: Building,
       description: 'Submitted luxury mandates',
+    },
+    {
+      label: 'Assigned Leads',
+      href: '/agent/leads',
+      icon: Target,
+      description: 'Buyer leads assigned to you',
     },
     {
       label: 'Submit Property',

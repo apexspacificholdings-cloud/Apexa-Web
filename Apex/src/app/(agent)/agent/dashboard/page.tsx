@@ -2,6 +2,7 @@ import React from 'react'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { getAgentFromRequest } from '@/lib/agent/agentAuth'
+import { getAgentLeadMetrics } from '@/lib/agent/agentLeadMetrics'
 import { db } from '@/lib/db'
 import AgentDashboardClient from '@/components/agent/AgentDashboardClient'
 
@@ -54,6 +55,7 @@ export default async function AgentDashboardPage() {
     recentProperties,
     propertiesForCommission,
     unreadNotificationsCount,
+    leadMetrics,
   ] = await Promise.all([
     db.property.count({
       where: { agentId: agent.id, isArchived: false },
@@ -102,11 +104,15 @@ export default async function AgentDashboardPage() {
     db.agentNotification.count({
       where: { agentId: agent.id, isRead: false },
     }),
+    getAgentLeadMetrics(agent.id),
   ])
 
   const completedDeals = await db.deal.findMany({
     where: {
-      property: { agentId: agent.id },
+      OR: [
+        { property: { agentId: agent.id } },
+        { submittedByAgentId: agent.id },
+      ],
       status: 'COMPLETED',
     },
     include: {
@@ -160,6 +166,7 @@ export default async function AgentDashboardPage() {
         receivedByCurrency,
       }}
       unreadNotificationsCount={unreadNotificationsCount}
+      leadMetrics={leadMetrics}
       recentProperties={recentProperties.map((p) => ({
         id: p.id,
         name: p.name,

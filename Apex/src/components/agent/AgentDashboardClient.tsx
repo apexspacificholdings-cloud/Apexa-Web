@@ -15,9 +15,13 @@ import {
   ExternalLink,
   Award,
   MapPin,
+  Target,
+  Users,
+  CalendarClock,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
 import { formatMultiCurrencyTotals } from '@/lib/currency'
+import type { AgentLeadMetrics } from '@/lib/agent/agentLeadMetrics'
 
 interface AgentMetrics {
   totalProperties: number
@@ -59,6 +63,7 @@ interface AgentDashboardClientProps {
     defaultCommissionPct: number
   }
   metrics: AgentMetrics
+  leadMetrics?: AgentLeadMetrics
   recentProperties: RecentPropertyItem[]
   unreadNotificationsCount?: number
 }
@@ -66,6 +71,7 @@ interface AgentDashboardClientProps {
 export default function AgentDashboardClient({
   agent,
   metrics,
+  leadMetrics,
   recentProperties,
   unreadNotificationsCount = 0,
 }: AgentDashboardClientProps) {
@@ -304,6 +310,123 @@ export default function AgentDashboardClient({
             </div>
           </Link>
         </div>
+
+        {/* ASSIGNED LEADS OVERVIEW (BUYER CRM) */}
+        {leadMetrics && (
+          <div className="bg-white rounded-xl border border-[#0B1320]/10 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-serif font-semibold text-[#0B1320] flex items-center gap-2">
+                  <Target className="w-4 h-4 text-[#0E2A47]" />
+                  <span>Assigned Leads Overview</span>
+                </h2>
+                <p className="text-xs text-[#0B1320]/55 mt-0.5">
+                  Buyer enquiries assigned to you. Click any card to view filtered Assigned Leads.
+                </p>
+              </div>
+              <Link
+                href="/agent/leads"
+                className="text-xs font-medium text-[#0B1320] hover:underline flex items-center gap-1"
+              >
+                Open Assigned Leads
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Link
+                href="/agent/leads"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-[#0B1320]/30 transition block"
+              >
+                <div className="text-[11px] text-[#0B1320]/65 flex items-center justify-between">
+                  <span>Total Assigned Leads</span>
+                  <Users className="w-3.5 h-3.5 text-[#0E2A47]" />
+                </div>
+                <div className="text-2xl font-serif font-bold text-[#0B1320] mt-1">
+                  {leadMetrics.totalAssignedLeads}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=NEW"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-sky-400 transition block"
+              >
+                <div className="text-[11px] text-sky-800">New / Uncontacted</div>
+                <div className="text-2xl font-serif font-bold text-sky-900 mt-1">
+                  {leadMetrics.newLeads}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=IN_PROGRESS_BUCKET"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-amber-400 transition block"
+              >
+                <div className="text-[11px] text-amber-800">Leads In Progress</div>
+                <div className="text-2xl font-serif font-bold text-amber-900 mt-1">
+                  {leadMetrics.inProgressLeads}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=QUALIFIED"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-indigo-400 transition block"
+              >
+                <div className="text-[11px] text-indigo-800">Qualified Leads</div>
+                <div className="text-2xl font-serif font-bold text-indigo-900 mt-1">
+                  {leadMetrics.qualifiedLeads}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=NEGOTIATION"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-orange-400 transition block"
+              >
+                <div className="text-[11px] text-orange-800">Under Negotiation</div>
+                <div className="text-2xl font-serif font-bold text-orange-900 mt-1">
+                  {leadMetrics.negotiationLeads}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?followUps=pending"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-rose-400 transition block"
+              >
+                <div className="text-[11px] text-rose-800 flex items-center justify-between">
+                  <span>Pending Follow-ups</span>
+                  <CalendarClock className="w-3.5 h-3.5 text-rose-600" />
+                </div>
+                <div className="text-2xl font-serif font-bold text-rose-900 mt-1">
+                  {leadMetrics.pendingFollowUps}
+                  {leadMetrics.overdueFollowUps > 0 && (
+                    <span className="text-[10px] font-mono ml-2 text-rose-700">
+                      ({leadMetrics.overdueFollowUps} overdue)
+                    </span>
+                  )}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=DEAL_SUBMITTED"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-teal-400 transition block"
+              >
+                <div className="text-[11px] text-teal-800">Deals Submitted</div>
+                <div className="text-2xl font-serif font-bold text-teal-900 mt-1">
+                  {leadMetrics.dealsSubmitted}
+                </div>
+              </Link>
+
+              <Link
+                href="/agent/leads?status=CONVERTED"
+                className="p-4 rounded-xl bg-[#FBF9F6] border border-[#0B1320]/10 hover:border-emerald-400 transition block"
+              >
+                <div className="text-[11px] text-emerald-800">Converted Leads</div>
+                <div className="text-2xl font-serif font-bold text-emerald-900 mt-1">
+                  {leadMetrics.convertedLeads}
+                </div>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Recent Properties Section */}
         <div className="bg-white rounded-xl border border-[#0B1320]/10 overflow-hidden shadow-sm space-y-4 p-6">

@@ -214,6 +214,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           badge: adminAlerts?.pendingSubmissions ? String(adminAlerts.pendingSubmissions) : undefined,
           children: [
             { label: 'Agent Network', href: '/admin/agents' },
+            { label: 'Agent Leads & Activity', href: '/admin/agents/leads' },
             {
               label: 'Agent Submissions',
               href: '/admin/submissions',
@@ -571,6 +572,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                                   const subActive =
                                     sub.href === '/admin/leads'
                                       ? pathname === '/admin/leads'
+                                      : sub.href === '/admin/agents'
+                                      ? pathname === '/admin/agents' ||
+                                        (pathname.startsWith('/admin/agents/') &&
+                                          !pathname.startsWith('/admin/agents/leads'))
                                       : pathname === sub.href || pathname.startsWith(`${sub.href}/`)
                                   return (
                                     <Link

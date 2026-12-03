@@ -59,11 +59,13 @@ interface PropertyItem {
   deals: Array<{
     id: string
     dealRef: string
+    leadId?: string | null
     buyerName: string | null
     buyerContact: string | null
     actualSalePrice: string | null
     saleCurrency: string | null
     status: string
+    notes?: string | null
     keepPubliclyVisible: boolean
     closedAt: string | null
     closedBy: { id: string; name: string | null; email: string } | null
@@ -166,8 +168,8 @@ export default function PropertiesListClient({
   }, [closeDealItem, dealBuyerName, dealLeadId])
 
   // Categorize Properties
-  const currentProjects = properties.filter((p) => !p.isArchived && p.deals.length === 0)
-  const soldProjects = properties.filter((p) => !p.isArchived && p.deals.length > 0)
+  const currentProjects = properties.filter((p) => !p.isArchived && !p.hasCompletedDeal)
+  const soldProjects = properties.filter((p) => !p.isArchived && p.hasCompletedDeal)
   const archivedProjects = properties.filter((p) => p.isArchived)
 
   const activeTabProjects =
@@ -400,17 +402,24 @@ export default function PropertiesListClient({
     }
   }
 
-  // Close Deal Action
+  // Close Deal Action (pre-fills if an agent-submitted UNDER_CONTRACT deal exists)
   const openCloseDealModal = (prop: PropertyItem) => {
+    const submittedDeal = prop.deals.find((d) => d.status !== 'COMPLETED' && d.status !== 'LOST')
     setCloseDealItem(prop)
-    setDealSalePrice(prop.askingPriceNumeric ? String(prop.askingPriceNumeric) : '')
-    setDealCurrency(prop.askingCurrency || 'AED')
+    setDealSalePrice(
+      submittedDeal?.actualSalePrice
+        ? String(submittedDeal.actualSalePrice)
+        : prop.askingPriceNumeric
+          ? String(prop.askingPriceNumeric)
+          : ''
+    )
+    setDealCurrency(submittedDeal?.saleCurrency || prop.askingCurrency || 'AED')
     setDealKeepVisible(true) // Option A default
-    setDealBuyerName('')
-    setDealBuyerContact('')
-    setDealLeadId(null)
+    setDealBuyerName(submittedDeal?.buyerName || '')
+    setDealBuyerContact(submittedDeal?.buyerContact || '')
+    setDealLeadId(submittedDeal?.leadId || null)
     setDealLeadDropdownOpen(false)
-    setDealNotes('')
+    setDealNotes(submittedDeal?.notes || '')
   }
 
   const handleCloseDealSubmit = async (e: React.FormEvent) => {

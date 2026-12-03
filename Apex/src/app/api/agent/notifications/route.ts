@@ -11,6 +11,54 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized agent session' }, { status: 401 })
     }
 
+    // Dispatch 30-minute follow-up reminders for due follow-ups not yet reminded.
+    // Check/stamp reminderSentAt via raw SQL so it also works if dev server holds a pre-migration Prisma DMMF.
+    const now = new Date()
+    const thirtyMinsAhead = new Date(now.getTime() + 30 * 60 * 1000)
+    const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000)
+    const candidateReminders = await db.leadFollowUp.findMany({
+      where: {
+        lead: { assignedAgentId: session.id },
+        status: 'PENDING',
+        reminderEnabled: true,
+        dueAt: { lte: thirtyMinsAhead, gte: twoHoursAgo },
+      },
+      include: {
+        lead: { select: { id: true, name: true, leadRef: true } },
+      },
+    })
+
+    if (candidateReminders.length > 0) {
+      const candidateIds = candidateReminders.map((c) => c.id)
+      const unremindedRows = await db.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "LeadFollowUp"
+        WHERE "id" = ANY(${candidateIds}) AND "reminderSentAt" IS NULL
+      `
+      const unremindedSet = new Set(unremindedRows.map((r) => r.id))
+      const dueReminders = candidateReminders.filter((c) => unremindedSet.has(c.id))
+
+      if (dueReminders.length > 0) {
+        await db.$transaction(async (tx) => {
+          for (const fu of dueReminders) {
+            await tx.agentNotification.create({
+              data: {
+                agentId: session.id,
+                title: 'Follow-up Reminder (Due Soon)',
+                message: `Follow-up "${fu.title}" (${fu.channel}) for ${fu.lead.name} (${fu.lead.leadRef}) is due at ${fu.dueAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
+                type: 'FOLLOW_UP_REMINDER',
+                linkUrl: `/agent/leads/${fu.leadId}`,
+              },
+            })
+            await tx.$executeRaw`
+              UPDATE "LeadFollowUp"
+              SET "reminderSentAt" = ${now}, "updatedAt" = ${now}
+              WHERE "id" = ${fu.id}
+            `
+          }
+        })
+      }
+    }
+
     const notifications = await db.agentNotification.findMany({
       where: { agentId: session.id },
       orderBy: { createdAt: 'desc' },

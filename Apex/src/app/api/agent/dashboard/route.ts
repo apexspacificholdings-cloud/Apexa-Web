@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAgent } from '@/lib/agent/agentAuth'
+import { getAgentLeadMetrics } from '@/lib/agent/agentLeadMetrics'
 import { db } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
@@ -87,13 +88,19 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    // 3. Count closed deals for this agent's properties
-    const dealsClosed = await db.deal.count({
-      where: {
-        property: { agentId },
-        status: 'COMPLETED',
-      },
-    })
+    // 3. Count closed deals for this agent's properties + buyer lead metrics
+    const [dealsClosed, leadMetrics] = await Promise.all([
+      db.deal.count({
+        where: {
+          OR: [
+            { property: { agentId } },
+            { submittedByAgentId: agentId },
+          ],
+          status: 'COMPLETED',
+        },
+      }),
+      getAgentLeadMetrics(agentId),
+    ])
 
     // 4. Calculate estimated pipeline commission grouped by currency
     let estimatedCommissionPipeline = 0
@@ -124,6 +131,7 @@ export async function GET(request: NextRequest) {
         estimatedCommissionPipeline: Math.round(estimatedCommissionPipeline * 100) / 100,
         pipelineByCurrency,
       },
+      leadMetrics,
       recentProperties: recentProperties.map((p) => ({
         id: p.id,
         name: p.name,

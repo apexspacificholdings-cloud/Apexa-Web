@@ -60,11 +60,96 @@ export function mapEnquirySourceToLeadSource(
 
 export const LEAD_STATUS_ORDER: LeadStatus[] = [
   LeadStatus.NEW,
+  LeadStatus.CONTACT_ATTEMPTED,
+  LeadStatus.CONTACTED,
   LeadStatus.IN_PROGRESS,
   LeadStatus.QUALIFIED,
+  LeadStatus.PROPERTY_SHORTLISTED,
+  LeadStatus.VIEWING_DISCUSSION,
+  LeadStatus.NEGOTIATION,
+  LeadStatus.DEAL_SUBMITTED,
   LeadStatus.CONVERTED,
+  LeadStatus.NRR,
+  LeadStatus.UNREACHABLE,
+  LeadStatus.NOT_INTERESTED,
   LeadStatus.LOST,
 ]
+
+export const AGENT_ALLOWED_LEAD_STATUSES: LeadStatus[] = [
+  LeadStatus.NEW,
+  LeadStatus.CONTACT_ATTEMPTED,
+  LeadStatus.CONTACTED,
+  LeadStatus.IN_PROGRESS,
+  LeadStatus.QUALIFIED,
+  LeadStatus.PROPERTY_SHORTLISTED,
+  LeadStatus.VIEWING_DISCUSSION,
+  LeadStatus.NEGOTIATION,
+  LeadStatus.DEAL_SUBMITTED,
+  LeadStatus.NRR,
+  LeadStatus.UNREACHABLE,
+  LeadStatus.NOT_INTERESTED,
+  LeadStatus.LOST,
+]
+
+export const ADMIN_ONLY_LEAD_STATUSES: LeadStatus[] = [LeadStatus.CONVERTED]
+
+export const OUTCOME_REASON_REQUIRED_STATUSES: LeadStatus[] = [
+  LeadStatus.LOST,
+  LeadStatus.NOT_INTERESTED,
+]
+
+export const LEAD_IN_PROGRESS_STATUSES: LeadStatus[] = [
+  LeadStatus.CONTACT_ATTEMPTED,
+  LeadStatus.CONTACTED,
+  LeadStatus.IN_PROGRESS,
+  LeadStatus.PROPERTY_SHORTLISTED,
+  LeadStatus.VIEWING_DISCUSSION,
+  LeadStatus.NRR,
+]
+
+export const LEAD_STATUS_META: Record<LeadStatus, { label: string; badgeClass: string }> = {
+  NEW: { label: 'New / Assigned', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  CONTACT_ATTEMPTED: { label: 'Contact Attempted', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300' },
+  CONTACTED: { label: 'Contacted', badgeClass: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+  IN_PROGRESS: { label: 'In Progress', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  QUALIFIED: { label: 'Qualified', badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+  PROPERTY_SHORTLISTED: { label: 'Property Shortlisted', badgeClass: 'bg-violet-50 text-violet-800 border-violet-200' },
+  VIEWING_DISCUSSION: { label: 'Viewing / Discussion', badgeClass: 'bg-purple-50 text-purple-800 border-purple-200' },
+  NEGOTIATION: { label: 'Negotiation', badgeClass: 'bg-orange-50 text-orange-800 border-orange-200' },
+  DEAL_SUBMITTED: { label: 'Deal Submitted', badgeClass: 'bg-teal-50 text-teal-800 border-teal-200' },
+  CONVERTED: { label: 'Converted', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  NRR: { label: 'NRR (No Response)', badgeClass: 'bg-yellow-50 text-yellow-800 border-yellow-300' },
+  UNREACHABLE: { label: 'Unreachable', badgeClass: 'bg-zinc-100 text-zinc-700 border-zinc-300' },
+  NOT_INTERESTED: { label: 'Not Interested', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' },
+  LOST: { label: 'Lost', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' },
+}
+
+export function isAgentAllowedLeadStatus(status: LeadStatus): boolean {
+  return AGENT_ALLOWED_LEAD_STATUSES.includes(status)
+}
+
+export function requiresOutcomeReason(status: LeadStatus): boolean {
+  return OUTCOME_REASON_REQUIRED_STATUSES.includes(status)
+}
+
+export function createEmptyLeadStatusCounts(): Record<LeadStatus, number> {
+  return {
+    NEW: 0,
+    CONTACT_ATTEMPTED: 0,
+    CONTACTED: 0,
+    IN_PROGRESS: 0,
+    QUALIFIED: 0,
+    PROPERTY_SHORTLISTED: 0,
+    VIEWING_DISCUSSION: 0,
+    NEGOTIATION: 0,
+    DEAL_SUBMITTED: 0,
+    CONVERTED: 0,
+    NRR: 0,
+    UNREACHABLE: 0,
+    NOT_INTERESTED: 0,
+    LOST: 0,
+  }
+}
 
 export const MESSAGE_WORKFLOW_STATUSES: MessageWorkflowStatus[] = [
   MessageWorkflowStatus.NEW_INTEREST,

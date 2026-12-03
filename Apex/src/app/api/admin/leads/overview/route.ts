@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { createEmptyLeadStatusCounts } from '@/lib/leads'
 import { LeadStatus, MessageWorkflowStatus } from '@prisma/client'
 
 /**
@@ -112,18 +113,19 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    const pipelineCounts: Record<LeadStatus, number> = {
-      NEW: 0,
-      IN_PROGRESS: 0,
-      QUALIFIED: 0,
-      CONVERTED: 0,
-      LOST: 0,
-    }
+    const pipelineCounts: Record<LeadStatus, number> = createEmptyLeadStatusCounts()
     let totalLeads = 0
     for (const row of statusGroups) {
       pipelineCounts[row.status] = row._count._all
       totalLeads += row._count._all
     }
+
+    const activeLeads =
+      totalLeads -
+      pipelineCounts.CONVERTED -
+      pipelineCounts.LOST -
+      pipelineCounts.NOT_INTERESTED -
+      pipelineCounts.UNREACHABLE
 
     const conversionRate =
       totalLeads > 0 ? Number(((pipelineCounts.CONVERTED / totalLeads) * 100).toFixed(2)) : 0
@@ -148,7 +150,7 @@ export async function GET(request: NextRequest) {
       pipeline: {
         ...pipelineCounts,
         totalLeads,
-        activeLeads: pipelineCounts.NEW + pipelineCounts.IN_PROGRESS + pipelineCounts.QUALIFIED,
+        activeLeads,
         conversionRate,
       },
       enquiries: {

@@ -17,11 +17,20 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
+import { LEAD_STATUS_META, LEAD_STATUS_ORDER } from '@/lib/leads'
+import { LeadStatus } from '@prisma/client'
 
 interface PropertyOption {
   id: string
   name: string
   cityName: string | null
+}
+
+interface AgentOption {
+  id: string
+  agentCode: string
+  name: string
+  verificationStatus: string
 }
 
 interface LeadRow {
@@ -34,6 +43,8 @@ interface LeadRow {
   status: string
   source: string
   notes: string | null
+  assignedAgentId: string | null
+  assignedAgent: { id: string; agentCode: string; name: string } | null
   convertedAt: string | null
   createdAt: string
   propertyInterests: Array<{
@@ -58,12 +69,32 @@ interface LeadProfile {
   status: string
   source: string
   notes: string | null
+  assignedAgentId: string | null
+  assignedAgent: { id: string; agentCode: string; name: string } | null
+  firstContactedAt?: string | null
+  outcomeReason?: string | null
+  outcomeNotes?: string | null
+  preferredCountry?: string | null
+  budgetMin?: number | null
+  budgetMax?: number | null
+  budgetCurrency?: string | null
   convertedAt: string | null
   createdAt: string
   propertyInterests: Array<{
     id: string
     source: string | null
+    recommendedByAgent?: { name: string; agentCode: string } | null
     property: { id: string; name: string; slug: string; cityName: string | null; price: string | null }
+  }>
+  communications?: Array<{
+    id: string
+    channel: string
+    direction: string
+    summary: string
+    outcome: string | null
+    isInternalNote: boolean
+    createdAt: string
+    agent: { name: string; agentCode: string } | null
   }>
   enquiries: Array<{
     id: string
@@ -95,7 +126,7 @@ interface LeadProfile {
   }>
 }
 
-const LEAD_STATUSES = ['NEW', 'IN_PROGRESS', 'QUALIFIED', 'CONVERTED', 'LOST'] as const
+const LEAD_STATUSES = LEAD_STATUS_ORDER
 const LEAD_SOURCES = [
   'PROPERTY_INTEREST',
   'WEBSITE_CONTACT',
@@ -105,15 +136,17 @@ const LEAD_SOURCES = [
   'MANUAL',
 ] as const
 
-const STATUS_BADGE: Record<string, string> = {
-  NEW: 'bg-sky-50 text-sky-800 border-sky-200',
-  IN_PROGRESS: 'bg-amber-50 text-amber-800 border-amber-200',
-  QUALIFIED: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  CONVERTED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  LOST: 'bg-rose-50 text-rose-800 border-rose-200',
-}
+const STATUS_BADGE: Record<string, string> = Object.fromEntries(
+  Object.entries(LEAD_STATUS_META).map(([k, v]) => [k, v.badgeClass])
+)
 
-export default function AllLeadsClient({ properties }: { properties: PropertyOption[] }) {
+export default function AllLeadsClient({
+  properties,
+  agents,
+}: {
+  properties: PropertyOption[]
+  agents: AgentOption[]
+}) {
   const searchParams = useSearchParams()
   const { toast } = useAdminToast()
 
@@ -216,6 +249,31 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
       }
     } catch (err: any) {
       toast('error', err?.message || 'Failed to update status.')
+    }
+  }
+
+  const handleAssignAgent = async (leadId: string, agentId: string) => {
+    try {
+      const res = await fetch(`/api/admin/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedAgentId: agentId || null }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to assign lead.')
+      const assignedName = data.lead?.assignedAgent?.name
+      toast(
+        'success',
+        assignedName
+          ? `Lead assigned to ${assignedName} (notification sent).`
+          : 'Lead unassigned from agent.'
+      )
+      fetchLeads()
+      if (selectedLeadId === leadId) {
+        fetchProfile(leadId)
+      }
+    } catch (err: any) {
+      toast('error', err?.message || 'Failed to assign lead.')
     }
   }
 
@@ -380,6 +438,7 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
                 <th className="py-3 px-4">Interested Properties</th>
                 <th className="py-3 px-4">Source</th>
                 <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Assign to Agent</th>
                 <th className="py-3 px-4">Activity</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -387,13 +446,13 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
             <tbody className="divide-y divide-black/5">
               {loading && leads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-500">
+                  <td colSpan={8} className="py-10 text-center text-slate-500">
                     Loading leads...
                   </td>
                 </tr>
               ) : leads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-500">
+                  <td colSpan={8} className="py-10 text-center text-slate-500">
                     No leads match your current filters.
                   </td>
                 </tr>
@@ -460,6 +519,20 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
                         {LEAD_STATUSES.map((s) => (
                           <option key={s} value={s} className="bg-white text-[#0B1320]">
                             {s}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <select
+                        value={lead.assignedAgentId || ''}
+                        onChange={(e) => handleAssignAgent(lead.id, e.target.value)}
+                        className="px-2.5 py-1.5 rounded-lg border border-black/15 bg-slate-50 text-[11px] text-[#0B1320] cursor-pointer focus:outline-none focus:border-[#0E2A47] max-w-[180px]"
+                      >
+                        <option value="">Unassigned</option>
+                        {agents.map((ag) => (
+                          <option key={ag.id} value={ag.id}>
+                            {ag.name} ({ag.agentCode})
                           </option>
                         ))}
                       </select>
@@ -601,10 +674,10 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
         </div>
       )}
 
-      {/* Slide-over Lead Profile Drawer */}
+      {/* Centered Lead Profile Modal */}
       {selectedLeadId && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="bg-white border-l border-black/15 w-full max-w-2xl h-full overflow-y-auto p-6 text-[#0B1320] space-y-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 text-[#0B1320] space-y-6 shadow-2xl">
             <div className="flex items-start justify-between pb-4 border-b border-black/10">
               <div>
                 <div className="text-[11px] font-mono text-[#0E2A47] font-semibold">
@@ -615,7 +688,18 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
                   {profile?.email && <span>{profile.email}</span>}
                   {profile?.phone && <span className="font-mono">{profile.phone}</span>}
                   {profile?.country && <span>{profile.country}</span>}
+                  {profile?.firstContactedAt && (
+                    <span className="font-mono text-emerald-700">
+                      First Contacted: {new Date(profile.firstContactedAt).toLocaleDateString()}
+                    </span>
+                  )}
                 </div>
+                {profile?.outcomeReason && (
+                  <div className="mt-2 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900">
+                    Outcome Reason: <span className="font-semibold">{profile.outcomeReason}</span>
+                    {profile.outcomeNotes ? ` — ${profile.outcomeNotes}` : ''}
+                  </div>
+                )}
               </div>
               <button
                 onClick={() => setSelectedLeadId(null)}
@@ -629,21 +713,38 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
               <div className="py-12 text-center text-slate-500 text-xs">Loading customer profile...</div>
             ) : (
               <div className="space-y-6 text-xs">
-                {/* Status & Notes */}
+                {/* Status, Agent Assignment & Notes */}
                 <div className="rounded-xl bg-slate-50 border border-black/10 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-700">Pipeline Status</span>
-                    <select
-                      value={profile.status}
-                      onChange={(e) => handleStatusChange(profile.id, e.target.value)}
-                      className="bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs font-mono text-[#0B1320]"
-                    >
-                      {LEAD_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-700">Pipeline Status</span>
+                      <select
+                        value={profile.status}
+                        onChange={(e) => handleStatusChange(profile.id, e.target.value)}
+                        className="bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs font-mono text-[#0B1320]"
+                      >
+                        {LEAD_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-700">Assigned Agent</span>
+                      <select
+                        value={profile.assignedAgentId || ''}
+                        onChange={(e) => handleAssignAgent(profile.id, e.target.value)}
+                        className="bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs text-[#0B1320]"
+                      >
+                        <option value="">Unassigned</option>
+                        {agents.map((ag) => (
+                          <option key={ag.id} value={ag.id}>
+                            {ag.name} ({ag.agentCode})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   <div>
                     <label className="text-slate-600 block mb-1">Internal Notes</label>
@@ -784,6 +885,37 @@ export default function AllLeadsClient({ properties }: { properties: PropertyOpt
                     </div>
                   ))}
                 </div>
+
+                {/* Agent & Admin Communication Timeline */}
+                {profile.communications && profile.communications.length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-sm flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4 text-[#0E2A47]" />
+                      <span>Agent & Advisory Interactions ({profile.communications.length})</span>
+                    </h3>
+                    <div className="space-y-2">
+                      {profile.communications.map((c) => (
+                        <div
+                          key={c.id}
+                          className={`rounded-xl p-3 border space-y-1 ${
+                            c.isInternalNote
+                              ? 'bg-amber-50 border-amber-200'
+                              : 'bg-slate-50 border-black/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                            <span>
+                              {c.isInternalNote ? 'PRIVATE NOTE' : `${c.direction} · ${c.channel}`}
+                              {c.agent ? ` · ${c.agent.name} (${c.agent.agentCode})` : ''}
+                            </span>
+                            <span>{new Date(c.createdAt).toLocaleString()}</span>
+                          </div>
+                          <p className="text-slate-800">{c.summary}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Linked Messages */}
                 <div className="space-y-2">
