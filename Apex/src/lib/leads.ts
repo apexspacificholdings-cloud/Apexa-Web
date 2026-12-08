@@ -239,12 +239,23 @@ export async function upsertLeadFromEnquiry(
     if (!existingLead.phone && phone) patch.phone = phone
     if (!existingLead.country && country) patch.country = country
     if (existingLead.isDeleted) {
+      if (name) patch.name = name
+      if (email) patch.email = email
+      if (phone) patch.phone = phone
+      if (country) patch.country = country
       patch.isDeleted = false
       patch.deletedAt = null
       patch.deletedByAdminId = null
+      patch.deletedReason = null
       patch.wasPreviouslyDeleted = true
       patch.reEnquiredAfterDeleteAt = new Date()
       patch.status = LeadStatus.NEW
+      patch.assignedAgent = { disconnect: true }
+      patch.assignedAgentAt = null
+      patch.assignedSqft = null
+      patch.commissionRatePerSqft = null
+      patch.estimatedCommission = null
+      patch.commissionStatus = null
     }
 
     lead =
@@ -274,7 +285,10 @@ export async function upsertLeadFromEnquiry(
           propertyId: input.propertyId,
         },
       },
-      update: {},
+      update: {
+        source: input.source?.trim() || 'PROPERTY_INTEREST',
+        createdAt: new Date(),
+      },
       create: {
         leadId: lead.id,
         propertyId: input.propertyId,

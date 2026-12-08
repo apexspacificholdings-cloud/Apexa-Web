@@ -506,12 +506,15 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
         { params: Promise.resolve({ id: leadId }) }
       )
 
+      const overProp = await db.property.findUniqueOrThrow({ where: { slug: PROP_OVER_SLUG } })
+      const overPropId = overProp.id
+
       const restored = await db.$transaction((tx) =>
         upsertLeadFromEnquiry(tx, {
-          name: 'Enhancement Buyer',
+          name: 'KDS Updated Name',
           email: `buyer.enh.${runTag}@apexpacific.test`,
           phone: '+971500001122',
-          propertyId: matchPropId,
+          propertyId: overPropId,
           source: 'PROPERTY_INTEREST',
         })
       )
@@ -519,7 +522,24 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
       const afterReEnquiry = await db.lead.findUniqueOrThrow({ where: { id: leadId } })
       assert.strictEqual(afterReEnquiry.isDeleted, false, 'Re-enquiry must restore lead out of Deleted Leads')
       assert.strictEqual(afterReEnquiry.wasPreviouslyDeleted, true, 'Re-enquiry must set wasPreviouslyDeleted flag')
+      assert.strictEqual(afterReEnquiry.name, 'KDS Updated Name', 'Re-enquiry must update lead name to newly submitted name')
+      assert.strictEqual(afterReEnquiry.assignedAgentId, null, 'Re-enquiry must clear stale agent assignment')
+      assert.strictEqual(afterReEnquiry.assignedSqft, null, 'Re-enquiry must clear stale assignedSqft')
       assert(afterReEnquiry.reEnquiredAfterDeleteAt !== null, 'Re-enquiry must timestamp reEnquiredAfterDeleteAt')
+
+      const afterListRes = await getAdminLeads(
+        new NextRequest(`http://localhost:3000/api/admin/leads?search=${encodeURIComponent(LEAD_REF)}`, {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      const afterListData = await afterListRes.json()
+      const listedLead = (afterListData.leads || []).find((l: any) => l.id === leadId)
+      assert(listedLead, 'Restored lead must appear in All Leads')
+      assert.strictEqual(
+        listedLead.propertyInterests[0]?.property?.id,
+        overPropId,
+        'Newest re-enquired property must appear first in propertyInterests'
+      )
     })
   } finally {
     await cleanup()
