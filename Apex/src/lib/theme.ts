@@ -57,17 +57,17 @@ export const themeTokens = {
   // Typography
   typography: {
     heading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
     headingAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#38BDF8]',
+      isLight ? 'text-[#0B1325]' : 'text-[#CBD5E1]',
     subheading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
     primary: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#F8FAFC]',
+      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
     secondary: (isLight: boolean) =>
       isLight ? 'text-[#1D263B]' : 'text-[#CBD5E1]',
     muted: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#64748B]',
+      isLight ? 'text-[#6B6661]' : 'text-[#6E7A8D]',
   },
 
   // Buttons & Filter Pills
@@ -132,21 +132,21 @@ export const themeTokens = {
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
         : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
     eyebrow: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
     eyebrowLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-sky-400',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#CBD5E1]/40',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-sky-200',
+      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-[#CBD5E1]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
     searchInput: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] placeholder-[#6B6661] border-[#0B1325]/20 focus:border-[#0B1325] shadow-sm'
-        : 'bg-white/[0.04] text-white placeholder-[#64748B] border-white/15 focus:border-sky-400',
+        : 'bg-white/[0.04] text-[#EAE8E3] placeholder-[#6E7A8D] border-white/15 focus:border-[#CBD5E1]/50',
     searchIcon: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/70' : 'text-sky-400/80',
+      isLight ? 'text-[#0B1325]/70' : 'text-[#9DA7B8]',
     filterChip: (isLight: boolean, isSelected: boolean) => {
       if (isLight) {
         return isSelected
@@ -154,8 +154,8 @@ export const themeTokens = {
           : 'bg-white text-[#0B1325] border-[#0B1325]/15 hover:border-[#0B1325]/40 hover:bg-[#FDFCFB]'
       }
       return isSelected
-        ? 'bg-sky-400 text-[#040810] font-semibold border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.4)]'
-        : 'bg-white/[0.04] text-[#CBD5E1] border-white/10 hover:border-white/30 hover:text-white'
+        ? 'bg-[#EAE8E3] text-[#040810] font-semibold border-[#EAE8E3]'
+        : 'bg-white/[0.04] text-[#CBD5E1] border-white/15 hover:border-white/35 hover:text-[#EAE8E3]'
     },
     carouselCard: (isLight: boolean, isActive: boolean) => {
       if (isLight) {
@@ -164,23 +164,23 @@ export const themeTokens = {
           : 'border border-[#0B1325]/10 hover:opacity-70'
       }
       return isActive
-        ? 'border border-sky-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.95)]'
+        ? 'border border-[#CBD5E1]/45 shadow-[0_20px_50px_rgba(0,0,0,0.85)]'
         : 'border border-white/10 hover:opacity-70'
     },
     cardExploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-md'
-        : 'bg-white/20 hover:bg-sky-400 hover:text-[#040810] text-white border border-white/30 backdrop-blur-md shadow-lg',
+        : 'bg-[#0B1528]/80 hover:bg-[#EAE8E3] hover:text-[#040810] text-[#EAE8E3] border border-white/25 backdrop-blur-md shadow-md',
     bottomLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
     bottomTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
     bottomSpecs: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-sky-200/80',
+      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
     bottomExploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 shadow-md'
-        : 'bg-sky-500/20 hover:bg-sky-400 text-sky-200 hover:text-[#040810] border border-sky-400/50 shadow-lg',
+        : 'bg-white/[0.06] hover:bg-[#EAE8E3] text-[#EAE8E3] hover:text-[#040810] border border-white/25 shadow-md',
     divider: (isLight: boolean) =>
       isLight ? 'bg-[#0B1325]/10' : 'bg-white/10',
   },
@@ -192,13 +192,13 @@ export const themeTokens = {
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
         : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
     eyebrow: (isLight: boolean) =>
-      isLight ? 'text-[#0284C7] font-semibold tracking-[0.28em]' : 'text-[#7DD3FC] font-semibold tracking-[0.28em]',
+      isLight ? 'text-[#1D263B] font-semibold tracking-[0.28em]' : 'text-[#9DA7B8] font-semibold tracking-[0.28em]',
     eyebrowLine: (isLight: boolean) =>
-      isLight ? 'bg-sky-600/40' : 'bg-[#38BDF8]/60 shadow-[0_0_8px_rgba(56,189,248,0.4)]',
+      isLight ? 'bg-[#0B1325]/35' : 'bg-[#CBD5E1]/35',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325] font-bold' : 'text-[#F8FAFC] font-bold',
+      isLight ? 'text-[#0B1325] font-bold' : 'text-[#EAE8E3] font-bold',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/80 font-medium' : 'text-[#BAE6FD]',
+      isLight ? 'text-[#0B1325]/80 font-medium' : 'text-[#CBD5E1]',
     description: (isLight: boolean) =>
       isLight ? 'text-[#334155]' : 'text-[#CBD5E1]',
     scrollCue: (isLight: boolean) =>

@@ -200,7 +200,21 @@ const Carousel = memo(
 
     const isHoveredRef = useRef(false)
     const isDraggingRef = useRef(false)
+    const isVisibleRef = useRef(true)
     const dragStartRotRef = useRef(0)
+
+    useEffect(() => {
+      const el = containerRef.current
+      if (!el || typeof IntersectionObserver === 'undefined') return
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isVisibleRef.current = entries[0]?.isIntersecting ?? true
+        },
+        { threshold: 0.05 }
+      )
+      obs.observe(el)
+      return () => obs.disconnect()
+    }, [])
 
     // Expose programmatic rotation for Prev/Next controls
     useEffect(() => {
@@ -217,20 +231,29 @@ const Carousel = memo(
       }
     }, [onRotateRef, rotation])
 
-    // Optional gentle auto-rotation when user is not dragging or hovering
+    // Gentle auto-rotation ONLY when visible in viewport and not on mobile small screens
     useEffect(() => {
       if (autoRotateSpeed <= 0) return
       let lastTime: number | null = null
       let animId: number
 
       const loop = (now: number) => {
-        if (lastTime !== null && !isHoveredRef.current && !isDraggingRef.current) {
-          const deltaSec = (now - lastTime) / 1000
-          if (deltaSec > 0 && deltaSec < 0.1) {
-            rotation.set(rotation.get() + autoRotateSpeed * deltaSec)
+        if (
+          isVisibleRef.current &&
+          !document.hidden &&
+          !isHoveredRef.current &&
+          !isDraggingRef.current
+        ) {
+          if (lastTime !== null) {
+            const deltaSec = (now - lastTime) / 1000
+            if (deltaSec > 0 && deltaSec < 0.1) {
+              rotation.set(rotation.get() + autoRotateSpeed * deltaSec)
+            }
           }
+          lastTime = now
+        } else {
+          lastTime = null
         }
-        lastTime = now
         animId = requestAnimationFrame(loop)
       }
 
@@ -628,7 +651,7 @@ function ThreeDPhotoCarousel({
         )}
       </AnimatePresence>
 
-      <div className={`relative ${heightClassName} w-full overflow-visible`}>
+      <div className={`relative ${heightClassName} w-full overflow-visible flex items-center justify-center`}>
         <Carousel
           handleClick={handleClick}
           controls={controls}
@@ -641,13 +664,13 @@ function ThreeDPhotoCarousel({
       </div>
 
       {showControls && (
-        <div className="w-full flex items-center justify-center gap-6 mt-3 sm:mt-5 pt-2 pb-1 shrink-0 pointer-events-auto relative z-20">
+        <div className="w-full flex items-center justify-center gap-3 sm:gap-6 mt-3 sm:mt-5 pt-2 pb-1 shrink-0 pointer-events-auto relative z-20">
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Rotate Previous"
             className={cn(
-              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95",
+              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
               themeTokens.spacesInTheRound.navButton(activeIsLight)
             )}
           >
@@ -655,10 +678,10 @@ function ThreeDPhotoCarousel({
           </button>
 
           <span className={cn(
-            "font-mono text-[10px] sm:text-xs tracking-[0.28em] uppercase select-none transition-colors duration-300",
+            "font-mono text-[10px] sm:text-xs tracking-[0.22em] sm:tracking-[0.28em] uppercase select-none whitespace-nowrap transition-colors duration-300",
             themeTokens.spacesInTheRound.dragLabel(activeIsLight)
           )}>
-            ← DRAG TO ROTATE →
+            DRAG OR CLICK ARROWS
           </span>
 
           <button
@@ -666,7 +689,7 @@ function ThreeDPhotoCarousel({
             onClick={handleNext}
             aria-label="Rotate Next"
             className={cn(
-              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95",
+              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
               themeTokens.spacesInTheRound.navButton(activeIsLight)
             )}
           >

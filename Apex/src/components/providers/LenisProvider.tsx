@@ -44,16 +44,16 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Desktop: Initialize global Lenis with balanced, responsive cinematic momentum
+    // Desktop: Initialize global Lenis with crisp, responsive momentum (no sluggishness or multi-section glide)
     const lenis = new Lenis({
       autoRaf: false, // Frame-locked to GSAP ticker below
-      duration: 1.2,
+      duration: 0.72,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       syncTouch: false, // Native 120Hz hardware touch momentum on mobile screens: prevents gesture fighting with carousels & sliders!
-      wheelMultiplier: 0.85, // Softens notch-wheel steps on desktop mice
+      wheelMultiplier: 1.0,
       infinite: false,
     })
 

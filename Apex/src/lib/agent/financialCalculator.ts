@@ -175,10 +175,18 @@ export function resolveDealCommission(input: {
     input.property?.commissionRatePerSqft
   const ratePerSqft = rateRaw !== null && rateRaw !== undefined ? Number(rateRaw) : null
 
+  const propertyCurrency = (
+    input.saleCurrency ||
+    input.property?.askingCurrency ||
+    input.commissionCurrency ||
+    input.lead?.commissionCurrency ||
+    'AED'
+  ).toUpperCase()
+
   if (input.commissionAmount !== null && input.commissionAmount !== undefined) {
     return {
       amount: Number(input.commissionAmount),
-      currency: (input.commissionCurrency || 'INR').toUpperCase(),
+      currency: propertyCurrency,
       sqft,
       ratePerSqft,
     }
@@ -187,7 +195,7 @@ export function resolveDealCommission(input: {
   if (sqft && ratePerSqft && sqft > 0 && ratePerSqft > 0) {
     return {
       amount: computePerSqftCommission(sqft, ratePerSqft),
-      currency: (input.commissionCurrency || input.lead?.commissionCurrency || 'INR').toUpperCase(),
+      currency: propertyCurrency,
       sqft,
       ratePerSqft,
     }

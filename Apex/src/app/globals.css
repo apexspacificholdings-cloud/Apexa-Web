@@ -24,20 +24,20 @@
   --bg-overlay: rgba(4, 8, 16, 0.82);
 
   /* Typography */
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-primary: #EAE8E3;
+  --text-secondary: #9DA7B8;
+  --text-muted: #6E7A8D;
   --text-inverse: #040810;
 
   /* Borders */
   --border-light: rgba(203, 213, 225, 0.10);
-  --border-default: rgba(203, 213, 225, 0.18);
-  --border-strong: rgba(203, 213, 225, 0.32);
+  --border-default: rgba(203, 213, 225, 0.16);
+  --border-strong: rgba(203, 213, 225, 0.28);
 
-  /* Accents */
-  --accent: #7DD3FC;
-  --accent-light: #BAE6FD;
-  --accent-muted: rgba(125, 211, 252, 0.12);
+  /* Accents — understated architectural silver-slate */
+  --accent: #94A3B8;
+  --accent-light: #CBD5E1;
+  --accent-muted: rgba(148, 163, 184, 0.10);
   --accent-silver: #CBD5E1;
 
   --steelblue: #3B5373;
@@ -89,18 +89,18 @@ html.dark,
   --bg-surface: #101C33;
   --bg-overlay: rgba(4, 8, 16, 0.82);
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-primary: #EAE8E3;
+  --text-secondary: #9DA7B8;
+  --text-muted: #6E7A8D;
   --text-inverse: #040810;
 
   --border-light: rgba(203, 213, 225, 0.10);
-  --border-default: rgba(203, 213, 225, 0.18);
-  --border-strong: rgba(203, 213, 225, 0.32);
+  --border-default: rgba(203, 213, 225, 0.16);
+  --border-strong: rgba(203, 213, 225, 0.28);
 
-  --accent: #7DD3FC;
-  --accent-light: #BAE6FD;
-  --accent-muted: rgba(125, 211, 252, 0.12);
+  --accent: #94A3B8;
+  --accent-light: #CBD5E1;
+  --accent-muted: rgba(148, 163, 184, 0.10);
   --accent-silver: #CBD5E1;
 
   --steelblue: #3B5373;

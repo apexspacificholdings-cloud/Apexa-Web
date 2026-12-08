@@ -182,7 +182,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           end: `+=${totalScrollTravel}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.2 : 0.85,
+          scrub: isMob ? 0.12 : 0.45,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -562,7 +562,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                     </div>
 
                     {/* Editorial Details Half (Desktop: Right 46%, Mobile: Bottom 52%) */}
-                    <div className="relative flex-1 p-4 sm:p-7 md:p-8 flex flex-col justify-between overflow-hidden sm:overflow-y-auto touch-pan-y">
+                    <div className="relative flex-1 p-4 md:p-5 lg:p-8 flex flex-col justify-between overflow-y-auto touch-pan-y">
                       <div>
                         {/* Property Tag & Price */}
                         <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -570,14 +570,14 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                             RESIDENCE · 0{idx + 1} OF 0{projects.length}
                           </span>
                           {project.price && (
-                            <span className={cn("font-mono text-xs sm:text-base font-semibold drop-shadow transition-colors", themeTokens.collectionCountry.cardPrice(isLight))}>
+                            <span className={cn("font-mono text-xs sm:text-base font-semibold transition-colors", themeTokens.collectionCountry.cardPrice(isLight))}>
                               {project.price}
                             </span>
                           )}
                         </div>
 
                         {/* Title */}
-                        <h3 className={cn("heading-display font-light text-xl sm:text-3xl md:text-4xl tracking-tight mb-1 sm:mb-2 leading-tight transition-colors", themeTokens.collectionCountry.heading(isLight))}>
+                        <h3 className={cn("heading-display font-light text-xl sm:text-2xl md:text-2xl lg:text-4xl tracking-tight mb-1 sm:mb-2 leading-tight transition-colors", themeTokens.collectionCountry.heading(isLight))}>
                           {project.title}
                         </h3>
 
@@ -590,7 +590,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
 
                         {/* Description */}
                         {(project.description || project.shortDescription) && (
-                          <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-3 line-clamp-3 md:line-clamp-4 transition-colors", themeTokens.collectionCountry.cardDesc(isLight))}>
+                          <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-3 line-clamp-2 md:line-clamp-3 lg:line-clamp-4 transition-colors", themeTokens.collectionCountry.cardDesc(isLight))}>
                             {project.description || project.shortDescription}
                           </p>
                         )}

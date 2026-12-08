@@ -1029,11 +1029,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 6.4 : 10.5))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 7.2 : 8.5))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.2 : 0.75,
-          fastScrollEnd: true,
+          scrub: isMob ? 0.12 : 0.45,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
@@ -1063,6 +1062,7 @@ export function LaunchesCinematicStack({
             if (nextStep !== lastStepRef.current) {
               const prevStep = lastStepRef.current
               lastStepRef.current = nextStep
+              setActiveStep(nextStep)
 
               if (typeof window !== 'undefined') {
                 if ((prevStep === 0) !== (nextStep === 0)) {
@@ -1737,8 +1737,9 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={isMobile ? 'none' : 'metadata'}
-                  onLoadedData={() => { if (!isMobile) playSafely(launch1VideoRef.current) }}
+                  preload={Math.abs(activeStep - 2) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile || activeStep === 2) playSafely(launch1VideoRef.current) }}
+                  onCanPlay={() => { if (activeStep === 2) playSafely(launch1VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -1868,8 +1869,9 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={isMobile ? 'none' : 'metadata'}
-                  onLoadedData={() => { if (!isMobile) playSafely(launch2VideoRef.current) }}
+                  preload={Math.abs(activeStep - 3) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile || activeStep === 3) playSafely(launch2VideoRef.current) }}
+                  onCanPlay={() => { if (activeStep === 3) playSafely(launch2VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -1999,8 +2001,9 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={isMobile ? 'none' : 'metadata'}
-                  onLoadedData={() => { if (!isMobile) playSafely(launch3VideoRef.current) }}
+                  preload={Math.abs(activeStep - 4) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  onLoadedData={() => { if (!isMobile || activeStep === 4) playSafely(launch3VideoRef.current) }}
+                  onCanPlay={() => { if (activeStep === 4) playSafely(launch3VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                   style={{
                     position: 'absolute',
@@ -2216,7 +2219,7 @@ export function LaunchesCinematicStack({
               }
             }}
             style={{ touchAction: 'pan-y' }}
-            className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
+            className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto px-4 sm:px-10 overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* Left / Right Floating Chevrons for effortless 1-click circular rotation */}
             {totalItems > 1 && (
@@ -2229,10 +2232,10 @@ export function LaunchesCinematicStack({
                     handlePrevCol()
                   }}
                   className={cn(
-                    "absolute left-2 sm:left-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
+                    "absolute top-1/2 -translate-y-1/2 left-2 sm:left-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
                     isLight
                       ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-                      : "bg-[#0B1528]/85 border-white/20 text-white hover:bg-[#0B1528] hover:border-[#7DD3FC]/50 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                      : "bg-[#0B1528]/85 border-white/20 text-[#EAE8E3] hover:bg-[#0B1528] hover:border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
                   )}
                 >
                   <ChevronLeft size={18} />
@@ -2246,10 +2249,10 @@ export function LaunchesCinematicStack({
                     handleNextCol()
                   }}
                   className={cn(
-                    "absolute right-2 sm:right-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
+                    "absolute top-1/2 -translate-y-1/2 right-2 sm:right-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
                     isLight
                       ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-                      : "bg-[#0B1528]/85 border-white/20 text-white hover:bg-[#0B1528] hover:border-[#7DD3FC]/50 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                      : "bg-[#0B1528]/85 border-white/20 text-[#EAE8E3] hover:bg-[#0B1528] hover:border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
                   )}
                 >
                   <ChevronRight size={18} />
@@ -2257,7 +2260,7 @@ export function LaunchesCinematicStack({
               </>
             )}
 
-            <div className="relative w-full h-[185px] sm:h-[200px] md:h-[335px] lg:h-[360px] flex items-center justify-center">
+            <div className="relative w-full h-[185px] sm:h-[220px] md:h-[280px] lg:h-[320px] xl:h-[360px] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
@@ -2276,7 +2279,7 @@ export function LaunchesCinematicStack({
                   const isWrappingAround = Math.abs(diff - prevDiff) > Math.max(2, totalItems / 2)
 
                   const isActive = diff === 0
-                  const spacing = isMobile ? 215 : 440
+                  const spacing = isMobile ? 215 : (typeof window !== 'undefined' && window.innerWidth < 1180 ? 315 : 420)
                   const tx = diff * spacing
                   const scale = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.86 : 0.74
                   const opacity = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.50 : 0.20
@@ -2320,7 +2323,7 @@ export function LaunchesCinematicStack({
                         zIndex,
                       }}
                       className={cn(
-                        'absolute w-[260px] h-[180px] md:w-[500px] md:h-[330px] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
+                        'absolute w-[250px] h-[175px] sm:w-[300px] sm:h-[205px] md:w-[370px] md:h-[245px] lg:w-[460px] lg:h-[300px] xl:w-[500px] xl:h-[325px] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
                         themeTokens.collection.carouselCard(isLight, isActive)
                       )}
                     >
@@ -2378,7 +2381,7 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 3. Bottom Controls Bar: Active Destination Title & Specs + Direct Explore Action */}
-          <div className="w-full max-w-7xl mx-auto shrink-0 pointer-events-auto pt-1">
+          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto shrink-0 pointer-events-auto pt-1 pr-12 sm:pr-14">
             {activeColItem && (
             <div className="flex items-end justify-between gap-4">
               {/* Left: Active Country Details & Specs */}
@@ -2638,14 +2641,14 @@ export function LaunchesCinematicStack({
                   muted
                   loop
                   playsInline
-                  preload={isMobile ? 'none' : 'metadata'}
+                  preload={Math.abs(activeStep - 7) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => {
                     setOneTeamVideoLoaded(true)
-                    if (!isMobile) playSafely(oneTeamVideoRef.current)
+                    if (!isMobile || activeStep === 7) playSafely(oneTeamVideoRef.current)
                   }}
                   onCanPlay={() => {
                     setOneTeamVideoLoaded(true)
-                    if (!isMobile) playSafely(oneTeamVideoRef.current)
+                    if (!isMobile || activeStep === 7) playSafely(oneTeamVideoRef.current)
                   }}
                   className="w-full h-full object-cover object-center pointer-events-none select-none"
                   style={{ opacity: 1 }}
@@ -2797,24 +2800,24 @@ export function LaunchesCinematicStack({
           ref={layer8Ref}
           style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-14 sm:pt-16 lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >
-          {/* Subtle Ambient Radial Lighting */}
+          {/* Subtle Ambient Radial Lighting (desktop only to keep low-end mobile GPUs smooth) */}
           <div
             className={cn(
-              "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] sm:w-[1000px] h-[300px] sm:h-[500px] blur-2xl sm:blur-3xl pointer-events-none transition-all duration-500",
+              "hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[460px] blur-3xl pointer-events-none transition-all duration-500",
               isLight
                 ? "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0B1325]/5 via-transparent to-transparent"
-                : "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-400/10 via-[#0B1528]/40 to-transparent"
+                : "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#CBD5E1]/5 via-[#0B1528]/30 to-transparent"
             )}
           />
 
           {/* 1. Top Header: Clean Breathing Gap for Laptop & Desktop Screens */}
-          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 shrink-0 pointer-events-auto mb-3 sm:mb-6 lg:mb-8">
+          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 shrink-0 pointer-events-auto mb-2 sm:mb-4 lg:mb-6">
             <div>
-              <h2 className={cn("heading-display font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
+              <h2 className={cn("heading-display font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
                 {renderSplitHeading(
                   homepageContent?.spacesHeading || 'Spaces in the round',
                   themeTokens.spacesInTheRound.titleAccent(isLight)
@@ -2828,7 +2831,7 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 2. 3D Rotating Circular Carousel Stage using Framer Motion 3D Physics */}
-          <div className="relative w-full flex-1 flex flex-col items-center justify-center pointer-events-auto my-auto overflow-visible pt-1 sm:pt-4">
+          <div className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex flex-col items-center justify-center pointer-events-auto my-auto overflow-visible px-4 sm:px-8 pt-2 sm:pt-4">
             {roundCarouselCards.length === 0 ? (
               <div className="text-center px-6 py-12">
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
@@ -2840,8 +2843,8 @@ export function LaunchesCinematicStack({
                 cards={roundCarouselCards}
                 showControls={true}
                 enableLightbox={false}
-                autoRotateSpeed={10}
-                heightClassName="h-[240px] sm:h-[310px] md:h-[340px] lg:h-[370px] xl:h-[400px] max-h-[44vh]"
+                autoRotateSpeed={isMobile ? 0 : 8}
+                heightClassName="h-[260px] sm:h-[310px] md:h-[350px] lg:h-[380px] xl:h-[410px]"
                 isLight={isLight}
                 onItemClick={(item) => {
                   if (item.href) {
@@ -2881,14 +2884,14 @@ export function LaunchesCinematicStack({
                 loop
                 muted
                 playsInline
-                preload={isMobile ? 'none' : 'metadata'}
+                preload={Math.abs(activeStep - 9) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                 onLoadedData={() => {
                   setAdvisoryVideoLoaded(true)
-                  if (!isMobile) playSafely(advisoryVideoRef.current)
+                  if (!isMobile || activeStep === 9) playSafely(advisoryVideoRef.current)
                 }}
                 onCanPlay={() => {
                   setAdvisoryVideoLoaded(true)
-                  if (!isMobile) playSafely(advisoryVideoRef.current)
+                  if (!isMobile || activeStep === 9) playSafely(advisoryVideoRef.current)
                 }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
                 style={{

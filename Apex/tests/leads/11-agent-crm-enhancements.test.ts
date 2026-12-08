@@ -204,6 +204,7 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
       const found = (data.records || []).find((d: any) => d.dealRef === DEAL_REF)
       assert(found, 'Buyer-side submitted deal should appear in Agent Commissions')
       assert(found.commissionAmount > 0, 'Commission amount should be calculated')
+      assert.strictEqual(found.commissionCurrency, 'USD', 'Commission currency should match property/sale currency (USD)')
     })
 
     await reporter.runTest('4. Admin Agent Leads & Activity API returns agentPerformance and leads', async () => {

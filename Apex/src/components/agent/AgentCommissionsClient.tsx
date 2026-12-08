@@ -133,7 +133,7 @@ export default function AgentCommissionsClient({
             <span className="font-semibold text-sky-900 block mb-0.5">
               Corporate Settlement Protocol
             </span>
-            All broker commissions are executed via direct corporate treasury wire remittance or institutional bank draft following conveyance clearance and title registration with the Dubai Land Department. Remittance reference IDs are reflected in your ledger below.
+            All broker commissions are recorded in the transacted property&apos;s local currency (e.g., AED, AUD, GEL, USD). Upon conveyance clearance, Corporate Treasury contacts you directly to execute offline wire settlement in your local payout currency (e.g., INR). Remittance reference IDs are reflected in your ledger below.
           </div>
         </div>
 
@@ -311,7 +311,10 @@ export default function AgentCommissionsClient({
                       <div>
                         <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">
                           {r.soldAreaSqft && r.commissionRatePerSqft
-                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ₹${r.commissionRatePerSqft}/sqft`
+                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ${formatCurrencyAmount(
+                                r.commissionRatePerSqft,
+                                r.commissionCurrency || r.currency
+                              )}/sqft`
                             : `Broker Cut (${r.agentCommissionPct}%)`}
                         </span>
                         <span className="font-mono font-bold text-emerald-800">
@@ -365,7 +368,10 @@ export default function AgentCommissionsClient({
                         </td>
                         <td className="py-3.5 px-4 font-mono text-[#0B1320] font-semibold">
                           {r.soldAreaSqft && r.commissionRatePerSqft
-                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ₹${r.commissionRatePerSqft}`
+                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ${formatCurrencyAmount(
+                                r.commissionRatePerSqft,
+                                r.commissionCurrency || r.currency
+                              )}`
                             : `${r.agentCommissionPct}%`}
                         </td>
                         <td className="py-3.5 px-4 font-mono font-bold text-emerald-800">
