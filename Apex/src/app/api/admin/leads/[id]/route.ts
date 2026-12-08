@@ -24,6 +24,8 @@ const updateLeadSchema = z.object({
   lostReason: z.string().trim().optional().nullable(),
   addPropertyId: z.string().trim().min(1).optional(),
   removePropertyId: z.string().trim().min(1).optional(),
+  interestId: z.string().trim().min(1).optional(),
+  interestStatus: z.nativeEnum(LeadStatus).optional(),
 })
 
 /**
@@ -241,6 +243,13 @@ export async function PATCH(
       if (data.removePropertyId) {
         await tx.leadPropertyInterest.deleteMany({
           where: { leadId: id, propertyId: data.removePropertyId },
+        })
+      }
+
+      if (data.interestId && data.interestStatus) {
+        await tx.leadPropertyInterest.updateMany({
+          where: { id: data.interestId, leadId: id },
+          data: { pipelineStatus: data.interestStatus },
         })
       }
 

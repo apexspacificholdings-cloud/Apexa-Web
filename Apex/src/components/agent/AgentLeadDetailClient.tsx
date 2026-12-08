@@ -62,6 +62,7 @@ interface LeadDetail {
   propertyInterests: Array<{
     id: string
     source: string | null
+    pipelineStatus?: LeadStatus
     notes: string | null
     recommendedByAgent: { id: string; name: string; agentCode: string } | null
     property: {
@@ -249,6 +250,16 @@ export default function AgentLeadDetailClient({
   // Submit Deal modal
   const [showDealModal, setShowDealModal] = useState(false)
   const [dealPropId, setDealPropId] = useState('')
+
+  useEffect(() => {
+    if (selectedInventoryProp || showDealModal) {
+      const prev = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      return () => {
+        document.body.style.overflow = prev
+      }
+    }
+  }, [selectedInventoryProp, showDealModal])
   const [dealPrice, setDealPrice] = useState('')
   const [dealCurrency, setDealCurrency] = useState('USD')
   const [dealDate, setDealDate] = useState(() => new Date().toISOString().slice(0, 10))
@@ -583,6 +594,25 @@ export default function AgentLeadDetailClient({
       fetchLead()
     } catch (err: any) {
       showMsg('error', err?.message || 'Failed to update interest.')
+    }
+  }
+
+  const handleUpdateInterestPipelineStatus = async (
+    interestId: string,
+    pipelineStatus: LeadStatus
+  ) => {
+    try {
+      const res = await fetch(`/api/agent/leads/${leadId}/recommend-property`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interestId, pipelineStatus }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to update property stage.')
+      showMsg('success', `Property stage updated to ${LEAD_STATUS_META[pipelineStatus]?.label || pipelineStatus}.`)
+      fetchLead()
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Failed to update property stage.')
     }
   }
 
@@ -942,9 +972,20 @@ export default function AgentLeadDetailClient({
               <span>Properties & Recommendations ({lead.propertyInterests.length})</span>
             </h2>
             <div className="space-y-2">
-              {lead.propertyInterests.map((pi) => {
+              {[...lead.propertyInterests]
+                .sort((a, b) => {
+                  const rank = (s: string | null) =>
+                    s === 'EXPLICIT_INTEREST' ? 0 : s === 'NOT_INTERESTED' ? 2 : 1
+                  return rank(a.source) - rank(b.source)
+                })
+                .map((pi) => {
                 const isExplicit = pi.source === 'EXPLICIT_INTEREST'
                 const isNotInt = pi.source === 'NOT_INTERESTED'
+                const propStage = (pi.pipelineStatus || 'NEW') as LeadStatus
+                const isDealLocked = propStage === 'DEAL_SUBMITTED' || propStage === 'CONVERTED'
+                const hasOpenDeal = lead.deals.some(
+                  (d) => d.property.id === pi.property.id && d.status !== 'LOST'
+                )
                 return (
                   <div
                     key={pi.id}
@@ -986,24 +1027,65 @@ export default function AgentLeadDetailClient({
                           : 'Enquired'}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      {!isExplicit && (
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateInterestState(pi.id, 'EXPLICIT_INTEREST')}
-                          className="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-semibold cursor-pointer"
-                        >
-                          Set Explicit Interest
-                        </button>
-                      )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {!isExplicit && (
+                          <button
+                            type="button"
+                            disabled={!!lead.isDeleted}
+                            onClick={() => handleUpdateInterestState(pi.id, 'EXPLICIT_INTEREST')}
+                            className="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Set Explicit Interest
+                          </button>
+                        )}
+                        {!isNotInt && (
+                          <button
+                            type="button"
+                            disabled={!!lead.isDeleted}
+                            onClick={() => handleUpdateInterestState(pi.id, 'NOT_INTERESTED')}
+                            className="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Mark Not Interested
+                          </button>
+                        )}
+                        {!isNotInt && !hasOpenDeal && !lead.isDeleted && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDealPropId(pi.property.id)
+                              if (pi.property.askingCurrency) setDealCurrency(pi.property.askingCurrency)
+                              if (pi.property.askingPriceNumeric) setDealPrice(String(pi.property.askingPriceNumeric))
+                              setShowDealModal(true)
+                            }}
+                            className="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[#0E2A47] text-[10px] font-semibold cursor-pointer"
+                          >
+                            Submit Deal
+                          </button>
+                        )}
+                      </div>
                       {!isNotInt && (
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateInterestState(pi.id, 'NOT_INTERESTED')}
-                          className="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold cursor-pointer"
-                        >
-                          Mark Not Interested
-                        </button>
+                        isDealLocked ? (
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 border border-emerald-300 text-emerald-900 font-semibold">
+                            Stage: {LEAD_STATUS_META[propStage]?.label || propStage}
+                          </span>
+                        ) : (
+                          <select
+                            aria-label={`Stage for ${pi.property.name}`}
+                            disabled={!!lead.isDeleted}
+                            value={propStage}
+                            onChange={(e) =>
+                              handleUpdateInterestPipelineStatus(pi.id, e.target.value as LeadStatus)
+                            }
+                            className="px-2 py-0.5 rounded border border-black/15 bg-white text-[10px] font-mono text-[#0B1320] cursor-pointer disabled:opacity-50"
+                          >
+                            {AGENT_ALLOWED_LEAD_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                Stage: {LEAD_STATUS_META[st]?.label || st}
+                              </option>
+                            ))}
+                          </select>
+                        )
                       )}
                     </div>
                   </div>
@@ -1064,22 +1146,54 @@ export default function AgentLeadDetailClient({
                 <Award className="w-4 h-4 text-emerald-600" />
                 <span>Deal Submissions & Closures ({lead.deals.length})</span>
               </h2>
-              {lead.deals.map((d) => (
-                <div
-                  key={d.id}
-                  className="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3 flex items-center justify-between"
-                >
-                  <div>
-                    <div className="font-semibold text-[#0B1320]">{d.property.name}</div>
-                    <div className="text-[11px] font-mono text-slate-600">
-                      {d.dealRef} · {d.status === 'COMPLETED' ? 'Closed & Converted' : 'Submitted (Pending Admin Verification)'}
+              {[...lead.deals]
+                .sort((a, b) => {
+                  const aNotInt = lead.propertyInterests.some(
+                    (pi) => pi.property.id === a.property.id && pi.source === 'NOT_INTERESTED'
+                  )
+                  const bNotInt = lead.propertyInterests.some(
+                    (pi) => pi.property.id === b.property.id && pi.source === 'NOT_INTERESTED'
+                  )
+                  return Number(aNotInt) - Number(bNotInt)
+                })
+                .map((d) => {
+                  const isPropNotInterested = lead.propertyInterests.some(
+                    (pi) => pi.property.id === d.property.id && pi.source === 'NOT_INTERESTED'
+                  )
+                  return (
+                    <div
+                      key={d.id}
+                      className={`rounded-xl border p-3 flex items-center justify-between gap-3 ${
+                        isPropNotInterested && d.status !== 'COMPLETED'
+                          ? 'bg-slate-50 border-slate-200 opacity-75'
+                          : 'bg-emerald-50/60 border-emerald-200'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[#0B1320]">{d.property.name}</span>
+                          {isPropNotInterested && d.status !== 'COMPLETED' && (
+                            <span className="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold">
+                              Property Marked Not Interested
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-600">
+                          {d.dealRef} · {d.status === 'COMPLETED' ? 'Closed & Converted' : 'Submitted (Pending Admin Verification)'}
+                        </div>
+                      </div>
+                      <div
+                        className={`font-mono font-bold ${
+                          isPropNotInterested && d.status !== 'COMPLETED'
+                            ? 'text-slate-600'
+                            : 'text-emerald-800'
+                        }`}
+                      >
+                        {d.saleCurrency} {d.actualSalePrice ? Number(d.actualSalePrice).toLocaleString() : '—'}
+                      </div>
                     </div>
-                  </div>
-                  <div className="font-mono font-bold text-emerald-800">
-                    {d.saleCurrency} {d.actualSalePrice ? Number(d.actualSalePrice).toLocaleString() : '—'}
-                  </div>
-                </div>
-              ))}
+                  )
+                })}
             </div>
           )}
 
@@ -1555,8 +1669,14 @@ export default function AgentLeadDetailClient({
 
       {/* Property Quick-View Details Modal */}
       {selectedInventoryProp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white border border-black/15 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-6 space-y-4 text-xs shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto overscroll-contain"
+          onClick={() => setSelectedInventoryProp(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-black/15 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto overscroll-contain p-6 space-y-4 text-xs shadow-2xl"
+          >
             <div className="flex items-start justify-between pb-3 border-b border-black/10">
               <div>
                 <h3 className="text-lg font-serif font-semibold text-[#0B1320]">

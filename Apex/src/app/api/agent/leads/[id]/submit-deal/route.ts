@@ -163,12 +163,13 @@ export async function POST(
 
       await tx.leadPropertyInterest.upsert({
         where: { leadId_propertyId: { leadId: lead.id, propertyId: property.id } },
-        update: { recommendedByAgentId: agent.id },
+        update: { recommendedByAgentId: agent.id, pipelineStatus: LeadStatus.DEAL_SUBMITTED },
         create: {
           leadId: lead.id,
           propertyId: property.id,
           recommendedByAgentId: agent.id,
           source: 'DEAL_SUBMITTED',
+          pipelineStatus: LeadStatus.DEAL_SUBMITTED,
         },
       })
 

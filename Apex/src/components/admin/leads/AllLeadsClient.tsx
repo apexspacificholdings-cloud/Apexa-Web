@@ -58,6 +58,7 @@ interface LeadRow {
   propertyInterests: Array<{
     id: string
     source?: string | null
+    pipelineStatus?: string | null
     property: {
       id: string
       name: string
@@ -107,6 +108,7 @@ interface LeadProfile {
   propertyInterests: Array<{
     id: string
     source: string | null
+    pipelineStatus?: string | null
     recommendedByAgent?: { name: string; agentCode: string } | null
     property: {
       id: string
@@ -307,6 +309,28 @@ export default function AllLeadsClient({
       }
     } catch (err: any) {
       toast('error', err?.message || 'Failed to update status.')
+    }
+  }
+
+  const handlePropertyStatusChange = async (
+    leadId: string,
+    interestId: string,
+    propertyName: string,
+    interestStatus: string
+  ) => {
+    try {
+      const res = await fetch(`/api/admin/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interestId, interestStatus }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to update property status.')
+      toast('success', `"${propertyName}" stage updated to ${interestStatus}.`)
+      fetchLeads()
+      if (selectedLeadId === leadId) fetchProfile(leadId)
+    } catch (err: any) {
+      toast('error', err?.message || 'Failed to update property status.')
     }
   }
 
@@ -687,7 +711,11 @@ export default function AllLeadsClient({
                                   <Building2 className="w-3 h-3 text-[#0E2A47] shrink-0" />
                                   <span className="truncate max-w-[130px]">
                                     {pi.property.name}
-                                    {isExplicit ? ' (Explicit Interest)' : ''}
+                                    {pi.pipelineStatus && pi.pipelineStatus !== 'NEW'
+                                      ? ` · ${pi.pipelineStatus.replace(/_/g, ' ')}`
+                                      : isExplicit
+                                      ? ' (Explicit Interest)'
+                                      : ''}
                                   </span>
                                 </span>
                               )
@@ -1185,12 +1213,36 @@ export default function AllLeadsClient({
                       {profile.propertyInterests.map((pi) => (
                         <div
                           key={pi.id}
-                          className="rounded-xl bg-slate-50 border border-black/10 p-3"
+                          className="rounded-xl bg-slate-50 border border-black/10 p-3 flex items-center justify-between gap-2"
                         >
-                          <div className="font-medium text-[#0B1320]">{pi.property.name}</div>
-                          <div className="text-[11px] text-slate-500">
-                            {pi.property.cityName || '—'} · {pi.source || 'INTEREST'}
+                          <div className="min-w-0">
+                            <div className="font-medium text-[#0B1320] truncate">{pi.property.name}</div>
+                            <div className="text-[11px] text-slate-500">
+                              {pi.property.cityName || '—'} · {pi.source || 'INTEREST'}
+                            </div>
                           </div>
+                          <select
+                            aria-label={`Status for ${pi.property.name}`}
+                            value={pi.pipelineStatus || 'NEW'}
+                            onChange={(e) =>
+                              handlePropertyStatusChange(
+                                profile.id,
+                                pi.id,
+                                pi.property.name,
+                                e.target.value
+                              )
+                            }
+                            className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-semibold cursor-pointer shrink-0 ${
+                              STATUS_BADGE[pi.pipelineStatus || 'NEW'] ||
+                              'bg-white border-black/15 text-[#0B1320]'
+                            }`}
+                          >
+                            {LEAD_STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       ))}
                     </div>

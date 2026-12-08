@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { LeadStatus } from '@prisma/client'
 import { db } from '@/lib/db'
 import { requireVerifiedAgentLead } from '@/lib/agent/agentLeadAuth'
 import { parseAreaSqft } from '@/lib/agent/financialCalculator'
+import { isAgentAllowedLeadStatus } from '@/lib/leads'
 
 export const dynamic = 'force-dynamic'
 
@@ -80,10 +82,15 @@ export async function POST(
   }
 }
 
-const patchInterestSchema = z.object({
-  interestId: z.string().trim().min(1),
-  interestState: z.enum(['EXPLICIT_INTEREST', 'NOT_INTERESTED', 'AGENT_RECOMMENDED']),
-})
+const patchInterestSchema = z
+  .object({
+    interestId: z.string().trim().min(1),
+    interestState: z.enum(['EXPLICIT_INTEREST', 'NOT_INTERESTED', 'AGENT_RECOMMENDED']).optional(),
+    pipelineStatus: z.nativeEnum(LeadStatus).optional(),
+  })
+  .refine((d) => d.interestState !== undefined || d.pipelineStatus !== undefined, {
+    message: 'Provide interestState or pipelineStatus.',
+  })
 
 /**
  * PATCH /api/agent/leads/[id]/recommend-property
@@ -107,6 +114,16 @@ export async function PATCH(
       )
     }
 
+    if (parsed.data.pipelineStatus && !isAgentAllowedLeadStatus(parsed.data.pipelineStatus)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Agents cannot set property status to ${parsed.data.pipelineStatus}. Use Submit Deal for Closure instead.`,
+        },
+        { status: 403 }
+      )
+    }
+
     const existing = await db.leadPropertyInterest.findFirst({
       where: { id: parsed.data.interestId, leadId: id },
       include: {
@@ -118,15 +135,20 @@ export async function PATCH(
     }
 
     const updated = await db.$transaction(async (tx) => {
+      const updatePayload: Record<string, any> = {}
+      if (parsed.data.interestState !== undefined) {
+        updatePayload.source = parsed.data.interestState
+        if (parsed.data.interestState === 'EXPLICIT_INTEREST') {
+          updatePayload.recommendedByAgentId = ctx.agent.id
+        }
+      }
+      if (parsed.data.pipelineStatus !== undefined) {
+        updatePayload.pipelineStatus = parsed.data.pipelineStatus
+      }
+
       const row = await tx.leadPropertyInterest.update({
         where: { id: existing.id },
-        data: {
-          source: parsed.data.interestState,
-          recommendedByAgentId:
-            parsed.data.interestState === 'EXPLICIT_INTEREST'
-              ? ctx.agent.id
-              : existing.recommendedByAgentId,
-        },
+        data: updatePayload,
       })
 
       if (parsed.data.interestState === 'EXPLICIT_INTEREST') {
@@ -163,13 +185,21 @@ export async function PATCH(
         })
       }
 
+      const summaryParts: string[] = []
+      if (parsed.data.interestState) {
+        summaryParts.push(`interest to ${parsed.data.interestState.replaceAll('_', ' ')}`)
+      }
+      if (parsed.data.pipelineStatus) {
+        summaryParts.push(`stage to ${parsed.data.pipelineStatus.replaceAll('_', ' ')}`)
+      }
+
       await tx.leadCommunication.create({
         data: {
           leadId: id,
           agentId: ctx.agent.id,
           channel: 'OTHER',
           direction: 'OUTBOUND',
-          summary: `Updated buyer interest for "${existing.property.name}" to ${parsed.data.interestState.replaceAll('_', ' ')}.`,
+          summary: `Updated "${existing.property.name}" (${summaryParts.join(', ')}).`,
           isInternalNote: true,
         },
       })

@@ -872,6 +872,7 @@ model LeadPropertyInterest {
   recommendedByAgentId String?
   recommendedByAgent   Agent?   @relation("PropertyRecommendedByAgent", fields: [recommendedByAgentId], references: [id], onDelete: SetNull)
   source               String?
+  pipelineStatus       LeadStatus @default(NEW)
   notes                String?
   createdAt            DateTime @default(now())
 

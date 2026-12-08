@@ -541,6 +541,66 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
         'Newest re-enquired property must appear first in propertyInterests'
       )
     })
+
+    await reporter.runTest('10. Per-Property Pipeline Status (multi-property independent tracking by single agent & admin)', async () => {
+      // Re-assign lead to agent after Test 9's re-enquiry cleared stale assignment
+      await db.lead.update({ where: { id: leadId }, data: { assignedAgentId: agentId } })
+
+      const interests = await db.leadPropertyInterest.findMany({
+        where: { leadId },
+        orderBy: { createdAt: 'desc' },
+      })
+      assert(interests.length >= 2, 'Lead should have at least 2 interested properties')
+      const [firstPi, secondPi] = interests
+
+      // Agent sets first property to QUALIFIED and second property to IN_PROGRESS
+      const r1 = await patchRecommendProperty(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/recommend-property`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ interestId: firstPi.id, pipelineStatus: 'QUALIFIED' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(r1.status, 200)
+
+      const r2 = await patchRecommendProperty(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/recommend-property`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ interestId: secondPi.id, pipelineStatus: 'IN_PROGRESS' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(r2.status, 200)
+
+      // Agent cannot set CONVERTED on a property interest directly (403)
+      const rForbidden = await patchRecommendProperty(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/recommend-property`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ interestId: firstPi.id, pipelineStatus: 'CONVERTED' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(rForbidden.status, 403)
+
+      // Admin can also update a specific property's pipelineStatus independently
+      const rAdmin = await patchAdminLead(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({ interestId: secondPi.id, interestStatus: 'NEGOTIATION' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(rAdmin.status, 200)
+
+      const refreshed1 = await db.leadPropertyInterest.findUniqueOrThrow({ where: { id: firstPi.id } })
+      const refreshed2 = await db.leadPropertyInterest.findUniqueOrThrow({ where: { id: secondPi.id } })
+      assert.strictEqual(refreshed1.pipelineStatus, 'QUALIFIED')
+      assert.strictEqual(refreshed2.pipelineStatus, 'NEGOTIATION')
+    })
   } finally {
     await cleanup()
   }
