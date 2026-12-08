@@ -838,19 +838,26 @@ model Lead {
   requirementsSummary String?                @db.Text
   convertedAt         DateTime?
   lostReason          String?
-  outcomeReason       String?
-  outcomeNotes        String?                @db.Text
-  propertyInterests   LeadPropertyInterest[]
-  enquiries           Enquiry[]
-  followUps           LeadFollowUp[]
-  communications      LeadCommunication[]
-  deals               Deal[]
-  createdAt       DateTime               @default(now())
-  updatedAt       DateTime               @updatedAt
+  outcomeReason             String?
+  outcomeNotes              String?                @db.Text
+  isDeleted                 Boolean                @default(false)
+  deletedAt                 DateTime?
+  deletedByAdminId          String?
+  deletedReason             String?
+  wasPreviouslyDeleted      Boolean                @default(false)
+  reEnquiredAfterDeleteAt   DateTime?
+  propertyInterests         LeadPropertyInterest[]
+  enquiries                 Enquiry[]
+  followUps                 LeadFollowUp[]
+  communications            LeadCommunication[]
+  deals                     Deal[]
+  createdAt                 DateTime               @default(now())
+  updatedAt                 DateTime               @updatedAt
 
   @@index([email])
   @@index([phone])
   @@index([status, createdAt(sort: Desc)])
+  @@index([isDeleted, createdAt(sort: Desc)])
   @@index([assignedAdminId])
   @@index([assignedAgentId, createdAt(sort: Desc)])
   @@index([createdAt(sort: Desc)])

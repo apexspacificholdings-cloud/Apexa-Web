@@ -20,6 +20,7 @@ const updateLeadSchema = z.object({
   assignedSqft: z.number().nonnegative().optional().nullable(),
   commissionRatePerSqft: z.number().nonnegative().optional().nullable(),
   commissionCurrency: z.string().trim().max(3).optional().nullable(),
+  revoke: z.boolean().optional(),
   lostReason: z.string().trim().optional().nullable(),
   addPropertyId: z.string().trim().min(1).optional(),
   removePropertyId: z.string().trim().min(1).optional(),
@@ -210,6 +211,13 @@ export async function PATCH(
       }
     }
 
+    if (data.revoke) {
+      updateData.isDeleted = false
+      updateData.deletedAt = null
+      updateData.deletedByAdminId = null
+      updateData.deletedReason = null
+    }
+
     if (data.status !== undefined) {
       updateData.status = data.status
       if (data.status === LeadStatus.CONVERTED && !existing.convertedAt) {
@@ -303,7 +311,8 @@ export async function PATCH(
 
 /**
  * DELETE /api/admin/leads/[id]
- * Deletes a lead record (cascades property interests & follow-ups; unlinks enquiries/deals).
+ * Soft-deletes a lead (moves to Deleted Leads, preserves history for Revoke, notifies assigned agent).
+ * Pass ?permanent=true only for hard deletion.
  */
 export async function DELETE(
   request: NextRequest,
@@ -314,23 +323,53 @@ export async function DELETE(
 
   try {
     const { id } = await params
+    const permanent = request.nextUrl.searchParams.get('permanent') === 'true'
+    const body = await request.json().catch(() => ({}))
+    const reason = typeof body?.reason === 'string' && body.reason.trim() ? body.reason.trim() : null
+
     const existing = await db.lead.findUnique({
       where: { id },
-      select: { id: true, leadRef: true, name: true },
+      select: { id: true, leadRef: true, name: true, assignedAgentId: true },
     })
     if (!existing) {
       return NextResponse.json({ error: 'Lead not found.' }, { status: 404 })
     }
 
-    await db.lead.delete({ where: { id } })
+    if (permanent) {
+      await db.lead.delete({ where: { id } })
+    } else {
+      await db.lead.update({
+        where: { id },
+        data: {
+          isDeleted: true,
+          deletedAt: new Date(),
+          deletedByAdminId: auth.id,
+          deletedReason: reason,
+        },
+      })
+
+      if (existing.assignedAgentId) {
+        await db.agentNotification
+          .create({
+            data: {
+              agentId: existing.assignedAgentId,
+              title: 'Lead Removed by Apex Administrator',
+              message: `Lead "${existing.name}" (${existing.leadRef}) has been removed by Apex Administrator.`,
+              type: 'LEAD_REMOVED',
+              linkUrl: '/agent/leads',
+            },
+          })
+          .catch(() => {})
+      }
+    }
 
     await logAdminActivity({
       adminId: auth.id,
       adminEmail: auth.email,
-      action: 'DELETE_LEAD',
+      action: permanent ? 'DELETE_LEAD_PERMANENT' : 'DELETE_LEAD',
       entityType: 'LEAD',
       entityId: id,
-      summary: `Deleted lead ${existing.leadRef} (${existing.name})`,
+      summary: `${permanent ? 'Permanently deleted' : 'Removed'} lead ${existing.leadRef} (${existing.name})`,
     })
 
     return NextResponse.json({ ok: true, deletedId: id })

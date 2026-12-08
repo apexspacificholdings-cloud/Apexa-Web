@@ -229,7 +229,7 @@ export async function runLeadsPhase3Tests(): Promise<boolean> {
       assert(data.revenue !== undefined)
     })
 
-    await reporter.runTest('DELETE /api/admin/leads/[id] removes Lead and returns 404 on subsequent GET', async () => {
+    await reporter.runTest('DELETE /api/admin/leads/[id] soft-deletes Lead and ?permanent=true returns 404 on subsequent GET', async () => {
       const delRes = await deleteLeadById(
         new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
           method: 'DELETE',
@@ -238,6 +238,25 @@ export async function runLeadsPhase3Tests(): Promise<boolean> {
         { params: Promise.resolve({ id: leadId }) }
       )
       assert.strictEqual(delRes.status, 200)
+
+      const softRes = await getLeadById(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          headers: { cookie: adminSession.cookieHeader },
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(softRes.status, 200)
+      const softData = await softRes.json()
+      assert.strictEqual(softData.lead.isDeleted, true)
+
+      const permRes = await deleteLeadById(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}?permanent=true`, {
+          method: 'DELETE',
+          headers: { cookie: adminSession.cookieHeader },
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(permRes.status, 200)
 
       const afterRes = await getLeadById(
         new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {

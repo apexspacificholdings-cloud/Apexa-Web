@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       db.lead.groupBy({
         by: ['status'],
+        where: { isDeleted: false },
         _count: { _all: true },
       }),
       db.enquiry.count({
@@ -96,6 +97,7 @@ export async function GET(request: NextRequest) {
         },
       }),
       db.lead.findMany({
+        where: { isDeleted: false },
         include: {
           assignedAdmin: { select: { id: true, name: true, email: true } },
           _count: { select: { propertyInterests: true, enquiries: true, followUps: true, deals: true } },

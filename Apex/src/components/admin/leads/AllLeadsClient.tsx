@@ -15,6 +15,7 @@ import {
   MessageSquare,
   CalendarPlus,
   RefreshCw,
+  Trash2,
 } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
 import { LEAD_STATUS_META, LEAD_STATUS_ORDER } from '@/lib/leads'
@@ -52,6 +53,8 @@ interface LeadRow {
   commissionStatus?: string | null
   convertedAt: string | null
   createdAt: string
+  wasPreviouslyDeleted?: boolean
+  reEnquiredAfterDeleteAt?: string | null
   propertyInterests: Array<{
     id: string
     source?: string | null
@@ -99,6 +102,8 @@ interface LeadProfile {
   commissionStatus?: string | null
   convertedAt: string | null
   createdAt: string
+  wasPreviouslyDeleted?: boolean
+  reEnquiredAfterDeleteAt?: string | null
   propertyInterests: Array<{
     id: string
     source: string | null
@@ -453,6 +458,25 @@ export default function AllLeadsClient({
     }
   }
 
+  const handleDeleteLead = async (leadId: string, leadName: string) => {
+    if (!window.confirm(`Remove "${leadName}" from All Leads and move to Deleted Leads?`)) return
+    const reason = window.prompt('Optional removal reason (shown to assigned agent if any):') || undefined
+    try {
+      const res = await fetch(`/api/admin/leads/${leadId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reason ? { reason } : {}),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to remove lead.')
+      toast('success', `"${leadName}" moved to Deleted Leads.`)
+      if (selectedLeadId === leadId) setSelectedLeadId(null)
+      fetchLeads()
+    } catch (err: any) {
+      toast('error', err?.message || 'Failed to remove lead.')
+    }
+  }
+
   const handleSaveNotes = async () => {
     if (!profile) return
     setSavingNotes(true)
@@ -603,6 +627,18 @@ export default function AllLeadsClient({
                     <td className="py-2.5 px-2.5">
                       <div className="font-semibold text-[#0B1320] truncate max-w-[115px]">{lead.name}</div>
                       <div className="text-[10px] font-mono text-[#0E2A47]">{lead.leadRef}</div>
+                      {lead.wasPreviouslyDeleted && (
+                        <span
+                          title={
+                            lead.reEnquiredAfterDeleteAt
+                              ? `Previously deleted; re-enquired on ${new Date(lead.reEnquiredAfterDeleteAt).toLocaleDateString()}`
+                              : 'This lead was previously deleted and re-enquired'
+                          }
+                          className="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-semibold leading-tight"
+                        >
+                          Prev. Deleted · Re-enquired
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 px-2.5 space-y-0.5 max-w-[175px]">
                       {lead.email && (
@@ -704,12 +740,21 @@ export default function AllLeadsClient({
                       )}
                     </td>
                     <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
-                      <button
-                        onClick={() => setSelectedLeadId(lead.id)}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] text-[11px] font-medium transition cursor-pointer"
-                      >
-                        View Profile
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => setSelectedLeadId(lead.id)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] text-[11px] font-medium transition cursor-pointer"
+                        >
+                          View Profile
+                        </button>
+                        <button
+                          onClick={() => handleDeleteLead(lead.id, lead.name)}
+                          title="Remove lead (move to Deleted Leads)"
+                          className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -840,8 +885,16 @@ export default function AllLeadsClient({
           <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-6 text-[#0B1320] space-y-6 shadow-2xl">
             <div className="flex items-start justify-between pb-4 border-b border-black/10">
               <div>
-                <div className="text-[11px] font-mono text-[#0E2A47] font-semibold">
-                  {profile?.leadRef || 'Loading...'}
+                <div className="text-[11px] font-mono text-[#0E2A47] font-semibold flex items-center gap-2 flex-wrap">
+                  <span>{profile?.leadRef || 'Loading...'}</span>
+                  {profile?.wasPreviouslyDeleted && (
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-sans font-semibold">
+                      Previously Deleted — Re-enquired
+                      {profile.reEnquiredAfterDeleteAt
+                        ? ` (${new Date(profile.reEnquiredAfterDeleteAt).toLocaleDateString()})`
+                        : ''}
+                    </span>
+                  )}
                 </div>
                 <h2 className="text-xl font-bold mt-0.5">{profile?.name || 'Lead Profile'}</h2>
                 <div className="text-xs text-slate-600 mt-1 flex flex-wrap gap-3">

@@ -238,6 +238,14 @@ export async function upsertLeadFromEnquiry(
     if (!existingLead.email && email) patch.email = email
     if (!existingLead.phone && phone) patch.phone = phone
     if (!existingLead.country && country) patch.country = country
+    if (existingLead.isDeleted) {
+      patch.isDeleted = false
+      patch.deletedAt = null
+      patch.deletedByAdminId = null
+      patch.wasPreviouslyDeleted = true
+      patch.reEnquiredAfterDeleteAt = new Date()
+      patch.status = LeadStatus.NEW
+    }
 
     lead =
       Object.keys(patch).length > 0

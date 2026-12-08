@@ -19,7 +19,8 @@ import { GET as getLiveCurrency } from '../../src/app/api/currency/live/route'
 import { PATCH as patchRecommendProperty } from '../../src/app/api/agent/leads/[id]/recommend-property/route'
 import { POST as impersonateAgent } from '../../src/app/api/admin/agents/[id]/impersonate/route'
 import { PATCH as patchAdminAgent } from '../../src/app/api/admin/agents/[id]/route'
-import { PATCH as patchAdminLead } from '../../src/app/api/admin/leads/[id]/route'
+import { PATCH as patchAdminLead, DELETE as deleteAdminLead } from '../../src/app/api/admin/leads/[id]/route'
+import { upsertLeadFromEnquiry } from '../../src/lib/leads'
 import bcrypt from 'bcryptjs'
 
 export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
@@ -435,6 +436,90 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
         (liveData.recentPropertySwitches || []).some((ps: any) => ps.entityId === leadId),
         'Admin live-check should surface property switch rate review alert'
       )
+    })
+
+    await reporter.runTest('9. Lead Soft-Delete, Deleted Leads Revoke, Agent Removed Banner/Block & Re-enquiry Restore', async () => {
+      // 1) Soft-delete the lead
+      const delRes = await deleteAdminLead(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          method: 'DELETE',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({ reason: 'Duplicate enquiry test' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(delRes.status, 200)
+
+      // Should not appear in All Leads, should appear in Deleted Leads (?deleted=true)
+      const allRes = await getAdminLeads(
+        new NextRequest(`http://localhost:3000/api/admin/leads?search=${encodeURIComponent(LEAD_REF)}`, {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      const allData = await allRes.json()
+      assert(!(allData.leads || []).some((l: any) => l.id === leadId), 'Soft-deleted lead must be excluded from All Leads')
+
+      const delListRes = await getAdminLeads(
+        new NextRequest(`http://localhost:3000/api/admin/leads?deleted=true&search=${encodeURIComponent(LEAD_REF)}`, {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      const delListData = await delListRes.json()
+      assert((delListData.leads || []).some((l: any) => l.id === leadId), 'Soft-deleted lead must appear in Deleted Leads')
+
+      // Agent should have LEAD_REMOVED notification and PATCH should be blocked with 403
+      const removedNotif = await db.agentNotification.findFirst({
+        where: { agentId, type: 'LEAD_REMOVED' },
+      })
+      assert(removedNotif, 'Soft-deleting an assigned lead should create LEAD_REMOVED notification for agent')
+
+      const agentEditRes = await patchAgentLead(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ status: 'IN_PROGRESS' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(agentEditRes.status, 403, 'Agent must be blocked (403) from editing a removed lead')
+
+      // 2) Revoke lead back to All Leads
+      const revokeRes = await patchAdminLead(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({ revoke: true }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(revokeRes.status, 200)
+      const revoked = await db.lead.findUniqueOrThrow({ where: { id: leadId } })
+      assert.strictEqual(revoked.isDeleted, false)
+
+      // 3) Soft-delete again, then trigger client-facing re-enquiry via upsertLeadFromEnquiry
+      await deleteAdminLead(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          method: 'DELETE',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({ reason: 'Cold lead' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+
+      const restored = await db.$transaction((tx) =>
+        upsertLeadFromEnquiry(tx, {
+          name: 'Enhancement Buyer',
+          email: `buyer.enh.${runTag}@apexpacific.test`,
+          phone: '+971500001122',
+          propertyId: matchPropId,
+          source: 'PROPERTY_INTEREST',
+        })
+      )
+      assert.strictEqual(restored.lead.id, leadId, 'Re-enquiry should match existing soft-deleted lead')
+      const afterReEnquiry = await db.lead.findUniqueOrThrow({ where: { id: leadId } })
+      assert.strictEqual(afterReEnquiry.isDeleted, false, 'Re-enquiry must restore lead out of Deleted Leads')
+      assert.strictEqual(afterReEnquiry.wasPreviouslyDeleted, true, 'Re-enquiry must set wasPreviouslyDeleted flag')
+      assert(afterReEnquiry.reEnquiredAfterDeleteAt !== null, 'Re-enquiry must timestamp reEnquiredAfterDeleteAt')
     })
   } finally {
     await cleanup()

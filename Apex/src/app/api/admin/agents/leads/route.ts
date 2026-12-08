@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
       }),
       db.lead.findMany({
         where: {
+          isDeleted: false,
           assignedAgentId:
             agentIdFilter && agentIdFilter !== 'ALL' ? agentIdFilter : { not: null },
           ...(statusFilter &&

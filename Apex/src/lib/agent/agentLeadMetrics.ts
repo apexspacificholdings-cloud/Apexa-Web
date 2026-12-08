@@ -23,18 +23,18 @@ export async function getAgentLeadMetrics(agentId: string): Promise<AgentLeadMet
   const [statusGroups, pendingFollowUps, overdueFollowUps] = await Promise.all([
     db.lead.groupBy({
       by: ['status'],
-      where: { assignedAgentId: agentId },
+      where: { assignedAgentId: agentId, isDeleted: false },
       _count: { _all: true },
     }),
     db.leadFollowUp.count({
       where: {
-        lead: { assignedAgentId: agentId },
+        lead: { assignedAgentId: agentId, isDeleted: false },
         status: FollowUpStatus.PENDING,
       },
     }),
     db.leadFollowUp.count({
       where: {
-        lead: { assignedAgentId: agentId },
+        lead: { assignedAgentId: agentId, isDeleted: false },
         status: FollowUpStatus.PENDING,
         dueAt: { lt: now },
       },

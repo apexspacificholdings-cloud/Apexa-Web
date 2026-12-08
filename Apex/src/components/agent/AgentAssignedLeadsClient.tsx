@@ -33,6 +33,8 @@ interface AssignedLeadItem {
   source: string
   assignedAgentAt: string | null
   createdAt: string
+  isDeleted?: boolean
+  deletedReason?: string | null
   propertyInterests: Array<{
     id: string
     property: {
@@ -234,6 +236,11 @@ export default function AgentAssignedLeadsClient({
                           {lead.name}
                         </Link>
                         <div className="text-[11px] font-mono text-[#0E2A47]">{lead.leadRef}</div>
+                        {lead.isDeleted && (
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-semibold">
+                            Removed by Apex Administrator
+                          </span>
+                        )}
                         <div className="text-[10px] text-slate-400 font-mono mt-0.5">
                           Assigned{' '}
                           {lead.assignedAgentAt

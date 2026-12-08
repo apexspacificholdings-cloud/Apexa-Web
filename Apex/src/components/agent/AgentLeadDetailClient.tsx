@@ -43,6 +43,8 @@ interface LeadDetail {
   preferredCountry: string | null
   preferredCategory: string | null
   budgetMin: number | null
+  isDeleted?: boolean
+  deletedReason?: string | null
   budgetMax: number | null
   budgetCurrency: string | null
   preferredBedrooms: number | null
@@ -659,6 +661,19 @@ export default function AgentLeadDetailClient({
 
   return (
     <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
+      {lead.isDeleted && (
+        <div className="px-4 py-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-medium flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-semibold">This lead was removed by Apex Administrator.</div>
+            <div className="text-rose-800 mt-0.5">
+              Editing and deal actions are disabled.
+              {lead.deletedReason ? ` Reason: ${lead.deletedReason}` : ''}
+            </div>
+          </div>
+        </div>
+      )}
+
       {banner && (
         <div
           className={`px-4 py-3 rounded-xl border text-xs font-medium ${

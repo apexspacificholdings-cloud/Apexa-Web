@@ -183,6 +183,8 @@ export default function SalesRevenueClient({
       )
       .join('')
 
+    const logoUrl = `${window.location.origin}/apex-logo-icon.png`
+
     const html = `<!doctype html>
 <html>
 <head>
@@ -191,7 +193,9 @@ export default function SalesRevenueClient({
   <style>
     @page { size: A4 landscape; margin: 14mm; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0B1320; margin: 0; padding: 20px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0E2A47; padding-bottom: 12px; margin-bottom: 18px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E2A47; padding-bottom: 12px; margin-bottom: 18px; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 8px; background: #070E1C; padding: 5px; }
     .brand { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #0E2A47; font-weight: 700; }
     h1 { margin: 4px 0 0; font-size: 20px; color: #0B1320; }
     .meta { font-size: 11px; color: #475569; text-align: right; }
@@ -210,9 +214,12 @@ export default function SalesRevenueClient({
 </head>
 <body>
   <div class="header">
-    <div>
-      <div class="brand">Apex Pacific Holdings · Executive Portfolio Ledger</div>
-      <h1>${escHtml(scopeTitle)}</h1>
+    <div class="brand-row">
+      <img src="${logoUrl}" alt="Apex Pacific Holdings" class="brand-logo" />
+      <div>
+        <div class="brand">Apex Pacific Holdings · Executive Portfolio Ledger</div>
+        <h1>${escHtml(scopeTitle)}</h1>
+      </div>
     </div>
     <div class="meta">
       Generated: ${new Date().toLocaleString()}<br/>

@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminClosedLeadsPage() {
   const closedLeads = await db.lead.findMany({
-    where: { status: 'CONVERTED' },
+    where: { status: 'CONVERTED', isDeleted: false },
     include: {
       assignedAgent: { select: { id: true, name: true, agentCode: true } },
       deals: {

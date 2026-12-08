@@ -200,6 +200,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             { label: 'Overview', href: '/admin/leads' },
             { label: 'All Leads', href: '/admin/leads/all' },
             { label: 'Closed Leads', href: '/admin/leads/closed' },
+            { label: 'Deleted Leads', href: '/admin/leads/deleted' },
             {
               label: 'Lead Messages',
               href: '/admin/leads/messages',

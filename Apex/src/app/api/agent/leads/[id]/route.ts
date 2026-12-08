@@ -150,6 +150,13 @@ export async function PATCH(
   const ctx = await requireVerifiedAgentLead(request, id)
   if (ctx instanceof NextResponse) return ctx
 
+  if (ctx.lead.isDeleted) {
+    return NextResponse.json(
+      { success: false, error: 'This lead has been removed by Apex Administrator.' },
+      { status: 403 }
+    )
+  }
+
   try {
     const rawBody = await request.json()
 
