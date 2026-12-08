@@ -1137,8 +1137,77 @@ export default function AgentLeadDetailClient({
           </div>
         </div>
 
-        {/* Right Column: Communications + Follow-ups + Submitted Deals */}
+        {/* Right Column: Active Property Discussion + Submitted Deals + Communications + Follow-ups */}
         <div className="lg:col-span-7 space-y-6">
+          {/* Active Property Discussion (prioritized when buyer has an active property without a submitted/closed deal) */}
+          {(() => {
+            const activeDiscussionProps = [...lead.propertyInterests]
+              .filter(
+                (pi) =>
+                  pi.source !== 'NOT_INTERESTED' &&
+                  !lead.deals.some((d) => d.property.id === pi.property.id && d.status !== 'LOST')
+              )
+              .sort((a, b) =>
+                a.source === 'EXPLICIT_INTEREST' ? -1 : b.source === 'EXPLICIT_INTEREST' ? 1 : 0
+              )
+            if (activeDiscussionProps.length === 0) return null
+            const primary = activeDiscussionProps[0]
+            const primaryStage = (primary.pipelineStatus || 'NEW') as LeadStatus
+            return (
+              <div className="bg-white rounded-2xl border border-sky-200 p-5 space-y-3 text-xs shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-serif font-semibold text-[#0E2A47] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-sky-600" />
+                    <span>Active Property Discussion ({activeDiscussionProps.length})</span>
+                  </h2>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-[#0E2A47] font-semibold">
+                    {LEAD_STATUS_META[primaryStage]?.label || primaryStage}
+                  </span>
+                </div>
+                {activeDiscussionProps.map((pi) => {
+                  const st = (pi.pipelineStatus || 'NEW') as LeadStatus
+                  return (
+                    <div
+                      key={pi.id}
+                      className="rounded-xl bg-sky-50/50 border border-sky-200 p-3 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div>
+                        <div className="font-semibold text-[#0B1320] flex items-center gap-2">
+                          <span>{pi.property.name}</span>
+                          {pi.source === 'EXPLICIT_INTEREST' && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-mono">
+                              Explicit Interest
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-600 mt-0.5">
+                          Stage: <strong>{LEAD_STATUS_META[st]?.label || st}</strong>
+                          {pi.property.askingCurrency && pi.property.askingPriceNumeric
+                            ? ` · ${pi.property.askingCurrency} ${Number(pi.property.askingPriceNumeric).toLocaleString()}`
+                            : ''}
+                        </div>
+                      </div>
+                      {!lead.isDeleted && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDealPropId(pi.property.id)
+                            if (pi.property.askingCurrency) setDealCurrency(pi.property.askingCurrency)
+                            if (pi.property.askingPriceNumeric) setDealPrice(String(pi.property.askingPriceNumeric))
+                            setShowDealModal(true)
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
+                        >
+                          Submit Deal for {pi.property.name}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })()}
+
           {/* Submitted / Closed Deals */}
           {lead.deals.length > 0 && (
             <div className="bg-white rounded-2xl border border-emerald-200 p-5 space-y-3 text-xs shadow-xs">
