@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { Award, Search, RefreshCw, Building2 } from 'lucide-react'
+import { Award, Search, RefreshCw, Building2, CheckCircle2, X } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
 
 interface DealRow {
@@ -15,6 +15,9 @@ interface DealRow {
   effectiveCurrency: string | null
   baseEquivalent: number | null
   closedAt: string | null
+  notes?: string | null
+  closingDocs?: Array<{ name: string; url: string }> | null
+  submittedByAgent?: { id: string; name: string; agentCode: string } | null
   lead: { id: string; leadRef: string; name: string; email: string | null; status: string } | null
   property: { id: string; name: string; cityName: string | null; country: { name: string } | null }
 }
@@ -34,6 +37,9 @@ export default function LeadDealsClient() {
   const [status, setStatus] = useState('ALL')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [verifyDeal, setVerifyDeal] = useState<DealRow | null>(null)
+  const [keepPublicVisible, setKeepPublicVisible] = useState(true)
+  const [closingSaving, setClosingSaving] = useState(false)
 
   const fetchDeals = useCallback(async () => {
     setLoading(true)
@@ -143,12 +149,13 @@ export default function LeadDealsClient() {
                 <th className="py-3 px-4">Sale Price</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Closed Date</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">
               {deals.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                  <td colSpan={7} className="py-10 text-center text-slate-500">
                     No lead-linked deals found.
                   </td>
                 </tr>
@@ -194,6 +201,23 @@ export default function LeadDealsClient() {
                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500">
                       {d.closedAt ? new Date(d.closedAt).toLocaleDateString() : '—'}
                     </td>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      {d.status !== 'COMPLETED' && d.status !== 'LOST' ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setKeepPublicVisible(true)
+                            setVerifyDeal(d)
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer shadow-2xs"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Verify &amp; Close</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-mono text-slate-400">—</span>
+                      )}
+                    </td>
                   </tr>
                 ))
               )}
@@ -201,6 +225,134 @@ export default function LeadDealsClient() {
           </table>
         </div>
       </div>
+
+      {verifyDeal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white border border-black/15 rounded-2xl max-w-lg w-full p-6 text-[#0B1320] space-y-4 shadow-2xl text-xs">
+            <div className="flex items-start justify-between pb-3 border-b border-black/10">
+              <div>
+                <div className="text-[11px] font-mono text-emerald-700 font-semibold">
+                  {verifyDeal.dealRef}
+                </div>
+                <h3 className="text-lg font-serif font-bold mt-0.5">
+                  Verify &amp; Close Deal
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVerifyDeal(null)}
+                className="text-slate-400 hover:text-black cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-black/10 p-3.5 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Property</span>
+                <span className="font-semibold">{verifyDeal.property.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Buyer / Lead</span>
+                <span className="font-semibold">
+                  {verifyDeal.lead ? `${verifyDeal.lead.name} (${verifyDeal.lead.leadRef})` : verifyDeal.buyerName || '—'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Agreed Sale Price</span>
+                <span className="font-mono font-bold text-emerald-700">
+                  {verifyDeal.effectiveCurrency} {verifyDeal.effectivePrice?.toLocaleString() || '—'}
+                </span>
+              </div>
+              {verifyDeal.submittedByAgent && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Submitted By Agent</span>
+                  <span className="font-mono">
+                    {verifyDeal.submittedByAgent.name} ({verifyDeal.submittedByAgent.agentCode})
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {Array.isArray(verifyDeal.closingDocs) && verifyDeal.closingDocs.length > 0 && (
+              <div className="rounded-xl bg-sky-50/70 border border-sky-200 p-3 space-y-1.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-semibold">
+                  Closing Documents ({verifyDeal.closingDocs.length})
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {verifyDeal.closingDocs.map((doc, idx) => (
+                    <a
+                      key={`${doc.url}-${idx}`}
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded bg-white border border-sky-300 text-[#0E2A47] font-semibold hover:bg-sky-100"
+                    >
+                      {doc.name || `Document ${idx + 1}`} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-slate-700 font-medium block">Public Showcase Visibility</label>
+              <select
+                value={keepPublicVisible ? 'OPTION_A' : 'OPTION_B'}
+                onChange={(e) => setKeepPublicVisible(e.target.value === 'OPTION_A')}
+                className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2 text-xs text-[#0B1320]"
+              >
+                <option value="OPTION_A">Option A: Keep in Public Showcase (More Units Available)</option>
+                <option value="OPTION_B">Option B: Remove from Public Showcase (Fully Sold)</option>
+              </select>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setVerifyDeal(null)}
+                className="px-4 py-2 rounded-lg border border-black/15 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={closingSaving}
+                onClick={async () => {
+                  setClosingSaving(true)
+                  try {
+                    const res = await fetch(`/api/admin/properties/${verifyDeal.property.id}/close-deal`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        actualSalePrice: Number(verifyDeal.effectivePrice || 0),
+                        currency: verifyDeal.effectiveCurrency || 'USD',
+                        keepPubliclyVisible: keepPublicVisible,
+                        buyerName: verifyDeal.lead?.name || verifyDeal.buyerName || 'Buyer',
+                        buyerContact: verifyDeal.lead?.email || verifyDeal.buyerContact || undefined,
+                        leadId: verifyDeal.lead?.id || undefined,
+                        notes: verifyDeal.notes || `Verified & closed from Deals & Revenue (${verifyDeal.dealRef})`,
+                      }),
+                    })
+                    const data = await res.json()
+                    if (!res.ok) throw new Error(data.error || 'Failed to close deal.')
+                    toast('success', 'Deal verified & closed! Lead marked CONVERTED and confirmation emails sent.')
+                    setVerifyDeal(null)
+                    fetchDeals()
+                  } catch (err: any) {
+                    toast('error', err?.message || 'Failed to verify & close deal.')
+                  } finally {
+                    setClosingSaving(false)
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {closingSaving ? 'Closing Deal...' : 'Confirm & Close Deal'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

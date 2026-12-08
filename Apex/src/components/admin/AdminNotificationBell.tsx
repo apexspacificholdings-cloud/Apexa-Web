@@ -109,6 +109,7 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
   const latestEnquiryIdRef = useRef<string | null>(null)
   const latestSubmissionIdRef = useRef<string | null>(null)
   const latestAgentIdRef = useRef<string | null>(null)
+  const latestDealIdRef = useRef<string | null>(null)
   const isInitializedRef = useRef<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -130,18 +131,23 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
         const enquiries: RecentEnquiry[] = data.recentEnquiries || []
         const submissions: RecentSubmission[] = data.recentSubmissions || []
         const agentVerifications: RecentAgentVerification[] = data.recentAgentVerifications || []
+        const submittedDeals: RecentSubmittedDeal[] = data.recentSubmittedDeals || []
+        const qualifiedLeads = data.recentQualifiedLeads || []
+        const propertySwitches = data.recentPropertySwitches || []
 
         const newestEnquiryId = enquiries[0]?.id || null
         const newestSubmissionId = submissions[0]?.id || null
         const newestAgentId = agentVerifications[0]?.id || null
+        const newestDealId = submittedDeals[0]?.id || null
 
-        // Detect new incoming enquiries, property submissions, or agent KYC verifications in real-time
+        // Detect new incoming enquiries, property submissions, agent KYC, or deal submissions in real-time
         const hasNewEvent =
           isInitializedRef.current &&
           (total > previousAlertsRef.current ||
             (newestEnquiryId && newestEnquiryId !== latestEnquiryIdRef.current) ||
             (newestSubmissionId && newestSubmissionId !== latestSubmissionIdRef.current) ||
-            (newestAgentId && newestAgentId !== latestAgentIdRef.current))
+            (newestAgentId && newestAgentId !== latestAgentIdRef.current) ||
+            (newestDealId && newestDealId !== latestDealIdRef.current))
 
         if (hasNewEvent) {
           playLuxuryNotificationChime()
@@ -153,16 +159,23 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
         latestEnquiryIdRef.current = newestEnquiryId
         latestSubmissionIdRef.current = newestSubmissionId
         latestAgentIdRef.current = newestAgentId
+        latestDealIdRef.current = newestDealId
         previousAlertsRef.current = total
 
         setAlerts({
           pendingSubmissions: Number(data.pendingSubmissions || 0),
           newEnquiries: Number(data.newEnquiries || 0),
           pendingAgentVerifications: Number(data.pendingAgentVerifications || 0),
+          submittedDealsCount: Number(data.submittedDealsCount || 0),
+          qualifiedLeadsCount: Number(data.qualifiedLeadsCount || 0),
+          propertySwitchesCount: Number(data.propertySwitchesCount || 0),
           totalAlerts: total,
           recentEnquiries: enquiries,
           recentSubmissions: submissions,
           recentAgentVerifications: agentVerifications,
+          recentSubmittedDeals: submittedDeals,
+          recentQualifiedLeads: qualifiedLeads,
+          recentPropertySwitches: propertySwitches,
         })
       } catch (err) {}
     }

@@ -50,6 +50,20 @@ export async function GET(
             country: true,
             status: true,
             source: true,
+            followUps: {
+              include: {
+                assignedAdmin: { select: { id: true, name: true, email: true } },
+                assignedAgent: { select: { id: true, name: true, agentCode: true } },
+              },
+              orderBy: { dueAt: 'asc' },
+            },
+            communications: {
+              include: {
+                agent: { select: { id: true, name: true, agentCode: true } },
+                admin: { select: { id: true, name: true, email: true } },
+              },
+              orderBy: { createdAt: 'asc' },
+            },
           },
         },
         property: {

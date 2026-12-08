@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
             },
           },
           closedBy: { select: { id: true, name: true, email: true } },
+          submittedByAgent: { select: { id: true, name: true, agentCode: true } },
           adjustments: { orderBy: { adjustmentSequence: 'desc' }, take: 1 },
         },
         orderBy: [{ closedAt: 'desc' }, { createdAt: 'desc' }],

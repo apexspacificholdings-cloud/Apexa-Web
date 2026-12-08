@@ -29,7 +29,33 @@ interface MessageSummary {
   messageStatus: string
   isRead: boolean
   submittedAt: string
-  lead: { id: string; leadRef: string; name: string; status: string } | null
+  lead: {
+    id: string
+    leadRef: string
+    name: string
+    status: string
+    followUps?: Array<{
+      id: string
+      title: string
+      channel: string
+      status: string
+      dueAt: string
+      outcome?: string | null
+      assignedAgent?: { name: string; agentCode: string } | null
+    }>
+    communications?: Array<{
+      id: string
+      channel: string
+      direction: string
+      subject: string | null
+      summary: string
+      outcome: string | null
+      isInternalNote: boolean
+      createdAt: string
+      agent?: { name: string; agentCode: string } | null
+      admin?: { name: string | null; email: string } | null
+    }>
+  } | null
   property: { id: string; name: string; slug: string; cityName: string | null } | null
   _count: { notes: number; replies: number; followUps: number }
 }
@@ -47,7 +73,35 @@ interface MessageDetail {
   messageStatus: string
   isRead: boolean
   submittedAt: string
-  lead: { id: string; leadRef: string; name: string; email: string | null; phone: string | null; status: string } | null
+  lead: {
+    id: string
+    leadRef: string
+    name: string
+    email: string | null
+    phone: string | null
+    status: string
+    followUps?: Array<{
+      id: string
+      title: string
+      channel: string
+      status: string
+      dueAt: string
+      outcome?: string | null
+      assignedAgent?: { name: string; agentCode: string } | null
+    }>
+    communications?: Array<{
+      id: string
+      channel: string
+      direction: string
+      subject: string | null
+      summary: string
+      outcome: string | null
+      isInternalNote: boolean
+      createdAt: string
+      agent?: { name: string; agentCode: string } | null
+      admin?: { name: string | null; email: string } | null
+    }>
+  } | null
   property: { id: string; name: string; slug: string; cityName: string | null; price: string | null } | null
   notes: Array<{
     id: string
@@ -463,8 +517,10 @@ export default function LeadMessagesClient() {
                 <p className="text-slate-700 whitespace-pre-wrap">{detail.message || 'No message body.'}</p>
               </div>
 
-              {/* Conversation History & Notes */}
-              {(detail.replies.length > 0 || detail.notes.length > 0) && (
+              {/* Conversation History, Agent Interactions & Notes */}
+              {(detail.replies.length > 0 ||
+                detail.notes.length > 0 ||
+                (detail.lead?.communications?.length || 0) > 0) && (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {detail.replies.map((rep) => (
                     <div
@@ -478,6 +534,29 @@ export default function LeadMessagesClient() {
                         <span>{new Date(rep.sentAt).toLocaleString()}</span>
                       </div>
                       <p className="text-[#0B1320] whitespace-pre-wrap">{rep.body}</p>
+                    </div>
+                  ))}
+                  {(detail.lead?.communications || []).map((comm) => (
+                    <div
+                      key={comm.id}
+                      className={`rounded-xl border p-3 space-y-1 ${
+                        comm.isInternalNote
+                          ? 'bg-amber-50/70 border-amber-200'
+                          : 'bg-emerald-50/50 border-emerald-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-600">
+                        <span>
+                          {comm.isInternalNote ? 'AGENT NOTE' : `${comm.direction} · ${comm.channel}`}
+                          {comm.agent ? ` · ${comm.agent.name} (${comm.agent.agentCode})` : ''}
+                        </span>
+                        <span>{new Date(comm.createdAt).toLocaleString()}</span>
+                      </div>
+                      {comm.subject && <div className="font-semibold text-[#0B1320]">{comm.subject}</div>}
+                      <p className="text-[#0B1320] whitespace-pre-wrap">{comm.summary}</p>
+                      {comm.outcome && (
+                        <div className="text-[11px] text-emerald-800 font-medium">Outcome: {comm.outcome}</div>
+                      )}
                     </div>
                   ))}
                   {detail.notes.map((n) => (
@@ -558,6 +637,65 @@ export default function LeadMessagesClient() {
                   </button>
                 </div>
               </form>
+
+              {/* Existing Follow-ups (Enquiry + Agent CRM) */}
+              {(() => {
+                const mergedMap = new Map<
+                  string,
+                  {
+                    id: string
+                    title: string
+                    channel: string
+                    status: string
+                    dueAt: string
+                    outcome?: string | null
+                    assignedAgent?: { name: string; agentCode: string } | null
+                  }
+                >()
+                for (const f of detail.followUps || []) mergedMap.set(f.id, f)
+                for (const f of detail.lead?.followUps || []) mergedMap.set(f.id, f)
+                const allFollowUps = Array.from(mergedMap.values()).sort(
+                  (a, b) => new Date(b.dueAt).getTime() - new Date(a.dueAt).getTime()
+                )
+                if (allFollowUps.length === 0) return null
+                return (
+                  <div className="rounded-xl bg-slate-50 border border-black/10 p-3 space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                      Lead Follow-ups ({allFollowUps.length})
+                    </div>
+                    <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                      {allFollowUps.map((f) => (
+                        <div
+                          key={f.id}
+                          className="rounded-lg bg-white border border-black/10 px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#0B1320] truncate">{f.title}</div>
+                            <div className="text-[10px] font-mono text-slate-500">
+                              {f.channel} · {new Date(f.dueAt).toLocaleString()}
+                              {f.assignedAgent ? ` · ${f.assignedAgent.name}` : ''}
+                            </div>
+                            {f.outcome && (
+                              <div className="text-[10px] text-emerald-700 mt-0.5">Outcome: {f.outcome}</div>
+                            )}
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded font-mono text-[10px] font-semibold shrink-0 ${
+                              f.status === 'COMPLETED'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : f.status === 'CANCELLED'
+                                ? 'bg-slate-100 text-slate-500'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {f.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* Schedule Follow-up directly from message */}
               <form

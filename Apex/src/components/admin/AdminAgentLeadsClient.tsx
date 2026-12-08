@@ -513,14 +513,24 @@ export default function AdminAgentLeadsClient() {
                     {historyData.deals.map((d) => (
                       <div
                         key={d.id}
-                        className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 flex justify-between"
+                        className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 flex items-center justify-between gap-2"
                       >
                         <div>
                           <span className="font-semibold">{d.property.name}</span> ·{' '}
                           <span className="font-mono text-[11px]">{d.dealRef}</span>
                         </div>
-                        <div className="font-mono font-bold">
-                          {d.saleCurrency} {d.actualSalePrice?.toLocaleString() || '—'} ({d.status})
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold">
+                            {d.saleCurrency} {d.actualSalePrice?.toLocaleString() || '—'} ({d.status})
+                          </span>
+                          {d.status !== 'COMPLETED' && d.status !== 'LOST' && (
+                            <a
+                              href="/admin/leads/deals"
+                              className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold"
+                            >
+                              Verify &amp; Close
+                            </a>
+                          )}
                         </div>
                       </div>
                     ))}
