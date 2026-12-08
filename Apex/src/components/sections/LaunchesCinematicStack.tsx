@@ -1029,10 +1029,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 7.2 : 8.5))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 9.2 : 9.0))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.12 : 0.45,
+          scrub: isMob ? 0.32 : 0.55,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
@@ -1450,7 +1450,14 @@ export function LaunchesCinematicStack({
             onClick={togglePlayPause}
             className="absolute inset-0 overflow-hidden cursor-pointer"
           >
-            {activeHeroVideoUrl ? (
+            {activeHeroVideoThumb && (
+              <img
+                src={activeHeroVideoThumb}
+                alt="Apex Pacific Holdings"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+            )}
+            {mounted && activeHeroVideoUrl ? (
               <video
                 ref={heroVideoRef}
                 key={activeHeroVideoUrl}
@@ -1472,25 +1479,19 @@ export function LaunchesCinematicStack({
                 onError={() => {
                   setVideoLoaded(true)
                 }}
-                className="absolute inset-0 w-full h-full object-cover object-center"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
                 style={{
                   position: 'absolute',
                   inset: 0,
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  opacity: 1,
+                  opacity: videoLoaded ? 1 : 0,
                 }}
               />
-            ) : activeHeroVideoThumb ? (
-              <img
-                src={activeHeroVideoThumb}
-                alt="Apex Pacific Holdings"
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-            ) : (
+            ) : !activeHeroVideoThumb ? (
               <div className="absolute inset-0 bg-[#040810]" />
-            )}
+            ) : null}
 
             {/* 1. Base Subtle Transparent Midnight Navy Blue Tint (18% opacity, pure architectural cinematic tone) */}
             <div
@@ -2800,7 +2801,7 @@ export function LaunchesCinematicStack({
           ref={layer8Ref}
           style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-14 sm:pt-16 lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-20 sm:pt-20 lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >

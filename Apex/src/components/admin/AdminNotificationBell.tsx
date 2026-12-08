@@ -248,22 +248,32 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
     router.refresh()
   }
 
-  // Mark all new enquiries as read
+  // Mark all dismissible alerts (enquiries, qualified leads, property switches) as read
   const handleMarkAllRead = async () => {
     try {
       setMarkingAll(true)
       await fetch('/api/admin/live-check', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ markAllEnquiriesRead: true }),
+        body: JSON.stringify({ markAllRead: true }),
       })
-      setAlerts((prev) => ({
-        ...prev,
-        newEnquiries: 0,
-        totalAlerts: prev.pendingSubmissions + prev.pendingAgentVerifications,
-        recentEnquiries: [],
-      }))
-      previousAlertsRef.current = alerts.pendingSubmissions + alerts.pendingAgentVerifications
+      setAlerts((prev) => {
+        const remaining =
+          prev.pendingSubmissions +
+          prev.pendingAgentVerifications +
+          (prev.submittedDealsCount || 0)
+        previousAlertsRef.current = remaining
+        return {
+          ...prev,
+          newEnquiries: 0,
+          qualifiedLeadsCount: 0,
+          propertySwitchesCount: 0,
+          totalAlerts: remaining,
+          recentEnquiries: [],
+          recentQualifiedLeads: [],
+          recentPropertySwitches: [],
+        }
+      })
       router.refresh()
     } catch {
     } finally {
@@ -323,16 +333,18 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
                 <span>{soundTested ? 'Playing...' : 'Test Sound'}</span>
               </button>
 
-              {alerts.newEnquiries > 0 && (
+              {(alerts.newEnquiries > 0 ||
+                (alerts.qualifiedLeadsCount || 0) > 0 ||
+                (alerts.propertySwitchesCount || 0) > 0) && (
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
                   disabled={markingAll}
                   className="px-2 py-0.5 rounded text-[10px] font-mono bg-white hover:bg-gray-100 text-[#0E2A47] border border-gray-200 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
-                  title="Mark all new inquiries as read"
+                  title="Mark all notifications as read"
                 >
                   <CheckCheck className="w-3 h-3 text-emerald-600" />
-                  <span>{markingAll ? 'Clearing...' : 'Clear New'}</span>
+                  <span>{markingAll ? 'Clearing...' : 'Read All'}</span>
                 </button>
               )}
             </div>

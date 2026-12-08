@@ -14,6 +14,15 @@ export async function GET(request: NextRequest) {
   if (adminOrRes instanceof Response) return adminOrRes
 
   try {
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    const lastCleared = await db.adminActivityLog.findFirst({
+      where: { action: 'ADMIN_ALERTS_CLEARED' },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    })
+    const alertsCutoff =
+      lastCleared && lastCleared.createdAt > sevenDaysAgo ? lastCleared.createdAt : sevenDaysAgo
+
     const [
       pendingSubmissions,
       newEnquiries,
@@ -128,7 +137,7 @@ export async function GET(request: NextRequest) {
       db.adminActivityLog.findMany({
         where: {
           action: 'AGENT_QUALIFIED_LEAD',
-          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+          createdAt: { gt: alertsCutoff },
         },
         orderBy: { createdAt: 'desc' },
         take: 6,
@@ -143,7 +152,7 @@ export async function GET(request: NextRequest) {
       db.adminActivityLog.findMany({
         where: {
           action: 'AGENT_SWITCHED_PROPERTY_INTEREST',
-          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+          createdAt: { gt: alertsCutoff },
         },
         orderBy: { createdAt: 'desc' },
         take: 6,
@@ -201,14 +210,25 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const body = await request.json().catch(() => ({}))
-    const { enquiryId, markAllEnquiriesRead } = body
+    const { enquiryId, markAllEnquiriesRead, markAllRead } = body
 
-    if (markAllEnquiriesRead) {
+    if (markAllEnquiriesRead || markAllRead) {
       await db.enquiry.updateMany({
         where: { status: 'NEW' },
         data: { status: 'READ' },
       })
-      return NextResponse.json({ success: true, message: 'All new enquiries marked as read' })
+      if (markAllRead) {
+        await db.adminActivityLog.create({
+          data: {
+            adminEmail: adminOrRes.email || 'admin',
+            action: 'ADMIN_ALERTS_CLEARED',
+            entityType: 'System',
+            entityId: 'ALL',
+            summary: 'Admin marked all notifications as read',
+          },
+        })
+      }
+      return NextResponse.json({ success: true, message: 'All alerts marked as read' })
     }
 
     if (enquiryId) {
