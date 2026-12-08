@@ -4,6 +4,8 @@ import { customAlphabet } from 'nanoid'
 import { Prisma, LeadStatus, CommunicationChannel, CommunicationDirection } from '@prisma/client'
 import { db } from '@/lib/db'
 import { requireVerifiedAgentLead } from '@/lib/agent/agentLeadAuth'
+import { sendClientDealSubmittedEmail } from '@/lib/email'
+import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
 import {
   SUPPORTED_CURRENCY_CODES,
   SUPPORTED_CURRENCY_REGISTRY,
@@ -22,10 +24,11 @@ const submitDealSchema = z.object({
   buyerName: z.string().trim().optional().nullable(),
   buyerContact: z.string().trim().optional().nullable(),
   transactionDate: z.string().optional().nullable(),
+  soldAreaSqft: z.number().positive().optional().nullable(),
   notes: z.string().trim().optional().nullable(),
   closingDocs: z
     .array(z.object({ name: z.string().trim().min(1), url: z.string().trim().min(1) }))
-    .optional(),
+    .min(1, 'At least one closing document must be uploaded before submitting.'),
 })
 
 /**
@@ -109,12 +112,29 @@ export async function POST(
         (d) => d.status !== 'COMPLETED' && d.status !== 'LOST'
       )
 
+      const resolvedSqft =
+        data.soldAreaSqft ??
+        (lead.assignedSqft !== null ? Number(lead.assignedSqft) : null) ??
+        (property.areaSqft !== null ? Number(property.areaSqft) : null) ??
+        parseAreaSqft(property.area)
+
+      const resolvedRate =
+        (lead.commissionRatePerSqft !== null ? Number(lead.commissionRatePerSqft) : null) ??
+        (property.commissionRatePerSqft !== null ? Number(property.commissionRatePerSqft) : null)
+
+      const computedComm =
+        resolvedSqft && resolvedRate ? computePerSqftCommission(resolvedSqft, resolvedRate) : null
+
       const dealPayload = {
         leadId: lead.id,
         buyerName: resolvedBuyerName,
         buyerContact: resolvedBuyerContact,
         actualSalePrice: priceDecimal,
         saleCurrency: currencyCode,
+        soldAreaSqft: resolvedSqft,
+        commissionRatePerSqft: resolvedRate,
+        commissionAmount: computedComm,
+        commissionCurrency: 'INR',
         status: 'UNDER_CONTRACT' as const,
         submittedByAgentId: agent.id,
         submittedAt: new Date(),
@@ -185,6 +205,18 @@ export async function POST(
 
       return { deal, lead: updatedLead }
     })
+
+    if (lead.email) {
+      sendClientDealSubmittedEmail({
+        clientName: resolvedBuyerName,
+        clientEmail: lead.email,
+        propertyName: property.name,
+        dealRef: result.deal.dealRef,
+        salePrice: Number(priceDecimal),
+        currency: currencyCode,
+        agentName: agent.name,
+      }).catch(() => {})
+    }
 
     return NextResponse.json(
       {

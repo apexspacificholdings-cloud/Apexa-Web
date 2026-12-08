@@ -165,12 +165,30 @@ export async function PATCH(
       }
     }
 
-    const updated = await db.leadFollowUp.update({
-      where: { id: existing.id },
-      data: updateData,
-      include: {
-        property: { select: { id: true, name: true, slug: true } },
-      },
+    const updated = await db.$transaction(async (tx) => {
+      const fu = await tx.leadFollowUp.update({
+        where: { id: existing.id },
+        data: updateData,
+        include: {
+          property: { select: { id: true, name: true, slug: true } },
+        },
+      })
+
+      if (data.status === FollowUpStatus.COMPLETED && data.outcome?.trim()) {
+        await tx.leadCommunication.create({
+          data: {
+            leadId: id,
+            agentId: ctx.agent.id,
+            channel: existing.channel === 'WHATSAPP' ? 'WHATSAPP' : existing.channel === 'EMAIL' ? 'EMAIL' : existing.channel === 'MEETING' ? 'MEETING' : 'CALL',
+            direction: 'OUTBOUND',
+            summary: `Completed follow-up "${existing.title}": ${data.outcome.trim()}`,
+            outcome: data.outcome.trim(),
+            isInternalNote: false,
+          },
+        })
+      }
+
+      return fu
     })
 
     return NextResponse.json({

@@ -60,6 +60,7 @@ export function mapEnquirySourceToLeadSource(
 
 export const LEAD_STATUS_ORDER: LeadStatus[] = [
   LeadStatus.NEW,
+  LeadStatus.UNASSIGNED,
   LeadStatus.CONTACT_ATTEMPTED,
   LeadStatus.CONTACTED,
   LeadStatus.IN_PROGRESS,
@@ -91,7 +92,7 @@ export const AGENT_ALLOWED_LEAD_STATUSES: LeadStatus[] = [
   LeadStatus.LOST,
 ]
 
-export const ADMIN_ONLY_LEAD_STATUSES: LeadStatus[] = [LeadStatus.CONVERTED]
+export const ADMIN_ONLY_LEAD_STATUSES: LeadStatus[] = [LeadStatus.CONVERTED, LeadStatus.UNASSIGNED]
 
 export const OUTCOME_REASON_REQUIRED_STATUSES: LeadStatus[] = [
   LeadStatus.LOST,
@@ -108,7 +109,8 @@ export const LEAD_IN_PROGRESS_STATUSES: LeadStatus[] = [
 ]
 
 export const LEAD_STATUS_META: Record<LeadStatus, { label: string; badgeClass: string }> = {
-  NEW: { label: 'New / Assigned', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  NEW: { label: 'New', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  UNASSIGNED: { label: 'Unassigned (1d+)', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300' },
   CONTACT_ATTEMPTED: { label: 'Contact Attempted', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300' },
   CONTACTED: { label: 'Contacted', badgeClass: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
   IN_PROGRESS: { label: 'In Progress', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -135,6 +137,7 @@ export function requiresOutcomeReason(status: LeadStatus): boolean {
 export function createEmptyLeadStatusCounts(): Record<LeadStatus, number> {
   return {
     NEW: 0,
+    UNASSIGNED: 0,
     CONTACT_ATTEMPTED: 0,
     CONTACTED: 0,
     IN_PROGRESS: 0,
@@ -273,4 +276,24 @@ export async function upsertLeadFromEnquiry(
   }
 
   return { lead, created }
+}
+
+/**
+ * Transitions NEW leads that have remained unassigned for more than 24 hours to UNASSIGNED.
+ */
+export async function autoMarkStaleUnassignedLeads(prismaClient: {
+  $executeRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<number>
+}): Promise<number> {
+  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
+  try {
+    return await prismaClient.$executeRaw`
+      UPDATE "Lead"
+      SET "status" = 'UNASSIGNED'::"LeadStatus", "updatedAt" = NOW()
+      WHERE "status"::text = 'NEW'
+        AND "assignedAgentId" IS NULL
+        AND "createdAt" < ${oneDayAgo}
+    `
+  } catch {
+    return 0
+  }
 }

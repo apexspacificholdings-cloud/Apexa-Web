@@ -149,7 +149,7 @@ const nextConfig: NextConfig = {
             "media-src 'self' data: blob: https://images.unsplash.com https://*.cloudflare.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
             "connect-src 'self' https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.r2.cloudflarestorage.com https://*.r2.dev https://cdn.jsdelivr.net",
             "worker-src 'self' blob:",
-            "frame-src 'self' data: blob: about:",
+            "frame-src 'self' data: blob: about: https://maps.google.com https://www.google.com https://www.openstreetmap.org",
             "frame-ancestors 'none'",
           ].join('; '),
         },

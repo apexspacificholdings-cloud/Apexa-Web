@@ -51,6 +51,11 @@ interface LeadDetail {
   requirementsSummary: string | null
   outcomeReason: string | null
   outcomeNotes: string | null
+  assignedSqft: number | null
+  commissionRatePerSqft: number | null
+  estimatedCommission: number | null
+  commissionCurrency: string | null
+  commissionStatus: string | null
   createdAt: string
   propertyInterests: Array<{
     id: string
@@ -124,6 +129,9 @@ interface InventoryProperty {
   name: string
   cityName: string | null
   locationLine: string | null
+  latitude: number | null
+  longitude: number | null
+  mapUrl: string | null
   shortDescription: string | null
   description: string | null
   highlights: string[]
@@ -135,7 +143,8 @@ interface InventoryProperty {
   askingPriceNumeric: number | null
   askingCurrency: string | null
   type: string | null
-  country: { name: string } | null
+  mandateType: string | null
+  country: { name: string; displayName?: string; region?: string } | null
   convertedPriceInBudgetCurrency: number | null
   budgetCurrency: string | null
 }
@@ -220,6 +229,9 @@ export default function AgentLeadDetailClient({
   const [fuReminder, setFuReminder] = useState(true)
   const [fuNotes, setFuNotes] = useState('')
   const [fuSaving, setFuSaving] = useState(false)
+  const [completingFollowUp, setCompletingFollowUp] = useState<{ id: string; title: string } | null>(null)
+  const [completeOutcome, setCompleteOutcome] = useState('')
+  const [completingSaving, setCompletingSaving] = useState(false)
 
   // Property Recommendation & Multi-Currency Budget Explorer
   const [invSearch, setInvSearch] = useState('')
@@ -229,6 +241,8 @@ export default function AgentLeadDetailClient({
   const [invResults, setInvResults] = useState<InventoryProperty[]>([])
   const [invSearching, setInvSearching] = useState(false)
   const [selectedInventoryProp, setSelectedInventoryProp] = useState<InventoryProperty | null>(null)
+  const [liveFxRates, setLiveFxRates] = useState<Record<string, number>>({})
+  const [quickViewTargetCurrency, setQuickViewTargetCurrency] = useState('USD')
 
   // Submit Deal modal
   const [showDealModal, setShowDealModal] = useState(false)
@@ -237,7 +251,8 @@ export default function AgentLeadDetailClient({
   const [dealCurrency, setDealCurrency] = useState('USD')
   const [dealDate, setDealDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [dealNotes, setDealNotes] = useState('')
-  const [dealDocUrl, setDealDocUrl] = useState('')
+  const [dealDocs, setDealDocs] = useState<Array<{ name: string; url: string }>>([])
+  const [dealDocUploading, setDealDocUploading] = useState(false)
   const [dealSubmitting, setDealSubmitting] = useState(false)
 
   const showMsg = (type: 'success' | 'error', text: string) => {
@@ -283,6 +298,15 @@ export default function AgentLeadDetailClient({
   useEffect(() => {
     fetchLead()
   }, [fetchLead])
+
+  useEffect(() => {
+    fetch('/api/currency/live', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.usdPerUnit) setLiveFxRates(d.usdPerUnit)
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -467,7 +491,16 @@ export default function AgentLeadDetailClient({
     }
   }
 
-  const handleFollowUpStatus = async (followUpId: string, status: 'COMPLETED' | 'CANCELLED' | 'PENDING') => {
+  const handleFollowUpStatus = async (
+    followUpId: string,
+    status: 'COMPLETED' | 'CANCELLED' | 'PENDING',
+    title?: string
+  ) => {
+    if (status === 'COMPLETED') {
+      setCompletingFollowUp({ id: followUpId, title: title || 'Follow-up' })
+      setCompleteOutcome('')
+      return
+    }
     try {
       const res = await fetch(`/api/agent/leads/${leadId}/follow-ups`, {
         method: 'PATCH',
@@ -479,6 +512,33 @@ export default function AgentLeadDetailClient({
       fetchLead()
     } catch (err: any) {
       showMsg('error', err?.message || 'Failed to update follow-up.')
+    }
+  }
+
+  const handleConfirmFollowUpComplete = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!completingFollowUp || !completeOutcome.trim()) return
+    setCompletingSaving(true)
+    try {
+      const res = await fetch(`/api/agent/leads/${leadId}/follow-ups`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          followUpId: completingFollowUp.id,
+          status: 'COMPLETED',
+          outcome: completeOutcome.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to complete follow-up.')
+      setCompletingFollowUp(null)
+      setCompleteOutcome('')
+      showMsg('success', 'Follow-up completed & call note synced to Admin.')
+      fetchLead()
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Failed to complete follow-up.')
+    } finally {
+      setCompletingSaving(false)
     }
   }
 
@@ -498,9 +558,65 @@ export default function AgentLeadDetailClient({
     }
   }
 
+  const handleUpdateInterestState = async (
+    interestId: string,
+    interestState: 'EXPLICIT_INTEREST' | 'NOT_INTERESTED' | 'AGENT_RECOMMENDED'
+  ) => {
+    try {
+      const res = await fetch(`/api/agent/leads/${leadId}/recommend-property`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interestId, interestState }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to update interest.')
+      showMsg(
+        'success',
+        interestState === 'EXPLICIT_INTEREST'
+          ? 'Marked as Explicit Interest (synced to Admin).'
+          : interestState === 'NOT_INTERESTED'
+          ? 'Marked as Not Interested (synced to Admin).'
+          : 'Updated property interest.'
+      )
+      fetchLead()
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Failed to update interest.')
+    }
+  }
+
+  const handleUploadDealDoc = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setDealDocUploading(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('category', 'document')
+      const res = await fetch('/api/agent/properties/upload', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Document upload failed.')
+      }
+      setDealDocs((prev) => [...prev, { name: data.originalFilename || file.name, url: data.url }])
+      showMsg('success', `Uploaded "${file.name}".`)
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Failed to upload document.')
+    } finally {
+      setDealDocUploading(false)
+      e.target.value = ''
+    }
+  }
+
   const handleSubmitDeal = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!dealPropId || !dealPrice) return
+    if (dealDocs.length === 0) {
+      showMsg('error', 'Please upload at least one supporting document (MOU / Reservation Agreement) before submitting.')
+      return
+    }
     setDealSubmitting(true)
     try {
       const res = await fetch(`/api/agent/leads/${leadId}/submit-deal`, {
@@ -512,15 +628,14 @@ export default function AgentLeadDetailClient({
           currency: dealCurrency,
           transactionDate: dealDate ? new Date(dealDate).toISOString() : undefined,
           notes: dealNotes.trim() || null,
-          closingDocs: dealDocUrl.trim()
-            ? [{ name: 'Supporting Document', url: dealDocUrl.trim() }]
-            : undefined,
+          closingDocs: dealDocs,
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to submit deal.')
       setShowDealModal(false)
-      showMsg('success', 'Deal submitted for Admin verification & closure!')
+      setDealDocs([])
+      showMsg('success', 'Deal submitted for Admin verification & closure! Confirmation email sent to client.')
       fetchLead()
     } catch (err: any) {
       showMsg('error', err?.message || 'Failed to submit deal.')
@@ -592,6 +707,47 @@ export default function AgentLeadDetailClient({
               </span>
             )}
           </div>
+
+          {(() => {
+            const activeProp =
+              lead.propertyInterests.find((pi) => pi.source === 'EXPLICIT_INTEREST')?.property ||
+              lead.propertyInterests.find((pi) => pi.source !== 'NOT_INTERESTED')?.property ||
+              lead.propertyInterests[0]?.property
+
+            if (!activeProp && !lead.assignedSqft && !lead.commissionRatePerSqft) return null
+
+            return (
+              <div className="mt-2.5 inline-flex flex-wrap items-center gap-3 px-3 py-2 rounded-xl bg-sky-50/80 border border-sky-200 text-xs">
+                {activeProp && (
+                  <span className="font-semibold text-[#0B1320] flex items-center gap-1">
+                    <Building2 className="w-3.5 h-3.5 text-[#0E2A47]" />
+                    <span>{activeProp.name}</span>
+                  </span>
+                )}
+                {lead.assignedSqft && (
+                  <span className="font-mono text-slate-700">
+                    Area: <strong>{Number(lead.assignedSqft).toLocaleString()} sqft</strong>
+                  </span>
+                )}
+                {lead.commissionStatus === 'PENDING_RATE_REVIEW' || !lead.commissionRatePerSqft ? (
+                  <span className="font-mono text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                    Pending Admin ₹/sqft Rate
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-mono text-[#0E2A47]">
+                      Rate: <strong>₹{Number(lead.commissionRatePerSqft)}/sqft</strong>
+                    </span>
+                    {lead.estimatedCommission !== null && (
+                      <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                        Est. Commission: ₹{Number(lead.estimatedCommission).toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+            )
+          })()}
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -771,25 +927,73 @@ export default function AgentLeadDetailClient({
               <span>Properties & Recommendations ({lead.propertyInterests.length})</span>
             </h2>
             <div className="space-y-2">
-              {lead.propertyInterests.map((pi) => (
-                <div
-                  key={pi.id}
-                  className="rounded-xl bg-slate-50 border border-black/10 p-3 flex items-center justify-between gap-2"
-                >
-                  <div>
-                    <div className="font-semibold text-[#0B1320]">{pi.property.name}</div>
-                    <div className="text-[11px] text-slate-500">
-                      {pi.property.country?.name || ''} {pi.property.cityName ? `· ${pi.property.cityName}` : ''}{' '}
-                      {pi.property.askingCurrency && pi.property.askingPriceNumeric
-                        ? `· ${pi.property.askingCurrency} ${Number(pi.property.askingPriceNumeric).toLocaleString()}`
-                        : ''}
+              {lead.propertyInterests.map((pi) => {
+                const isExplicit = pi.source === 'EXPLICIT_INTEREST'
+                const isNotInt = pi.source === 'NOT_INTERESTED'
+                return (
+                  <div
+                    key={pi.id}
+                    className={`rounded-xl border p-3 space-y-2 ${
+                      isExplicit
+                        ? 'bg-emerald-50/70 border-emerald-300'
+                        : isNotInt
+                        ? 'bg-rose-50/50 border-rose-200 opacity-75'
+                        : 'bg-slate-50 border-black/10'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className={`font-semibold text-[#0B1320] ${isNotInt ? 'line-through' : ''}`}>
+                          {pi.property.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {pi.property.country?.name || ''} {pi.property.cityName ? `· ${pi.property.cityName}` : ''}{' '}
+                          {pi.property.askingCurrency && pi.property.askingPriceNumeric
+                            ? `· ${pi.property.askingCurrency} ${Number(pi.property.askingPriceNumeric).toLocaleString()}`
+                            : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${
+                          isExplicit
+                            ? 'bg-emerald-100 border-emerald-300 text-emerald-900 font-semibold'
+                            : isNotInt
+                            ? 'bg-rose-100 border-rose-300 text-rose-800'
+                            : 'bg-white border-black/10'
+                        }`}
+                      >
+                        {isExplicit
+                          ? 'Explicit Interest'
+                          : isNotInt
+                          ? 'Not Interested'
+                          : pi.recommendedByAgent
+                          ? 'Recommended'
+                          : 'Enquired'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {!isExplicit && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateInterestState(pi.id, 'EXPLICIT_INTEREST')}
+                          className="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-semibold cursor-pointer"
+                        >
+                          Set Explicit Interest
+                        </button>
+                      )}
+                      {!isNotInt && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateInterestState(pi.id, 'NOT_INTERESTED')}
+                          className="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold cursor-pointer"
+                        >
+                          Mark Not Interested
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-black/10">
-                    {pi.recommendedByAgent ? 'Recommended' : 'Enquired'}
-                  </span>
-                </div>
-              ))}
+                )
+              })}
             </div>
 
             <div className="pt-2 border-t border-black/10 space-y-2">
@@ -1014,7 +1218,7 @@ export default function AgentLeadDetailClient({
                     ? 'Edit email body (include purpose, meeting time, and key details before sending)...'
                     : 'Write interaction summary (e.g., Spoke with buyer regarding VR Sky Tower...)'
                 }
-                className="w-full bg-white border border-black/15 rounded-lg px-3 py-2"
+                className="w-full bg-white border border-black/15 rounded-lg px-3 py-2 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               />
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -1131,7 +1335,7 @@ export default function AgentLeadDetailClient({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleFollowUpStatus(fu.id, 'COMPLETED')}
+                          onClick={() => handleFollowUpStatus(fu.id, 'COMPLETED', fu.title)}
                           className="px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-medium cursor-pointer"
                         >
                           Complete
@@ -1337,7 +1541,7 @@ export default function AgentLeadDetailClient({
       {/* Property Quick-View Details Modal */}
       {selectedInventoryProp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white border border-black/15 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 text-xs shadow-2xl">
+          <div className="bg-white border border-black/15 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-6 space-y-4 text-xs shadow-2xl">
             <div className="flex items-start justify-between pb-3 border-b border-black/10">
               <div>
                 <h3 className="text-lg font-serif font-semibold text-[#0B1320]">
@@ -1369,7 +1573,7 @@ export default function AgentLeadDetailClient({
               </div>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 rounded-xl p-3 border border-black/10">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 rounded-xl p-3 border border-black/10">
               <div>
                 <span className="text-[10px] uppercase text-slate-400 block">Asking Price</span>
                 <span className="font-mono font-bold text-[#0E2A47]">
@@ -1379,18 +1583,20 @@ export default function AgentLeadDetailClient({
                     : selectedInventoryProp.price || 'POA'}
                 </span>
               </div>
-              {selectedInventoryProp.convertedPriceInBudgetCurrency !== null &&
-                selectedInventoryProp.budgetCurrency && (
-                  <div>
-                    <span className="text-[10px] uppercase text-slate-400 block">
-                      Buyer Currency
-                    </span>
-                    <span className="font-mono font-bold text-emerald-700">
-                      ≈ {selectedInventoryProp.budgetCurrency}{' '}
-                      {selectedInventoryProp.convertedPriceInBudgetCurrency.toLocaleString()}
-                    </span>
-                  </div>
-                )}
+              <div>
+                <span className="text-[10px] uppercase text-slate-400 block">Collection / Country</span>
+                <span className="font-semibold text-[#0B1320]">
+                  {selectedInventoryProp.country?.displayName || selectedInventoryProp.country?.name || 'Global'}
+                  {selectedInventoryProp.country?.region ? ` (${selectedInventoryProp.country.region})` : ''}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase text-slate-400 block">Service Category</span>
+                <span className="font-semibold text-[#0B1320]">
+                  {selectedInventoryProp.type || 'Luxury Real Estate'}
+                  {selectedInventoryProp.mandateType ? ` · ${selectedInventoryProp.mandateType.replaceAll('_', ' ')}` : ''}
+                </span>
+              </div>
               <div>
                 <span className="text-[10px] uppercase text-slate-400 block">Beds / Baths</span>
                 <span className="font-semibold text-[#0B1320]">
@@ -1403,7 +1609,109 @@ export default function AgentLeadDetailClient({
                   {selectedInventoryProp.area || '—'}
                 </span>
               </div>
+              <div>
+                <span className="text-[10px] uppercase text-slate-400 block">City / Location</span>
+                <span className="font-semibold text-[#0B1320]">
+                  {selectedInventoryProp.cityName || '—'}
+                </span>
+              </div>
             </div>
+
+            {/* Live Daily Currency Converter */}
+            {selectedInventoryProp.askingPriceNumeric && (
+              <div className="rounded-xl bg-sky-50/70 border border-sky-200 p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#0E2A47]">Live International Currency Converter</span>
+                  <span className="text-[10px] font-mono text-slate-500">
+                    Currency has been converted using today&apos;s international market value.
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                  <div className="bg-white rounded-lg border border-black/10 px-3 py-2">
+                    <span className="text-[10px] uppercase text-slate-400 block">Original Price</span>
+                    <span className="font-mono font-bold text-[#0B1320]">
+                      {(selectedInventoryProp.askingCurrency || 'USD').toUpperCase()}{' '}
+                      {selectedInventoryProp.askingPriceNumeric.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="bg-white rounded-lg border border-black/10 px-3 py-1.5">
+                    <span className="text-[10px] uppercase text-slate-400 block">Convert To</span>
+                    <select
+                      value={quickViewTargetCurrency}
+                      onChange={(e) => setQuickViewTargetCurrency(e.target.value)}
+                      className="w-full font-mono font-semibold text-[#0B1320] bg-transparent focus:outline-none"
+                    >
+                      {SUPPORTED_CURRENCY_CODES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="bg-white rounded-lg border border-emerald-200 px-3 py-2">
+                    <span className="text-[10px] uppercase text-emerald-700 block">Converted Value</span>
+                    <span className="font-mono font-bold text-emerald-800">
+                      {(() => {
+                        const fromCur = (selectedInventoryProp.askingCurrency || 'USD').toUpperCase()
+                        const fromRate = liveFxRates[fromCur]
+                        const toRate = liveFxRates[quickViewTargetCurrency]
+                        if (!fromRate || !toRate) return 'Calculating...'
+                        const converted = Math.round(
+                          (selectedInventoryProp.askingPriceNumeric! * fromRate) / toRate
+                        )
+                        return `${quickViewTargetCurrency} ${converted.toLocaleString()}`
+                      })()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Project Location Map */}
+            {(() => {
+              const hasCoords =
+                selectedInventoryProp.latitude !== null && selectedInventoryProp.longitude !== null
+              const query = hasCoords
+                ? `${selectedInventoryProp.latitude},${selectedInventoryProp.longitude}`
+                : [
+                    selectedInventoryProp.name,
+                    selectedInventoryProp.cityName,
+                    selectedInventoryProp.country?.name,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')
+              const mapLink =
+                selectedInventoryProp.mapUrl ||
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+              const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=13&output=embed`
+
+              return (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-semibold text-[#0B1320] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#0E2A47]" />
+                      <span>Project Location Map</span>
+                    </h4>
+                    <a
+                      href={mapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-semibold text-[#0E2A47] underline"
+                    >
+                      Open in Google Maps ↗
+                    </a>
+                  </div>
+                  <div className="w-full h-44 rounded-xl overflow-hidden border border-black/10 bg-slate-100">
+                    <iframe
+                      title={`Map of ${selectedInventoryProp.name}`}
+                      src={embedSrc}
+                      className="w-full h-full border-0"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              )
+            })()}
 
             {selectedInventoryProp.description && (
               <div className="space-y-1">
@@ -1503,6 +1811,62 @@ export default function AgentLeadDetailClient({
         </div>
       )}
 
+      {/* Follow-Up Completion Outcome Modal */}
+      {completingFollowUp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white border border-black/15 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
+            <div className="flex items-center justify-between pb-2 border-b border-black/10">
+              <div>
+                <h3 className="text-sm font-semibold text-[#0B1320]">
+                  Complete Follow-up: {completingFollowUp.title}
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Write what happened during this call/follow-up so the Admin team can see the outcome.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCompletingFollowUp(null)}
+                className="cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmFollowUpComplete} className="space-y-3">
+              <div>
+                <label className="text-slate-700 font-medium block mb-1">
+                  Call / Follow-up Summary Note *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={completeOutcome}
+                  onChange={(e) => setCompleteOutcome(e.target.value)}
+                  placeholder="e.g. Spoke with buyer for 15 mins; confirmed budget AED 4.8M and requested viewing for MILOS on Monday..."
+                  className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCompletingFollowUp(null)}
+                  className="px-3 py-1.5 rounded-lg border border-black/15 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={completingSaving}
+                  className="px-4 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 text-emerald-950 font-semibold cursor-pointer"
+                >
+                  {completingSaving ? 'Saving...' : 'Mark Completed & Sync Note'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Submit Deal for Closure Modal */}
       {showDealModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
@@ -1593,15 +1957,46 @@ export default function AgentLeadDetailClient({
 
               <div>
                 <label className="text-slate-700 font-medium block mb-1">
-                  Supporting Document URL (Optional)
+                  Closing Documents (Mandatory — MOU / Reservation / ID) *
                 </label>
-                <input
-                  type="text"
-                  value={dealDocUrl}
-                  onChange={(e) => setDealDocUrl(e.target.value)}
-                  placeholder="https://... (MOU / Reservation Agreement)"
-                  className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2"
-                />
+                <div className="rounded-xl border border-dashed border-black/20 bg-slate-50 p-3 space-y-2">
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    disabled={dealDocUploading}
+                    onChange={handleUploadDealDoc}
+                    className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-sky-300 file:text-xs file:font-semibold file:bg-sky-50 file:text-[#0E2A47] hover:file:bg-sky-100 cursor-pointer"
+                  />
+                  {dealDocUploading && (
+                    <p className="text-[11px] text-sky-700 font-medium">Uploading document to secure storage...</p>
+                  )}
+                  {dealDocs.length > 0 && (
+                    <div className="space-y-1">
+                      {dealDocs.map((doc, idx) => (
+                        <div
+                          key={`${doc.url}-${idx}`}
+                          className="flex items-center justify-between bg-white border border-black/10 rounded-lg px-2.5 py-1.5"
+                        >
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-medium text-[#0E2A47] underline truncate"
+                          >
+                            {doc.name}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setDealDocs((prev) => prev.filter((_, i) => i !== idx))}
+                            className="text-[11px] text-rose-600 hover:underline ml-2 cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>

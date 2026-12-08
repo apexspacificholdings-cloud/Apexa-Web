@@ -373,9 +373,9 @@ export default function DashboardClient() {
               <p className="text-[11px] text-gray-400 mt-0.5">Grouped by currency</p>
             </div>
             <Link
-              href="/admin/properties?tab=sold"
+              href="/admin/sales-revenue"
               className="flex items-center gap-1 text-[11px] font-mono text-amber-400 hover:text-amber-300 transition-colors"
-              title="View Soldout Projects and Deals"
+              title="View Sales & Revenue Breakdown by Project"
             >
               <span>View Deals</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

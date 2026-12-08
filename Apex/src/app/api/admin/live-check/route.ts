@@ -24,6 +24,8 @@ export async function GET(request: NextRequest) {
       recentSubmissions,
       recentAgentVerifications,
       recentSubmittedDeals,
+      recentQualifiedLeads,
+      recentPropertySwitches,
     ] = await Promise.all([
       db.property.count({
         where: {
@@ -123,7 +125,40 @@ export async function GET(request: NextRequest) {
           submittedByAgent: { select: { id: true, name: true, agentCode: true } },
         },
       }),
+      db.adminActivityLog.findMany({
+        where: {
+          action: 'AGENT_QUALIFIED_LEAD',
+          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          entityId: true,
+          summary: true,
+          metadata: true,
+          createdAt: true,
+        },
+      }),
+      db.adminActivityLog.findMany({
+        where: {
+          action: 'AGENT_SWITCHED_PROPERTY_INTEREST',
+          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          entityId: true,
+          summary: true,
+          metadata: true,
+          createdAt: true,
+        },
+      }),
     ])
+
+    const qualifiedLeadsCount = recentQualifiedLeads.length
+    const propertySwitchesCount = recentPropertySwitches.length
 
     return NextResponse.json({
       success: true,
@@ -132,7 +167,15 @@ export async function GET(request: NextRequest) {
       newLeadMessages,
       pendingAgentVerifications,
       submittedDealsCount,
-      totalAlerts: pendingSubmissions + newEnquiries + pendingAgentVerifications + submittedDealsCount,
+      qualifiedLeadsCount,
+      propertySwitchesCount,
+      totalAlerts:
+        pendingSubmissions +
+        newEnquiries +
+        pendingAgentVerifications +
+        submittedDealsCount +
+        qualifiedLeadsCount +
+        propertySwitchesCount,
       recentEnquiries,
       recentSubmissions,
       recentAgentVerifications,
@@ -140,6 +183,8 @@ export async function GET(request: NextRequest) {
         ...d,
         actualSalePrice: d.actualSalePrice ? Number(d.actualSalePrice) : null,
       })),
+      recentQualifiedLeads,
+      recentPropertySwitches,
     })
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Live check failed' }, { status: 500 })

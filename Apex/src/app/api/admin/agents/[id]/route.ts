@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { requireAdmin } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
@@ -127,7 +128,16 @@ export async function PATCH(
   try {
     const { id } = await params
     const body = await request.json()
-    const { verificationStatus, defaultCommissionPct, agencyName, locationCity } = body
+    const {
+      verificationStatus,
+      defaultCommissionPct,
+      agencyName,
+      locationCity,
+      name,
+      email,
+      phone,
+      newPassword,
+    } = body
 
     const dataToUpdate: any = {}
 
@@ -148,6 +158,55 @@ export async function PATCH(
 
     if (locationCity !== undefined) {
       dataToUpdate.locationCity = locationCity ? String(locationCity).trim() : null
+    }
+
+    if (name !== undefined) {
+      const trimmedName = String(name).trim()
+      if (trimmedName.length < 2) {
+        return NextResponse.json(
+          { success: false, error: 'Agent name must be at least 2 characters.' },
+          { status: 400 }
+        )
+      }
+      dataToUpdate.name = trimmedName
+    }
+
+    if (email !== undefined) {
+      const normalizedEmail = String(email).trim().toLowerCase()
+      if (!normalizedEmail.includes('@')) {
+        return NextResponse.json(
+          { success: false, error: 'A valid email address is required.' },
+          { status: 400 }
+        )
+      }
+      const conflict = await db.agent.findFirst({
+        where: { email: normalizedEmail, id: { not: id } },
+        select: { id: true },
+      })
+      if (conflict) {
+        return NextResponse.json(
+          { success: false, error: 'Another agent is already using this email address.' },
+          { status: 409 }
+        )
+      }
+      dataToUpdate.email = normalizedEmail
+    }
+
+    if (phone !== undefined) {
+      dataToUpdate.phone = phone ? String(phone).trim() : null
+    }
+
+    let passwordChanged = false
+    if (newPassword !== undefined && String(newPassword).trim().length > 0) {
+      const pw = String(newPassword).trim()
+      if (pw.length < 6) {
+        return NextResponse.json(
+          { success: false, error: 'New password must be at least 6 characters.' },
+          { status: 400 }
+        )
+      }
+      dataToUpdate.passwordHash = await bcrypt.hash(pw, 10)
+      passwordChanged = true
     }
 
     const existingAgent = await db.agent.findUnique({
@@ -186,14 +245,17 @@ export async function PATCH(
       })
     }
 
+    const auditMeta = { ...dataToUpdate }
+    delete auditMeta.passwordHash
+
     await logAdminActivity({
       adminId: (adminOrRes as any).id || null,
       adminEmail: (adminOrRes as any).email || 'admin@apexpacificholdings.com',
       action: 'AGENT_PROFILE_UPDATED',
       entityType: 'Agent',
       entityId: updated.id,
-      summary: `Updated agent ${updated.agentCode} (${updated.name}) status to ${updated.verificationStatus}`,
-      metadata: dataToUpdate,
+      summary: `Updated agent ${updated.agentCode} (${updated.name})${passwordChanged ? ' [password reset]' : ''}`,
+      metadata: auditMeta,
     })
 
     return NextResponse.json({
@@ -202,6 +264,8 @@ export async function PATCH(
         id: updated.id,
         agentCode: updated.agentCode,
         name: updated.name,
+        email: updated.email,
+        phone: updated.phone,
         verificationStatus: updated.verificationStatus,
         defaultCommissionPct: Number(updated.defaultCommissionPct),
         agencyName: updated.agencyName,

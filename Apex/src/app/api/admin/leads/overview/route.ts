@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
-import { createEmptyLeadStatusCounts } from '@/lib/leads'
+import { autoMarkStaleUnassignedLeads, createEmptyLeadStatusCounts } from '@/lib/leads'
 import { LeadStatus, MessageWorkflowStatus } from '@prisma/client'
 
 /**
@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
+    await autoMarkStaleUnassignedLeads(db)
     const now = new Date()
     const startOfToday = new Date(now)
     startOfToday.setHours(0, 0, 0, 0)

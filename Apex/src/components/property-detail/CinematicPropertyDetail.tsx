@@ -184,7 +184,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   const [formMessage, setFormMessage] = useState(
     `I would like to register confidential interest and request a private dossier for ${property.name}.`
   )
-  const [formConsent, setFormConsent] = useState(true)
+  const [formConsent, setFormConsent] = useState(false)
   const [formHoneypot, setFormHoneypot] = useState('')
   const [formLoading, setFormLoading] = useState(false)
   const [formSubmitted, setFormSubmitted] = useState(false)

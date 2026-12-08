@@ -2,25 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireVerifiedAgent } from '@/lib/agent/agentLeadAuth'
 import { db } from '@/lib/db'
 import { Prisma } from '@prisma/client'
+import { getLiveUsdPerUnitRates } from '@/lib/fx'
 
 export const dynamic = 'force-dynamic'
-
-// Reference USD rates used only when ExchangeRate table has no entry for a currency
-const FALLBACK_USD_RATES: Record<string, number> = {
-  USD: 1,
-  AED: 0.27229,
-  MYR: 0.225,
-  THB: 0.029,
-  GEL: 0.365,
-  AUD: 0.65,
-  EUR: 1.08,
-  GBP: 1.26,
-  INR: 0.0118,
-  SGD: 0.74,
-  CHF: 1.13,
-  CAD: 0.72,
-  JPY: 0.0066,
-}
 
 /**
  * GET /api/agent/properties/inventory
@@ -69,7 +53,7 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    const [propertiesRaw, exchangeRates] = await Promise.all([
+    const [propertiesRaw, fx] = await Promise.all([
       db.property.findMany({
         where,
         select: {
@@ -78,11 +62,15 @@ export async function GET(request: NextRequest) {
           slug: true,
           cityName: true,
           locationLine: true,
+          latitude: true,
+          longitude: true,
+          mapUrl: true,
           shortDescription: true,
           description: true,
           highlights: true,
           mainImage: true,
           type: true,
+          mandateType: true,
           beds: true,
           baths: true,
           area: true,
@@ -90,21 +78,15 @@ export async function GET(request: NextRequest) {
           askingPriceNumeric: true,
           askingCurrency: true,
           isPOA: true,
-          country: { select: { id: true, name: true, slug: true } },
+          country: { select: { id: true, name: true, displayName: true, slug: true, region: true } },
         },
         orderBy: { name: 'asc' },
         take: 150,
       }),
-      db.exchangeRate.findMany({ orderBy: { createdAt: 'desc' } }),
+      getLiveUsdPerUnitRates(),
     ])
 
-    const rateToBase = new Map<string, number>()
-    for (const r of exchangeRates) {
-      const k = r.fromCurrency.toUpperCase()
-      if (!rateToBase.has(k)) rateToBase.set(k, Number(r.rateToBase))
-    }
-
-    const getUsdRate = (code: string) => rateToBase.get(code) ?? FALLBACK_USD_RATES[code] ?? 1
+    const getUsdRate = (code: string) => fx.usdPerUnit[code] ?? 1
     const budgetInBase =
       budgetNum !== null && Number.isFinite(budgetNum) && budgetNum > 0
         ? budgetNum * getUsdRate(budgetCurrency)

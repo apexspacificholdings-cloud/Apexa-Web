@@ -9,6 +9,8 @@ export const dynamic = 'force-dynamic'
 interface ReviewPayload {
   action: 'APPROVE' | 'REQUEST_CHANGES' | 'REJECT'
   notes?: string
+  commissionRatePerSqft?: number | null
+  areaSqft?: number | null
 }
 
 /**
@@ -28,7 +30,7 @@ export async function POST(
   try {
     const { id } = await params
     const body: ReviewPayload = await request.json()
-    const { action, notes } = body
+    const { action, notes, commissionRatePerSqft, areaSqft } = body
 
     if (!action || !['APPROVE', 'REQUEST_CHANGES', 'REJECT'].includes(action)) {
       return NextResponse.json(
@@ -69,6 +71,15 @@ export async function POST(
     let updatedProperty: any = null
 
     if (action === 'APPROVE') {
+      const rateNum =
+        commissionRatePerSqft !== undefined && commissionRatePerSqft !== null
+          ? Math.max(0, Number(commissionRatePerSqft))
+          : undefined
+      const sqftNum =
+        areaSqft !== undefined && areaSqft !== null
+          ? Math.max(0, Number(areaSqft))
+          : undefined
+
       updatedProperty = await db.property.update({
         where: { id },
         data: {
@@ -77,6 +88,8 @@ export async function POST(
           isPubliclyVisible: true,
           isDraft: false,
           adminFeedbackNotes: notes?.trim() || null,
+          ...(rateNum !== undefined ? { commissionRatePerSqft: rateNum } : {}),
+          ...(sqftNum !== undefined ? { areaSqft: sqftNum } : {}),
         },
       })
 

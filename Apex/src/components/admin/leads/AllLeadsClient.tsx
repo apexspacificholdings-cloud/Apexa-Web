@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
 import { LEAD_STATUS_META, LEAD_STATUS_ORDER } from '@/lib/leads'
+import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
 import { LeadStatus } from '@prisma/client'
 
 interface PropertyOption {
@@ -45,11 +46,24 @@ interface LeadRow {
   notes: string | null
   assignedAgentId: string | null
   assignedAgent: { id: string; agentCode: string; name: string } | null
+  assignedSqft?: number | null
+  commissionRatePerSqft?: number | null
+  estimatedCommission?: number | null
+  commissionStatus?: string | null
   convertedAt: string | null
   createdAt: string
   propertyInterests: Array<{
     id: string
-    property: { id: string; name: string; slug: string; cityName: string | null }
+    source?: string | null
+    property: {
+      id: string
+      name: string
+      slug: string
+      cityName: string | null
+      area?: string | null
+      areaSqft?: number | null
+      commissionRatePerSqft?: number | null
+    }
   }>
   _count: {
     enquiries: number
@@ -78,13 +92,27 @@ interface LeadProfile {
   budgetMin?: number | null
   budgetMax?: number | null
   budgetCurrency?: string | null
+  assignedSqft?: number | null
+  commissionRatePerSqft?: number | null
+  estimatedCommission?: number | null
+  commissionCurrency?: string | null
+  commissionStatus?: string | null
   convertedAt: string | null
   createdAt: string
   propertyInterests: Array<{
     id: string
     source: string | null
     recommendedByAgent?: { name: string; agentCode: string } | null
-    property: { id: string; name: string; slug: string; cityName: string | null; price: string | null }
+    property: {
+      id: string
+      name: string
+      slug: string
+      cityName: string | null
+      price: string | null
+      area?: string | null
+      areaSqft?: number | null
+      commissionRatePerSqft?: number | null
+    }
   }>
   communications?: Array<{
     id: string
@@ -122,6 +150,9 @@ interface LeadProfile {
     actualSalePrice: string | number | null
     saleCurrency: string | null
     closedAt: string | null
+    notes?: string | null
+    closingDocs?: Array<{ name: string; url: string }> | null
+    submittedByAgent?: { id: string; name: string; agentCode: string } | null
     property: { id: string; name: string; cityName: string | null }
   }>
 }
@@ -180,6 +211,21 @@ export default function AllLeadsClient({
   const [fuChannel, setFuChannel] = useState('CALL')
   const [fuDueAt, setFuDueAt] = useState('')
   const [schedulingFu, setSchedulingFu] = useState(false)
+  const [closingDealId, setClosingDealId] = useState<string | null>(null)
+  const [keepPublicVisible, setKeepPublicVisible] = useState(true)
+
+  // Assign Agent & Set Per-Sqft Commission modal
+  const [assignModal, setAssignModal] = useState<{
+    leadId: string
+    leadName: string
+    leadRef: string
+    agentId: string
+    agentName: string
+    propertyName: string
+  } | null>(null)
+  const [assignSqft, setAssignSqft] = useState('')
+  const [assignRatePerSqft, setAssignRatePerSqft] = useState('10')
+  const [assigningSave, setAssigningSave] = useState(false)
 
   const fetchLeads = useCallback(async () => {
     setLoading(true)
@@ -226,6 +272,13 @@ export default function AllLeadsClient({
   )
 
   useEffect(() => {
+    const paramLeadId = searchParams.get('leadId')
+    if (paramLeadId) {
+      setSelectedLeadId(paramLeadId)
+    }
+  }, [searchParams])
+
+  useEffect(() => {
     if (selectedLeadId) {
       fetchProfile(selectedLeadId)
     } else {
@@ -252,28 +305,116 @@ export default function AllLeadsClient({
     }
   }
 
+  const openCommissionModalForLead = (
+    leadId: string,
+    agentId: string,
+    sourceLead?: {
+      name: string
+      leadRef: string
+      assignedSqft?: number | null
+      commissionRatePerSqft?: number | null
+      propertyInterests?: Array<{
+        source?: string | null
+        property: {
+          name: string
+          area?: string | null
+          areaSqft?: number | null
+          commissionRatePerSqft?: number | null
+        }
+      }>
+    } | null
+  ) => {
+    const agentObj = agents.find((a) => a.id === agentId)
+    const interests = sourceLead?.propertyInterests || []
+    const activeProp =
+      interests.find((pi) => pi.source === 'EXPLICIT_INTEREST')?.property ||
+      interests.find((pi) => pi.source !== 'NOT_INTERESTED')?.property ||
+      interests[0]?.property
+
+    const initialSqft =
+      sourceLead?.assignedSqft ??
+      (activeProp?.areaSqft !== null && activeProp?.areaSqft !== undefined
+        ? Number(activeProp.areaSqft)
+        : null) ??
+      parseAreaSqft(activeProp?.area)
+
+    const initialRate =
+      sourceLead?.commissionRatePerSqft ??
+      (activeProp?.commissionRatePerSqft !== null && activeProp?.commissionRatePerSqft !== undefined
+        ? Number(activeProp.commissionRatePerSqft)
+        : 10)
+
+    setAssignSqft(initialSqft ? String(initialSqft) : '')
+    setAssignRatePerSqft(initialRate !== null && initialRate !== undefined ? String(initialRate) : '10')
+    setAssignModal({
+      leadId,
+      leadName: sourceLead?.name || 'Lead',
+      leadRef: sourceLead?.leadRef || '',
+      agentId,
+      agentName: agentObj ? `${agentObj.name} (${agentObj.agentCode})` : 'Agent',
+      propertyName: activeProp?.name || 'General Portfolio',
+    })
+  }
+
   const handleAssignAgent = async (leadId: string, agentId: string) => {
+    if (!agentId) {
+      try {
+        const res = await fetch(`/api/admin/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ assignedAgentId: null }),
+        })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || 'Failed to unassign lead.')
+        toast('success', 'Lead unassigned from agent.')
+        fetchLeads()
+        if (selectedLeadId === leadId) fetchProfile(leadId)
+      } catch (err: any) {
+        toast('error', err?.message || 'Failed to unassign lead.')
+      }
+      return
+    }
+
+    const row =
+      profile?.id === leadId
+        ? profile
+        : leads.find((l) => l.id === leadId) || null
+    openCommissionModalForLead(leadId, agentId, row)
+  }
+
+  const handleConfirmAssignWithCommission = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!assignModal) return
+    setAssigningSave(true)
     try {
-      const res = await fetch(`/api/admin/leads/${leadId}`, {
+      const sqftVal = assignSqft.trim() ? Number(assignSqft) : null
+      const rateVal = assignRatePerSqft.trim() ? Number(assignRatePerSqft) : null
+      const res = await fetch(`/api/admin/leads/${assignModal.leadId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assignedAgentId: agentId || null }),
+        body: JSON.stringify({
+          assignedAgentId: assignModal.agentId,
+          assignedSqft: sqftVal,
+          commissionRatePerSqft: rateVal,
+          commissionCurrency: 'INR',
+        }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to assign lead.')
-      const assignedName = data.lead?.assignedAgent?.name
+      if (!res.ok) throw new Error(data.error || 'Failed to assign lead & commission.')
       toast(
         'success',
-        assignedName
-          ? `Lead assigned to ${assignedName} (notification sent).`
-          : 'Lead unassigned from agent.'
+        `Assigned to ${assignModal.agentName}${
+          sqftVal && rateVal ? ` · ₹${computePerSqftCommission(sqftVal, rateVal).toLocaleString('en-IN')} commission set` : ''
+        }.`
       )
+      const targetId = assignModal.leadId
+      setAssignModal(null)
       fetchLeads()
-      if (selectedLeadId === leadId) {
-        fetchProfile(leadId)
-      }
+      if (selectedLeadId === targetId) fetchProfile(targetId)
     } catch (err: any) {
-      toast('error', err?.message || 'Failed to assign lead.')
+      toast('error', err?.message || 'Failed to assign lead & commission.')
+    } finally {
+      setAssigningSave(false)
     }
   }
 
@@ -362,7 +503,7 @@ export default function AllLeadsClient({
   }
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 md:p-6 w-full max-w-[1600px] mx-auto space-y-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -429,18 +570,18 @@ export default function AllLeadsClient({
 
       {/* Leads Table */}
       <div className="rounded-2xl bg-white border border-black/10 overflow-hidden text-[#0B1320] shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <table className="w-full text-left border-collapse text-[11px]">
             <thead>
-              <tr className="border-b border-black/10 text-[11px] uppercase font-mono text-slate-500 bg-slate-50">
-                <th className="py-3 px-4">Lead</th>
-                <th className="py-3 px-4">Contact & Location</th>
-                <th className="py-3 px-4">Interested Properties</th>
-                <th className="py-3 px-4">Source</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Assign to Agent</th>
-                <th className="py-3 px-4">Activity</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+              <tr className="border-b border-black/10 text-[10px] uppercase font-mono text-slate-500 bg-slate-50">
+                <th className="py-2.5 px-2.5">Lead</th>
+                <th className="py-2.5 px-2.5">Contact & Location</th>
+                <th className="py-2.5 px-2.5">Interested Properties</th>
+                <th className="py-2.5 px-2.5">Source</th>
+                <th className="py-2.5 px-2.5">Status</th>
+                <th className="py-2.5 px-2.5">Assign to Agent</th>
+                <th className="py-2.5 px-2.5">Activity</th>
+                <th className="py-2.5 px-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -459,60 +600,79 @@ export default function AllLeadsClient({
               ) : (
                 leads.map((lead) => (
                   <tr key={lead.id} className="hover:bg-slate-50/70 transition">
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-[#0B1320]">{lead.name}</div>
-                      <div className="text-[11px] font-mono text-[#0E2A47]">{lead.leadRef}</div>
+                    <td className="py-2.5 px-2.5">
+                      <div className="font-semibold text-[#0B1320] truncate max-w-[115px]">{lead.name}</div>
+                      <div className="text-[10px] font-mono text-[#0E2A47]">{lead.leadRef}</div>
                     </td>
-                    <td className="py-3.5 px-4 space-y-0.5">
+                    <td className="py-2.5 px-2.5 space-y-0.5 max-w-[175px]">
                       {lead.email && (
-                        <div className="text-slate-700 flex items-center gap-1.5">
-                          <Mail className="w-3 h-3 text-slate-400" />
-                          <span>{lead.email}</span>
+                        <div className="text-slate-700 flex items-center gap-1 min-w-0">
+                          <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span className="truncate">{lead.email}</span>
                         </div>
                       )}
                       {lead.phone && (
-                        <div className="text-slate-600 flex items-center gap-1.5 font-mono">
-                          <Phone className="w-3 h-3 text-slate-400" />
-                          <span>{lead.phone}</span>
+                        <div className="text-slate-600 flex items-center gap-1 font-mono text-[10px]">
+                          <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span className="truncate">{lead.phone}</span>
                         </div>
                       )}
                       {lead.country && (
-                        <div className="text-slate-500 flex items-center gap-1.5 text-[11px]">
-                          <MapPin className="w-3 h-3" />
-                          <span>{lead.country}</span>
+                        <div className="text-slate-500 flex items-center gap-1 text-[10px]">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{lead.country}</span>
                         </div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4">
-                      {lead.propertyInterests.length === 0 ? (
-                        <span className="text-slate-400">—</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1 max-w-xs">
-                          {lead.propertyInterests.slice(0, 2).map((pi) => (
-                            <span
-                              key={pi.id}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-black/10 text-[11px] text-[#0B1320]"
-                            >
-                              <Building2 className="w-3 h-3 text-[#0E2A47]" />
-                              <span className="truncate max-w-[140px]">{pi.property.name}</span>
-                            </span>
-                          ))}
-                          {lead.propertyInterests.length > 2 && (
-                            <span className="text-[11px] text-slate-500">
-                              +{lead.propertyInterests.length - 2} more
-                            </span>
-                          )}
-                        </div>
-                      )}
+                    <td className="py-2.5 px-2.5">
+                      {(() => {
+                        const activeInterests = lead.propertyInterests
+                          .filter((pi) => pi.source !== 'NOT_INTERESTED')
+                          .sort((a, b) =>
+                            a.source === 'EXPLICIT_INTEREST' ? -1 : b.source === 'EXPLICIT_INTEREST' ? 1 : 0
+                          )
+                        const displayList = activeInterests.length > 0 ? activeInterests : lead.propertyInterests
+                        if (displayList.length === 0) {
+                          return <span className="text-slate-400">—</span>
+                        }
+                        return (
+                          <div className="flex flex-wrap gap-1 max-w-[170px]">
+                            {displayList.slice(0, 2).map((pi) => {
+                              const isExplicit = pi.source === 'EXPLICIT_INTEREST'
+                              return (
+                                <span
+                                  key={pi.id}
+                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] ${
+                                    isExplicit
+                                      ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold'
+                                      : 'bg-slate-100 border-black/10 text-[#0B1320]'
+                                  }`}
+                                >
+                                  <Building2 className="w-3 h-3 text-[#0E2A47] shrink-0" />
+                                  <span className="truncate max-w-[130px]">
+                                    {pi.property.name}
+                                    {isExplicit ? ' (Explicit Interest)' : ''}
+                                  </span>
+                                </span>
+                              )
+                            })}
+                            {displayList.length > 2 && (
+                              <span className="text-[10px] text-slate-500">
+                                +{displayList.length - 2} more
+                              </span>
+                            )}
+                          </div>
+                        )
+                      })()}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+                    <td className="py-2.5 px-2.5 font-mono text-[10px] text-slate-600 max-w-[90px]">
                       {lead.source.replace(/_/g, ' ')}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 px-2.5">
                       <select
                         value={lead.status}
                         onChange={(e) => handleStatusChange(lead.id, e.target.value)}
-                        className={`px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold cursor-pointer focus:outline-none ${
+                        className={`px-2 py-1 rounded-full border text-[10px] font-mono font-semibold cursor-pointer focus:outline-none max-w-[125px] ${
                           STATUS_BADGE[lead.status] || 'bg-slate-100 border-slate-200 text-[#0B1320]'
                         }`}
                       >
@@ -523,11 +683,11 @@ export default function AllLeadsClient({
                         ))}
                       </select>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 px-2.5">
                       <select
                         value={lead.assignedAgentId || ''}
                         onChange={(e) => handleAssignAgent(lead.id, e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg border border-black/15 bg-slate-50 text-[11px] text-[#0B1320] cursor-pointer focus:outline-none focus:border-[#0E2A47] max-w-[180px]"
+                        className="px-2 py-1 rounded-lg border border-black/15 bg-slate-50 text-[10px] text-[#0B1320] cursor-pointer focus:outline-none focus:border-[#0E2A47] max-w-[140px]"
                       >
                         <option value="">Unassigned</option>
                         {agents.map((ag) => (
@@ -537,16 +697,16 @@ export default function AllLeadsClient({
                         ))}
                       </select>
                     </td>
-                    <td className="py-3.5 px-4 text-[11px] text-slate-500 font-mono">
-                      <div>{lead._count.enquiries} msgs · {lead._count.followUps} tasks</div>
+                    <td className="py-2.5 px-2.5 text-[10px] text-slate-500 font-mono whitespace-nowrap">
+                      <div>{lead._count.enquiries}m · {lead._count.followUps}t</div>
                       {lead._count.deals > 0 && (
-                        <div className="text-emerald-700 font-semibold">{lead._count.deals} deal(s)</div>
+                        <div className="text-emerald-700 font-semibold">{lead._count.deals} deal</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
                       <button
                         onClick={() => setSelectedLeadId(lead.id)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] text-xs font-medium transition cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0B1320] text-[11px] font-medium transition cursor-pointer"
                       >
                         View Profile
                       </button>
@@ -677,7 +837,7 @@ export default function AllLeadsClient({
       {/* Centered Lead Profile Modal */}
       {selectedLeadId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 text-[#0B1320] space-y-6 shadow-2xl">
+          <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-6 text-[#0B1320] space-y-6 shadow-2xl">
             <div className="flex items-start justify-between pb-4 border-b border-black/10">
               <div>
                 <div className="text-[11px] font-mono text-[#0E2A47] font-semibold">
@@ -746,6 +906,86 @@ export default function AllLeadsClient({
                       </select>
                     </div>
                   </div>
+
+                  {profile.assignedAgentId && (
+                    <div
+                      className={`rounded-xl border p-3.5 space-y-2 ${
+                        profile.commissionStatus === 'PENDING_RATE_REVIEW'
+                          ? 'bg-amber-50 border-amber-400 text-amber-950 shadow-xs'
+                          : 'bg-white border-black/10 text-[#0B1320]'
+                      }`}
+                    >
+                      {profile.commissionStatus === 'PENDING_RATE_REVIEW' ? (
+                        (() => {
+                          const explicitPi = profile.propertyInterests.find(
+                            (pi) => pi.source === 'EXPLICIT_INTEREST'
+                          )
+                          const notIntPi = profile.propertyInterests.find(
+                            (pi) => pi.source === 'NOT_INTERESTED'
+                          )
+                          const targetProp = explicitPi?.property || profile.propertyInterests[0]?.property
+                          return (
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-amber-950 uppercase tracking-wide">
+                                  Property Interest Changed by Agent — Rate Review Required
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openCommissionModalForLead(profile.id, profile.assignedAgentId!, profile)
+                                  }
+                                  className="px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 border border-amber-500 text-amber-950 text-[11px] font-bold cursor-pointer"
+                                >
+                                  Set New ₹/sqft Commission
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-amber-900 leading-relaxed">
+                                {notIntPi ? (
+                                  <>
+                                    Original property <strong>{notIntPi.property.name}</strong> was marked Not Interested.{' '}
+                                  </>
+                                ) : null}
+                                Lead now has <strong>Explicit Interest</strong> in{' '}
+                                <strong>{targetProp?.name || 'Recommended Property'}</strong>
+                                {profile.assignedSqft
+                                  ? ` (${Number(profile.assignedSqft).toLocaleString()} sqft)`
+                                  : ''}
+                                . Please set the updated ₹/sqft commission rate for{' '}
+                                <strong>{profile.assignedAgent?.name}</strong>.
+                              </p>
+                            </div>
+                          )
+                        })()
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-[11px] font-mono">
+                            {profile.commissionRatePerSqft && profile.assignedSqft ? (
+                              <span>
+                                Agent Commission:{' '}
+                                <strong>{Number(profile.assignedSqft).toLocaleString()} sqft</strong> ×{' '}
+                                <strong>₹{Number(profile.commissionRatePerSqft)}/sqft</strong> ={' '}
+                                <strong className="text-emerald-700">
+                                  ₹{Number(profile.estimatedCommission || 0).toLocaleString('en-IN')}
+                                </strong>
+                              </span>
+                            ) : (
+                              <span className="text-slate-500">Agent ₹/sqft commission not set yet.</span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openCommissionModalForLead(profile.id, profile.assignedAgentId!, profile)
+                            }
+                            className="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 border border-sky-400 text-[#0B1320] text-[11px] font-semibold cursor-pointer"
+                          >
+                            {profile.commissionRatePerSqft ? 'Edit ₹/sqft Rate' : 'Set ₹/sqft Rate'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div>
                     <label className="text-slate-600 block mb-1">Internal Notes</label>
                     <textarea
@@ -776,24 +1016,105 @@ export default function AllLeadsClient({
                     <p className="text-slate-500">No property deals linked yet.</p>
                   ) : (
                     <div className="space-y-2">
-                      {profile.deals.map((d) => (
-                        <div
-                          key={d.id}
-                          className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 flex items-center justify-between"
-                        >
-                          <div>
-                            <div className="font-semibold text-[#0B1320]">{d.property.name}</div>
-                            <div className="text-[11px] font-mono text-slate-600">
-                              {d.dealRef} · {d.status}
+                      {profile.deals.map((d) => {
+                        const docs = Array.isArray(d.closingDocs) ? d.closingDocs : []
+                        return (
+                          <div
+                            key={d.id}
+                            className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div>
+                                <div className="font-semibold text-[#0B1320]">{d.property.name}</div>
+                                <div className="text-[11px] font-mono text-slate-600">
+                                  {d.dealRef} · {d.status}
+                                  {d.submittedByAgent
+                                    ? ` · Submitted by ${d.submittedByAgent.name} (${d.submittedByAgent.agentCode})`
+                                    : ''}
+                                </div>
+                              </div>
+                              {d.actualSalePrice !== null && (
+                                <div className="text-right font-mono font-bold text-emerald-700">
+                                  {d.saleCurrency} {Number(d.actualSalePrice).toLocaleString()}
+                                </div>
+                              )}
                             </div>
+
+                            {docs.length > 0 && (
+                              <div className="bg-white rounded-lg border border-emerald-200 p-2.5 space-y-1">
+                                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                                  Uploaded Closing Documents ({docs.length})
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                  {docs.map((doc, idx) => (
+                                    <a
+                                      key={`${doc.url}-${idx}`}
+                                      href={doc.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[#0E2A47] text-[11px] font-semibold"
+                                    >
+                                      <span>{doc.name || `Document ${idx + 1}`} ↗</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {d.status !== 'COMPLETED' && d.status !== 'LOST' && (
+                              <div className="bg-white rounded-lg border border-amber-300 p-3 space-y-2">
+                                <div className="text-[11px] font-semibold text-[#0B1320]">
+                                  Final Admin Verification &amp; Deal Closure
+                                </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                  <select
+                                    value={keepPublicVisible ? 'OPTION_A' : 'OPTION_B'}
+                                    onChange={(e) => setKeepPublicVisible(e.target.value === 'OPTION_A')}
+                                    className="bg-slate-50 border border-black/15 rounded-lg px-2.5 py-1.5 text-[11px] text-[#0B1320]"
+                                  >
+                                    <option value="OPTION_A">Option A: Keep in Public Showcase (More Units Available)</option>
+                                    <option value="OPTION_B">Option B: Remove from Public Showcase (Fully Sold)</option>
+                                  </select>
+                                  <button
+                                    type="button"
+                                    disabled={closingDealId === d.id}
+                                    onClick={async () => {
+                                      setClosingDealId(d.id)
+                                      try {
+                                        const res = await fetch(`/api/admin/properties/${d.property.id}/close-deal`, {
+                                          method: 'POST',
+                                          headers: { 'Content-Type': 'application/json' },
+                                          body: JSON.stringify({
+                                            actualSalePrice: Number(d.actualSalePrice || 0),
+                                            currency: d.saleCurrency || 'USD',
+                                            keepPubliclyVisible: keepPublicVisible,
+                                            buyerName: profile.name,
+                                            buyerContact: profile.email || profile.phone || undefined,
+                                            leadId: profile.id,
+                                            notes: d.notes || `Verified & closed from Lead Profile (${d.dealRef})`,
+                                          }),
+                                        })
+                                        const data = await res.json()
+                                        if (!res.ok) throw new Error(data.error || 'Failed to close deal.')
+                                        toast('success', 'Deal verified & closed! Confirmation emails sent to buyer and agent.')
+                                        fetchProfile(profile.id)
+                                        fetchLeads()
+                                      } catch (err: any) {
+                                        toast('error', err?.message || 'Failed to close deal.')
+                                      } finally {
+                                        setClosingDealId(null)
+                                      }
+                                    }}
+                                    className="px-3.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-500 text-emerald-950 font-semibold text-xs cursor-pointer"
+                                  >
+                                    {closingDealId === d.id ? 'Verifying & Closing...' : 'Verify & Close Deal'}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </div>
-                          {d.actualSalePrice !== null && (
-                            <div className="text-right font-mono font-bold text-emerald-700">
-                              {d.saleCurrency} {Number(d.actualSalePrice).toLocaleString()}
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   )}
                 </div>
@@ -878,6 +1199,11 @@ export default function AllLeadsClient({
                         <div className="text-[11px] text-slate-500 font-mono">
                           {fu.channel} · Due {new Date(fu.dueAt).toLocaleString()}
                         </div>
+                        {fu.outcome && (
+                          <div className="text-[11px] text-emerald-800 mt-0.5">
+                            <span className="font-semibold">Call Note:</span> {fu.outcome}
+                          </div>
+                        )}
                       </div>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-black/10">
                         {fu.status}
@@ -950,6 +1276,102 @@ export default function AllLeadsClient({
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Assign Agent & Set Per-Sqft Commission Modal */}
+      {assignModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white border border-black/15 rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl text-[#0B1320]">
+            <div className="flex items-start justify-between pb-3 border-b border-black/10">
+              <div>
+                <div className="text-[11px] font-mono text-[#0E2A47] font-semibold">
+                  {assignModal.leadRef} · {assignModal.leadName}
+                </div>
+                <h3 className="text-base font-bold mt-0.5">Assign Agent &amp; Set Commission</h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Assigning to <span className="font-semibold text-[#0B1320]">{assignModal.agentName}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAssignModal(null)}
+                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmAssignWithCommission} className="space-y-3">
+              <div className="rounded-xl bg-slate-50 border border-black/10 p-3">
+                <span className="text-[10px] font-mono uppercase text-slate-400 block">
+                  Interested Property
+                </span>
+                <span className="font-semibold text-sm text-[#0B1320]">
+                  {assignModal.propertyName}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-700 font-medium block mb-1">
+                    Property Area (Sqft) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    required
+                    value={assignSqft}
+                    onChange={(e) => setAssignSqft(e.target.value)}
+                    placeholder="e.g. 500"
+                    className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2 font-mono text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-700 font-medium block mb-1">
+                    Commission per Sqft (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    required
+                    value={assignRatePerSqft}
+                    onChange={(e) => setAssignRatePerSqft(e.target.value)}
+                    placeholder="e.g. 10"
+                    className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2 font-mono text-[#0B1320]"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between">
+                <span className="text-emerald-900 font-medium">
+                  Calculated Total Commission:
+                </span>
+                <span className="text-base font-mono font-bold text-emerald-800">
+                  ₹{computePerSqftCommission(Number(assignSqft), Number(assignRatePerSqft)).toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAssignModal(null)}
+                  className="px-4 py-2 rounded-lg border border-black/15 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={assigningSave}
+                  className="px-4 py-2 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-500 text-[#0B1320] font-semibold cursor-pointer"
+                >
+                  {assigningSave ? 'Saving...' : 'Assign Lead & Save Commission'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

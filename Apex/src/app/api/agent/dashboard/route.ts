@@ -102,9 +102,26 @@ export async function GET(request: NextRequest) {
       getAgentLeadMetrics(agentId),
     ])
 
-    // 4. Calculate estimated pipeline commission grouped by currency
+    // 4. Calculate estimated pipeline commission grouped by currency (active leads ₹/sqft + legacy property %)
+    const activeLeadsWithComm = await db.lead.findMany({
+      where: {
+        assignedAgentId: agentId,
+        status: { notIn: ['CONVERTED', 'LOST', 'NOT_INTERESTED'] },
+        estimatedCommission: { not: null },
+      },
+      select: { estimatedCommission: true, commissionCurrency: true },
+    })
+
     let estimatedCommissionPipeline = 0
     const pipelineByCurrency: Record<string, number> = {}
+    for (const l of activeLeadsWithComm) {
+      const est = Number(l.estimatedCommission || 0)
+      if (est > 0) {
+        const cur = (l.commissionCurrency || 'INR').toUpperCase()
+        estimatedCommissionPipeline += est
+        pipelineByCurrency[cur] = Math.round(((pipelineByCurrency[cur] || 0) + est) * 100) / 100
+      }
+    }
     for (const p of propertiesForCommission) {
       if (p.ownerExpectedPrice && p.agentCommissionPct) {
         const ownerVal = Number(p.ownerExpectedPrice)

@@ -119,7 +119,7 @@ export async function runLeadsPhase4Tests(): Promise<boolean> {
       assert.strictEqual(d1.leadCreated, true)
       assert(d1.message.lead?.id)
       assert.strictEqual(d1.message.isRead, true)
-      assert.strictEqual(d1.message.messageStatus, 'IN_PROGRESS')
+      assert.strictEqual(d1.message.messageStatus, 'NEW_INTEREST')
 
       // Repeat call must link to the same Lead and report leadCreated = false
       const r2 = await patchMessage(
@@ -218,6 +218,16 @@ export async function runLeadsPhase4Tests(): Promise<boolean> {
     })
 
     await reporter.runTest('Filter tabs return matching messages across all 6 filter states', async () => {
+      // Explicitly move unlinkedMsg to IN_PROGRESS for filter tab coverage
+      await patchMessage(
+        new NextRequest(`http://localhost:3000/api/admin/leads/messages/${unlinkedMsgId}`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ messageStatus: 'IN_PROGRESS' }),
+        }),
+        { params: Promise.resolve({ id: unlinkedMsgId }) }
+      )
+
       // Transition flowMsg to RESOLVED
       await patchMessage(
         new NextRequest(`http://localhost:3000/api/admin/leads/messages/${flowMsgId}`, {

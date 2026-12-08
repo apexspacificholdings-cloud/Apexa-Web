@@ -211,7 +211,10 @@ export async function POST(
 
       if (enquiry.leadId) {
         await tx.lead.updateMany({
-          where: { id: enquiry.leadId, status: LeadStatus.NEW },
+          where: {
+            id: enquiry.leadId,
+            status: LeadStatus.NEW,
+          },
           data: { status: LeadStatus.IN_PROGRESS },
         })
       }

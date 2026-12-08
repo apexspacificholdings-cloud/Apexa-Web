@@ -3,7 +3,8 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { closeDealTransaction } from '@/../prisma/deal_service'
 import { revalidatePropertyCms } from '@/lib/revalidate'
-import { sendAgentDealClosedEmail } from '@/lib/email'
+import { sendAgentDealClosedEmail, sendClientDealClosedEmail } from '@/lib/email'
+import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
 import { customAlphabet } from 'nanoid'
 
 const generateDealRef = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 8)
@@ -27,6 +28,8 @@ export async function POST(
       notes,
       leadId,
       createLead,
+      soldAreaSqft,
+      commissionRatePerSqft,
     } = body
 
     if (actualSalePrice === undefined || actualSalePrice === null) {
@@ -106,35 +109,92 @@ export async function POST(
           : null,
     })
 
+    // Snapshot per-sqft commission payout on the closed deal
+    const linkedLead = result.lead?.id
+      ? await db.lead.findUnique({
+          where: { id: result.lead.id },
+          select: { assignedSqft: true, commissionRatePerSqft: true },
+        })
+      : null
+
+    const finalSqft =
+      soldAreaSqft !== undefined && soldAreaSqft !== null && Number(soldAreaSqft) > 0
+        ? Number(soldAreaSqft)
+        : targetDeal.soldAreaSqft !== null
+        ? Number(targetDeal.soldAreaSqft)
+        : linkedLead?.assignedSqft !== null && linkedLead?.assignedSqft !== undefined
+        ? Number(linkedLead.assignedSqft)
+        : property.areaSqft !== null
+        ? Number(property.areaSqft)
+        : parseAreaSqft(property.area)
+
+    const finalRatePerSqft =
+      commissionRatePerSqft !== undefined &&
+      commissionRatePerSqft !== null &&
+      Number(commissionRatePerSqft) >= 0
+        ? Number(commissionRatePerSqft)
+        : targetDeal.commissionRatePerSqft !== null
+        ? Number(targetDeal.commissionRatePerSqft)
+        : linkedLead?.commissionRatePerSqft !== null && linkedLead?.commissionRatePerSqft !== undefined
+        ? Number(linkedLead.commissionRatePerSqft)
+        : property.commissionRatePerSqft !== null
+        ? Number(property.commissionRatePerSqft)
+        : null
+
+    let finalCommissionAmount: number | null = null
+    if (finalSqft && finalRatePerSqft && finalSqft > 0 && finalRatePerSqft > 0) {
+      finalCommissionAmount = computePerSqftCommission(finalSqft, finalRatePerSqft)
+      await db.deal.update({
+        where: { id: targetDeal.id },
+        data: {
+          soldAreaSqft: finalSqft,
+          commissionRatePerSqft: finalRatePerSqft,
+          commissionAmount: finalCommissionAmount,
+          commissionCurrency: 'INR',
+        },
+      })
+    }
+
     revalidatePropertyCms({
       slug: property.slug,
       countrySlug: property.country?.slug,
     })
 
-    // If listing is an agent-represented mandate, notify agent of sale & calculated commission
-    if (property.agentId) {
+    // Notify & email listing agent (property.agentId) AND/OR buyer-side submitting agent (targetDeal.submittedByAgentId)
+    const notifyAgentIds = Array.from(
+      new Set([property.agentId, targetDeal.submittedByAgentId].filter((x): x is string => Boolean(x)))
+    )
+    const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
+    const salePriceNum = Number(actualSalePrice) || 0
+
+    for (const notifyAgentId of notifyAgentIds) {
       try {
         const agent = await db.agent.findUnique({
-          where: { id: property.agentId },
-          select: { name: true, email: true, agentCode: true },
+          where: { id: notifyAgentId },
+          select: { name: true, email: true, agentCode: true, defaultCommissionPct: true },
         })
 
         if (agent) {
-          const commissionPct = Number(property.agentCommissionPct || 2.0)
-          const salePriceNum = Number(actualSalePrice) || 0
-          const commissionAmount = (salePriceNum * commissionPct) / 100
+          const commissionPct = Number(property.agentCommissionPct || agent.defaultCommissionPct || 2.0)
+          const commissionAmount =
+            finalCommissionAmount !== null
+              ? finalCommissionAmount
+              : (salePriceNum * commissionPct) / 100
+          const commDisplay =
+            finalCommissionAmount !== null && finalSqft && finalRatePerSqft
+              ? `₹${finalCommissionAmount.toLocaleString('en-IN')} (${finalSqft.toLocaleString()} sqft × ₹${finalRatePerSqft}/sqft)`
+              : `${currency} ${commissionAmount.toLocaleString()} (${commissionPct}%)`
 
           await db.agentNotification.create({
             data: {
-              agentId: property.agentId,
-              title: 'Congratulations — Your Project Got Sold!',
-              message: `Your property "${property.name}" has been marked SOLD (${currency} ${salePriceNum.toLocaleString()}). You will receive a confirmation call soon from our team to discuss your commission (${commissionPct}%) and settlement details.`,
+              agentId: notifyAgentId,
+              title: 'Congratulations — Deal Verified & Closed!',
+              message: `Deal ${targetDeal.dealRef} for "${property.name}" has been verified and closed by Admin (${currency} ${salePriceNum.toLocaleString()}). Your commission payout: ${commDisplay}.`,
               type: 'DEAL_CLOSED',
               linkUrl: '/agent/commissions',
             },
           }).catch(() => {})
 
-          const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
           sendAgentDealClosedEmail({
             agentName: agent.name,
             agentEmail: agent.email,
@@ -154,6 +214,29 @@ export async function POST(
       } catch (agentErr) {
         console.error('Non-fatal: Error querying agent for deal closed email:', agentErr)
       }
+    }
+
+    // Send final deal closed confirmation email to the buyer/lead
+    let leadEmail: string | null = null
+    if (result.lead?.id) {
+      const leadRow = await db.lead.findUnique({
+        where: { id: result.lead.id },
+        select: { email: true },
+      })
+      leadEmail = leadRow?.email || null
+    }
+    const buyerEmailCandidate =
+      leadEmail ||
+      (targetDeal.buyerContact && targetDeal.buyerContact.includes('@') ? targetDeal.buyerContact : null)
+    if (buyerEmailCandidate) {
+      sendClientDealClosedEmail({
+        clientName: result.lead?.name || targetDeal.buyerName || 'Valued Client',
+        clientEmail: buyerEmailCandidate,
+        propertyName: property.name,
+        dealRef: targetDeal.dealRef,
+        salePrice: salePriceNum,
+        currency,
+      }).catch(() => {})
     }
 
     return NextResponse.json({

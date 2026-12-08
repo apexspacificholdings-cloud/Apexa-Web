@@ -1334,7 +1334,7 @@ export default function PropertiesListClient({
                       <span>Option A</span>
                     </div>
                     <p className="text-[10px] text-gray-400 leading-tight">
-                      Keep publicly visible with luxury &quot;Acquired / Sold&quot; showcase badge.
+                      Keep publicly visible in showcase (more units available, no sold badge).
                     </p>
                   </button>
 

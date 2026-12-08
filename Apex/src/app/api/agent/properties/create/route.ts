@@ -95,13 +95,9 @@ export async function POST(request: NextRequest) {
     }
 
     const currencyCode = (askingCurrency && typeof askingCurrency === 'string' ? askingCurrency.trim() : 'AED').toUpperCase()
-    const agentCut = agentCommissionPct !== undefined && agentCommissionPct !== null
-      ? Number(agentCommissionPct)
-      : Number(liveAgent.defaultCommissionPct)
-    const apexCut = 2.00 // Default Apex platform fee
-
-    // 3. Mathematical calculation
-    const financials = calculateListingFinancials(ownerNetVal, agentCut, apexCut, currencyCode)
+    // Agents cannot set commission rates; Admin assigns per-sqft commission on review or lead assignment.
+    const apexCut = 2.00
+    const financials = calculateListingFinancials(ownerNetVal, 0, apexCut, currencyCode)
 
     // 4. Generate unique slug
     const baseSlug = slugify(name)
@@ -128,17 +124,19 @@ export async function POST(request: NextRequest) {
           bedroomsCount: bedroomsCount ? parseInt(bedroomsCount, 10) : null,
           bathroomsCount: bathroomsCount ? parseFloat(bathroomsCount) : null,
           areaNumeric: areaNumeric ? parseFloat(areaNumeric) : null,
+          areaSqft: areaNumeric ? parseFloat(areaNumeric) : null,
           areaUnit: areaUnit || 'sqft',
           beds: bedroomsCount ? `${bedroomsCount} Beds` : null,
           baths: bathroomsCount ? `${bathroomsCount} Baths` : null,
           area: areaNumeric ? `${Number(areaNumeric).toLocaleString()} ${areaUnit || 'sq ft'}` : null,
 
-          // Financial fields
+          // Financial fields (agentCommissionPct & commissionRatePerSqft remain null until Admin sets them)
           askingCurrency: currencyCode,
           askingPriceNumeric: financials.publicListingPrice,
           price: financials.formattedDisplayPrice,
           ownerExpectedPrice: financials.ownerNetPrice,
-          agentCommissionPct: financials.agentCommissionPct,
+          agentCommissionPct: null,
+          commissionRatePerSqft: null,
           apexCommissionPct: financials.apexCommissionPct,
 
           // Agent linkage & security enforcement

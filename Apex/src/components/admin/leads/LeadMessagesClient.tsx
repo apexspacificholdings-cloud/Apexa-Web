@@ -105,12 +105,16 @@ export default function LeadMessagesClient() {
   const [fuTitle, setFuTitle] = useState('')
   const [fuDueAt, setFuDueAt] = useState('')
   const [fuChannel, setFuChannel] = useState('CALL')
+  const [dateRange, setDateRange] = useState<'ALL' | 'TODAY' | '7D' | '30D'>('ALL')
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
 
   const fetchInbox = useCallback(async () => {
     setLoading(true)
     try {
       const qs = new URLSearchParams()
       qs.set('filter', filter)
+      qs.set('dateRange', dateRange)
+      qs.set('sort', sortOrder)
       if (search.trim()) qs.set('search', search.trim())
       const res = await fetch(`/api/admin/leads/messages?${qs.toString()}`, { cache: 'no-store' })
       const data = await res.json()
@@ -122,7 +126,7 @@ export default function LeadMessagesClient() {
     } finally {
       setLoading(false)
     }
-  }, [filter, search, toast])
+  }, [filter, dateRange, sortOrder, search, toast])
 
   useEffect(() => {
     const t = setTimeout(fetchInbox, 200)
@@ -315,6 +319,27 @@ export default function LeadMessagesClient() {
               placeholder="Search buyer name, email, ref, property..."
               className="w-full bg-slate-50 border border-black/10 rounded-lg pl-9 pr-3 py-2 text-xs text-[#0B1320] placeholder:text-slate-400 focus:outline-none focus:border-[#0E2A47]"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value as any)}
+              className="bg-slate-50 border border-black/10 rounded-lg px-2.5 py-1.5 text-xs text-[#0B1320]"
+            >
+              <option value="ALL">All Dates</option>
+              <option value="TODAY">Today</option>
+              <option value="7D">Last 7 Days</option>
+              <option value="30D">Last 30 Days</option>
+            </select>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as any)}
+              className="bg-slate-50 border border-black/10 rounded-lg px-2.5 py-1.5 text-xs text-[#0B1320]"
+            >
+              <option value="desc">Newest First</option>
+              <option value="asc">Oldest First</option>
+            </select>
           </div>
 
           <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">

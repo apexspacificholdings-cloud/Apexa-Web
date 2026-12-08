@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { getAgentFromRequest } from '@/lib/agent/agentAuth'
 import { getAgentLeadMetrics } from '@/lib/agent/agentLeadMetrics'
+import { resolveDealCommission } from '@/lib/agent/financialCalculator'
 import { db } from '@/lib/db'
 import AgentDashboardClient from '@/components/agent/AgentDashboardClient'
 
@@ -116,10 +117,20 @@ export default async function AgentDashboardPage() {
       status: 'COMPLETED',
     },
     include: {
+      lead: {
+        select: {
+          assignedSqft: true,
+          commissionRatePerSqft: true,
+          commissionCurrency: true,
+        },
+      },
       property: {
         select: {
           agentCommissionPct: true,
           askingCurrency: true,
+          area: true,
+          areaSqft: true,
+          commissionRatePerSqft: true,
         },
       },
     },
@@ -129,16 +140,36 @@ export default async function AgentDashboardPage() {
   let receivedCommissionTotal = 0
   const receivedByCurrency: Record<string, number> = {}
   for (const d of completedDeals) {
-    const salePrice = Number(d.actualSalePrice || 0)
     const pct = Number(d.property?.agentCommissionPct || 2.0)
-    const cut = (salePrice * pct) / 100
-    const cur = (d.saleCurrency || d.property?.askingCurrency || 'USD').toUpperCase()
-    receivedCommissionTotal += cut
-    receivedByCurrency[cur] = Math.round(((receivedByCurrency[cur] || 0) + cut) * 100) / 100
+    const resolved = resolveDealCommission({ ...d, fallbackPct: pct })
+    receivedCommissionTotal += resolved.amount
+    receivedByCurrency[resolved.currency] =
+      Math.round(((receivedByCurrency[resolved.currency] || 0) + resolved.amount) * 100) / 100
   }
+
+  // Include active assigned leads' per-sqft estimated commissions in pipeline
+  const activeLeadsWithCommission = await db.lead.findMany({
+    where: {
+      assignedAgentId: agent.id,
+      status: { notIn: ['CONVERTED', 'LOST', 'NOT_INTERESTED'] },
+      estimatedCommission: { not: null },
+    },
+    select: {
+      estimatedCommission: true,
+      commissionCurrency: true,
+    },
+  })
 
   let estimatedCommissionPipeline = 0
   const pipelineByCurrency: Record<string, number> = {}
+  for (const l of activeLeadsWithCommission) {
+    const est = Number(l.estimatedCommission || 0)
+    if (est > 0) {
+      const cur = (l.commissionCurrency || 'INR').toUpperCase()
+      estimatedCommissionPipeline += est
+      pipelineByCurrency[cur] = Math.round(((pipelineByCurrency[cur] || 0) + est) * 100) / 100
+    }
+  }
   for (const p of propertiesForCommission) {
     if (p.ownerExpectedPrice && p.agentCommissionPct) {
       const cut = (Number(p.ownerExpectedPrice) * Number(p.agentCommissionPct)) / 100

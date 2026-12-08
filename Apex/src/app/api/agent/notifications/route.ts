@@ -40,20 +40,29 @@ export async function GET(req: NextRequest) {
       if (dueReminders.length > 0) {
         await db.$transaction(async (tx) => {
           for (const fu of dueReminders) {
+            const claimed = await tx.$queryRaw<Array<{ id: string }>>`
+              UPDATE "LeadFollowUp"
+              SET "reminderSentAt" = ${now}, "updatedAt" = ${now}
+              WHERE "id" = ${fu.id} AND "reminderSentAt" IS NULL
+              RETURNING "id"
+            `
+            if (claimed.length === 0) continue
+
+            const formattedTime = fu.dueAt.toLocaleTimeString('en-IN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'Asia/Kolkata',
+            })
+
             await tx.agentNotification.create({
               data: {
                 agentId: session.id,
                 title: 'Follow-up Reminder (Due Soon)',
-                message: `Follow-up "${fu.title}" (${fu.channel}) for ${fu.lead.name} (${fu.lead.leadRef}) is due at ${fu.dueAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
+                message: `Follow-up "${fu.title}" (${fu.channel}) for ${fu.lead.name} (${fu.lead.leadRef}) is due at ${formattedTime} IST.`,
                 type: 'FOLLOW_UP_REMINDER',
                 linkUrl: `/agent/leads/${fu.leadId}`,
               },
             })
-            await tx.$executeRaw`
-              UPDATE "LeadFollowUp"
-              SET "reminderSentAt" = ${now}, "updatedAt" = ${now}
-              WHERE "id" = ${fu.id}
-            `
           }
         })
       }

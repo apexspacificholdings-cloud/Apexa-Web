@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { normalizeLeadEmail, normalizeLeadPhone } from '@/lib/leads'
+import { computePerSqftCommission } from '@/lib/agent/financialCalculator'
 import { LeadSource, LeadStatus } from '@prisma/client'
 
 const updateLeadSchema = z.object({
@@ -16,6 +17,9 @@ const updateLeadSchema = z.object({
   notes: z.string().trim().optional().nullable(),
   assignedAdminId: z.string().trim().optional().nullable(),
   assignedAgentId: z.string().trim().optional().nullable(),
+  assignedSqft: z.number().nonnegative().optional().nullable(),
+  commissionRatePerSqft: z.number().nonnegative().optional().nullable(),
+  commissionCurrency: z.string().trim().max(3).optional().nullable(),
   lostReason: z.string().trim().optional().nullable(),
   addPropertyId: z.string().trim().min(1).optional(),
   removePropertyId: z.string().trim().min(1).optional(),
@@ -53,6 +57,9 @@ export async function GET(
                   slug: true,
                   cityName: true,
                   price: true,
+                  area: true,
+                  areaSqft: true,
+                  commissionRatePerSqft: true,
                   hasCompletedDeal: true,
                   country: { select: { name: true, slug: true } },
                 },
@@ -175,6 +182,31 @@ export async function PATCH(
       } else {
         updateData.assignedAgentId = null
         updateData.assignedAgentAt = null
+      }
+    }
+
+    if (data.assignedSqft !== undefined || data.commissionRatePerSqft !== undefined) {
+      const nextSqft =
+        data.assignedSqft !== undefined
+          ? data.assignedSqft
+          : existing.assignedSqft !== null
+          ? Number(existing.assignedSqft)
+          : null
+      const nextRate =
+        data.commissionRatePerSqft !== undefined
+          ? data.commissionRatePerSqft
+          : existing.commissionRatePerSqft !== null
+          ? Number(existing.commissionRatePerSqft)
+          : null
+
+      updateData.assignedSqft = nextSqft
+      updateData.commissionRatePerSqft = nextRate
+      updateData.commissionCurrency = (data.commissionCurrency || 'INR').toUpperCase()
+      if (nextSqft && nextRate && nextSqft > 0 && nextRate > 0) {
+        updateData.estimatedCommission = computePerSqftCommission(nextSqft, nextRate)
+        updateData.commissionStatus = 'CONFIRMED'
+      } else {
+        updateData.estimatedCommission = null
       }
     }
 

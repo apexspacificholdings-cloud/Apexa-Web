@@ -33,6 +33,7 @@ import {
   BookOpen,
   ChevronDown,
   Target,
+  DollarSign,
 } from 'lucide-react'
 import { AdminToastProvider } from './AdminToast'
 import AdminNotificationBell from './AdminNotificationBell'
@@ -151,6 +152,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         { label: 'Add Project', href: '/admin/properties/new', icon: PlusCircle, badge: 'New' },
         { label: 'Current Project', href: '/admin/properties?tab=current', icon: Building2 },
         { label: 'Soldout Project', href: '/admin/properties?tab=sold', icon: Award },
+        { label: 'Sales & Revenue', href: '/admin/sales-revenue', icon: DollarSign },
         { label: 'Deleted Project', href: '/admin/properties?tab=archived', icon: Archive },
       ],
     },
@@ -197,6 +199,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           children: [
             { label: 'Overview', href: '/admin/leads' },
             { label: 'All Leads', href: '/admin/leads/all' },
+            { label: 'Closed Leads', href: '/admin/leads/closed' },
             {
               label: 'Lead Messages',
               href: '/admin/leads/messages',

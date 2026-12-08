@@ -217,10 +217,12 @@ model Property {
   mandateType        PropertyMandateType?
   adminFeedbackNotes String?                  @db.Text
   agentEditNotes     String?                  @db.Text
-  ownerExpectedPrice Decimal?                 @db.Decimal(18, 2)
-  agentCommissionPct Decimal?                 @db.Decimal(5, 2)
-  apexCommissionPct  Decimal?                 @db.Decimal(5, 2)
-  confidentialDocs   Json?
+  ownerExpectedPrice    Decimal?                 @db.Decimal(18, 2)
+  agentCommissionPct    Decimal?                 @db.Decimal(5, 2)
+  apexCommissionPct     Decimal?                 @db.Decimal(5, 2)
+  areaSqft              Decimal?                 @db.Decimal(12, 2)
+  commissionRatePerSqft Decimal?                 @db.Decimal(10, 2)
+  confidentialDocs      Json?
 
   // Relations
   countryId          String?
@@ -342,8 +344,12 @@ model Deal {
   buyerContact        String?
   actualSalePrice     Decimal?   @db.Decimal(18, 2)
   saleCurrency        String? // ISO 4217 code
-  actualSalePriceBase Decimal?   @db.Decimal(18, 2) // Master base currency (PENDING APPROVAL)
-  status              DealStatus @default(INQUIRY)
+  actualSalePriceBase   Decimal?   @db.Decimal(18, 2) // Master base currency (PENDING APPROVAL)
+  soldAreaSqft          Decimal?   @db.Decimal(12, 2)
+  commissionRatePerSqft Decimal?   @db.Decimal(10, 2)
+  commissionAmount      Decimal?   @db.Decimal(14, 2)
+  commissionCurrency    String?    @default("INR")
+  status                DealStatus @default(INQUIRY)
   keepPubliclyVisible Boolean    @default(false) // Choice at closure
   closedAt            DateTime?
   closedById          String?
@@ -740,6 +746,7 @@ model AgentNotification {
 
 enum LeadStatus {
   NEW
+  UNASSIGNED
   CONTACT_ATTEMPTED
   CONTACTED
   IN_PROGRESS
@@ -813,8 +820,13 @@ model Lead {
   assignedAdmin   AdminUser?             @relation("LeadAssignedTo", fields: [assignedAdminId], references: [id], onDelete: SetNull)
   assignedAgentId String?
   assignedAgent   Agent?                 @relation("LeadAssignedToAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
-  assignedAgentAt     DateTime?
-  firstContactedAt    DateTime?
+  assignedAgentAt       DateTime?
+  assignedSqft          Decimal?               @db.Decimal(12, 2)
+  commissionRatePerSqft Decimal?               @db.Decimal(10, 2)
+  estimatedCommission   Decimal?               @db.Decimal(14, 2)
+  commissionCurrency    String?                @default("INR")
+  commissionStatus      String?                @default("PENDING")
+  firstContactedAt      DateTime?
   preferredCountry    String?
   preferredCategory   String?
   budgetMin           Decimal?               @db.Decimal(18, 2)

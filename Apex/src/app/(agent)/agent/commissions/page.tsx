@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { getAgentFromRequest } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
+import { resolveDealCommission } from '@/lib/agent/financialCalculator'
 import AgentCommissionsClient from '@/components/agent/AgentCommissionsClient'
 
 export const dynamic = 'force-dynamic'
@@ -51,6 +52,13 @@ export default async function AgentCommissionsPage() {
       ],
     },
     include: {
+      lead: {
+        select: {
+          assignedSqft: true,
+          commissionRatePerSqft: true,
+          commissionCurrency: true,
+        },
+      },
       property: {
         select: {
           id: true,
@@ -61,6 +69,9 @@ export default async function AgentCommissionsPage() {
           askingCurrency: true,
           ownerExpectedPrice: true,
           agentCommissionPct: true,
+          area: true,
+          areaSqft: true,
+          commissionRatePerSqft: true,
         },
       },
     },
@@ -93,7 +104,7 @@ export default async function AgentCommissionsPage() {
   const records = allDeals.map((d) => {
     const salePrice = Number(d.actualSalePrice || d.property?.ownerExpectedPrice || 0)
     const pct = Number(d.property?.agentCommissionPct || agent.defaultCommissionPct || 2.0)
-    const commAmount = (salePrice * pct) / 100
+    const resolved = resolveDealCommission({ ...d, fallbackPct: pct })
     const isCompleted = d.status === 'COMPLETED'
     const recordDate = d.closedAt ? new Date(d.closedAt) : new Date(d.createdAt)
 
@@ -108,7 +119,10 @@ export default async function AgentCommissionsPage() {
       salePrice,
       currency: d.saleCurrency || d.property?.askingCurrency || 'AED',
       agentCommissionPct: pct,
-      commissionAmount: commAmount,
+      soldAreaSqft: resolved.sqft,
+      commissionRatePerSqft: resolved.ratePerSqft,
+      commissionCurrency: resolved.currency,
+      commissionAmount: resolved.amount,
       dealStatus: d.status,
       settlementStatus: isCompleted ? 'SETTLED_OFFLINE' : 'PENDING_CLOSURE',
       settlementMethod: 'Corporate Wire Remittance (Offline)',

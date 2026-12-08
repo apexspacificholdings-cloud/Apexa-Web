@@ -154,14 +154,7 @@ export async function PATCH(
         updateData.assignedAdminId = data.assignedAdminId || null
       }
 
-      let nextWorkflowStatus = data.messageStatus
-      if (
-        !nextWorkflowStatus &&
-        data.openConversation &&
-        existing.messageStatus === MessageWorkflowStatus.NEW_INTEREST
-      ) {
-        nextWorkflowStatus = MessageWorkflowStatus.IN_PROGRESS
-      }
+      const nextWorkflowStatus = data.messageStatus
 
       if (nextWorkflowStatus) {
         updateData.messageStatus = nextWorkflowStatus

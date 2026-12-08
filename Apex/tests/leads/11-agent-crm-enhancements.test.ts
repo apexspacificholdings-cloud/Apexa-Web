@@ -10,6 +10,17 @@ import { GET as getAgentNotifications } from '../../src/app/api/agent/notificati
 import { GET as searchInventory } from '../../src/app/api/agent/properties/inventory/route'
 import { GET as getAgentCommissions } from '../../src/app/api/agent/commissions/route'
 import { GET as getAdminAgentsLeads } from '../../src/app/api/admin/agents/leads/route'
+import { PATCH as patchAgentLead } from '../../src/app/api/agent/leads/[id]/route'
+import { PATCH as patchAgentFollowUp } from '../../src/app/api/agent/leads/[id]/follow-ups/route'
+import { GET as getAdminLiveCheck } from '../../src/app/api/admin/live-check/route'
+import { GET as getAdminLeads } from '../../src/app/api/admin/leads/route'
+import { GET as getAdminMessages } from '../../src/app/api/admin/leads/messages/route'
+import { GET as getLiveCurrency } from '../../src/app/api/currency/live/route'
+import { PATCH as patchRecommendProperty } from '../../src/app/api/agent/leads/[id]/recommend-property/route'
+import { POST as impersonateAgent } from '../../src/app/api/admin/agents/[id]/impersonate/route'
+import { PATCH as patchAdminAgent } from '../../src/app/api/admin/agents/[id]/route'
+import { PATCH as patchAdminLead } from '../../src/app/api/admin/leads/[id]/route'
+import bcrypt from 'bcryptjs'
 
 export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
   await enforceTestSafety('Agent CRM Enhancements Test Suite')
@@ -209,6 +220,221 @@ export async function runAgentCrmEnhancementsTests(): Promise<boolean> {
       assert.strictEqual(perf.totalLeads, 1)
       const leadRow = data.leads.find((l: any) => l.leadRef === LEAD_REF)
       assert(leadRow, 'Test lead should be present in leads list')
+    })
+
+    await reporter.runTest('5. Agent Qualifies Lead alerts Admin live-check & Follow-up Complete logs call outcome', async () => {
+      const qualRes = await patchAgentLead(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ status: 'QUALIFIED' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(qualRes.status, 200)
+
+      const liveRes = await getAdminLiveCheck(
+        new NextRequest('http://localhost:3000/api/admin/live-check', {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      assert.strictEqual(liveRes.status, 200)
+      const liveData = await liveRes.json()
+      assert(
+        (liveData.recentQualifiedLeads || []).some((ql: any) => ql.entityId === leadId),
+        'Admin live-check should surface qualified lead alert'
+      )
+
+      const fu = await db.leadFollowUp.create({
+        data: {
+          leadId,
+          assignedAgentId: agentId,
+          title: 'Discovery Call',
+          channel: 'CALL',
+          dueAt: new Date(),
+          status: 'PENDING',
+        },
+      })
+      const compRes = await patchAgentFollowUp(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/follow-ups`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({
+            followUpId: fu.id,
+            status: 'COMPLETED',
+            outcome: 'Client confirmed budget and wants viewing next week.',
+          }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(compRes.status, 200)
+      const commRow = await db.leadCommunication.findFirst({
+        where: { leadId, outcome: 'Client confirmed budget and wants viewing next week.' },
+      })
+      assert(commRow, 'Completed follow-up outcome should sync to LeadCommunication')
+    })
+
+    await reporter.runTest('6. Stale NEW unassigned lead (>24h) auto-transitions to UNASSIGNED & Live FX + Messages Date Sort', async () => {
+      const staleRef = `LEAD-STALE-${runTag.toString().slice(-5)}`
+      const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000)
+      await db.lead.create({
+        data: {
+          leadRef: staleRef,
+          name: 'Stale Unassigned Lead',
+          source: 'MANUAL',
+          status: 'NEW',
+          assignedAgentId: null,
+          createdAt: twoDaysAgo,
+        },
+      })
+
+      try {
+        const leadsRes = await getAdminLeads(
+          new NextRequest(`http://localhost:3000/api/admin/leads?search=${staleRef}`, {
+            headers: { cookie: adminSession.cookieHeader },
+          })
+        )
+        assert.strictEqual(leadsRes.status, 200)
+        const leadsData = await leadsRes.json()
+        const staleRow = (leadsData.leads || []).find((l: any) => l.leadRef === staleRef)
+        assert(staleRow, 'Stale lead should be returned')
+        assert.strictEqual(staleRow.status, 'UNASSIGNED', 'Stale NEW unassigned lead (>24h) should become UNASSIGNED')
+      } finally {
+        await db.lead.deleteMany({ where: { leadRef: staleRef } })
+      }
+
+      const msgRes = await getAdminMessages(
+        new NextRequest('http://localhost:3000/api/admin/leads/messages?dateRange=ALL&sort=desc', {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      assert.strictEqual(msgRes.status, 200)
+      const msgData = await msgRes.json()
+      const msgs = msgData.messages || []
+      if (msgs.length >= 2) {
+        assert(
+          new Date(msgs[0].submittedAt).getTime() >= new Date(msgs[1].submittedAt).getTime(),
+          'Messages should be sorted newest first regardless of unread status'
+        )
+      }
+
+      const fxRes = await getLiveCurrency()
+      assert.strictEqual(fxRes.status, 200)
+      const fxData = await fxRes.json()
+      assert(fxData.usdPerUnit?.USD === 1 && fxData.usdPerUnit?.AED > 0, 'Live FX endpoint should return rates')
+
+      // Test switching property interest to EXPLICIT_INTEREST / NOT_INTERESTED
+      const pi = await db.leadPropertyInterest.create({
+        data: {
+          leadId,
+          propertyId: matchPropId,
+          recommendedByAgentId: agentId,
+          source: 'AGENT_RECOMMENDED',
+        },
+      })
+      const switchRes = await patchRecommendProperty(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/recommend-property`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ interestId: pi.id, interestState: 'EXPLICIT_INTEREST' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(switchRes.status, 200)
+      const switchData = await switchRes.json()
+      assert.strictEqual(switchData.interest.source, 'EXPLICIT_INTEREST')
+    })
+
+    await reporter.runTest('7. Admin Login-as-Agent Impersonation & Edit Agent Profile/Password', async () => {
+      // Unauthenticated request rejected with 401
+      const unauthRes = await impersonateAgent(
+        new NextRequest(`http://localhost:3000/api/admin/agents/${agentId}/impersonate`, {
+          method: 'POST',
+        }),
+        { params: Promise.resolve({ id: agentId }) }
+      )
+      assert.strictEqual(unauthRes.status, 401)
+
+      // Admin impersonation succeeds and sets apex_agent_session cookie
+      const impRes = await impersonateAgent(
+        new NextRequest(`http://localhost:3000/api/admin/agents/${agentId}/impersonate`, {
+          method: 'POST',
+          headers: { cookie: adminSession.cookieHeader },
+        }),
+        { params: Promise.resolve({ id: agentId }) }
+      )
+      assert.strictEqual(impRes.status, 200)
+      const impData = await impRes.json()
+      assert.strictEqual(impData.redirectUrl, '/agent/dashboard')
+      const setCookie = impRes.headers.get('set-cookie') || ''
+      assert(setCookie.includes(AGENT_SESSION_COOKIE_NAME), 'Should set apex_agent_session cookie')
+
+      // Admin edits agent name, phone, and resets password
+      const newPw = 'NewAgentPass#2026'
+      const editRes = await patchAdminAgent(
+        new NextRequest(`http://localhost:3000/api/admin/agents/${agentId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({
+            name: 'Updated Agent Name',
+            phone: '+971500001111',
+            newPassword: newPw,
+          }),
+        }),
+        { params: Promise.resolve({ id: agentId }) }
+      )
+      assert.strictEqual(editRes.status, 200)
+      const updatedAgent = await db.agent.findUniqueOrThrow({ where: { id: agentId } })
+      assert.strictEqual(updatedAgent.name, 'Updated Agent Name')
+      assert.strictEqual(updatedAgent.phone, '+971500001111')
+      const pwMatches = await bcrypt.compare(newPw, updatedAgent.passwordHash)
+      assert(pwMatches, 'Updated passwordHash should match newPassword')
+    })
+
+    await reporter.runTest('8. Per-Sqft Commission Assignment (500 sqft * ₹10 = ₹5,000) & Property Switch Rate Review', async () => {
+      const assignRes = await patchAdminLead(
+        new NextRequest(`http://localhost:3000/api/admin/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: adminSession.cookieHeader },
+          body: JSON.stringify({
+            assignedAgentId: agentId,
+            assignedSqft: 500,
+            commissionRatePerSqft: 10,
+            commissionCurrency: 'INR',
+          }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(assignRes.status, 200)
+      const assignData = await assignRes.json()
+      assert.strictEqual(Number(assignData.lead.estimatedCommission), 5000)
+      assert.strictEqual(assignData.lead.commissionStatus, 'CONFIRMED')
+
+      const pi = await db.leadPropertyInterest.findFirstOrThrow({
+        where: { leadId, propertyId: matchPropId },
+      })
+      await patchRecommendProperty(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/recommend-property`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({ interestId: pi.id, interestState: 'EXPLICIT_INTEREST' }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+
+      const switchedLead = await db.lead.findUniqueOrThrow({ where: { id: leadId } })
+      assert.strictEqual(switchedLead.commissionStatus, 'PENDING_RATE_REVIEW')
+
+      const liveRes = await getAdminLiveCheck(
+        new NextRequest('http://localhost:3000/api/admin/live-check', {
+          headers: { cookie: adminSession.cookieHeader },
+        })
+      )
+      const liveData = await liveRes.json()
+      assert(
+        (liveData.recentPropertySwitches || []).some((ps: any) => ps.entityId === leadId),
+        'Admin live-check should surface property switch rate review alert'
+      )
     })
   } finally {
     await cleanup()

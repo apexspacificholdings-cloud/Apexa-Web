@@ -161,7 +161,23 @@ export async function runAgentCrmPhase3Tests(): Promise<boolean> {
       )
       assert.strictEqual(badJpy.status, 400)
 
-      // Valid THB deal submission
+      // Missing mandatory closingDocs should fail with 400
+      const missingDocsRes = await submitDeal(
+        new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/submit-deal`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', cookie: agentCookie },
+          body: JSON.stringify({
+            propertyId: propThId,
+            actualSalePrice: 24500000,
+            currency: 'THB',
+            notes: 'Missing docs check',
+          }),
+        }),
+        { params: Promise.resolve({ id: leadId }) }
+      )
+      assert.strictEqual(missingDocsRes.status, 400)
+
+      // Valid THB deal submission with mandatory closing document
       const okRes = await submitDeal(
         new NextRequest(`http://localhost:3000/api/agent/leads/${leadId}/submit-deal`, {
           method: 'POST',
@@ -171,6 +187,9 @@ export async function runAgentCrmPhase3Tests(): Promise<boolean> {
             actualSalePrice: 24500000,
             currency: 'THB',
             notes: 'Buyer signed reservation agreement.',
+            closingDocs: [
+              { name: 'Signed_MOU.pdf', url: 'https://example.com/Signed_MOU.pdf' },
+            ],
           }),
         }),
         { params: Promise.resolve({ id: leadId }) }

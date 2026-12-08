@@ -64,6 +64,8 @@ export async function GET(
                 beds: true,
                 baths: true,
                 area: true,
+                areaSqft: true,
+                commissionRatePerSqft: true,
                 hasCompletedDeal: true,
                 country: { select: { name: true, slug: true } },
               },
@@ -122,6 +124,11 @@ export async function GET(
         ...lead,
         budgetMin: lead.budgetMin !== null ? Number(lead.budgetMin) : null,
         budgetMax: lead.budgetMax !== null ? Number(lead.budgetMax) : null,
+        assignedSqft: lead.assignedSqft !== null ? Number(lead.assignedSqft) : null,
+        commissionRatePerSqft:
+          lead.commissionRatePerSqft !== null ? Number(lead.commissionRatePerSqft) : null,
+        estimatedCommission:
+          lead.estimatedCommission !== null ? Number(lead.estimatedCommission) : null,
       },
     })
   } catch (error) {
@@ -217,6 +224,37 @@ export async function PATCH(
       where: { id },
       data: updateData,
     })
+
+    if (data.status === LeadStatus.QUALIFIED) {
+      const interests = await db.leadPropertyInterest.findMany({
+        where: { leadId: id },
+        include: { property: { select: { name: true } } },
+        take: 3,
+      })
+      const propNames =
+        interests.map((i) => i.property.name).filter(Boolean).join(', ') || 'General Portfolio'
+
+      await db.adminActivityLog
+        .create({
+          data: {
+            adminEmail: ctx.agent.email,
+            action: 'AGENT_QUALIFIED_LEAD',
+            entityType: 'Lead',
+            entityId: id,
+            summary: `Agent ${ctx.agent.name} (${ctx.agent.agentCode}) qualified lead ${ctx.lead.name} (${ctx.lead.leadRef}) for ${propNames}`,
+            metadata: {
+              leadId: id,
+              leadRef: ctx.lead.leadRef,
+              leadName: ctx.lead.name,
+              agentId: ctx.agent.id,
+              agentName: ctx.agent.name,
+              agentCode: ctx.agent.agentCode,
+              propertyNames: propNames,
+            },
+          },
+        })
+        .catch(() => {})
+    }
 
     return NextResponse.json({
       success: true,

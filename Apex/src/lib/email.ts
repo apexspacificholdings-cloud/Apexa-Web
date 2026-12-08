@@ -1183,3 +1183,88 @@ export async function sendAgentPropertyPublishedEmail(data: AgentPropertyPublish
     console.error(`[AGENT_PROPERTY_PUBLISHED_EMAIL_FAILED] ${data.agentCode}:`, err)
   }
 }
+
+export async function sendClientDealSubmittedEmail(data: {
+  clientName: string
+  clientEmail: string
+  propertyName: string
+  dealRef: string
+  salePrice: number
+  currency: string
+  agentName: string
+}): Promise<void> {
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+    const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+    const safeName = escapeHtml(data.clientName)
+    const safeProp = escapeHtml(data.propertyName)
+    const safeRef = escapeHtml(data.dealRef)
+    const safeCurrency = escapeHtml(data.currency)
+    const safeAgent = escapeHtml(data.agentName)
+    const safePrice = data.salePrice.toLocaleString()
+
+    await transporter.sendMail({
+      from,
+      to: data.clientEmail,
+      subject: `Property Verification at Final Stage — ${safeProp} (${safeRef})`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 36px 24px; max-width: 620px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+          <h1 style="margin: 0 0 8px 0; font-family: Georgia, serif; color: #7DD3FC; font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+          <p style="margin: 0 0 20px 0; color: #34D399; font-size: 11px; font-family: monospace; letter-spacing: 0.16em; text-transform: uppercase;">Final Verification In Progress</p>
+          <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC;">Dear <strong>${safeName}</strong>,</p>
+          <p style="font-size: 14px; line-height: 1.7; color: #CBD5E1;">
+            Your property verification for <strong>${safeProp}</strong> (${safeCurrency} ${safePrice}, Ref: <strong>${safeRef}</strong>) is now at the <strong>final stage</strong>.
+            Your advisor <strong>${safeAgent}</strong> has submitted your documents to the <strong>Apex Pacific Administrator</strong> for final verification and closure.
+          </p>
+          <p style="font-size: 13px; color: #94A3B8; margin-top: 20px;">You will receive a final confirmation email as soon as the administrator completes verification.</p>
+        </div>
+      `,
+    })
+  } catch (err) {
+    console.error(`[CLIENT_DEAL_SUBMITTED_EMAIL_FAILED] ${data.dealRef}:`, err)
+  }
+}
+
+export async function sendClientDealClosedEmail(data: {
+  clientName: string
+  clientEmail: string
+  propertyName: string
+  dealRef: string
+  salePrice: number
+  currency: string
+  agentName?: string | null
+}): Promise<void> {
+  try {
+    const transporter = getTransporter()
+    if (!transporter) return
+    const from = process.env.EMAIL_FROM || 'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+    const safeName = escapeHtml(data.clientName)
+    const safeProp = escapeHtml(data.propertyName)
+    const safeRef = escapeHtml(data.dealRef)
+    const safeCurrency = escapeHtml(data.currency)
+    const safeAgent = escapeHtml(data.agentName || 'Apex Advisory Desk')
+    const safePrice = data.salePrice.toLocaleString()
+
+    await transporter.sendMail({
+      from,
+      to: data.clientEmail,
+      subject: `Congratulations — Property Deal Verified & Closed (${safeProp} · ${safeRef})`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 36px 24px; max-width: 620px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+          <h1 style="margin: 0 0 8px 0; font-family: Georgia, serif; color: #7DD3FC; font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+          <p style="margin: 0 0 20px 0; color: #34D399; font-size: 11px; font-family: monospace; letter-spacing: 0.16em; text-transform: uppercase;">Transaction Verified &amp; Completed</p>
+          <p style="font-size: 15px; line-height: 1.6; color: #F8FAFC;">Dear <strong>${safeName}</strong>,</p>
+          <p style="font-size: 14px; line-height: 1.7; color: #CBD5E1;">
+            Congratulations! Your transaction for <strong>${safeProp}</strong> at <strong>${safeCurrency} ${safePrice}</strong> (Deal Ref: <strong>${safeRef}</strong>) has been verified by the Apex Pacific Administrator and is now <strong>officially closed</strong>.
+          </p>
+          <p style="font-size: 13px; color: #94A3B8; margin-top: 16px;">Handled by: ${safeAgent}. Thank you for choosing Apex Pacific Holdings.</p>
+        </div>
+      `,
+    })
+  } catch (err) {
+    console.error(`[CLIENT_DEAL_CLOSED_EMAIL_FAILED] ${data.dealRef}:`, err)
+  }
+}

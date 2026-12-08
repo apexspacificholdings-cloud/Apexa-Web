@@ -28,6 +28,9 @@ export interface CommissionRecord {
   salePrice: number
   currency: string
   agentCommissionPct: number
+  soldAreaSqft?: number | null
+  commissionRatePerSqft?: number | null
+  commissionCurrency?: string | null
   commissionAmount: number
   dealStatus: string
   settlementStatus: string
@@ -174,7 +177,7 @@ export default function AgentCommissionsClient({
             const map: Record<string, number> = {}
             for (const r of records) {
               if (filterFn && !filterFn(r)) continue
-              const cur = (r.currency || summary.currency || 'USD').toUpperCase()
+              const cur = (r.commissionCurrency || r.currency || summary.currency || 'INR').toUpperCase()
               map[cur] = (map[cur] || 0) + Number(r.commissionAmount || 0)
             }
             return map
@@ -306,9 +309,13 @@ export default function AgentCommissionsClient({
                         <span className="font-mono font-medium">{r.currency} {r.salePrice.toLocaleString()}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">Broker Cut ({r.agentCommissionPct}%)</span>
+                        <span className="text-[10px] font-mono text-[#0B1320]/50 uppercase block">
+                          {r.soldAreaSqft && r.commissionRatePerSqft
+                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ₹${r.commissionRatePerSqft}/sqft`
+                            : `Broker Cut (${r.agentCommissionPct}%)`}
+                        </span>
                         <span className="font-mono font-bold text-emerald-800">
-                          {formatCurrencyAmount(r.commissionAmount, r.currency)}
+                          {formatCurrencyAmount(r.commissionAmount, r.commissionCurrency || r.currency)}
                         </span>
                       </div>
                     </div>
@@ -357,10 +364,12 @@ export default function AgentCommissionsClient({
                           {r.currency} {r.salePrice.toLocaleString()}
                         </td>
                         <td className="py-3.5 px-4 font-mono text-[#0B1320] font-semibold">
-                          {r.agentCommissionPct}%
+                          {r.soldAreaSqft && r.commissionRatePerSqft
+                            ? `${r.soldAreaSqft.toLocaleString()} sqft × ₹${r.commissionRatePerSqft}`
+                            : `${r.agentCommissionPct}%`}
                         </td>
                         <td className="py-3.5 px-4 font-mono font-bold text-emerald-800">
-                          {formatCurrencyAmount(r.commissionAmount, r.currency)}
+                          {formatCurrencyAmount(r.commissionAmount, r.commissionCurrency || r.currency)}
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="text-[11px] text-[#0B1320]/80">

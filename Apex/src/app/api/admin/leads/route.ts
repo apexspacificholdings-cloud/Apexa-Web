@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
-import { generateLeadRef, normalizeLeadEmail, normalizeLeadPhone } from '@/lib/leads'
+import { autoMarkStaleUnassignedLeads, generateLeadRef, normalizeLeadEmail, normalizeLeadPhone } from '@/lib/leads'
 import { LeadSource, LeadStatus, Prisma } from '@prisma/client'
 
 const createLeadSchema = z.object({
@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
   if (auth instanceof Response) return auth
 
   try {
+    await autoMarkStaleUnassignedLeads(db)
     const sp = request.nextUrl.searchParams
     const search = sp.get('search')?.trim()
     const statusParam = sp.get('status')?.trim().toUpperCase()
@@ -75,7 +76,17 @@ export async function GET(request: NextRequest) {
           },
           propertyInterests: {
             include: {
-              property: { select: { id: true, name: true, slug: true, cityName: true } },
+              property: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                  cityName: true,
+                  area: true,
+                  areaSqft: true,
+                  commissionRatePerSqft: true,
+                },
+              },
             },
           },
           _count: {

@@ -461,7 +461,7 @@ export default function AdminAgentLeadsClient() {
       {/* Centered Lead Full History Modal */}
       {historyLeadId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 text-[#0B1320] space-y-5 shadow-2xl text-xs">
+          <div className="bg-white border border-black/15 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-6 text-[#0B1320] space-y-5 shadow-2xl text-xs">
             <div className="flex items-start justify-between pb-3 border-b border-black/10">
               <div>
                 <div className="text-[11px] font-mono text-[#0E2A47] font-semibold">
@@ -592,7 +592,7 @@ export default function AdminAgentLeadsClient() {
                   {historyData.communications.length === 0 ? (
                     <p className="text-slate-400">No communications logged yet.</p>
                   ) : (
-                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-60 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                       {historyData.communications.map((c) => (
                         <div
                           key={c.id}

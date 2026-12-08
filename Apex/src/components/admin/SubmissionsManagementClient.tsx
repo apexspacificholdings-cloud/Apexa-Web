@@ -146,6 +146,7 @@ export default function SubmissionsManagementClient({
   const [selectedMissingDocs, setSelectedMissingDocs] = useState<string[]>([])
   const [attachRequestInstructions, setAttachRequestInstructions] = useState('')
   const [attachRequestSending, setAttachRequestSending] = useState(false)
+  const [approvalRatePerSqft, setApprovalRatePerSqft] = useState('15')
 
   // Review modal state
   const [actionInProgress, setActionInProgress] = useState<string | null>(null)
@@ -261,7 +262,10 @@ export default function SubmissionsManagementClient({
       const res = await fetch(`/api/admin/submissions/${submission.id}/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'APPROVE' }),
+        body: JSON.stringify({
+          action: 'APPROVE',
+          commissionRatePerSqft: approvalRatePerSqft ? Number(approvalRatePerSqft) : null,
+        }),
       })
 
       const data = await res.json()
@@ -969,18 +973,18 @@ export default function SubmissionsManagementClient({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
-                    <span className="text-slate-600">
-                      Agent Commission ({selectedSubmission.agentCommissionPct}%):
+                  <div className="flex items-center justify-between gap-3 text-xs pb-2 border-b border-slate-200">
+                    <span className="text-slate-600 font-medium">
+                      Admin Commission Rate (₹ / sqft):
                     </span>
-                    <span className="text-emerald-700 font-medium">
-                      {selectedSubmission.askingPriceNumeric && selectedSubmission.agentCommissionPct
-                        ? formatCurrency(
-                            (selectedSubmission.askingPriceNumeric * selectedSubmission.agentCommissionPct) / 100,
-                            selectedSubmission.askingCurrency
-                          )
-                        : 'N/A'}
-                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={approvalRatePerSqft}
+                      onChange={(e) => setApprovalRatePerSqft(e.target.value)}
+                      className="w-28 bg-white border border-sky-400 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-[#0B1320]"
+                    />
                   </div>
 
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">

@@ -47,12 +47,25 @@ export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams
     const filter = (sp.get('filter') || 'ALL').trim().toUpperCase()
+    const dateRange = (sp.get('dateRange') || 'ALL').trim().toUpperCase()
+    const sortOrder = (sp.get('sort') || 'desc').trim().toLowerCase() === 'asc' ? 'asc' : 'desc'
     const search = sp.get('search')?.trim()
     const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1)
     const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '25', 10) || 25))
     const skip = (page - 1) * limit
 
     const baseWhere: Prisma.EnquiryWhereInput = { ...NON_MANDATE_WHERE }
+
+    if (dateRange === 'TODAY') {
+      const startOfToday = new Date()
+      startOfToday.setHours(0, 0, 0, 0)
+      baseWhere.submittedAt = { gte: startOfToday }
+    } else if (dateRange === '7D') {
+      baseWhere.submittedAt = { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }
+    } else if (dateRange === '30D') {
+      baseWhere.submittedAt = { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
+    }
+
     const where: Prisma.EnquiryWhereInput = { ...baseWhere }
 
     if (
@@ -91,7 +104,7 @@ export async function GET(request: NextRequest) {
             select: { notes: true, replies: true, followUps: true },
           },
         },
-        orderBy: [{ isRead: 'asc' }, { submittedAt: 'desc' }],
+        orderBy: [{ submittedAt: sortOrder }],
         skip,
         take: limit,
       }),

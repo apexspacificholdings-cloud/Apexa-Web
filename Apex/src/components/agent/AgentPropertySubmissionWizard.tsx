@@ -127,20 +127,18 @@ export default function AgentPropertySubmissionWizard({
   // Step 4: Financials & Calculator
   const [askingCurrency, setAskingCurrency] = useState('AED')
   const [ownerExpectedPrice, setOwnerExpectedPrice] = useState('')
-  const [agentCommissionPct, setAgentCommissionPct] = useState(String(agent.defaultCommissionPct || 2.00))
   const apexCommissionPct = 2.00 // Fixed platform fee
 
-  // Dynamic live calculation
+  // Dynamic live calculation (Agent commission is assigned per-sqft by Admin upon review)
   const calculatedFinancials = useMemo(() => {
     try {
       const net = parseFloat(ownerExpectedPrice)
       if (!net || isNaN(net) || net <= 0) return null
-      const agentPct = parseFloat(agentCommissionPct) || 2.00
-      return calculateListingFinancials(net, agentPct, apexCommissionPct, askingCurrency)
+      return calculateListingFinancials(net, 0, apexCommissionPct, askingCurrency)
     } catch {
       return null
     }
-  }, [ownerExpectedPrice, agentCommissionPct, askingCurrency])
+  }, [ownerExpectedPrice, askingCurrency])
 
   async function uploadMediaFile(file: File, category: string): Promise<{ url: string; filename: string }> {
     const formData = new FormData()
@@ -328,11 +326,6 @@ export default function AgentPropertySubmissionWizard({
         setErrorMessage('A valid owner net expected price is required.')
         return false
       }
-      const agentPct = parseFloat(agentCommissionPct)
-      if (isNaN(agentPct) || agentPct + apexCommissionPct >= 100) {
-        setErrorMessage('Commission percentage is invalid or exceeds 100%.')
-        return false
-      }
     }
     return true
   }
@@ -420,7 +413,6 @@ export default function AgentPropertySubmissionWizard({
         confidentialDocs,
         askingCurrency,
         ownerExpectedPrice: parseFloat(ownerExpectedPrice),
-        agentCommissionPct: parseFloat(agentCommissionPct),
       }
 
       const res = await fetch('/api/agent/properties/create', {
@@ -1644,20 +1636,13 @@ export default function AgentPropertySubmissionWizard({
                       <p className="text-[11px] text-[#0B1320]/50 mt-1">What the seller receives in hand.</p>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                        Your Commission Cut (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        max="90"
-                        value={agentCommissionPct}
-                        onChange={(e) => setAgentCommissionPct(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] placeholder-[#0B1320]/40 text-xs focus:ring-2 focus:ring-[#0B1320]/20 focus:outline-none font-mono"
-                      />
-                      <p className="text-[11px] text-[#0B1320]/50 mt-1">Your broker percentage.</p>
+                    <div className="p-3 rounded-lg bg-slate-50 border border-black/10 flex flex-col justify-center">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
+                        Agent Commission (₹ / sqft)
+                      </span>
+                      <p className="text-[11px] text-[#0B1320]/70">
+                        Commission rate (₹/sqft) is assigned by Apex Administration upon property review or lead assignment.
+                      </p>
                     </div>
                   </div>
 
@@ -1678,9 +1663,9 @@ export default function AgentPropertySubmissionWizard({
                         </div>
 
                         <div className="p-3 bg-white rounded-lg border border-[#0B1320]/10">
-                          <span className="text-[#0B1320]/50 block font-sans text-[11px]">Your Broker Cut ({calculatedFinancials.agentCommissionPct}%):</span>
-                          <span className="text-base font-bold text-emerald-800">
-                            {askingCurrency} {calculatedFinancials.agentPayout.toLocaleString()}
+                          <span className="text-[#0B1320]/50 block font-sans text-[11px]">Agent Commission:</span>
+                          <span className="text-xs font-semibold text-sky-800">
+                            Assigned per sqft by Admin
                           </span>
                         </div>
                       </div>

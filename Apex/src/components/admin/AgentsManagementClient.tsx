@@ -30,6 +30,8 @@ import {
   Image as ImageIcon,
   Key,
   Lock,
+  LogIn,
+  Pencil,
 } from 'lucide-react'
 
 export interface AgentListItem {
@@ -116,6 +118,111 @@ export default function AgentsManagementClient({
       setDossierError(err.message || 'Error fetching agent dossier.')
     } finally {
       setLoadingDossier(false)
+    }
+  }
+
+  const [impersonatingId, setImpersonatingId] = useState<string | null>(null)
+
+  // Edit Agent Profile & Password Modal State
+  const [editingAgent, setEditingAgent] = useState<AgentListItem | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editEmail, setEditEmail] = useState('')
+  const [editPhone, setEditPhone] = useState('')
+  const [editAgency, setEditAgency] = useState('')
+  const [editCity, setEditCity] = useState('')
+  const [editCommission, setEditCommission] = useState('2')
+  const [editNewPassword, setEditNewPassword] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState<string | null>(null)
+
+  async function handleLoginAsAgent(agent: AgentListItem) {
+    if (agent.verificationStatus === 'SUSPENDED') {
+      alert('Cannot log in as a suspended agent.')
+      return
+    }
+    setImpersonatingId(agent.id)
+    const win = window.open('about:blank', '_blank')
+    try {
+      const res = await fetch(`/api/admin/agents/${agent.id}/impersonate`, {
+        method: 'POST',
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to log in as agent.')
+      }
+      if (win) {
+        win.location.href = data.redirectUrl || '/agent/dashboard'
+      } else {
+        window.open(data.redirectUrl || '/agent/dashboard', '_blank')
+      }
+    } catch (err: any) {
+      if (win) win.close()
+      alert(err?.message || 'Failed to log in as agent.')
+    } finally {
+      setImpersonatingId(null)
+    }
+  }
+
+  function openEditModal(agent: AgentListItem) {
+    setEditingAgent(agent)
+    setEditName(agent.name || '')
+    setEditEmail(agent.email || '')
+    setEditPhone(agent.phone || '')
+    setEditAgency(agent.agencyName || '')
+    setEditCity(agent.locationCity || '')
+    setEditCommission(String(agent.defaultCommissionPct ?? 2))
+    setEditNewPassword('')
+    setEditError(null)
+  }
+
+  async function handleSaveAgentEdit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editingAgent) return
+    setSavingEdit(true)
+    setEditError(null)
+    try {
+      const payload: Record<string, any> = {
+        name: editName.trim(),
+        email: editEmail.trim(),
+        phone: editPhone.trim(),
+        agencyName: editAgency.trim() || null,
+        locationCity: editCity.trim() || null,
+        defaultCommissionPct: Number(editCommission),
+      }
+      if (editNewPassword.trim()) {
+        payload.newPassword = editNewPassword.trim()
+      }
+
+      const res = await fetch(`/api/admin/agents/${editingAgent.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update agent.')
+      }
+
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === editingAgent.id
+            ? {
+                ...a,
+                name: data.agent.name,
+                email: data.agent.email,
+                phone: data.agent.phone || '',
+                agencyName: data.agent.agencyName,
+                locationCity: data.agent.locationCity,
+                defaultCommissionPct: data.agent.defaultCommissionPct,
+              }
+            : a
+        )
+      )
+      setEditingAgent(null)
+    } catch (err: any) {
+      setEditError(err?.message || 'Failed to update agent.')
+    } finally {
+      setSavingEdit(false)
     }
   }
 
@@ -402,8 +509,8 @@ export default function AgentsManagementClient({
                         <span className="text-[#0B1320]/40">-</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs font-semibold text-[#0B1320]">
-                      {agent.defaultCommissionPct.toFixed(2)}%
+                    <td className="py-3.5 px-4 text-xs font-medium text-[#0B1320]/70">
+                      Per-Sqft (Admin-Set)
                     </td>
                     <td className="py-3.5 px-4 text-xs font-medium">
                       <span className="px-2 py-0.5 bg-slate-100 rounded text-slate-800 border border-slate-200">
@@ -415,13 +522,35 @@ export default function AgentsManagementClient({
                       {new Date(agent.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => handleOpenDossier(agent.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B1320]/15 bg-white hover:bg-[#0B1320] hover:text-white transition text-xs font-medium text-[#0B1320] shadow-sm"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        Inspect Dossier
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          disabled={impersonatingId === agent.id || agent.verificationStatus === 'SUSPENDED'}
+                          onClick={() => handleLoginAsAgent(agent)}
+                          title="Open Agent Portal as this agent in a new tab"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 transition text-xs font-semibold shadow-xs disabled:opacity-40 cursor-pointer"
+                        >
+                          <LogIn className="w-3.5 h-3.5" />
+                          <span>{impersonatingId === agent.id ? 'Opening...' : 'Login as Agent'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(agent)}
+                          title="Edit agent profile & password"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-[#0B1320] transition text-xs font-semibold shadow-xs cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDossier(agent.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#0B1320]/15 bg-white hover:bg-slate-100 transition text-xs font-medium text-[#0B1320] shadow-xs cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Inspect Dossier</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -1127,6 +1256,135 @@ export default function AgentsManagementClient({
                 Dismiss
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT AGENT PROFILE & PASSWORD MODAL */}
+      {editingAgent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#0B1320]/15 space-y-4">
+            <div className="flex items-start justify-between border-b border-black/10 pb-3">
+              <div>
+                <span className="text-[11px] font-mono text-[#0E2A47] font-semibold">
+                  {editingAgent.agentCode}
+                </span>
+                <h2 className="text-lg font-serif font-bold text-[#0B1320]">
+                  Edit Agent Profile &amp; Credentials
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Update agent details or assign this Agent ID to a new representative with a fresh password.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingAgent(null)}
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4 text-[#0B1320]" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveAgentEdit} className="space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">Email Address *</label>
+                  <input
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">Commission (%)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={editCommission}
+                    onChange={(e) => setEditCommission(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">Agency Name</label>
+                  <input
+                    type="text"
+                    value={editAgency}
+                    onChange={(e) => setEditAgency(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-600 font-medium block mb-1">City / Location</label>
+                  <input
+                    type="text"
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-black/10">
+                <label className="text-slate-700 font-semibold block mb-1">
+                  Set New Password (Optional — leave blank to keep current password)
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  value={editNewPassword}
+                  onChange={(e) => setEditNewPassword(e.target.value)}
+                  placeholder="Enter new password (min 6 characters)..."
+                  className="w-full px-3 py-2 rounded-lg border border-black/15 text-[#0B1320]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-black/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingAgent(null)}
+                  className="px-4 py-2 rounded-lg border border-black/15 text-[#0B1320] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="px-4 py-2 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-500 text-[#0B1320] font-semibold cursor-pointer"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

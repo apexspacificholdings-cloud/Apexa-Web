@@ -66,11 +66,25 @@ interface AdminAlertsData {
   newEnquiries: number
   pendingAgentVerifications: number
   submittedDealsCount?: number
+  qualifiedLeadsCount?: number
+  propertySwitchesCount?: number
   totalAlerts: number
   recentEnquiries: RecentEnquiry[]
   recentSubmissions: RecentSubmission[]
   recentAgentVerifications: RecentAgentVerification[]
   recentSubmittedDeals?: RecentSubmittedDeal[]
+  recentQualifiedLeads?: Array<{
+    id: string
+    entityId: string | null
+    summary: string
+    createdAt: string
+  }>
+  recentPropertySwitches?: Array<{
+    id: string
+    entityId: string | null
+    summary: string
+    createdAt: string
+  }>
 }
 
 interface AdminNotificationBellProps {
@@ -358,7 +372,69 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
               </div>
             )}
 
-            {/* 2. Agent Deal Submissions for Closure */}
+            {/* 2. Agent Qualified Leads */}
+            {(alerts.recentQualifiedLeads?.length || 0) > 0 && (
+              <div className="p-2 space-y-1.5 border-b border-gray-100">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-900 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-indigo-600" />
+                    Agent Qualified Leads ({alerts.qualifiedLeadsCount || alerts.recentQualifiedLeads?.length})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Click to View Lead</span>
+                </div>
+                {alerts.recentQualifiedLeads?.map((ql) => (
+                  <div
+                    key={ql.id}
+                    onClick={() => {
+                      setIsOpen(false)
+                      router.push(ql.entityId ? `/admin/leads/all?leadId=${ql.entityId}` : '/admin/leads/all')
+                      router.refresh()
+                    }}
+                    className="p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200 transition-all cursor-pointer space-y-0.5"
+                  >
+                    <p className="text-[11px] font-semibold text-gray-900 leading-snug">
+                      {ql.summary}
+                    </p>
+                    <p className="text-[10px] font-mono text-gray-500">
+                      {new Date(ql.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 2b. Agent Switched Property Interest -> Rate Review Needed */}
+            {(alerts.recentPropertySwitches?.length || 0) > 0 && (
+              <div className="p-2 space-y-1.5 border-b border-gray-100">
+                <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-900 font-bold flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-600" />
+                    Property Switched — Rate Review ({alerts.propertySwitchesCount || alerts.recentPropertySwitches?.length})
+                  </span>
+                  <span className="text-[9px] font-mono text-gray-400">Set ₹/sqft</span>
+                </div>
+                {alerts.recentPropertySwitches?.map((ps) => (
+                  <div
+                    key={ps.id}
+                    onClick={() => {
+                      setIsOpen(false)
+                      router.push(ps.entityId ? `/admin/leads/all?leadId=${ps.entityId}` : '/admin/leads/all')
+                      router.refresh()
+                    }}
+                    className="p-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 transition-all cursor-pointer space-y-0.5"
+                  >
+                    <p className="text-[11px] font-semibold text-gray-900 leading-snug">
+                      {ps.summary}
+                    </p>
+                    <p className="text-[10px] font-mono text-gray-500">
+                      {new Date(ps.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 3. Agent Deal Submissions for Closure */}
             {(alerts.recentSubmittedDeals?.length || 0) > 0 && (
               <div className="p-2 space-y-1.5">
                 <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
@@ -373,7 +449,7 @@ export default function AdminNotificationBell({ align = 'right' }: AdminNotifica
                     key={deal.id}
                     onClick={() => {
                       setIsOpen(false)
-                      router.push('/admin/properties?tab=current')
+                      router.push(deal.lead?.id ? `/admin/leads/all?leadId=${deal.lead.id}` : '/admin/leads/all')
                       router.refresh()
                     }}
                     className="p-2.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 transition-all cursor-pointer flex items-start gap-2.5 group"
