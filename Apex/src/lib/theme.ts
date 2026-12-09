@@ -23,17 +23,17 @@ export const THEME_COLORS = {
     borderStrong: 'rgba(11, 19, 37, 0.30)',
   },
   dark: {
-    bgMain: '#040810',
-    bgSurface: '#070E1C',
-    bgSecondary: '#0B1528',
-    textHeading: '#F8FAFC',
-    textPrimary: '#F8FAFC',
-    textSecondary: '#CBD5E1',
-    textMuted: '#64748B',
-    accentSky: '#38BDF8',
-    borderLight: 'rgba(255, 255, 255, 0.10)',
-    borderDefault: 'rgba(255, 255, 255, 0.18)',
-    borderStrong: 'rgba(255, 255, 255, 0.32)',
+    bgMain: '#040A1C',
+    bgSurface: '#071230',
+    bgSecondary: '#0C1B45',
+    textHeading: '#FFFFFF',
+    textPrimary: '#FFFFFF',
+    textSecondary: '#D3DDF2',
+    textMuted: '#8A9BBE',
+    accentSky: '#B8C7E6',
+    borderLight: 'rgba(184, 199, 230, 0.14)',
+    borderDefault: 'rgba(184, 199, 230, 0.24)',
+    borderStrong: 'rgba(184, 199, 230, 0.40)',
   },
 } as const
 
@@ -41,33 +41,33 @@ export const themeTokens = {
   // Drawer & Full-screen overlays
   drawer: {
     container: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040810] text-[#F8FAFC]',
+      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040A1C] text-[#FFFFFF]',
     header: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6]/95 border-[#0B1325]/10 text-[#0B1325]'
-        : 'bg-[#040810]/95 border-white/10 text-white',
+        : 'bg-[#040A1C]/95 border-[rgba(184,199,230,0.14)] text-[#FFFFFF]',
     brand: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-sky-400',
+      isLight ? 'text-[#0B1325]' : 'text-[#B8C7E6]',
     closeButton: (isLight: boolean) =>
       isLight
         ? 'border-[#0B1325]/20 hover:border-[#0B1325] text-[#0B1325] bg-white/60 hover:bg-[#0B1325]/5 shadow-sm'
-        : 'border-white/20 hover:border-sky-400 text-white hover:text-sky-300 bg-white/[0.04] hover:bg-sky-500/15 shadow-lg',
+        : 'border-[rgba(184,199,230,0.40)] hover:border-[#FFFFFF] text-[#FFFFFF] hover:text-[#0A1A3F] bg-[rgba(184,199,230,0.08)] hover:bg-[#FFFFFF] shadow-lg',
   },
 
   // Typography
   typography: {
     heading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     headingAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#CBD5E1]',
+      isLight ? 'text-[#0B1325]' : 'text-[#D3DDF2]',
     subheading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     primary: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     secondary: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B]' : 'text-[#CBD5E1]',
+      isLight ? 'text-[#1D263B]' : 'text-[#D3DDF2]',
     muted: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#6E7A8D]',
+      isLight ? 'text-[#6B6661]' : 'text-[#8A9BBE]',
   },
 
   // Buttons & Filter Pills
@@ -80,19 +80,19 @@ export const themeTokens = {
           : 'bg-white text-[#0B1325] border-[#0B1325]/15 hover:border-[#0B1325]/40 hover:bg-[#FDFCFB] shadow-sm'
       }
       return isSelected
-        ? 'bg-sky-500/25 border-[#38BDF8] text-[#38BDF8] shadow-[0_0_20px_rgba(56,189,248,0.25)] scale-[1.02]'
-        : 'bg-[#070E1C]/80 border-white/20 text-neutral-200 hover:border-white/50 hover:text-white'
+        ? 'bg-[#0B1838] border-[#0B1838] text-[#FFFFFF] font-semibold scale-[1.02]'
+        : 'bg-[rgba(184,199,230,0.08)] border-[rgba(184,199,230,0.24)] text-[#D3DDF2] hover:border-[rgba(184,199,230,0.40)] hover:text-[#FFFFFF]'
     },
     // Primary action button (e.g. Search, Submit)
     primary: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/25 hover:border-[#0B1325]/60 hover:bg-[#FDFCFB] shadow-md'
-        : 'bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-black shadow-lg shadow-sky-500/25',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     // Card explore button
     cardAction: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 hover:border-[#0B1325]/40 hover:bg-[#FDFCFB] shadow-sm'
-        : 'border border-white/20 group-hover:border-sky-400 bg-white/[0.04] group-hover:bg-sky-500/20 text-white group-hover:text-sky-200 shadow-md',
+        : 'border border-[rgba(184,199,230,0.24)] group-hover:border-[rgba(255,255,255,0.45)] bg-[rgba(184,199,230,0.08)] group-hover:bg-[rgba(11,24,56,0.85)] text-[#FFFFFF] group-hover:text-[#FFFFFF] shadow-md',
   },
 
   // Input & Form Controls
@@ -100,13 +100,13 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-white border-[#0B1325]/20 text-[#0B1325] focus-within:border-[#0B1325] focus-within:ring-2 focus-within:ring-[#0B1325]/10 shadow-sm'
-        : 'bg-[#070E1C] border-[#38BDF8]/60 text-white focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-400/30 shadow-lg',
+        : 'bg-[rgba(184,199,230,0.06)] border-[rgba(184,199,230,0.24)] text-[#FFFFFF] focus-within:border-[#FFFFFF] focus-within:ring-2 focus-within:ring-[rgba(255,255,255,0.25)] shadow-lg',
     icon: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#38BDF8]',
+      isLight ? 'text-[#0B1325]' : 'text-[#B8C7E6]',
     field: (isLight: boolean) =>
       isLight
         ? 'text-[#0B1325] placeholder-[#6B6661]'
-        : 'text-white placeholder-neutral-400',
+        : 'text-[#FFFFFF] placeholder-[#8A9BBE]',
   },
 
   // Cards
@@ -114,39 +114,39 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-white border-[#0B1325]/10 hover:border-[#0B1325]/30 text-[#0B1325] shadow-md'
-        : 'bg-[#070E1C] border-white/15 hover:border-sky-400/60 text-white shadow-xl',
+        : 'bg-[#0C1B45] border-[rgba(184,199,230,0.24)] hover:border-[rgba(255,255,255,0.45)] text-[#FFFFFF] shadow-xl',
     badge: (isLight: boolean) =>
       isLight
         ? 'bg-white/95 text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/70 text-sky-300 border border-white/20 backdrop-blur-md',
+        : 'bg-[#020617]/80 border border-[rgba(184,199,230,0.35)] text-[#F4F7FF] backdrop-blur-md',
   },
 
   // Dividers
   border: (isLight: boolean) =>
-    isLight ? 'border-[#0B1325]/10' : 'border-white/10',
+    isLight ? 'border-[#0B1325]/10' : 'border-[rgba(184,199,230,0.14)]',
 
   // Collection Section Tokens
   collection: {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     eyebrow: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     eyebrowLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-[#CBD5E1]/40',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#FFFFFF]/50',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-[#CBD5E1]',
+      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-[#D3DDF2]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     searchInput: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] placeholder-[#6B6661] border-[#0B1325]/20 focus:border-[#0B1325] shadow-sm'
-        : 'bg-white/[0.04] text-[#EAE8E3] placeholder-[#6E7A8D] border-white/15 focus:border-[#CBD5E1]/50',
+        : 'bg-[rgba(184,199,230,0.06)] text-[#FFFFFF] placeholder-[#8A9BBE] border-[rgba(184,199,230,0.24)] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)]',
     searchIcon: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/70' : 'text-[#9DA7B8]',
+      isLight ? 'text-[#0B1325]/70' : 'text-[#B8C7E6]',
     filterChip: (isLight: boolean, isSelected: boolean) => {
       if (isLight) {
         return isSelected
@@ -154,8 +154,8 @@ export const themeTokens = {
           : 'bg-white text-[#0B1325] border-[#0B1325]/15 hover:border-[#0B1325]/40 hover:bg-[#FDFCFB]'
       }
       return isSelected
-        ? 'bg-[#EAE8E3] text-[#040810] font-semibold border-[#EAE8E3]'
-        : 'bg-white/[0.04] text-[#CBD5E1] border-white/15 hover:border-white/35 hover:text-[#EAE8E3]'
+        ? 'bg-[#0B1838] border-[#0B1838] text-[#FFFFFF] font-semibold'
+        : 'bg-[rgba(184,199,230,0.08)] text-[#D3DDF2] border-[rgba(184,199,230,0.24)] hover:border-[rgba(184,199,230,0.40)] hover:text-[#FFFFFF]'
     },
     carouselCard: (isLight: boolean, isActive: boolean) => {
       if (isLight) {
@@ -164,25 +164,25 @@ export const themeTokens = {
           : 'border border-[#0B1325]/10 hover:opacity-70'
       }
       return isActive
-        ? 'border border-[#CBD5E1]/45 shadow-[0_20px_50px_rgba(0,0,0,0.85)]'
-        : 'border border-white/10 hover:opacity-70'
+        ? 'border border-[#D3DDF2]/45 shadow-[0_20px_50px_rgba(1,4,14,0.6)]'
+        : 'border border-[rgba(184,199,230,0.14)] hover:opacity-70'
     },
     cardExploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-md'
-        : 'bg-[#0B1528]/80 hover:bg-[#EAE8E3] hover:text-[#040810] text-[#EAE8E3] border border-white/25 backdrop-blur-md shadow-md',
+        : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#FFFFFF] text-[#FFFFFF] hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] hover:border-[#FFFFFF] backdrop-blur-md shadow-md',
     bottomLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     bottomTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#EAE8E3]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     bottomSpecs: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#9DA7B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     bottomExploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 shadow-md'
-        : 'bg-white/[0.06] hover:bg-[#EAE8E3] text-[#EAE8E3] hover:text-[#040810] border border-white/25 shadow-md',
+        : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#FFFFFF] text-[#FFFFFF] hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] hover:border-[#FFFFFF] shadow-md',
     divider: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/10' : 'bg-white/10',
+      isLight ? 'bg-[#0B1325]/10' : 'bg-[rgba(184,199,230,0.14)]',
   },
 
   // One Team Section Tokens (Layers 6 & 7)
@@ -190,33 +190,33 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     eyebrow: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B] font-semibold tracking-[0.28em]' : 'text-[#9DA7B8] font-semibold tracking-[0.28em]',
+      isLight ? 'text-[#1D263B] font-semibold tracking-[0.28em]' : 'text-[#B8C7E6] font-semibold tracking-[0.28em]',
     eyebrowLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/35' : 'bg-[#CBD5E1]/35',
+      isLight ? 'bg-[#0B1325]/35' : 'bg-[#FFFFFF]/45',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325] font-bold' : 'text-[#EAE8E3] font-bold',
+      isLight ? 'text-[#0B1325] font-bold' : 'text-[#FFFFFF] font-bold',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/80 font-medium' : 'text-[#CBD5E1]',
+      isLight ? 'text-[#0B1325]/80 font-medium' : 'text-[#D3DDF2]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#334155]' : 'text-[#CBD5E1]',
+      isLight ? 'text-[#334155]' : 'text-[#D3DDF2]',
     scrollCue: (isLight: boolean) =>
-      isLight ? 'text-[#64748B]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#64748B]' : 'text-[#A8B8DA]',
     scrollLine: (isLight: boolean) =>
       isLight
         ? 'bg-gradient-to-b from-[#0B1325]/40 to-transparent'
-        : 'bg-gradient-to-b from-sky-400 to-transparent',
+        : 'bg-gradient-to-b from-[#FFFFFF] to-transparent',
     cardBorder: (isLight: boolean) =>
-      isLight ? 'border-[#0B1325]/15 hover:border-[#0B1325]/40' : 'border-white/10 hover:border-sky-400/50',
+      isLight ? 'border-[#0B1325]/15 hover:border-[#0B1325]/40' : 'border-[rgba(184,199,230,0.14)] hover:border-[rgba(255,255,255,0.45)]',
     videoContainer: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/20 shadow-xl'
-        : 'border border-white/15 shadow-2xl',
+        : 'border border-[rgba(184,199,230,0.24)] shadow-2xl',
     exploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/20 shadow-sm group-hover:border-[#0B1325]'
-        : 'bg-black/60 group-hover:bg-white text-white/80 group-hover:text-black border border-white/20 group-hover:border-white',
+        : 'bg-[rgba(184,199,230,0.08)] group-hover:bg-[#FFFFFF] text-[#FFFFFF] group-hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] group-hover:border-[#FFFFFF]',
   },
 
   // Spaces in the Round Section Tokens (Layer 8)
@@ -224,27 +224,27 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     title: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     titleAccent: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-sky-200',
+      isLight ? 'text-[#0B1325]/75 font-normal' : 'text-[#E3EAF8]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     cardBorder: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/20 hover:border-[#0B1325]/50 shadow-[0_20px_50px_rgba(11,19,37,0.15)] bg-white'
-        : 'border border-white/20 hover:border-sky-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.9)] bg-[#070E1C]',
+        : 'border border-[rgba(184,199,230,0.24)] hover:border-[rgba(255,255,255,0.45)] shadow-[0_20px_50px_rgba(1,4,14,0.6)] bg-[#0C1B45]',
     visitButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 shadow-md'
-        : 'bg-black/70 hover:bg-white text-white hover:text-black border border-white/25 hover:border-white',
+        : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#FFFFFF] text-[#FFFFFF] hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] hover:border-[#FFFFFF]',
     navButton: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/20 bg-white hover:bg-[#FDFCFB] text-[#0B1325] shadow-md'
-        : 'border border-white/20 bg-black/50 hover:bg-white/10 hover:border-sky-400 text-white/80 hover:text-white shadow-lg',
+        : 'border border-[rgba(184,199,230,0.40)] bg-[rgba(184,199,230,0.08)] hover:bg-[#0B1838] hover:border-[#0B1838] text-[#FFFFFF] shadow-lg',
     dragLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
   },
 
   // Private Advisory Section Tokens (Layer 9)
@@ -252,18 +252,18 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
-    videoOverlay: (_isLight: boolean) => 'bg-black/25',
-    eyebrow: (_isLight: boolean) => 'text-[#7DD3FC] drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]',
-    eyebrowLine: (_isLight: boolean) => 'bg-sky-400/80 drop-shadow-sm',
-    title: (_isLight: boolean) => 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]',
-    titleAccent: (_isLight: boolean) => 'text-sky-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]',
-    description: (_isLight: boolean) => 'text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]',
+        : 'bg-[#040A1C] border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
+    videoOverlay: (_isLight: boolean) => 'bg-[#020617]/25',
+    eyebrow: (_isLight: boolean) => 'text-[#B8C7E6] drop-shadow-[0_1px_6px_rgba(1,4,14,0.85)]',
+    eyebrowLine: (_isLight: boolean) => 'bg-[#FFFFFF]/80 drop-shadow-sm',
+    title: (_isLight: boolean) => 'text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(1,4,14,0.85)]',
+    titleAccent: (_isLight: boolean) => 'text-[#E3EAF8] drop-shadow-[0_2px_12px_rgba(1,4,14,0.85)]',
+    description: (_isLight: boolean) => 'text-[#F4F7FF] drop-shadow-[0_1px_8px_rgba(1,4,14,0.85)]',
     button: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 hover:border-[#0B1325]/60 shadow-lg'
-        : 'bg-gradient-to-r from-sky-400 via-sky-500 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-[#040810] shadow-[0_4px_30px_rgba(56,189,248,0.3)] hover:shadow-[0_4px_40px_rgba(56,189,248,0.5)]',
-    confidentialText: (_isLight: boolean) => 'text-white/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
+    confidentialText: (_isLight: boolean) => 'text-[#F4F7FF] drop-shadow-[0_1px_6px_rgba(1,4,14,0.85)]',
   },
 
   // Footer Tokens
@@ -271,336 +271,335 @@ export const themeTokens = {
     container: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] text-[#0B1325] border-[#0B1325]/10'
-        : 'bg-[#040810] text-[#F8FAFC] border-white/10',
-    glow: (isLight: boolean) =>
-      isLight ? 'opacity-0' : 'opacity-20 blur-[100px]',
+        : 'bg-[#040A1C] text-[#FFFFFF] border-[rgba(184,199,230,0.14)]',
+    glow: (_isLight: boolean) => 'opacity-0',
     logoBorder: (isLight: boolean) =>
-      isLight ? 'border-[#0B1325]/20 shadow-sm' : 'border-white/20',
+      isLight ? 'border-[#0B1325]/20 shadow-sm' : 'border-[rgba(184,199,230,0.24)]',
     brandTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     brandTagline: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     exploreLink: (isLight: boolean) =>
       isLight
         ? 'text-[#0B1325] hover:text-[#0B1325]/70'
-        : 'text-[#7DD3FC] hover:text-white',
+        : 'text-[#B8C7E6] hover:text-[#FFFFFF]',
     divider: (isLight: boolean) =>
-      isLight ? 'border-[#0B1325]/10' : 'border-white/[0.08]',
+      isLight ? 'border-[#0B1325]/10' : 'border-[rgba(184,199,230,0.14)]',
     colHeading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325] font-semibold' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#0B1325] font-semibold' : 'text-[#B8C7E6]',
     colList: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     colLink: (isLight: boolean) =>
-      isLight ? 'hover:text-[#0B1325]' : 'hover:text-white',
+      isLight ? 'hover:text-[#0B1325]' : 'hover:text-[#FFFFFF]',
     bottomText: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#64748B]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     legalLinks: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     legalDot: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]/20' : 'text-white/20',
+      isLight ? 'text-[#0B1325]/20' : 'text-[rgba(184,199,230,0.40)]',
   },
 
   // Property Detail Page Tokens (CinematicPropertyDetail)
   propertyDetail: {
     pageBg: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040810] text-[#F8FAFC]',
+      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040A1C] text-[#FFFFFF]',
     backButton: (isLight: boolean) =>
       isLight
         ? 'bg-white/85 hover:bg-white text-[#0B1325] border border-[#0B1325]/20 shadow-md'
-        : 'bg-black/60 hover:bg-black/90 text-[#7DD3FC] hover:text-white border border-white/20 shadow-lg',
+        : 'bg-[#020617]/60 hover:bg-[#020617]/90 text-[#B8C7E6] hover:text-[#FFFFFF] border border-[rgba(184,199,230,0.24)] shadow-lg',
     heroCard: (isLight: boolean) =>
       isLight
         ? 'bg-white/85 backdrop-blur-xl border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-black/65 sm:bg-black/55 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.85)] text-white',
+        : 'bg-[#020617]/65 sm:bg-[#020617]/55 backdrop-blur-xl border border-[rgba(184,199,230,0.24)] shadow-[0_20px_50px_rgba(1,4,14,0.6)] text-[#FFFFFF]',
     heroCardTag: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     heroCardTagLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-[#7DD3FC]',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#FFFFFF]/60',
     heroCardDesc: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white/85',
+      isLight ? 'text-[#0B1325]' : 'text-[#F4F7FF]',
     heroCardButton1: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 hover:border-white',
+        : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#FFFFFF] text-[#FFFFFF] hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] hover:border-[#FFFFFF]',
     heroCardButton2: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'bg-gradient-to-r from-[#0C1F38]/90 via-[#123157]/90 to-[#0C1F38]/90 hover:from-[#123157] hover:to-[#1E4D82] text-white border border-[#7DD3FC]/40 hover:border-[#7DD3FC]',
+        : 'bg-transparent text-[#FFFFFF] border border-[rgba(227,234,248,0.45)] hover:bg-[#FFFFFF] hover:text-[#0A1A3F] hover:border-[#FFFFFF]',
     sectionContainer: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-t border-white/10 shadow-[0_-40px_100px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-t border-[rgba(184,199,230,0.14)] shadow-[0_-40px_100px_rgba(1,4,14,0.72)]',
     showcaseContainer: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#060D1A] border-t border-white/10 shadow-[0_-35px_80px_rgba(0,0,0,0.95)]',
+        : 'bg-[#060F28] border-t border-[rgba(184,199,230,0.14)] shadow-[0_-35px_80px_rgba(1,4,14,0.72)]',
     label: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325] font-semibold' : 'text-[#7DD3FC] font-medium',
+      isLight ? 'text-[#0B1325] font-semibold' : 'text-[#B8C7E6] font-medium',
     labelLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-[#7DD3FC]/60',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#FFFFFF]/50',
     specs: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B] font-semibold' : 'text-white/95 font-medium',
+      isLight ? 'text-[#1D263B] font-semibold' : 'text-[#A8B8DA] font-medium',
     price: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B] font-normal' : 'text-[#F1F5F9] font-normal',
+      isLight ? 'text-[#1D263B] font-normal' : 'text-[#D3DDF2] font-normal',
     highlightItem: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#F8FAFC]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     highlightDot: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_8px_rgba(125,211,252,0.9)]',
+      isLight ? 'bg-[#0B1325]' : 'bg-[#FFFFFF]',
     showcaseTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     enquiryCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-[#070E1C] border border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.95)] text-white',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#FFFFFF]',
     enquiryBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-sky-500/10 border-sky-400/30 text-sky-300',
+        : 'bg-[rgba(184,199,230,0.08)] border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
     enquiryTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     enquiryDesc: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     formLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     formInput: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border border-[#0B1325]/15 text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-white/[0.03] border border-white/10 text-white placeholder:text-white/20 focus:border-[#7DD3FC]',
+        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] placeholder:text-[#8A9BBE] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)]',
     formTargetContext: (isLight: boolean) =>
       isLight
         ? 'bg-[#F5F2EC] border border-[#0B1325]/15 text-[#0B1325]'
-        : 'bg-sky-500/[0.07] border border-sky-400/20 text-white',
+        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
     formButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-white text-[#040810] hover:bg-[#7DD3FC]',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
   },
 
   // Collection Country Page Tokens (/collection/[country])
   collectionCountry: {
     pageBg: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040810] text-[#F8FAFC]',
+      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040A1C] text-[#FFFFFF]',
     backButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/15 text-[#7DD3FC] hover:text-white',
+        : 'bg-[#020617]/70 hover:bg-[#020617]/90 backdrop-blur-md border border-[rgba(184,199,230,0.24)] text-[#B8C7E6] hover:text-[#FFFFFF]',
     sectionContainer: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] shadow-[0_-40px_100px_rgba(0,0,0,0.98)] border-t border-white/10',
+        : 'bg-[#040A1C] shadow-[0_-40px_100px_rgba(1,4,14,0.72)] border-t border-[rgba(184,199,230,0.14)]',
     tag: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     tagLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-[#7DD3FC]',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#FFFFFF]/60',
     heading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     subheading: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-white/50',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B]' : 'text-white/80',
+      isLight ? 'text-[#1D263B]' : 'text-[#D3DDF2]',
     videoFrame: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/15 shadow-xl bg-black'
-        : 'border border-white/20 shadow-[0_20px_60px_rgba(0,0,0,0.9)] bg-black',
+        : 'border border-[rgba(184,199,230,0.24)] shadow-[0_20px_60px_rgba(1,4,14,0.6)] bg-[#020617]',
     cardStageFrame: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/15 bg-white shadow-xl'
-        : 'border border-white/15 bg-[#070E1C] shadow-[0_25px_80px_rgba(0,0,0,0.95)]',
+        : 'border border-[rgba(184,199,230,0.24)] bg-[#0C1B45] shadow-[0_25px_80px_rgba(1,4,14,0.72)]',
     cardItem: (isLight: boolean) =>
-      isLight ? 'bg-white text-[#0B1325]' : 'bg-[#070E1C] text-white',
+      isLight ? 'bg-white text-[#0B1325]' : 'bg-[#0C1B45] text-[#FFFFFF]',
     cardBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white/95 text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/70 backdrop-blur-md border border-white/20 text-[#7DD3FC]',
+        : 'bg-[#020617]/80 backdrop-blur-md border border-[rgba(184,199,230,0.35)] text-[#F4F7FF]',
     cardBadgeSecondary: (isLight: boolean) =>
       isLight
         ? 'bg-white/95 text-[#6B6661] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/70 backdrop-blur-md border border-white/20 text-white/80',
+        : 'bg-[#020617]/80 backdrop-blur-md border border-[rgba(184,199,230,0.35)] text-[#F4F7FF]',
     cardPrice: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     cardSpecs: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661] border-[#0B1325]/10' : 'text-white/70 border-white/10',
+      isLight ? 'text-[#6B6661] border-[#0B1325]/10' : 'text-[#A8B8DA] border-[rgba(184,199,230,0.14)]',
     cardDesc: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-white/80',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     cardHighlightTag: (isLight: boolean) =>
       isLight
         ? 'bg-[#F5F2EC] border border-[#0B1325]/10 text-[#1D263B]'
-        : 'bg-white/5 border border-white/10 text-white/85',
+        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.14)] text-[#D3DDF2]',
     cardHighlightIcon: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#0B1325]' : 'text-[#B8C7E6]',
     exploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'bg-gradient-to-r from-[#0C1F38] via-[#123157] to-[#0C1F38] hover:from-[#123157] hover:to-[#1E4D82] border border-[#7DD3FC]/40 hover:border-[#7DD3FC] text-white shadow-[0_0_20px_rgba(56,189,248,0.2)]',
+        : 'bg-transparent text-[#FFFFFF] border border-[rgba(227,234,248,0.45)] hover:bg-[#FFFFFF] hover:text-[#0A1A3F] hover:border-[#FFFFFF] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     detailsButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'bg-white/5 hover:bg-[#7DD3FC]/20 border border-white/15 hover:border-[#7DD3FC] text-white hover:text-[#7DD3FC]',
+        : 'bg-[rgba(184,199,230,0.08)] hover:bg-[rgba(11,24,56,0.85)] border border-[rgba(184,199,230,0.24)] hover:border-[rgba(255,255,255,0.45)] text-[#FFFFFF] hover:text-[#FFFFFF]',
     dialogContent: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 shadow-2xl'
-        : 'bg-[#070E1C] text-white border border-white/20 shadow-[0_25px_80px_rgba(0,0,0,0.95)]',
+        : 'bg-[#0C1B45] text-[#FFFFFF] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_80px_rgba(1,4,14,0.72)]',
     dialogClose: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#F5F2EC] text-[#0B1325] border border-[#0B1325]/20 shadow-md'
-        : 'bg-black/70 hover:bg-black text-white border border-white/20',
+        : 'bg-[#020617]/70 hover:bg-[#020617] text-[#FFFFFF] border border-[rgba(184,199,230,0.24)]',
     inquiryCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-[#070E1C] border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.9)] text-white',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#FFFFFF]',
     inquiryBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-[#38BDF8]/10 border border-[#38BDF8]/20 text-[#7DD3FC]',
+        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
     inquiryLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-white/60',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     inquiryIcon: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-white/40',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     inquiryInput: (isLight: boolean) =>
       isLight
         ? 'bg-[#FDFCFB] border border-[#0B1325]/15 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-[#040810] border border-white/15 focus:border-[#7DD3FC] text-white placeholder-white/30',
+        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)] text-[#FFFFFF] placeholder-[#8A9BBE]',
     inquiryButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-gradient-to-r from-[#0C1F38] via-[#123157] to-[#0C1F38] hover:from-[#123157] hover:to-[#1E4D82] border border-[#7DD3FC]/40 hover:border-[#7DD3FC] text-white shadow-[0_0_30px_rgba(56,189,248,0.25)]',
+        : 'bg-transparent text-[#FFFFFF] border border-[rgba(227,234,248,0.45)] hover:bg-[#FFFFFF] hover:text-[#0A1A3F] hover:border-[#FFFFFF] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     footerSection: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10' : 'bg-[#040810] border-t border-white/10',
+      isLight ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10' : 'bg-[#040A1C] border-t border-[rgba(184,199,230,0.14)]',
   },
 
   // Service Detail Page Tokens (/services/[slug])
   serviceDetail: {
     pageBg: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040810] text-[#F8FAFC]',
+      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040A1C] text-[#FFFFFF]',
     backButton: (isLight: boolean) =>
       isLight
         ? 'text-[#6B6661] hover:text-[#0B1325] hover:bg-[#0B1325]/5'
-        : 'text-[var(--accent)] hover:text-white hover:bg-white/5',
+        : 'text-[var(--accent)] hover:text-[#FFFFFF] hover:bg-[rgba(184,199,230,0.08)]',
     sectionContainer: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-t border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-t border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     tag: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[var(--accent)]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     tagLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/40' : 'bg-[var(--accent)]/60',
+      isLight ? 'bg-[#0B1325]/40' : 'bg-[#FFFFFF]/60',
     heading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     subheading: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-sky-200/90',
+      isLight ? 'text-[#6B6661]' : 'text-[#E3EAF8]/90',
     description: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B]' : 'text-neutral-300',
+      isLight ? 'text-[#1D263B]' : 'text-[#D3DDF2]',
     consultButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-sm'
-        : 'bg-[var(--accent)] hover:bg-[#93c5fd] text-black shadow-sky-500/20',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     exploreButton: (isLight: boolean) =>
       isLight
         ? 'bg-white/80 hover:bg-white text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'border-white/20 hover:border-white text-white hover:bg-white/10',
+        : 'border-[rgba(184,199,230,0.24)] hover:border-[#FFFFFF] text-[#FFFFFF] hover:bg-[rgba(184,199,230,0.12)]',
     focusCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-gradient-to-b from-[#0B1528]/95 to-[#050B16]/95 border border-sky-400/20 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)]',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     focusIconWrap: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15'
-        : 'bg-black/50 border border-white/20',
+        : 'bg-[#020617]/50 border border-[rgba(184,199,230,0.24)]',
     focusCheckCircle: (isLight: boolean) =>
       isLight
         ? 'bg-[#0B1325]/5 border border-[#0B1325]/20 text-[#0B1325]'
-        : 'bg-sky-500/10 border border-sky-400/30 text-[var(--accent)]',
+        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
     focusItemText: (isLight: boolean) =>
-      isLight ? 'text-[#1D263B]' : 'text-neutral-200',
+      isLight ? 'text-[#1D263B]' : 'text-[#D3DDF2]',
     focusDivider: (isLight: boolean) =>
-      isLight ? 'border-[#0B1325]/10' : 'border-white/10',
+      isLight ? 'border-[#0B1325]/10' : 'border-[rgba(184,199,230,0.14)]',
     focusSubtext: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-neutral-400',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     scrollPrompt: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-neutral-400',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]',
     propertiesSection: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#030712] border-t border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#030818] border-t border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     propertyCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl hover:shadow-2xl'
-        : 'bg-[#070E1C] border border-white/20 shadow-[0_25px_60px_rgba(0,0,0,0.95)] hover:shadow-[0_25px_80px_rgba(56,189,248,0.25)]',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_60px_rgba(1,4,14,0.72)] hover:shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     propertyBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white/95 text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/60 backdrop-blur-md border border-white/20 text-[#7DD3FC]',
+        : 'bg-[#020617]/80 backdrop-blur-md border border-[rgba(184,199,230,0.35)] text-[#F4F7FF]',
     propertyBadgeSecondary: (isLight: boolean) =>
       isLight
         ? 'bg-white/95 text-[#6B6661] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-black/60 backdrop-blur-md border border-white/20 text-white/80',
+        : 'bg-[#020617]/80 backdrop-blur-md border border-[rgba(184,199,230,0.35)] text-[#F4F7FF]',
     propertyViewBtn: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-md'
-        : 'bg-white/10 group-hover:bg-white text-white group-hover:text-black border border-white/25 group-hover:border-white',
+        : 'bg-[rgba(184,199,230,0.08)] group-hover:bg-[#FFFFFF] text-[#FFFFFF] group-hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.40)] group-hover:border-[#FFFFFF]',
     deliverablesSection: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 shadow-[0_-30px_70px_rgba(11,19,37,0.08)]'
-        : 'bg-[#040810] border-t border-white/10 shadow-[0_-30px_70px_rgba(0,0,0,0.98)]',
+        : 'bg-[#040A1C] border-t border-[rgba(184,199,230,0.14)] shadow-[0_-30px_70px_rgba(1,4,14,0.72)]',
     deliverableCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-md hover:border-[#0B1325]/40 text-[#0B1325]'
-        : 'bg-gradient-to-b from-[#091122]/90 to-[#040812]/95 border border-white/10 hover:border-sky-400/40 text-white shadow-lg',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] hover:border-[rgba(255,255,255,0.45)] text-[#FFFFFF] shadow-lg',
     deliverablePillarLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-neutral-500 group-hover:text-sky-300',
+      isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA] group-hover:text-[#B8C7E6]',
     deliverableDetail: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-neutral-400',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     enquireButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-black shadow-sky-500/25',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     nextButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/20 shadow-sm'
-        : 'border-white/20 hover:border-white text-white hover:text-sky-200 hover:bg-white/5',
+        : 'border-[rgba(184,199,230,0.24)] hover:border-[#FFFFFF] text-[#FFFFFF] hover:text-[#E3EAF8] hover:bg-[rgba(184,199,230,0.08)]',
   },
 
   // Contact Page Tokens (/contact)
   contact: {
     pageBg: (isLight: boolean) =>
-      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040810] text-[#F8FAFC]',
+      isLight ? 'bg-[#FBF9F6] text-[#0B1325]' : 'bg-[#040A1C] text-[#FFFFFF]',
     monogramBadge: (isLight: boolean) =>
       isLight
         ? 'border border-[#0B1325]/15 bg-white shadow-sm'
-        : 'border border-sky-400/30 bg-sky-400/[0.06] shadow-[0_0_25px_rgba(56,189,248,0.15)]',
+        : 'border border-[rgba(184,199,230,0.35)] bg-[rgba(184,199,230,0.08)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
     monogramColor: (isLight: boolean) =>
-      isLight ? '#0B1325' : '#7DD3FC',
+      isLight ? '#0B1325' : '#B8C7E6',
     tagLine: (isLight: boolean) =>
-      isLight ? 'bg-[#0B1325]/30' : 'bg-sky-400/60',
+      isLight ? 'bg-[#0B1325]/30' : 'bg-[#FFFFFF]/60',
     tag: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#7DD3FC]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     heading: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-white',
+      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
     subheading: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
     formCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'border border-white/10 bg-[#070E1C]/85 shadow-[0_25px_60px_rgba(0,0,0,0.6)]',
+        : 'border border-[rgba(184,199,230,0.24)] bg-[#0C1B45]/90 shadow-[0_25px_60px_rgba(1,4,14,0.6)]',
     label: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
+      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
     input: (isLight: boolean) =>
       isLight
         ? 'bg-[#FAF6F0] border border-[#0B1325]/20 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-white/[0.03] border border-white/10 text-white placeholder-white/30 focus:border-sky-400',
+        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] placeholder:text-[#8A9BBE] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)]',
     dropdownMenu: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-2xl text-[#0B1325]'
-        : 'bg-[#0B1528] border border-white/15 text-white shadow-2xl',
+        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] shadow-2xl',
     dropdownItem: (isLight: boolean) =>
       isLight
         ? 'text-[#0B1325] hover:bg-[#F5F2EC]'
-        : 'text-white/80 hover:bg-sky-400/10 hover:text-white',
+        : 'text-[#F4F7FF] hover:bg-[rgba(184,199,230,0.08)] hover:text-[#FFFFFF]',
     submitButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-[#040810] shadow-[0_0_25px_rgba(56,189,248,0.3)]',
+        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
   },
 }

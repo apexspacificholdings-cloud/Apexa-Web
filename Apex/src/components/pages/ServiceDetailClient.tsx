@@ -247,16 +247,16 @@ export function ServiceDetailClient({
   return (
     <div
       ref={containerRef}
-      className={cn("relative w-full selection:bg-[#7DD3FC]/20 transition-colors duration-300", themeTokens.serviceDetail.pageBg(isLight))}
+      className={cn("relative w-full transition-colors duration-300", isLight ? "selection:bg-[#7DD3FC]/20" : "selection:bg-[#FFFFFF]/25", themeTokens.serviceDetail.pageBg(isLight))}
     >
       {/* Pinned 100vh Master Stage */}
       <div
         ref={pinRef}
-        className={cn("relative w-full h-[100dvh] max-h-[100dvh] overflow-hidden select-none transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}
+        className={cn("relative w-full h-[100dvh] max-h-[100dvh] overflow-hidden select-none transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]")}
       >
         {/* Subtle ambient luxury light glow */}
         {!isLight && (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-sky-500/10 blur-[150px] pointer-events-none z-0" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-[rgba(184,199,230,0.08)] blur-[150px] pointer-events-none z-0" />
         )}
 
         {/* ════════════════════════════════════════════════════════════════
@@ -264,10 +264,10 @@ export function ServiceDetailClient({
            ════════════════════════════════════════════════════════════════ */}
         <section
           ref={section1Ref}
-          style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
             "absolute inset-0 w-full h-full z-10 flex flex-col justify-between pt-16 sm:pt-20 lg:pt-24 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-8 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-hidden select-auto transition-colors duration-300",
-            isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+            isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
           )}
         >
           {/* Ambient Service Video (from CMS) */}
@@ -303,7 +303,7 @@ export function ServiceDetailClient({
                   "absolute inset-0 transition-colors duration-500 pointer-events-none",
                   isLight
                     ? "bg-gradient-to-t from-[#FBF9F6] via-[#FBF9F6]/25 to-transparent"
-                    : "bg-gradient-to-t from-[#040810] via-[#040810]/30 to-transparent"
+                    : "bg-gradient-to-t from-[#040A1C] via-[#040A1C]/30 to-transparent"
                 )}
               />
               {/* Left-edge scrim so editorial text is ultra crisp without obscuring the background video */}
@@ -312,7 +312,7 @@ export function ServiceDetailClient({
                   "absolute inset-0 pointer-events-none transition-colors duration-500",
                   isLight
                     ? "bg-gradient-to-r from-[#FBF9F6]/75 via-[#FBF9F6]/30 to-transparent"
-                    : "bg-gradient-to-r from-[#040810]/75 via-[#040810]/30 to-transparent"
+                    : "bg-gradient-to-r from-[#040A1C]/75 via-[#040A1C]/30 to-transparent"
                 )}
               />
             </div>
@@ -452,7 +452,7 @@ export function ServiceDetailClient({
         <section
           ref={section2Ref}
           id="signature-properties"
-          style={{ backgroundColor: isLight ? '#FBF9F6' : '#030712' }}
+          style={{ backgroundColor: isLight ? '#FBF9F6' : '#030818' }}
           className={cn(
             "absolute inset-0 w-full h-full z-20 flex flex-col justify-between pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+75px)] sm:pb-6 px-4 sm:px-8 max-w-[1440px] mx-auto overflow-hidden select-auto transition-colors duration-300",
             themeTokens.serviceDetail.propertiesSection(isLight)
@@ -522,11 +522,11 @@ export function ServiceDetailClient({
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       ) : (
-                        <div className="h-full w-full bg-gradient-to-br from-[#0B162C] via-[#070E1C] to-[#02050B]" />
+                        <div className="h-full w-full bg-[#0A1838]" />
                       )}
 
                       {/* Luxury Vignette Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/20 pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.95)] via-[rgba(4,10,28,0.35)] to-[rgba(4,10,28,0.20)] pointer-events-none" />
 
                       {/* Top Badges */}
                       <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10 flex items-center gap-2">
@@ -551,18 +551,18 @@ export function ServiceDetailClient({
                       {/* Bottom Editorial Content Bar */}
                       <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5 z-10 flex items-end justify-between gap-3">
                         <div>
-                          <span className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.28em] block mb-0.5 transition-colors", isLight ? "text-white/80" : "text-[#7DD3FC]")}>
+                          <span className={cn("font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.28em] block mb-0.5 transition-colors", isLight ? "text-white/80" : "text-[#B8C7E6]")}>
                             RESIDENCE 0{idx + 1}
                           </span>
-                          <h3 className="heading-display font-bold text-2xl sm:text-4xl md:text-5xl text-white tracking-tight leading-tight">
+                          <h3 className="heading-display font-bold text-2xl sm:text-4xl md:text-5xl text-[#FFFFFF] tracking-tight leading-tight">
                             {project.title}
                           </h3>
                           {(project.beds || project.price) && (
-                            <p className="font-mono text-[9px] sm:text-xs text-white/80 mt-0.5">
+                            <p className="font-mono text-[9px] sm:text-xs text-[#F4F7FF] mt-0.5">
                               {project.beds && <span>{project.beds}</span>}
                               {project.beds && project.price && <span> · </span>}
                               {project.price && (
-                                <span className={cn("font-medium transition-colors", isLight ? "text-white font-semibold" : "text-[#7DD3FC]")}>{project.price}</span>
+                                <span className={cn("font-medium transition-colors", isLight ? "text-white font-semibold" : "text-[#FFFFFF]")}>{project.price}</span>
                               )}
                             </p>
                           )}
@@ -597,7 +597,7 @@ export function ServiceDetailClient({
         <section
           ref={section3Ref}
           style={{
-            backgroundColor: isLight ? '#FBF9F6' : '#040810',
+            backgroundColor: isLight ? '#FBF9F6' : '#040A1C',
           }}
           className={cn(
             "absolute inset-0 w-full h-full z-30 flex flex-col justify-between pt-14 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+72px)] sm:pb-8 px-3.5 sm:px-8 lg:px-14 max-w-[1440px] mx-auto overflow-y-auto lg:overflow-hidden select-auto transition-colors duration-300 gap-2 sm:gap-4 touch-pan-y",
@@ -623,7 +623,7 @@ export function ServiceDetailClient({
             "relative w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-xl shrink-0 aspect-[16/8] sm:aspect-[21/8] max-h-[110px] sm:max-h-[220px] md:max-h-[280px]",
             isLight
               ? "bg-[#F3EFEA] border-[#0B1325]/15"
-              : "bg-[#070E1C] border-white/15 shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
+              : "bg-[#071230] border-[rgba(184,199,230,0.22)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]"
           )}>
             {service.deliverablesVideoUrl ? (
               <video
@@ -647,19 +647,19 @@ export function ServiceDetailClient({
               <div className="w-full h-full flex flex-col items-center justify-center gap-1 sm:gap-2 text-center p-2 sm:p-6 select-none">
                 <div className={cn(
                   "w-7 h-7 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl border flex items-center justify-center transition-colors",
-                  isLight ? "border-[#0B1325]/20 text-[#0B1325]/60 bg-white/40" : "border-white/20 text-[#7DD3FC]/70 bg-white/5"
+                  isLight ? "border-[#0B1325]/20 text-[#0B1325]/60 bg-white/40" : "border-[rgba(184,199,230,0.22)] text-[#B8C7E6]/70 bg-[rgba(184,199,230,0.06)]"
                 )}>
                   <Film className="w-3.5 h-3.5 sm:w-6 sm:h-6" />
                 </div>
                 <span className={cn(
                   "font-sans text-[9px] sm:text-xs tracking-wider uppercase transition-colors font-medium leading-tight",
-                  isLight ? "text-[#0B1325]/70" : "text-gray-300"
+                  isLight ? "text-[#0B1325]/70" : "text-[#D3DDF2]"
                 )}>
                   Architectural Deliverables Framework
                 </span>
                 <span className={cn(
                   "font-mono text-[7.5px] sm:text-[9px] tracking-widest uppercase opacity-60 leading-tight",
-                  isLight ? "text-[#0B1325]" : "text-gray-400"
+                  isLight ? "text-[#0B1325]" : "text-[#A8B8DA]"
                 )}>
                   Configurable via Admin Panel &amp; CMS
                 </span>
@@ -670,7 +670,7 @@ export function ServiceDetailClient({
               "absolute inset-0 pointer-events-none transition-colors",
               isLight
                 ? "bg-gradient-to-t from-[#FBF9F6]/30 via-transparent to-transparent"
-                : "bg-gradient-to-t from-[#040810]/70 via-black/10 to-transparent"
+                : "bg-gradient-to-t from-[#040A1C]/70 via-[rgba(4,10,28,0.10)] to-transparent"
             )} />
           </div>
 
@@ -688,18 +688,18 @@ export function ServiceDetailClient({
                     "p-2 sm:p-4 rounded-xl transition-all duration-300 border flex flex-col justify-between min-h-[64px] sm:min-h-[85px]",
                     isLight
                       ? "bg-white/80 border-[#0B1325]/10 shadow-sm hover:border-[#0B1325]/25"
-                      : "bg-[#070E1C]/80 border-white/10 hover:border-[#7DD3FC]/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
+                      : "bg-[#071230]/80 border-[rgba(184,199,230,0.12)] hover:border-[rgba(255,255,255,0.45)]/40 shadow-[0_4px_20px_rgba(1,4,14,0.5)]"
                   )}
                 >
                   <div className="flex items-center justify-between mb-0.5 sm:mb-1">
-                    <span className={cn("font-mono text-[9px] sm:text-xs tracking-widest font-semibold transition-colors", isLight ? "text-[#6B6661]" : "text-[#7DD3FC]")}>
+                    <span className={cn("font-mono text-[9px] sm:text-xs tracking-widest font-semibold transition-colors", isLight ? "text-[#6B6661]" : "text-[#B8C7E6]")}>
                       0{index + 1}
                     </span>
                   </div>
-                  <h3 className={cn("font-serif text-sm sm:text-lg lg:text-xl font-bold mb-0.5 sm:mb-1 transition-colors leading-snug line-clamp-1 sm:line-clamp-none", isLight ? "text-[#0B1325]" : "text-white")}>
+                  <h3 className={cn("font-serif text-sm sm:text-lg lg:text-xl font-bold mb-0.5 sm:mb-1 transition-colors leading-snug line-clamp-1 sm:line-clamp-none", isLight ? "text-[#0B1325]" : "text-[#FFFFFF]")}>
                     {item.title}
                   </h3>
-                  <p className={cn("font-mono text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-colors leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-sky-300/80")}>
+                  <p className={cn("font-mono text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-colors leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-[#B8C7E6]/80")}>
                     {item.detail || "PILLAR / DELIVERY FRAMEWORK"}
                   </p>
                 </div>
@@ -712,16 +712,16 @@ export function ServiceDetailClient({
             "shrink-0 p-3 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-4",
             isLight
               ? "bg-white/90 border-[#0B1325]/15 shadow-md"
-              : "bg-[#070E1C]/90 border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.7)]"
+              : "bg-[#071230]/90 border-[rgba(184,199,230,0.22)] shadow-[0_10px_30px_rgba(1,4,14,0.7)]"
           )}>
             <div className="max-w-xl">
-              <span className={cn("inline-block font-mono text-[8.5px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]")}>
+              <span className={cn("inline-block font-mono text-[8.5px] sm:text-[10px] tracking-[0.25em] uppercase mb-0.5 transition-colors", isLight ? "text-[#6B6661] font-semibold" : "text-[#B8C7E6]")}>
                 {service.deliverablesBannerEyebrow || "BEYOND THE ORDINARY"}
               </span>
-              <h4 className={cn("font-serif text-sm sm:text-xl font-bold tracking-tight transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-white")}>
+              <h4 className={cn("font-serif text-sm sm:text-xl font-bold tracking-tight transition-colors leading-tight", isLight ? "text-[#0B1325]" : "text-[#FFFFFF]")}>
                 {service.deliverablesBannerHeading || "Architecture is only the beginning."}
               </h4>
-              <p className={cn("font-sans text-[9px] sm:text-xs font-light transition-colors mt-0.5 line-clamp-1 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-gray-400")}>
+              <p className={cn("font-sans text-[9px] sm:text-xs font-light transition-colors mt-0.5 line-clamp-1 sm:line-clamp-none", isLight ? "text-[#6B6661]" : "text-[#A8B8DA]")}>
                 {service.deliverablesBannerSubtext || "Discover our approach to luxury residences."}
               </p>
             </div>
@@ -731,7 +731,7 @@ export function ServiceDetailClient({
                 onClick={handleBackToServices}
                 className={cn(
                   "inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[9px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.18em] transition-colors font-sans cursor-pointer rounded-full border",
-                  isLight ? "border-[#0B1325]/20 text-[#0B1325] hover:bg-[#0B1325]/5" : "border-white/20 text-gray-300 hover:text-white hover:border-white/40"
+                  isLight ? "border-[#0B1325]/20 text-[#0B1325] hover:bg-[#0B1325]/5" : "border-[rgba(184,199,230,0.22)] text-[#D3DDF2] hover:text-[#FFFFFF] hover:border-[rgba(184,199,230,0.38)]"
                 )}
               >
                 <ArrowLeft size={11} />
@@ -758,7 +758,7 @@ export function ServiceDetailClient({
                 >
                   <span className="hidden sm:inline">Next: {nextService.title}</span>
                   <span className="sm:hidden">Next</span>
-                  <div className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-sky-400/40 text-sky-400")}>
+                  <div className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center transition-all group-hover:translate-x-0.5", isLight ? "border-[#0B1325]/30 text-[#0B1325]" : "border-[rgba(184,199,230,0.35)] text-[#B8C7E6]")}>
                     <ArrowRight size={9} />
                   </div>
                 </Link>
@@ -778,7 +778,7 @@ export function ServiceDetailClient({
               transition={{ duration: 0.35, ease: "easeOut" }}
               className={cn(
                 "fixed inset-0 z-[9999] flex flex-col items-center justify-center pointer-events-auto select-none transition-colors",
-                isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+                isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
               )}
             >
               <OrbitalLoader

@@ -62,8 +62,8 @@ const StickyCard_001 = ({
                    sm:max-w-[480px] sm:h-[360px] 
                    md:max-w-[620px] md:h-[400px] 
                    lg:max-w-[740px] lg:h-[430px]
-                   border border-white/20 bg-[#070E1C] shadow-[0_30px_70px_rgba(0,0,0,0.95)] 
-                   group pointer-events-auto transition-shadow duration-500 hover:shadow-[0_30px_80px_rgba(56,189,248,0.25)]"
+                   border border-[rgba(184,199,230,0.22)] bg-[#071230] shadow-[0_30px_70px_rgba(1,4,14,0.72)] 
+                   group pointer-events-auto transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(1,4,14,0.6)]"
       >
         <CardWrapper {...(wrapperProps as any)}>
           {/* Main Visual Image */}
@@ -74,17 +74,17 @@ const StickyCard_001 = ({
           />
 
           {/* Luxury Vignette Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.95)] via-[rgba(4,10,28,0.35)] to-[rgba(4,10,28,0.20)] pointer-events-none" />
 
           {/* Top Badges */}
           <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 z-10 flex items-center gap-2">
             {type && (
-              <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 font-mono text-[9px] uppercase tracking-[0.2em] text-[#7DD3FC]">
+              <span className="px-3 py-1 rounded-full bg-[#020617]/60 backdrop-blur-md border border-[rgba(184,199,230,0.22)] font-mono text-[9px] uppercase tracking-[0.2em] text-[#B8C7E6]">
                 {type}
               </span>
             )}
             {city && (
-              <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 font-mono text-[9px] uppercase tracking-[0.2em] text-white/80">
+              <span className="px-3 py-1 rounded-full bg-[#020617]/60 backdrop-blur-md border border-[rgba(184,199,230,0.22)] font-mono text-[9px] uppercase tracking-[0.2em] text-[#F4F7FF]">
                 {city}
               </span>
             )}
@@ -93,23 +93,23 @@ const StickyCard_001 = ({
           {/* Bottom Editorial Content Bar */}
           <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 z-10 flex items-end justify-between gap-3">
             <div>
-              <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.28em] text-[#7DD3FC] block mb-1">
+              <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.28em] text-[#B8C7E6] block mb-1">
                 RESIDENCE 0{i + 1}
               </span>
-              <h3 className="heading-display font-light text-xl sm:text-2xl md:text-3xl text-white tracking-tight leading-tight">
+              <h3 className="heading-display font-light text-xl sm:text-2xl md:text-3xl text-[#FFFFFF] tracking-tight leading-tight">
                 {title}
               </h3>
               {(beds || price) && (
-                <p className="font-mono text-[10px] sm:text-xs text-white/70 mt-1">
+                <p className="font-mono text-[10px] sm:text-xs text-[#A8B8DA] mt-1">
                   {beds && <span>{beds}</span>}
                   {beds && price && <span> · </span>}
-                  {price && <span className="text-[#7DD3FC] font-medium">{price}</span>}
+                  {price && <span className="text-[#FFFFFF] font-medium">{price}</span>}
                 </p>
               )}
             </div>
 
             {href && (
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 group-hover:bg-white text-white group-hover:text-black border border-white/25 group-hover:border-white font-mono text-[10px] uppercase tracking-[0.18em] transition-all duration-300 backdrop-blur-md shrink-0 shadow-lg">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[rgba(184,199,230,0.08)] group-hover:bg-[#FFFFFF] text-[#FFFFFF] group-hover:text-[#0A1A3F] border border-[rgba(184,199,230,0.38)] group-hover:border-[#FFFFFF] font-mono text-[10px] uppercase tracking-[0.18em] transition-all duration-300 backdrop-blur-md shrink-0 shadow-lg">
                 <span>View</span>
                 <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
@@ -139,7 +139,7 @@ export function ImagesScrollingAnimation({
   if (projectsList.length === 0) {
     return (
       <div className={`relative w-full py-20 flex flex-col items-center justify-center text-center px-4 ${className || ""}`}>
-        <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#94A3B8]">
+        <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#A8B8DA]">
           Curated portfolio residences in progress
         </p>
       </div>

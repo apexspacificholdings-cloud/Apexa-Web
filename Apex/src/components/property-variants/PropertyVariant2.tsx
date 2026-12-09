@@ -24,10 +24,10 @@ export function PropertyVariant2({ property }: { property: any }) {
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.60)] via-[rgba(4,10,28,0.20)] to-transparent" />
             <div className="absolute bottom-8 left-8 right-8 z-10">
-              <span className="label text-white/70 block mb-2">{property.city}, {property.country}</span>
-              <h1 className="heading-display text-[clamp(2rem,4vw,3rem)] text-white">{property.name}</h1>
+              <span className="label text-[#F4F7FF]/75 block mb-2">{property.city}, {property.country}</span>
+              <h1 className="heading-display text-[clamp(2rem,4vw,3rem)] text-[#FFFFFF]">{property.name}</h1>
             </div>
           </div>
 

@@ -323,7 +323,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
   }
 
   return (
-    <div className={cn("relative selection:bg-[#7DD3FC]/20 selection:text-white transition-colors duration-300", themeTokens.collectionCountry.pageBg(isLight))}>
+    <div className={cn("relative transition-colors duration-300", isLight ? "selection:bg-[#7DD3FC]/20 selection:text-white" : "selection:bg-[#FFFFFF]/25 selection:text-[#FFFFFF]", themeTokens.collectionCountry.pageBg(isLight))}>
       {/* Top Fixed Navigation */}
       <Navigation />
 
@@ -339,11 +339,11 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
       <div ref={containerRef} className="relative w-full">
         <div
           ref={pinRef}
-          className={cn("relative w-full h-screen overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}
+          className={cn("relative w-full h-screen overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]")}
         >
           {/* Subtle ambient deep glow */}
           {!isLight && (
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-[#38BDF8]/10 blur-[150px] pointer-events-none z-0" />
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-[rgba(184,199,230,0.08)] blur-[150px] pointer-events-none z-0" />
           )}
 
           {/* =========================================================================
@@ -352,10 +352,10 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           <section
             ref={section1Ref}
             id="country-hero-section"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
             className={cn(
               "absolute inset-0 w-full h-full z-10 overflow-hidden flex flex-col justify-between pt-24 sm:pt-28 pb-[calc(env(safe-area-inset-bottom,0px)+74px)] sm:pb-6 px-4 sm:px-8 lg:px-16 transition-colors duration-300",
-              isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+              isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
             )}
           >
             <div className="relative max-w-[1440px] w-full mx-auto h-full flex flex-col justify-between">
@@ -439,11 +439,11 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       className="w-full h-full object-cover object-center pointer-events-none"
                     />
                   ) : (
-                    <div className="w-full h-full bg-[#070E1C]" />
+                    <div className="w-full h-full bg-[#071230]" />
                   )}
 
                   {/* Cinematic Vignette */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.6)] via-transparent to-[rgba(4,10,28,0.2)] pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -459,7 +459,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           <section
             ref={section2Ref}
             id="signature-projects"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
             className={cn(
               "absolute inset-0 w-full h-full z-20 flex flex-col justify-between pt-16 sm:pt-20 pb-16 sm:pb-8 px-3 sm:px-8 lg:px-12 overflow-hidden transition-colors duration-300",
               themeTokens.collectionCountry.sectionContainer(isLight)
@@ -467,7 +467,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           >
             <div className="max-w-[1440px] mx-auto w-full h-full flex flex-col justify-between">
               {/* Section Header */}
-              <div className={cn("flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 sm:pb-3 border-b shrink-0 transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+              <div className={cn("flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 sm:pb-3 border-b shrink-0 transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]")}>
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className={cn("w-5 h-px transition-colors duration-300", themeTokens.collectionCountry.tagLine(isLight))} />
@@ -527,13 +527,13 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#070E1C]" />
+                        <div className="w-full h-full bg-[#071230]" />
                       )}
                       <div className={cn(
                         "absolute inset-0 opacity-90 pointer-events-none transition-colors duration-300",
                         isLight
                           ? "bg-gradient-to-t md:bg-gradient-to-r from-white via-transparent to-black/30"
-                          : "bg-gradient-to-t md:bg-gradient-to-r from-[#070E1C] via-transparent to-black/30"
+                          : "bg-gradient-to-t md:bg-gradient-to-r from-[#071230] via-transparent to-[rgba(4,10,28,0.3)]"
                       )} />
 
                       {/* Top Badges */}
@@ -555,7 +555,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       {/* Watermark Index */}
                       <div className={cn(
                         "absolute bottom-2 left-3 sm:bottom-4 sm:left-4 z-10 font-mono text-[10px] sm:text-xs tracking-[0.3em] uppercase transition-colors",
-                        isLight ? "text-[#0B1325]/50" : "text-white/50"
+                        isLight ? "text-[#0B1325]/50" : "text-[#8A9BBE]"
                       )}>
                         0{idx + 1} / 0{projects.length}
                       </div>
@@ -612,7 +612,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       </div>
 
                       {/* Actions: Direct Link + Linear Dialog Modal */}
-                      <div className={cn("pt-2 sm:pt-3 border-t flex items-center gap-2 sm:gap-3 shrink-0 transition-colors", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+                      <div className={cn("pt-2 sm:pt-3 border-t flex items-center gap-2 sm:gap-3 shrink-0 transition-colors", isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]")}>
                         {/* Primary Explore Button */}
                         <Link
                           href={`/collection/${country.slug}/${project.slug}?from=collection`}
@@ -662,11 +662,11 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <div className="h-full w-full bg-[#070E1C]" />
+                                  <div className="h-full w-full bg-[#071230]" />
                                 )}
                                 <div className={cn(
                                   "absolute inset-0 pointer-events-none transition-colors",
-                                  isLight ? "bg-gradient-to-t from-white via-transparent to-black/30" : "bg-gradient-to-t from-[#070E1C] via-transparent to-black/30"
+                                  isLight ? "bg-gradient-to-t from-white via-transparent to-black/30" : "bg-gradient-to-t from-[#071230] via-transparent to-[rgba(4,10,28,0.3)]"
                                 )} />
                               </div>
 
@@ -685,7 +685,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                                     {project.beds && <span>{project.beds}</span>}
                                     {project.baths && <span>· {project.baths} Baths</span>}
                                     {project.area && <span>· {project.area}</span>}
-                                    {project.price && <span className={cn(isLight ? "text-[#0B1325] font-semibold" : "text-[#7DD3FC]")}>· {project.price}</span>}
+                                    {project.price && <span className={cn(isLight ? "text-[#0B1325] font-semibold" : "text-[#FFFFFF]")}>· {project.price}</span>}
                                   </div>
 
                                   <DialogDescription
@@ -697,20 +697,20 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                                     }}
                                   >
                                     {(project.description || project.shortDescription) && (
-                                      <p className="font-sans text-xs sm:text-sm text-white/85 font-light leading-relaxed mb-2 sm:mb-5 line-clamp-3 sm:line-clamp-none">
+                                      <p className={cn("font-sans text-xs sm:text-sm font-light leading-relaxed mb-2 sm:mb-5 line-clamp-3 sm:line-clamp-none", isLight ? "text-white/85" : "text-[#D3DDF2]")}>
                                         {project.description || project.shortDescription}
                                       </p>
                                     )}
 
                                     {project.highlights && project.highlights.length > 0 && (
                                       <div className="hidden sm:block mb-5 space-y-1.5">
-                                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-white/50 block mb-1.5">
+                                        <span className={cn("font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.2em] block mb-1.5", isLight ? "text-white/50" : "text-[#A8B8DA]")}>
                                           RESIDENCE HIGHLIGHTS
                                         </span>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                           {project.highlights.map((h, i) => (
-                                            <div key={i} className="flex items-start gap-2 text-xs text-white/75 font-light">
-                                              <Check size={13} className="text-[#7DD3FC] mt-0.5 shrink-0" />
+                                            <div key={i} className={cn("flex items-start gap-2 text-xs font-light", isLight ? "text-white/75" : "text-[#D3DDF2]")}>
+                                              <Check size={13} className={cn("mt-0.5 shrink-0", isLight ? "text-[#7DD3FC]" : "text-[#B8C7E6]")} />
                                               <span>{h}</span>
                                             </div>
                                           ))}
@@ -720,7 +720,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                                   </DialogDescription>
                                 </div>
 
-                                <div className={cn("pt-2 sm:pt-3 mt-2 sm:mt-3 border-t shrink-0 transition-colors", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+                                <div className={cn("pt-2 sm:pt-3 mt-2 sm:mt-3 border-t shrink-0 transition-colors", isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]")}>
                                   <Link
                                     href={`/collection/${country.slug}/${project.slug}?from=collection`}
                                     className={cn(
@@ -743,7 +743,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
               </div>
 
               {/* Bottom Stage Progress Sub-label */}
-              <div className={cn("flex items-center justify-between px-2 pt-1 font-mono text-[9px] shrink-0 transition-colors", isLight ? "text-[#6B6661]" : "text-white/40")}>
+              <div className={cn("flex items-center justify-between px-2 pt-1 font-mono text-[9px] shrink-0 transition-colors", isLight ? "text-[#6B6661]" : "text-[#A8B8DA]")}>
                 <span>Scroll vertically to slide through residences</span>
                 <span>{projects.length} curated properties</span>
               </div>
@@ -756,7 +756,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
           <section
             ref={section3Ref}
             id="country-inquiry"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
             className={cn(
               "absolute inset-0 w-full h-full z-30 flex flex-col justify-center items-center py-12 sm:py-16 px-4 sm:px-8 overflow-y-auto touch-pan-y transition-colors duration-300",
               themeTokens.collectionCountry.sectionContainer(isLight)
@@ -787,14 +787,17 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                   <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
                     <Check size={24} />
                   </div>
-                  <h3 className="heading-display text-xl sm:text-2xl text-white font-light">
+                  <h3 className={cn("heading-display text-xl sm:text-2xl font-light", isLight ? "text-white" : "text-[#FFFFFF]")}>
                     Dossier Request Received
                   </h3>
-                  <p className="font-sans text-xs sm:text-sm text-white/70 max-w-md mx-auto">
+                  <p className={cn("font-sans text-xs sm:text-sm max-w-md mx-auto", isLight ? "text-white/70" : "text-[#D3DDF2]")}>
                     Our private acquisitions desk has registered your confidential interest. An executive advisor will connect with you via secure channel.
                   </p>
                   {enquiryRef && (
-                    <div className="inline-block mt-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-[11px] text-[#7DD3FC]">
+                    <div className={cn(
+                      "inline-block mt-2 px-3 py-1.5 rounded-lg border font-mono text-[11px]",
+                      isLight ? "bg-white/5 border-white/10 text-[#7DD3FC]" : "bg-[rgba(184,199,230,0.06)] border-[rgba(184,199,230,0.12)] text-[#B8C7E6]"
+                    )}>
                       REF: {enquiryRef}
                     </div>
                   )}
@@ -888,7 +891,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                     <ArrowRight size={14} />
                   </button>
 
-                  <div className={cn("flex items-center justify-center gap-2 pt-2 text-[10px] font-mono transition-colors", isLight ? "text-[#6B6661]" : "text-white/40")}>
+                  <div className={cn("flex items-center justify-center gap-2 pt-2 text-[10px] font-mono transition-colors", isLight ? "text-[#6B6661]" : "text-[#A8B8DA]")}>
                     <ShieldCheck size={12} className={isLight ? "text-emerald-600" : "text-emerald-400"} />
                     <span>Strict Non-Disclosure Protocol · Direct Developer Representation</span>
                   </div>
@@ -916,7 +919,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className={cn(
               "fixed inset-0 z-[9999] flex flex-col items-center justify-center pointer-events-auto select-none transition-colors",
-              isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+              isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
             )}
           >
             <OrbitalLoader

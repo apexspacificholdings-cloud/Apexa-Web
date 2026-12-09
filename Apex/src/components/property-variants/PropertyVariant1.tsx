@@ -23,12 +23,12 @@ export function PropertyVariant1({ property }: { property: any }) {
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.70)] via-[rgba(4,10,28,0.20)] to-transparent" />
           <div className="absolute inset-x-0 bottom-0 container-content pb-16">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }}>
-              <span className="label text-white/70 block mb-3">{property.country} · {property.city}</span>
-              <h1 className="heading-display text-display-xl text-white mb-4">{property.name}</h1>
-              <p className="label text-white/70">{property.type} · {property.beds} BR · {property.area}</p>
+              <span className="label text-[#F4F7FF]/75 block mb-3">{property.country} · {property.city}</span>
+              <h1 className="heading-display text-display-xl text-[#FFFFFF] mb-4">{property.name}</h1>
+              <p className="label text-[#F4F7FF]/75">{property.type} · {property.beds} BR · {property.area}</p>
             </motion.div>
           </div>
         </div>

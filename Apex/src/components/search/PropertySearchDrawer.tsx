@@ -238,13 +238,13 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
           <div
             className={cn(
               'absolute top-0 right-1/4 w-[600px] h-[300px] blur-[150px] pointer-events-none transition-opacity',
-              isLight ? 'bg-amber-100/30 opacity-40' : 'bg-sky-500/10'
+              isLight ? 'bg-amber-100/30 opacity-40' : 'bg-[rgba(184,199,230,0.08)]'
             )}
           />
           <div
             className={cn(
               'absolute bottom-10 left-10 w-[500px] h-[300px] blur-[160px] pointer-events-none transition-opacity',
-              isLight ? 'bg-amber-200/20 opacity-30' : 'bg-blue-600/10'
+              isLight ? 'bg-amber-200/20 opacity-30' : 'bg-[#1A3AA6]/15'
             )}
           />
 
@@ -353,7 +353,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                       onClick={() => setSearchQuery('')}
                       className={cn(
                         'p-1 rounded-full transition-colors',
-                        isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-neutral-400 hover:text-white'
+                        isLight ? 'text-[#6B6661] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]'
                       )}
                     >
                       <X size={15} />
@@ -378,10 +378,10 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                         isSelected
                           ? isLight
                             ? 'text-[#0B1325] font-semibold underline decoration-[#0B1325] underline-offset-4'
-                            : 'text-[#38BDF8] font-semibold underline decoration-sky-400 underline-offset-4'
+                            : 'text-[#FFFFFF] font-semibold underline decoration-[#FFFFFF] underline-offset-4'
                           : isLight
                             ? 'text-[#6B6661] hover:text-[#0B1325]'
-                            : 'text-white hover:text-[#38BDF8]'
+                            : 'text-[#FFFFFF] hover:text-[#B8C7E6]'
                       )}
                     >
                       {dest.shortLabel}
@@ -481,7 +481,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                   <div className="flex items-center gap-2">
                     <Sparkles
                       size={16}
-                      className={isLight ? 'text-[#0B1325]' : 'text-[#38BDF8]'}
+                      className={isLight ? 'text-[#0B1325]' : 'text-[#B8C7E6]'}
                     />
                     <h3
                       className={cn(
@@ -494,7 +494,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                     <span
                       className={cn(
                         'font-mono text-xs ml-1 transition-colors',
-                        isLight ? 'text-[#6B6661]' : 'text-sky-400'
+                        isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]'
                       )}
                     >
                       ({results.length} found)
@@ -509,7 +509,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                         'inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer',
                         isLight
                           ? 'text-[#0B1325] hover:text-[#1D263B]'
-                          : 'text-sky-400 hover:text-white'
+                          : 'text-[#B8C7E6] hover:text-[#FFFFFF]'
                       )}
                     >
                       <ArrowUp size={12} />
@@ -523,7 +523,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                         'inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer',
                         isLight
                           ? 'text-[#6B6661] hover:text-[#0B1325]'
-                          : 'text-neutral-400 hover:text-white'
+                          : 'text-[#A8B8DA] hover:text-[#FFFFFF]'
                       )}
                     >
                       <RotateCcw size={11} />
@@ -544,7 +544,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                           )}
                         >
                           {/* Property Image Frame */}
-                          <div className="relative aspect-[16/10] overflow-hidden bg-[#070E1C]">
+                          <div className="relative aspect-[16/10] overflow-hidden bg-[#071230]">
                             {prop.image ? (
                               <Image
                                 src={prop.image}
@@ -554,14 +554,14 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                               />
                             ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-[#0B162C] via-[#070E1C] to-[#02050B]" />
+                              <div className="w-full h-full bg-[#0A1838]" />
                             )}
                             <div
                               className={cn(
                                 'absolute inset-0 pointer-events-none transition-colors',
                                 isLight
                                   ? 'bg-gradient-to-t from-black/60 via-transparent to-transparent'
-                                  : 'bg-gradient-to-t from-[#070E1C] via-black/25 to-black/15'
+                                  : 'bg-gradient-to-t from-[#071230] via-[rgba(4,10,28,0.25)] to-[rgba(4,10,28,0.15)]'
                               )}
                             />
 
@@ -584,14 +584,14 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                               <div
                                 className={cn(
                                   'flex items-center gap-1.5 text-xs font-sans mb-1 transition-colors',
-                                  isLight ? 'text-[#6B6661]' : 'text-neutral-400'
+                                  isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]'
                                 )}
                               >
                                 <MapPin
                                   size={12}
                                   className={cn(
                                     'shrink-0 transition-colors',
-                                    isLight ? 'text-[#0B1325]' : 'text-sky-400'
+                                    isLight ? 'text-[#0B1325]' : 'text-[#B8C7E6]'
                                   )}
                                 />
                                 <span className="truncate">{prop.location}</span>
@@ -602,7 +602,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                                   'font-serif text-lg sm:text-xl font-light transition-colors mb-2 leading-snug',
                                   isLight
                                     ? 'text-[#0B1325] group-hover:text-[#1D263B]'
-                                    : 'text-white group-hover:text-sky-200'
+                                    : 'text-[#FFFFFF] group-hover:text-[#E3EAF8]'
                                 )}
                               >
                                 {prop.name}
@@ -612,7 +612,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                                 <p
                                   className={cn(
                                     'text-xs font-mono font-semibold mb-3 transition-colors',
-                                    isLight ? 'text-[#0B1325]' : 'text-sky-400'
+                                    isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]'
                                   )}
                                 >
                                   {prop.price}
@@ -649,7 +649,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                           'inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-mono uppercase tracking-[0.16em] transition-all cursor-pointer active:scale-95',
                           isLight
                             ? 'border border-[#0B1325]/15 bg-white text-[#0B1325] hover:border-[#0B1325]/40 hover:bg-[#FDFCFB] shadow-sm'
-                            : 'border border-white/20 hover:border-sky-400 bg-[#070E1C] hover:bg-sky-500/10 text-neutral-200 hover:text-sky-300 shadow-lg'
+                            : 'border border-[rgba(184,199,230,0.22)] hover:border-[rgba(255,255,255,0.45)] bg-[#071230] hover:bg-[rgba(184,199,230,0.12)] text-[#D3DDF2] hover:text-[#B8C7E6] shadow-lg'
                         )}
                       >
                         <ArrowUp size={13} />
@@ -664,13 +664,13 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                       'text-center py-12 px-4 rounded-xl border my-2 transition-colors',
                       isLight
                         ? 'border-[#0B1325]/10 bg-white shadow-sm'
-                        : 'border-white/10 bg-[#070E1C]/60'
+                        : 'border-[rgba(184,199,230,0.12)] bg-[#071230]/60'
                     )}
                   >
                     <p
                       className={cn(
                         'font-serif text-lg sm:text-xl font-light mb-1 transition-colors',
-                        isLight ? 'text-[#0B1325]' : 'text-white'
+                        isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]'
                       )}
                     >
                       No properties found for this selection
@@ -678,7 +678,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                     <p
                       className={cn(
                         'font-sans text-xs sm:text-sm max-w-md mx-auto mb-4 leading-relaxed transition-colors',
-                        isLight ? 'text-[#6B6661]' : 'text-neutral-400'
+                        isLight ? 'text-[#6B6661]' : 'text-[#A8B8DA]'
                       )}
                     >
                       Try selecting another destination, service, or clearing your search.
@@ -690,7 +690,7 @@ export function PropertySearchDrawer({ isOpen, onClose }: PropertySearchDrawerPr
                         'inline-flex items-center gap-2 px-5 py-2 rounded-full font-mono text-xs uppercase tracking-widest transition-all cursor-pointer',
                         isLight
                           ? 'bg-white text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/40 hover:bg-[#FDFCFB] shadow-sm'
-                          : 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400'
+                          : 'bg-[#0B1838] hover:bg-[#132659] text-[#FFFFFF] border border-[rgba(184,199,230,0.35)] hover:border-[rgba(255,255,255,0.45)]'
                       )}
                     >
                       <RotateCcw size={12} />

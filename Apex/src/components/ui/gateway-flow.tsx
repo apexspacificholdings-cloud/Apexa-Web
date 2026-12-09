@@ -68,7 +68,7 @@ const GATEWAY_FLOW_DEFAULTS = {
 } as const;
 
 const LIGHT_PAPER = "#FBF9F6";
-const DARK_PAPER = "#040810";
+const DARK_PAPER = "#040A1C";
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
