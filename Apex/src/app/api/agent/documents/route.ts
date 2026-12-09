@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAgentFromRequest } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
+import { syncSingleAgentToVault } from '@/lib/vaultSync'
 import crypto from 'crypto'
 
 export const dynamic = 'force-dynamic'
@@ -97,6 +98,10 @@ export async function POST(req: NextRequest) {
       data: {
         additionalDocs: updatedDocs as any,
       },
+    })
+
+    syncSingleAgentToVault(session.id).catch((err) => {
+      console.error('[AGENT_DOC_VAULT_SYNC_ERROR]', session.id, err)
     })
 
     return NextResponse.json({

@@ -324,6 +324,15 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             </span>
             <div className="flex items-center gap-3">
               <a
+                href="https://www.linkedin.com/company/apex-pacific-holdings/about/?viewAsMember=true"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className={cn("inline-flex items-center justify-center min-w-[24px] min-h-[24px] p-1.5 transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+              >
+                <LinkedInIcon className="w-4 h-4" />
+              </a>
+              <a
                 href="https://www.instagram.com/apexpacificholdings/"
                 target="_blank"
                 rel="noopener noreferrer"

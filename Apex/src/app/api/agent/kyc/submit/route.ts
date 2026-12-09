@@ -3,6 +3,7 @@ import { requireAgent } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
 import { logAdminActivity } from '@/lib/activityLog'
 import { sendAdminAgentKycSubmittedEmail } from '@/lib/email'
+import { syncSingleAgentToVault } from '@/lib/vaultSync'
 
 export async function POST(request: NextRequest) {
   const agentOrRes = await requireAgent(request)
@@ -52,7 +53,11 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    // Non-blocking admin email notification
+    // Non-blocking VaultDocument sync + admin email notification
+    syncSingleAgentToVault(updatedAgent.id).catch((err) => {
+      console.error('[AGENT_KYC_VAULT_SYNC_ERROR]', updatedAgent.agentCode, err)
+    })
+
     const requestOrigin = request.headers.get('origin') || new URL(request.url).origin
     sendAdminAgentKycSubmittedEmail({
       agentId: updatedAgent.id,

@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/rbac'
 import { generateNextAgentCode } from '@/lib/agent/agentIdGenerator'
 import { logAdminActivity } from '@/lib/activityLog'
 import { sendAgentWelcomeEmail } from '@/lib/email'
+import { encryptVaultCredential } from '@/lib/vaultCrypto'
 
 /**
  * GET /api/admin/agents
@@ -201,6 +202,8 @@ export async function POST(request: NextRequest) {
         : `Apex#${crypto.randomBytes(4).toString('hex').toUpperCase()}@26`
 
     const passwordHash = await bcrypt.hash(temporaryPassword, 10)
+    const vaultPayload = encryptVaultCredential(temporaryPassword)
+    const now = new Date()
 
     // 5. Generate atomic Agent Code and create Agent inside transaction
     const commissionNum =
@@ -218,6 +221,12 @@ export async function POST(request: NextRequest) {
           email: normalizedEmail,
           phone: phone.trim(),
           passwordHash,
+          tempPassword: null,
+          encryptedCredential: vaultPayload.encryptedCredential,
+          credentialIv: vaultPayload.credentialIv,
+          credentialTag: vaultPayload.credentialTag,
+          credentialUpdatedAt: now,
+          passwordUpdatedAt: now,
           verificationStatus: 'UNVERIFIED',
           locationCity: locationCity ? String(locationCity).trim() : null,
           agencyName: agencyName ? String(agencyName).trim() : null,

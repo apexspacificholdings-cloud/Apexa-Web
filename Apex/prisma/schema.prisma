@@ -32,6 +32,7 @@ model AdminUser {
   assignedFollowUps LeadFollowUp[]    @relation("FollowUpAssignedTo")
   leadCommunications LeadCommunication[] @relation("LeadCommAdmin")
   authorizedAdjustments DealFinancialAdjustment[] @relation("AdjustmentAuthorizedBy")
+  uploadedVaultDocs     VaultDocument[]           @relation("VaultDocsUploadedByAdmin")
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
@@ -235,6 +236,7 @@ model Property {
   leadInterests      LeadPropertyInterest[]
   leadFollowUps      LeadFollowUp[]
   valuationSnapshots PropertyValuationSnapshot[]
+  vaultDocuments     VaultDocument[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -695,6 +697,10 @@ model Agent {
   phone                String
   passwordHash         String
   tempPassword         String?                 // Plain temporary password or issued credentials viewable by admin
+  encryptedCredential  String?                 @db.Text // AES-256-GCM encrypted credential for Security Vault
+  credentialIv         String?
+  credentialTag        String?
+  credentialUpdatedAt  DateTime?
   passwordUpdatedAt    DateTime?               // Timestamp when password was created or changed
   resetPasswordToken   String?
   resetPasswordExpires DateTime?
@@ -717,6 +723,8 @@ model Agent {
   submittedDeals       Deal[]                  @relation("DealSubmittedByAgent")
   leadCommunications   LeadCommunication[]     @relation("LeadCommAgent")
   notifications        AgentNotification[]
+  vaultDocuments       VaultDocument[]         @relation("AgentVaultDocuments")
+  uploadedVaultDocs    VaultDocument[]         @relation("VaultDocsUploadedByAgent")
 
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
@@ -851,6 +859,7 @@ model Lead {
   followUps                 LeadFollowUp[]
   communications            LeadCommunication[]
   deals                     Deal[]
+  vaultDocuments            VaultDocument[]
   createdAt                 DateTime               @default(now())
   updatedAt                 DateTime               @updatedAt
 
@@ -928,6 +937,76 @@ model LeadCommunication {
 
   @@index([leadId, createdAt(sort: Desc)])
   @@index([agentId])
+}
+
+// ==========================================
+// MODULE G: DATA MANAGEMENT & SECURITY VAULT
+// ==========================================
+
+enum VaultDocumentScope {
+  LEAD
+  AGENT
+  PROJECT
+  ALL
+}
+
+enum VaultDocumentSource {
+  ADMIN_UPLOAD
+  AGENT_ONBOARDING
+  AGENT_PORTAL
+  LEAD_SUBMISSION
+}
+
+model MasterDocumentType {
+  id             String             @id @default(cuid())
+  code           String             @unique
+  name           String
+  scope          VaultDocumentScope @default(ALL)
+  description    String?
+  isRequired     Boolean            @default(false)
+  isConfidential Boolean            @default(false)
+  isActive       Boolean            @default(true)
+  sortOrder      Int                @default(0)
+  documents      VaultDocument[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([scope, isActive, sortOrder])
+}
+
+model VaultDocument {
+  id                String              @id @default(cuid())
+  title             String
+  fileName          String
+  r2Key             String
+  mimeType          String?
+  fileSizeBytes     Int?
+  scope             VaultDocumentScope
+  source            VaultDocumentSource @default(ADMIN_UPLOAD)
+  documentTypeId    String?
+  documentType      MasterDocumentType? @relation(fields: [documentTypeId], references: [id], onDelete: SetNull)
+  leadId            String?
+  lead              Lead?               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  agentId           String?
+  agent             Agent?              @relation("AgentVaultDocuments", fields: [agentId], references: [id], onDelete: Cascade)
+  propertyId        String?
+  property          Property?           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  uploadedByAdminId String?
+  uploadedByAdmin   AdminUser?          @relation("VaultDocsUploadedByAdmin", fields: [uploadedByAdminId], references: [id], onDelete: SetNull)
+  uploadedByAgentId String?
+  uploadedByAgent   Agent?              @relation("VaultDocsUploadedByAgent", fields: [uploadedByAgentId], references: [id], onDelete: SetNull)
+  notes             String?             @db.Text
+  isConfidential    Boolean             @default(false)
+  isArchived        Boolean             @default(false)
+  archivedAt        DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([scope, isArchived, createdAt(sort: Desc)])
+  @@index([leadId, isArchived])
+  @@index([agentId, isArchived])
+  @@index([propertyId, isArchived])
+  @@index([documentTypeId])
 }
 
 

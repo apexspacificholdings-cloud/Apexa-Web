@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { requireAdmin } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { sendAgentVerificationApprovedEmail } from '@/lib/email'
+import { encryptVaultCredential } from '@/lib/vaultCrypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -205,7 +206,15 @@ export async function PATCH(
           { status: 400 }
         )
       }
+      const vaultPayload = encryptVaultCredential(pw)
+      const now = new Date()
       dataToUpdate.passwordHash = await bcrypt.hash(pw, 10)
+      dataToUpdate.tempPassword = null
+      dataToUpdate.encryptedCredential = vaultPayload.encryptedCredential
+      dataToUpdate.credentialIv = vaultPayload.credentialIv
+      dataToUpdate.credentialTag = vaultPayload.credentialTag
+      dataToUpdate.credentialUpdatedAt = now
+      dataToUpdate.passwordUpdatedAt = now
       passwordChanged = true
     }
 

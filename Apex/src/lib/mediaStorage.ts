@@ -748,3 +748,153 @@ export async function listR2Objects(prefix?: string) {
     (a, b) => (b.lastModified?.getTime() || 0) - (a.lastModified?.getTime() || 0)
   )
 }
+
+// =========================================================================
+// PRIVATE DATA MANAGEMENT VAULT STORAGE HELPERS
+// =========================================================================
+
+export const ALLOWED_VAULT_EXTENSIONS = [
+  '.pdf',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.doc',
+  '.docx',
+  '.xls',
+  '.xlsx',
+  '.csv',
+  '.txt',
+] as const
+
+export const MAX_VAULT_FILE_BYTES = 25 * 1024 * 1024 // 25 MB
+
+export function resolveVaultMimeType(ext: string, providedMime?: string | null): string {
+  switch (ext) {
+    case '.pdf':
+      return 'application/pdf'
+    case '.doc':
+      return 'application/msword'
+    case '.docx':
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    case '.xls':
+      return 'application/vnd.ms-excel'
+    case '.xlsx':
+      return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    case '.csv':
+      return 'text/csv'
+    case '.txt':
+      return 'text/plain'
+    default:
+      return resolveCanonicalMimeType(ext, providedMime)
+  }
+}
+
+export async function uploadVaultDocumentToR2(params: {
+  buffer: Buffer
+  scope: 'LEAD' | 'AGENT' | 'PROJECT' | 'ALL'
+  entityId: string
+  originalFilename: string
+  providedMime?: string | null
+}): Promise<{
+  r2Key: string
+  fileName: string
+  mimeType: string
+  fileSizeBytes: number
+}> {
+  const { bucket } = assertR2Ready()
+  const { buffer, scope, entityId, originalFilename, providedMime } = params
+
+  if (!buffer || buffer.length === 0) {
+    throw new MediaStorageError('Uploaded file is empty.', 400, 'EMPTY_FILE')
+  }
+  if (buffer.length > MAX_VAULT_FILE_BYTES) {
+    throw new MediaStorageError(
+      'File exceeds the 25 MB maximum size for vault documents.',
+      413,
+      'FILE_TOO_LARGE'
+    )
+  }
+
+  const ext = getNormalizedExtension(originalFilename)
+  if (!ext || !(ALLOWED_VAULT_EXTENSIONS as readonly string[]).includes(ext)) {
+    throw new MediaStorageError(
+      `Unsupported document format "${ext || 'unknown'}". Allowed: ${ALLOWED_VAULT_EXTENSIONS.join(', ')}`,
+      400,
+      'UNSUPPORTED_VAULT_FILE'
+    )
+  }
+
+  const mimeType = resolveVaultMimeType(ext, providedMime)
+  const baseName = originalFilename.replace(/\.[^/.]+$/, '')
+  const safeName = sanitizePathSegment(baseName, 'document')
+  const safeEntity = sanitizePathSegment(entityId, 'record')
+  const shortUid = crypto.randomUUID().slice(0, 8)
+  const r2Key = `vault/${scope.toLowerCase()}/${safeEntity}/${Date.now()}-${shortUid}-${safeName}${ext}`
+
+  await getR2Client().send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: r2Key,
+      Body: buffer,
+      ContentType: mimeType,
+      CacheControl: 'private, no-store',
+    })
+  )
+
+  return {
+    r2Key,
+    fileName: `${safeName}${ext}`,
+    mimeType,
+    fileSizeBytes: buffer.length,
+  }
+}
+
+export async function getVaultDocumentFromR2(r2KeyOrUrl: string): Promise<{
+  bytes: Uint8Array
+  contentType: string
+}> {
+  const bucket = getR2BucketName()
+  const publicUrl = getR2PublicUrl()
+
+  // Extract R2 key if a full R2 public URL was stored from legacy KYC/property docs
+  let key = r2KeyOrUrl.trim()
+  if (publicUrl && key.startsWith(publicUrl)) {
+    key = key.slice(publicUrl.length).replace(/^\/+/, '')
+  }
+
+  if (!key.startsWith('http://') && !key.startsWith('https://') && !key.startsWith('/')) {
+    if (!isR2Configured() || !bucket) {
+      throw new MediaStorageError('Cloudflare R2 storage is not configured.', 503, 'R2_NOT_CONFIGURED')
+    }
+    const res = await getR2Client().send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      })
+    )
+    if (!res.Body) {
+      throw new MediaStorageError('Document object not found in storage.', 404, 'VAULT_NOT_FOUND')
+    }
+    const bytes = await res.Body.transformToByteArray()
+    return {
+      bytes,
+      contentType: res.ContentType || 'application/octet-stream',
+    }
+  }
+
+  // Fallback for legacy external URLs
+  if (key.startsWith('https://') || key.startsWith('http://')) {
+    const resp = await fetch(key)
+    if (!resp.ok) {
+      throw new MediaStorageError('Failed to retrieve legacy document from URL.', 404, 'VAULT_NOT_FOUND')
+    }
+    const arr = new Uint8Array(await resp.arrayBuffer())
+    return {
+      bytes: arr,
+      contentType: resp.headers.get('content-type') || 'application/octet-stream',
+    }
+  }
+
+  throw new MediaStorageError('Unsupported document storage reference.', 400, 'INVALID_VAULT_KEY')
+}

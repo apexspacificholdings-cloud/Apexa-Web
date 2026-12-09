@@ -48,6 +48,9 @@ async function main() {
     'COLLECTION_MEDIA:UPDATE',
     'SERVICES:UPDATE',
     'ANALYTICS:READ',
+    'DATA_MANAGEMENT:READ',
+    'DATA_MANAGEMENT:WRITE',
+    'VAULT_CREDENTIALS:REVEAL',
   ]
 
   const permMap = new Map<string, string>()
@@ -624,6 +627,164 @@ async function main() {
   } else {
     console.log('OneTeamContent verified')
   }
+
+  // 8. Seed / Upsert Default Master Document List
+  console.log('8. Ensuring Default Master Document Types exist...')
+  const DEFAULT_MASTER_DOCS: Array<{
+    code: string
+    name: string
+    scope: 'LEAD' | 'AGENT' | 'PROJECT' | 'ALL'
+    description: string
+    isRequired: boolean
+    isConfidential: boolean
+    sortOrder: number
+  }> = [
+    // Lead Documents
+    {
+      code: 'LEAD_PASSPORT',
+      name: 'Passport Copy',
+      scope: 'LEAD',
+      description: 'Primary identification passport copy submitted by lead/investor.',
+      isRequired: true,
+      isConfidential: true,
+      sortOrder: 10,
+    },
+    {
+      code: 'LEAD_NATIONAL_ID',
+      name: 'Emirates ID / National ID',
+      scope: 'LEAD',
+      description: 'Government-issued national or residency ID card.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 20,
+    },
+    {
+      code: 'LEAD_PROOF_OF_FUNDS',
+      name: 'Proof of Funds / Bank Reference',
+      scope: 'LEAD',
+      description: 'Financial capability or bank solvency letter provided by buyer.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 30,
+    },
+    {
+      code: 'LEAD_SIGNED_EOI',
+      name: 'Signed EOI / Reservation Form',
+      scope: 'LEAD',
+      description: 'Signed Expression of Interest or unit booking form.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 40,
+    },
+    {
+      code: 'LEAD_NDA',
+      name: 'Signed Client NDA',
+      scope: 'LEAD',
+      description: 'Executed non-disclosure agreement for off-market listings.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 50,
+    },
+    // Agent Documents
+    {
+      code: 'AGENT_GOVT_ID',
+      name: 'Agent Government ID / Passport',
+      scope: 'AGENT',
+      description: 'Mandatory KYC government ID or passport submitted during onboarding.',
+      isRequired: true,
+      isConfidential: true,
+      sortOrder: 10,
+    },
+    {
+      code: 'AGENT_BROKER_LICENSE',
+      name: 'Real Estate Broker License / RERA',
+      scope: 'AGENT',
+      description: 'Active brokerage or RERA registration certificate.',
+      isRequired: true,
+      isConfidential: false,
+      sortOrder: 20,
+    },
+    {
+      code: 'AGENT_PORTRAIT_PHOTO',
+      name: 'Agent Profile Photo',
+      scope: 'AGENT',
+      description: 'Official broker headshot for compliance and portal profile.',
+      isRequired: false,
+      isConfidential: false,
+      sortOrder: 30,
+    },
+    {
+      code: 'AGENT_SIGNED_AGREEMENT',
+      name: 'Signed Sub-Brokerage Agreement',
+      scope: 'AGENT',
+      description: 'Executed commission & compliance agreement with Apex Pacific Holdings.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 40,
+    },
+    // Project Documents
+    {
+      code: 'PROJECT_TITLE_DEED',
+      name: 'Title Deed / Ownership Proof',
+      scope: 'PROJECT',
+      description: 'Property title deed or developer master land ownership record.',
+      isRequired: true,
+      isConfidential: true,
+      sortOrder: 10,
+    },
+    {
+      code: 'PROJECT_REGULATORY_APPROVAL',
+      name: 'RERA / Regulatory Approval',
+      scope: 'PROJECT',
+      description: 'Escrow, RERA, or municipal development permit.',
+      isRequired: false,
+      isConfidential: false,
+      sortOrder: 20,
+    },
+    {
+      code: 'PROJECT_FLOORPLAN_PACK',
+      name: 'Architectural Floorplan Pack',
+      scope: 'PROJECT',
+      description: 'CAD/PDF floorplans, unit layouts, and area schedules.',
+      isRequired: false,
+      isConfidential: false,
+      sortOrder: 30,
+    },
+    {
+      code: 'PROJECT_DEVELOPER_BROCHURE',
+      name: 'Developer Dossier / Brochure',
+      scope: 'PROJECT',
+      description: 'Official fact sheet, payment plan, and marketing dossier.',
+      isRequired: false,
+      isConfidential: false,
+      sortOrder: 40,
+    },
+    {
+      code: 'PROJECT_CONFIDENTIAL_MANDATE',
+      name: 'Confidential Mandate / Fee Agreement',
+      scope: 'PROJECT',
+      description: 'Private listing mandate or developer commission agreement.',
+      isRequired: false,
+      isConfidential: true,
+      sortOrder: 50,
+    },
+  ]
+
+  for (const docType of DEFAULT_MASTER_DOCS) {
+    await prisma.masterDocumentType.upsert({
+      where: { code: docType.code },
+      update: {
+        name: docType.name,
+        scope: docType.scope,
+        description: docType.description,
+        isRequired: docType.isRequired,
+        isConfidential: docType.isConfidential,
+        sortOrder: docType.sortOrder,
+      },
+      create: docType,
+    })
+  }
+  console.log(`Master Document List ready: ${DEFAULT_MASTER_DOCS.length} document types ensured.`)
 
   console.log('--- SAFE SEED COMPLETED SUCCESSFULLY WITHOUT DATA LOSS ---')
 }

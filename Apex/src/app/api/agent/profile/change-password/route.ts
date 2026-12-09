@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAgent } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
+import { encryptVaultCredential } from '@/lib/vaultCrypto'
 
 export async function POST(request: NextRequest) {
   const agentOrRes = await requireAgent(request)
@@ -45,13 +46,18 @@ export async function POST(request: NextRequest) {
     }
 
     const newHash = await bcrypt.hash(newPassword, 10)
+    const vaultPayload = encryptVaultCredential(newPassword)
     const now = new Date()
 
     await db.agent.update({
       where: { id: agentId },
       data: {
         passwordHash: newHash,
-        tempPassword: newPassword, // Retained so admin can assist with credential management
+        tempPassword: null,
+        encryptedCredential: vaultPayload.encryptedCredential,
+        credentialIv: vaultPayload.credentialIv,
+        credentialTag: vaultPayload.credentialTag,
+        credentialUpdatedAt: now,
         passwordUpdatedAt: now,
       },
     })

@@ -183,6 +183,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           badge: adminAlerts?.newEnquiries ? String(adminAlerts.newEnquiries) : undefined,
         },
         { label: 'Team Management', href: '/admin/users', icon: Users },
+        { label: 'Data Management', href: '/admin/data-management', icon: Shield, badge: 'Vault' },
         { label: 'Account Management', href: '/admin/account', icon: UserCheck },
         { label: 'Settings Hub', href: '/admin/settings', icon: Settings },
       ],

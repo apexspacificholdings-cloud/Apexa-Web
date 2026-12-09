@@ -61,6 +61,11 @@ export const PERMISSIONS = {
 
   // Analytics
   ANALYTICS_READ: 'ANALYTICS:READ',
+
+  // Data Management & Security Vault
+  DATA_MANAGEMENT_READ: 'DATA_MANAGEMENT:READ',
+  DATA_MANAGEMENT_WRITE: 'DATA_MANAGEMENT:WRITE',
+  VAULT_CREDENTIALS_REVEAL: 'VAULT_CREDENTIALS:REVEAL',
 } as const
 
 export type PermissionKey = typeof PERMISSIONS[keyof typeof PERMISSIONS]
@@ -113,6 +118,8 @@ export const PROPOSED_DEFAULT_ROLES: Record<string, RoleDefinition> = {
       PERMISSIONS.CONTENT_READ,
       PERMISSIONS.ONE_TEAM_READ,
       PERMISSIONS.COLLECTION_MEDIA_READ,
+      PERMISSIONS.DATA_MANAGEMENT_READ,
+      PERMISSIONS.DATA_MANAGEMENT_WRITE,
     ],
     isSystem: false,
   },
@@ -163,6 +170,7 @@ export const PROPOSED_DEFAULT_ROLES: Record<string, RoleDefinition> = {
       PERMISSIONS.ENQUIRIES_READ,
       PERMISSIONS.LEADS_READ,
       PERMISSIONS.LEADS_REPORTS,
+      PERMISSIONS.DATA_MANAGEMENT_READ,
     ],
     isSystem: false,
   },

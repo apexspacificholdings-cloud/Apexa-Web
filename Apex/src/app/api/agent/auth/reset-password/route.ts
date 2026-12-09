@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
+import { encryptVaultCredential } from '@/lib/vaultCrypto'
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,13 +36,18 @@ export async function POST(request: NextRequest) {
     }
 
     const newHash = await bcrypt.hash(newPassword, 10)
+    const vaultPayload = encryptVaultCredential(newPassword)
     const now = new Date()
 
     await db.agent.update({
       where: { id: agent.id },
       data: {
         passwordHash: newHash,
-        tempPassword: newPassword,
+        tempPassword: null,
+        encryptedCredential: vaultPayload.encryptedCredential,
+        credentialIv: vaultPayload.credentialIv,
+        credentialTag: vaultPayload.credentialTag,
+        credentialUpdatedAt: now,
         passwordUpdatedAt: now,
         resetPasswordToken: null,
         resetPasswordExpires: null,
