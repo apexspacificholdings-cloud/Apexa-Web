@@ -15,10 +15,10 @@ export default function WithdrawConsentPage() {
   return (
     <>
       <Navigation />
-      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040810] dark:text-[#F8FAFC] transition-colors pt-32 pb-24 border-t border-black/10 dark:border-white/[0.06]">
+      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040A1C] dark:text-[#FFFFFF] transition-colors pt-32 pb-24 border-t border-black/10 dark:border-[rgba(184,199,230,0.12)]">
         <Suspense
           fallback={
-            <div className="max-w-2xl mx-auto px-6 py-12 text-center text-xs font-mono text-neutral-500">
+            <div className="max-w-2xl mx-auto px-6 py-12 text-center text-xs font-mono text-neutral-500 dark:text-[#A8B8DA]">
               Loading consent portal...
             </div>
           }

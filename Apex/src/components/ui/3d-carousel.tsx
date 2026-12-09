@@ -605,13 +605,13 @@ function ThreeDPhotoCarousel({
   if (cards.length === 0) {
     return (
       <div className={cn("relative w-full flex flex-col items-center justify-center py-12 px-4 text-center", heightClassName, className)}>
-        <p className={cn("font-mono text-xs uppercase tracking-[0.24em] mb-2 opacity-60", activeIsLight ? "text-[#0B1320]" : "text-white")}>
+        <p className={cn("font-mono text-xs uppercase tracking-[0.24em] mb-2 opacity-60", activeIsLight ? "text-[#0B1320]" : "text-[#FFFFFF]")}>
           SPACES IN THE ROUND
         </p>
-        <p className={cn("font-serif text-lg sm:text-xl font-light opacity-80", activeIsLight ? "text-[#0B1320]" : "text-white")}>
+        <p className={cn("font-serif text-lg sm:text-xl font-light opacity-80", activeIsLight ? "text-[#0B1320]" : "text-[#FFFFFF]")}>
           No residences currently assigned to Spaces in the Round
         </p>
-        <p className={cn("font-sans text-xs mt-1 max-w-sm font-light opacity-50", activeIsLight ? "text-[#0B1320]" : "text-white")}>
+        <p className={cn("font-sans text-xs mt-1 max-w-sm font-light opacity-50", activeIsLight ? "text-[#0B1320]" : "text-[#FFFFFF]")}>
           Curate properties in the Admin Panel to display them in this circular perspective gallery.
         </p>
       </div>
@@ -628,7 +628,7 @@ function ThreeDPhotoCarousel({
             exit={{ opacity: 0, scale: 0 }}
             layoutId={`img-container-${activeImg}`}
             onClick={handleClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 m-5 md:m-36 lg:mx-[19rem] rounded-3xl cursor-pointer"
+            className="fixed inset-0 bg-[#020617]/80 backdrop-blur-md flex items-center justify-center z-50 m-5 md:m-36 lg:mx-[19rem] rounded-3xl cursor-pointer"
             style={{ willChange: "opacity" }}
             transition={transitionOverlay}
           >
@@ -664,32 +664,25 @@ function ThreeDPhotoCarousel({
       </div>
 
       {showControls && (
-        <div className="w-full flex items-center justify-center gap-3 sm:gap-6 mt-3 sm:mt-5 pt-2 pb-1 shrink-0 pointer-events-auto relative z-20">
+        <div className="w-full flex items-center justify-center gap-6 sm:gap-8 mt-7 sm:mt-10 pt-2 pb-2 shrink-0 pointer-events-auto relative z-20">
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Rotate Previous"
             className={cn(
-              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
+              "w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
               themeTokens.spacesInTheRound.navButton(activeIsLight)
             )}
           >
             <ChevronLeft size={16} />
           </button>
 
-          <span className={cn(
-            "font-mono text-[10px] sm:text-xs tracking-[0.22em] sm:tracking-[0.28em] uppercase select-none whitespace-nowrap transition-colors duration-300",
-            themeTokens.spacesInTheRound.dragLabel(activeIsLight)
-          )}>
-            DRAG OR CLICK ARROWS
-          </span>
-
           <button
             type="button"
             onClick={handleNext}
             aria-label="Rotate Next"
             className={cn(
-              "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
+              "w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer active:scale-95 shrink-0",
               themeTokens.spacesInTheRound.navButton(activeIsLight)
             )}
           >

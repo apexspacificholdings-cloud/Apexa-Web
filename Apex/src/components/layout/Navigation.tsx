@@ -469,11 +469,11 @@ export function Navigation({
         style={{
           background: isLight
             ? (scrolled ? 'rgba(251, 249, 246, 0.98)' : 'linear-gradient(to bottom, rgba(251,249,246,0.92) 0%, transparent 100%)')
-            : (scrolled ? 'rgba(4, 8, 16, 0.96)' : 'linear-gradient(to bottom, rgba(4,8,16,0.80) 0%, transparent 100%)'),
-          backdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(180%))' : 'none',
-          WebkitBackdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(180%))' : 'none',
+            : (scrolled ? 'rgba(4,10,28,0.92)' : 'linear-gradient(to bottom, rgba(4,10,28,0.80) 0%, transparent 100%)'),
+          backdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(120%))' : 'none',
+          WebkitBackdropFilter: scrolled ? 'var(--header-blur, blur(16px) saturate(120%))' : 'none',
           borderBottom: scrolled
-            ? (isLight ? '1px solid rgba(11, 19, 37, 0.08)' : '1px solid rgba(203,213,225,0.10)')
+            ? (isLight ? '1px solid rgba(11, 19, 37, 0.08)' : '1px solid rgba(184,199,230,0.12)')
             : 'none',
           transition: 'background 0.3s ease, border-color 0.3s ease',
         }}
@@ -491,22 +491,22 @@ export function Navigation({
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               className={`group flex items-center gap-3 py-2 px-1 transition-colors focus:outline-none cursor-pointer ${
-                isLight ? 'text-[#0B1325] hover:text-[#1D263B]' : 'text-white hover:text-sky-300'
+                isLight ? 'text-[#0B1325] hover:text-[#1D263B]' : 'text-[#FFFFFF] hover:text-[#B8C7E6]'
               }`}
             >
               <div className="flex flex-col gap-1.5 items-start">
                 <span className={`block w-6 h-[1.5px] transition-all group-hover:w-7 ${
-                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#F8FAFC] group-hover:bg-sky-300'
+                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#FFFFFF] group-hover:bg-[#B8C7E6]'
                 }`} />
                 <span className={`block w-4 h-[1.5px] transition-all group-hover:w-7 ${
-                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#F8FAFC] group-hover:bg-sky-300'
+                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#FFFFFF] group-hover:bg-[#B8C7E6]'
                 }`} />
                 <span className={`block w-5 h-[1.5px] transition-all group-hover:w-7 ${
-                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#F8FAFC] group-hover:bg-sky-300'
+                  isLight ? 'bg-[#0B1325] group-hover:bg-[#1D263B]' : 'bg-[#FFFFFF] group-hover:bg-[#B8C7E6]'
                 }`} />
               </div>
               <span className={`hidden sm:inline-block font-mono text-[10px] tracking-[0.22em] uppercase ${
-                isLight ? 'text-[#6B6661]' : 'text-[#CBD5E1]'
+                isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]'
               }`}>
                 MENU
               </span>
@@ -522,7 +522,7 @@ export function Navigation({
           >
             <span
               className={`block font-serif font-bold tracking-[0.30em] uppercase select-none ${
-                isLight ? 'text-[#0B1325]' : 'text-white'
+                isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]'
               }`}
               style={{ fontSize: 'clamp(0.75rem, 1.4vw, 0.95rem)' }}
             >
@@ -539,7 +539,7 @@ export function Navigation({
               className={`hidden sm:inline-flex items-center gap-2 px-5 py-2 rounded-full text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 ${
                 isLight
                   ? 'border border-[#0B1325]/15 bg-white text-[#0B1325] hover:border-[#0B1325]/40 hover:bg-[#F5F2EC] shadow-sm'
-                  : 'border border-sky-400/30 hover:border-sky-400 text-white hover:text-sky-200 bg-sky-400/[0.06] hover:bg-sky-400/15'
+                  : 'border border-[rgba(184,199,230,0.35)] hover:border-[rgba(255,255,255,0.45)] text-[#FFFFFF] hover:text-[#E3EAF8] bg-[#FFFFFF]/[0.06] hover:bg-[rgba(184,199,230,0.08)]'
               }`}
             >
               <span>ENQUIRE</span>
@@ -556,14 +556,14 @@ export function Navigation({
         className={`md:hidden fixed bottom-0 left-0 right-0 z-40 px-2 py-2 transition-all duration-300 ease-out will-change-transform ${
           isLight
             ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10 text-[#0B1325]'
-            : 'bg-[#040810] border-t border-white/10 text-white'
+            : 'bg-[rgba(4,10,28,0.94)] border-t border-[rgba(184,199,230,0.12)] text-[#FFFFFF]'
         } ${
           showBottomNav
             ? 'translate-y-0 opacity-100 pointer-events-auto'
             : 'translate-y-full opacity-0 pointer-events-none'
         }`}
         style={{
-          boxShadow: isLight ? '0 -10px 30px rgba(0,0,0,0.06)' : '0 -10px 30px rgba(0,0,0,0.7)',
+          boxShadow: isLight ? '0 -10px 30px rgba(0,0,0,0.06)' : '0 -10px 30px rgba(1,4,14,0.7)',
         }}
       >
         <div className="grid grid-cols-5 items-center">
@@ -576,14 +576,14 @@ export function Navigation({
             }}
             className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'home'
-                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
-                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]')
             }`}
           >
             <Home size={19} strokeWidth={activeBottomNav === 'home' ? 2.1 : 1.6} />
             <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">HOME</span>
             {activeBottomNav === 'home' && (
-              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#FFFFFF]'}`} />
             )}
           </Link>
 
@@ -596,14 +596,14 @@ export function Navigation({
             }}
             className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'launches'
-                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
-                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]')
             }`}
           >
             <Sparkles size={19} strokeWidth={activeBottomNav === 'launches' ? 2.1 : 1.6} />
             <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">LAUNCHES</span>
             {activeBottomNav === 'launches' && (
-              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#FFFFFF]'}`} />
             )}
           </Link>
 
@@ -616,14 +616,14 @@ export function Navigation({
             }}
             className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'residences'
-                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
-                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]')
             }`}
           >
             <Building2 size={19} strokeWidth={activeBottomNav === 'residences' ? 2.1 : 1.6} />
             <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">RESIDENCES</span>
             {activeBottomNav === 'residences' && (
-              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#FFFFFF]'}`} />
             )}
           </Link>
 
@@ -636,14 +636,14 @@ export function Navigation({
             }}
             className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 cursor-pointer ${
               activeBottomNav === 'enquiry'
-                ? (isLight ? 'text-[#0B1325]' : 'text-[#7DD3FC] drop-shadow-[0_0_8px_rgba(125,211,252,0.4)]')
-                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]')
+                ? (isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]')
+                : (isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]')
             }`}
           >
             <MessageSquare size={19} strokeWidth={activeBottomNav === 'enquiry' ? 2.1 : 1.6} />
             <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.16em] uppercase font-semibold mt-1">ENQUIRE</span>
             {activeBottomNav === 'enquiry' && (
-              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'}`} />
+              <span className={`w-1 h-1 rounded-full mt-0.5 ${isLight ? 'bg-[#0B1325]' : 'bg-[#FFFFFF]'}`} />
             )}
           </button>
 
@@ -653,7 +653,7 @@ export function Navigation({
             onClick={() => setMenuOpen(true)}
             aria-label="Open full-screen menu"
             className={`flex flex-col items-center justify-center py-1.5 transition-all duration-200 focus:outline-none cursor-pointer ${
-              isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+              isLight ? 'text-[#64748B] hover:text-[#0B1325]' : 'text-[#A8B8DA] hover:text-[#FFFFFF]'
             }`}
           >
             <Grid2X2 size={19} strokeWidth={1.6} />
@@ -673,24 +673,27 @@ export function Navigation({
             "fixed inset-0 z-[200] flex flex-col h-[100dvh] max-h-[100dvh] overflow-hidden select-none transition-colors duration-500",
             isLight
               ? "bg-[#FBF9F6] text-[#0B1325]"
-              : "bg-[#040810] text-[#F8FAFC]"
+              : "bg-[#040A1C] text-[#FFFFFF]"
           )}
           style={{
             background: isLight
               ? "radial-gradient(ellipse at 85% 15%, rgba(223, 186, 115, 0.12) 0%, rgba(251, 249, 246, 0.98) 60%), #FBF9F6"
-              : "radial-gradient(ellipse at 85% 15%, rgba(223, 186, 115, 0.08) 0%, rgba(4, 8, 16, 0.98) 65%), #040810",
+              : "#040A1C",
           }}
         >
           {/* Top Bar */}
           <div className={cn(
             "flex items-center justify-between px-3.5 sm:px-8 lg:px-12 py-3 sm:py-5 border-b shrink-0 transition-colors",
-            isLight ? "border-[#0B1325]/10" : "border-white/10"
+            isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]"
           )}>
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.8)]" />
+              <span className={cn(
+                "w-1.5 h-1.5 rounded-full",
+                isLight ? "bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.8)]" : "bg-[#FFFFFF]"
+              )} />
               <span className={cn(
                 "font-serif font-bold tracking-[0.24em] sm:tracking-[0.32em] text-[11px] sm:text-sm uppercase select-none truncate",
-                isLight ? "text-[#0B1325]" : "text-white"
+                isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
               )}>
                 APEX PACIFIC HOLDINGS
               </span>
@@ -706,7 +709,7 @@ export function Navigation({
                   "w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all duration-300 cursor-pointer",
                   isLight
                     ? "border-[#9E7B44]/30 hover:border-[#9E7B44] text-[#0B1325] hover:bg-[#9E7B44]/10"
-                    : "border-[#DFBA73]/40 hover:border-[#DFBA73] text-white hover:bg-[#DFBA73]/15 shadow-[0_0_15px_rgba(223,186,115,0.15)]"
+                    : "border-[rgba(184,199,230,0.22)] hover:border-[rgba(255,255,255,0.45)] text-[#FFFFFF] hover:bg-[rgba(184,199,230,0.08)]"
                 )}
               >
                 <X size={16} className="sm:w-[18px] sm:h-[18px]" />
@@ -721,8 +724,11 @@ export function Navigation({
               {/* Directory Tag */}
               <div className="shrink-0 mb-1 sm:mb-2">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="w-2.5 sm:w-4 h-px bg-[#DFBA73]" />
-                  <span className="font-mono text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#DFBA73] font-semibold">
+                  <span className={cn("w-2.5 sm:w-4 h-px", isLight ? "bg-[#DFBA73]" : "bg-[#FFFFFF]")} />
+                  <span className={cn(
+                    "font-mono text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] uppercase font-semibold",
+                    isLight ? "text-[#DFBA73]" : "text-[#B8C7E6]"
+                  )}>
                     01 — 08 DIRECTORY
                   </span>
                 </div>
@@ -752,12 +758,12 @@ export function Navigation({
                         isActive ? "translate-x-1 sm:translate-x-2" : "hover:translate-x-0.5 sm:hover:translate-x-1"
                       )}
                     >
-                      {/* Number in Champagne-Gold */}
+                      {/* Number */}
                       <span className={cn(
                         "font-mono text-[11px] sm:text-xs lg:text-sm tracking-wider transition-colors duration-300 mr-2 sm:mr-3.5 shrink-0 font-medium",
                         isActive
-                          ? (isLight ? "text-[#9E7B44] font-bold" : "text-[#DFBA73] font-bold")
-                          : (isLight ? "text-[#9E7B44]/50 group-hover:text-[#9E7B44]" : "text-[#C5A880]/50 group-hover:text-[#DFBA73]")
+                          ? (isLight ? "text-[#9E7B44] font-bold" : "text-[#B8C7E6] font-bold")
+                          : (isLight ? "text-[#9E7B44]/50 group-hover:text-[#9E7B44]" : "text-[#8A9BBE] group-hover:text-[#B8C7E6]")
                       )}>
                         {item.number}
                       </span>
@@ -766,8 +772,8 @@ export function Navigation({
                       <span className={cn(
                         "font-serif font-bold text-[17px] sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl tracking-tight transition-all duration-300 truncate leading-tight",
                         isActive
-                          ? (isLight ? "text-[#9E7B44]" : "text-[#DFBA73]")
-                          : (isLight ? "text-[#0B1325]/85 group-hover:text-[#0B1325]" : "text-[#F8FAFC]/85 group-hover:text-white")
+                          ? (isLight ? "text-[#9E7B44]" : "text-[#B8C7E6]")
+                          : (isLight ? "text-[#0B1325]/85 group-hover:text-[#0B1325]" : "text-[#D3DDF2] group-hover:text-[#FFFFFF]")
                       )}>
                         {item.label}
                       </span>
@@ -776,7 +782,7 @@ export function Navigation({
                       {isActive && (
                         <span className={cn(
                           "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ml-1.5 sm:ml-2.5 shrink-0 animate-pulse",
-                          isLight ? "bg-[#9E7B44]" : "bg-[#DFBA73] shadow-[0_0_8px_rgba(223,186,115,0.9)]"
+                          isLight ? "bg-[#9E7B44]" : "bg-[#FFFFFF]"
                         )} />
                       )}
                     </button>
@@ -787,33 +793,48 @@ export function Navigation({
               {/* Left Column Bottom: Footer row */}
               <div className={cn(
                 "shrink-0 pt-2 sm:pt-4 border-t flex flex-col gap-1 sm:gap-2 transition-colors",
-                isLight ? "border-[#0B1325]/10" : "border-white/10"
+                isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]"
               )}>
                 {/* Desktop: Countries + Privacy Policy */}
-                <div className="hidden lg:flex items-center justify-between text-[10.5px] font-mono tracking-widest text-[#C5A880] uppercase">
+                <div className={cn(
+                  "hidden lg:flex items-center justify-between text-[10.5px] font-mono tracking-widest uppercase",
+                  isLight ? "text-[#C5A880]" : "text-[#A8B8DA]"
+                )}>
                   <span className="truncate">{countryStripText}</span>
                   <Link
                     href="/privacy-policy"
                     onClick={closeMenu}
-                    className="hover:text-[#DFBA73] transition-colors shrink-0"
+                    className={cn(
+                      "transition-colors shrink-0",
+                      isLight ? "hover:text-[#DFBA73]" : "hover:text-[#B8C7E6]"
+                    )}
                   >
                     PRIVACY POLICY ↗
                   </Link>
                 </div>
 
                 {/* Mobile / Tablet Compact Row */}
-                <div className="lg:hidden flex items-center justify-between gap-1 text-[8px] sm:text-[9.5px] font-mono tracking-wider text-[#C5A880] uppercase">
+                <div className={cn(
+                  "lg:hidden flex items-center justify-between gap-1 text-[8px] sm:text-[9.5px] font-mono tracking-wider uppercase",
+                  isLight ? "text-[#C5A880]" : "text-[#A8B8DA]"
+                )}>
                   <button
                     type="button"
                     onClick={(e) => openContactModal(e)}
-                    className="hover:text-[#DFBA73] transition-colors truncate"
+                    className={cn(
+                      "transition-colors truncate",
+                      isLight ? "hover:text-[#DFBA73]" : "hover:text-[#B8C7E6]"
+                    )}
                   >
                     ADVISORY
                   </button>
                   <Link
                     href="/privacy-policy"
                     onClick={closeMenu}
-                    className="text-[#DFBA73] font-semibold shrink-0"
+                    className={cn(
+                      "font-semibold shrink-0",
+                      isLight ? "text-[#DFBA73]" : "text-[#B8C7E6]"
+                    )}
                   >
                     PRIVACY POLICY ↗
                   </Link>
@@ -824,18 +845,18 @@ export function Navigation({
             {/* ─── RIGHT COLUMN: Dynamic Visual Preview Showcase ─── */}
             <div className={cn(
               "w-[53%] sm:w-[54%] lg:w-[54%] flex flex-col justify-center pl-2 sm:pl-5 lg:pl-8 border-l transition-colors overflow-hidden",
-              isLight ? "border-[#0B1325]/10" : "border-white/10"
+              isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]"
             )}>
               <div className={cn(
                 "relative w-full max-w-[580px] mx-auto rounded-xl sm:rounded-2xl border transition-all duration-500 p-2 sm:p-4 lg:p-5 flex flex-col justify-between max-h-[96%]",
                 isLight
                   ? "bg-white/90 border-[#9E7B44]/25 shadow-[0_15px_40px_rgba(11,19,37,0.08)]"
-                  : "bg-[#070E1C]/90 border-[#DFBA73]/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md"
+                  : "bg-[#071230]/90 border-[rgba(184,199,230,0.22)] shadow-[0_20px_50px_rgba(1,4,14,0.6)] backdrop-blur-md"
               )}>
                 {/* Architectural Media Box */}
                 <div className={cn(
                   "relative w-full rounded-lg sm:rounded-xl overflow-hidden aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] border transition-colors shrink-0",
-                  isLight ? "border-[#0B1325]/10 bg-[#FAF8F5]" : "border-white/10 bg-[#040810]"
+                  isLight ? "border-[#0B1325]/10 bg-[#FAF8F5]" : "border-[rgba(184,199,230,0.12)] bg-[#040A1C]"
                 )}>
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -867,10 +888,16 @@ export function Navigation({
                         />
                       )}
                       {/* Vignette Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                      <div className={cn(
+                        "absolute inset-0 bg-gradient-to-t to-transparent pointer-events-none",
+                        isLight ? "from-black/85 via-black/20" : "from-[rgba(4,10,28,0.85)] via-[rgba(4,10,28,0.20)]"
+                      )} />
 
                       {/* Number Tag in Top Corner */}
-                      <div className="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFBA73]/35 flex items-center gap-1 font-mono text-[8px] sm:text-[9.5px] tracking-[0.2em] text-[#DFBA73]">
+                      <div className={cn(
+                        "absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 px-2 py-0.5 rounded-full backdrop-blur-md border flex items-center gap-1 font-mono text-[8px] sm:text-[9.5px] tracking-[0.2em]",
+                        isLight ? "bg-black/60 border-[#DFBA73]/35 text-[#DFBA73]" : "bg-[#020617]/60 border-[rgba(184,199,230,0.30)] text-[#B8C7E6]"
+                      )}>
                         <span>{previewItems[activeIndex]?.number}</span>
                         <span className="opacity-50">/</span>
                         <span className="opacity-70">{String(previewItems.length).padStart(2, '0')}</span>
@@ -882,15 +909,18 @@ export function Navigation({
                 {/* Content Block Below Media */}
                 <div className="mt-2 sm:mt-3 flex-1 flex flex-col justify-between min-h-0">
                   <div>
-                    {/* Eyebrow in Champagne-Gold */}
-                    <div className="font-mono text-[8px] sm:text-[9.5px] lg:text-[10.5px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-[#DFBA73] font-medium truncate">
+                    {/* Eyebrow */}
+                    <div className={cn(
+                      "font-mono text-[8px] sm:text-[9.5px] lg:text-[10.5px] tracking-[0.2em] sm:tracking-[0.25em] uppercase font-medium truncate",
+                      isLight ? "text-[#DFBA73]" : "text-[#B8C7E6]"
+                    )}>
                       {previewItems[activeIndex]?.eyebrow}
                     </div>
 
                     {/* Section Title */}
                     <h3 className={cn(
                       "font-serif text-[14px] sm:text-lg lg:text-2xl font-bold tracking-tight leading-snug line-clamp-1 mt-0.5 transition-colors",
-                      isLight ? "text-[#0B1325]" : "text-[#F8FAFC]"
+                      isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
                     )}>
                       {previewItems[activeIndex]?.title}
                     </h3>
@@ -898,14 +928,17 @@ export function Navigation({
                     {/* Description */}
                     <p className={cn(
                       "font-sans text-[9px] sm:text-xs lg:text-sm leading-snug sm:leading-relaxed font-light line-clamp-2 sm:line-clamp-3 mt-0.5 sm:mt-1 transition-colors",
-                      isLight ? "text-[#4A5568]" : "text-gray-300"
+                      isLight ? "text-[#4A5568]" : "text-[#D3DDF2]"
                     )}>
                       {previewItems[activeIndex]?.description}
                     </p>
                   </div>
 
                   {/* Bottom: Rotation Progress Indicator + Explore Link */}
-                  <div className="flex items-center justify-between gap-1 pt-1.5 sm:pt-3 mt-1 sm:mt-2 border-t border-white/[0.08] dark:border-white/[0.08] light:border-black/[0.08]">
+                  <div className={cn(
+                    "flex items-center justify-between gap-1 pt-1.5 sm:pt-3 mt-1 sm:mt-2 border-t",
+                    isLight ? "border-black/[0.08]" : "border-[rgba(184,199,230,0.12)]"
+                  )}>
                     {/* 7 Auto-rotation Indicator Ticks */}
                     <div className="flex items-center gap-1 sm:gap-1.5" aria-hidden="true">
                       {previewItems.map((_, dotIdx) => (
@@ -920,8 +953,8 @@ export function Navigation({
                           className={cn(
                             "h-1 sm:h-1.5 rounded-full transition-all duration-300 cursor-pointer",
                             activeIndex === dotIdx
-                              ? (isLight ? "w-3.5 sm:w-5 bg-[#9E7B44]" : "w-3.5 sm:w-5 bg-[#DFBA73] shadow-[0_0_6px_rgba(223,186,115,0.7)]")
-                              : (isLight ? "w-1 sm:w-1.5 bg-black/15 hover:bg-black/30" : "w-1 sm:w-1.5 bg-white/20 hover:bg-white/40")
+                              ? (isLight ? "w-3.5 sm:w-5 bg-[#9E7B44]" : "w-3.5 sm:w-5 bg-[#FFFFFF]")
+                              : (isLight ? "w-1 sm:w-1.5 bg-black/15 hover:bg-black/30" : "w-1 sm:w-1.5 bg-[rgba(184,199,230,0.20)] hover:bg-[rgba(184,199,230,0.40)]")
                           )}
                         />
                       ))}
@@ -933,7 +966,7 @@ export function Navigation({
                       onClick={(e) => navigateToSection(e, previewItems[activeIndex]?.id || 'home')}
                       className={cn(
                         "inline-flex items-center gap-1 text-[8.5px] sm:text-[10px] lg:text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 font-semibold cursor-pointer group hover:translate-x-0.5",
-                        isLight ? "text-[#9E7B44] hover:text-[#0B1325]" : "text-[#DFBA73] hover:text-white"
+                        isLight ? "text-[#9E7B44] hover:text-[#0B1325]" : "text-[#B8C7E6] hover:text-[#FFFFFF]"
                       )}
                     >
                       <span className="truncate">{previewItems[activeIndex]?.actionLabel || 'EXPLORE'}</span>

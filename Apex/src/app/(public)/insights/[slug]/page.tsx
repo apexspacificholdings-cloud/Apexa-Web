@@ -147,7 +147,7 @@ export default async function InsightArticlePage({
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={idx} className="font-semibold text-[#0B1325] dark:text-white">
+          <strong key={idx} className="font-semibold text-[#0B1325] dark:text-[#FFFFFF]">
             {part.slice(2, -2)}
           </strong>
         )
@@ -164,25 +164,25 @@ export default async function InsightArticlePage({
       const trimmed = block.trim()
 
       if (trimmed === '---' || trimmed === '***') {
-        return <hr key={i} className="my-8 border-black/10 dark:border-white/10" />
+        return <hr key={i} className="my-8 border-black/10 dark:border-[rgba(184,199,230,0.12)]" />
       }
       if (trimmed.startsWith('### ')) {
         return (
-          <h3 key={i} className="font-serif text-lg sm:text-xl font-bold mt-8 mb-3 text-[#0B1325] dark:text-white">
+          <h3 key={i} className="font-serif text-lg sm:text-xl font-bold mt-8 mb-3 text-[#0B1325] dark:text-[#FFFFFF]">
             {renderInline(trimmed.replace('### ', ''))}
           </h3>
         )
       }
       if (trimmed.startsWith('## ')) {
         return (
-          <h2 key={i} className="font-serif text-xl sm:text-2xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-[#7DD3FC] border-b border-black/10 dark:border-white/10 pb-2">
+          <h2 key={i} className="font-serif text-xl sm:text-2xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-[#B8C7E6] border-b border-black/10 dark:border-[rgba(184,199,230,0.12)] pb-2">
             {renderInline(trimmed.replace('## ', ''))}
           </h2>
         )
       }
       if (trimmed.startsWith('# ')) {
         return (
-          <h1 key={i} className="font-serif text-2xl sm:text-3xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-white">
+          <h1 key={i} className="font-serif text-2xl sm:text-3xl font-bold mt-10 mb-4 text-[#0B1325] dark:text-[#FFFFFF]">
             {renderInline(trimmed.replace('# ', ''))}
           </h1>
         )
@@ -190,7 +190,7 @@ export default async function InsightArticlePage({
       if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         const items = trimmed.split(/\r?\n/).filter(Boolean)
         return (
-          <ul key={i} className="space-y-2 my-4 list-disc pl-5 text-[#1E293B] dark:text-neutral-300 text-sm sm:text-base font-normal dark:font-light">
+          <ul key={i} className="space-y-2 my-4 list-disc pl-5 text-[#1E293B] dark:text-[#D3DDF2] text-sm sm:text-base font-normal dark:font-light">
             {items.map((it, j) => (
               <li key={j} className="leading-relaxed">
                 {renderInline(it.replace(/^[-*]\s+/, ''))}
@@ -202,7 +202,7 @@ export default async function InsightArticlePage({
       if (/^\d+\.\s/.test(trimmed)) {
         const items = trimmed.split(/\r?\n/).filter(Boolean)
         return (
-          <ol key={i} className="space-y-2 my-4 list-decimal pl-5 text-[#1E293B] dark:text-neutral-300 text-sm sm:text-base font-normal dark:font-light">
+          <ol key={i} className="space-y-2 my-4 list-decimal pl-5 text-[#1E293B] dark:text-[#D3DDF2] text-sm sm:text-base font-normal dark:font-light">
             {items.map((it, j) => (
               <li key={j} className="leading-relaxed">
                 {renderInline(it.replace(/^\d+\.\s+/, ''))}
@@ -215,7 +215,7 @@ export default async function InsightArticlePage({
         return (
           <blockquote
             key={i}
-            className="my-6 p-4 rounded-xl border-l-4 border-[#0284C7] dark:border-[#7DD3FC] bg-sky-500/[0.06] text-[#0B1325] dark:text-neutral-200 italic text-sm leading-relaxed"
+            className="my-6 p-4 rounded-xl border-l-4 border-[#0284C7] dark:border-[#B8C7E6] bg-sky-500/[0.06] dark:bg-[rgba(184,199,230,0.10)] text-[#0B1325] dark:text-[#D3DDF2] italic text-sm leading-relaxed"
           >
             {renderInline(trimmed.replace(/^>\s+/, ''))}
           </blockquote>
@@ -223,7 +223,7 @@ export default async function InsightArticlePage({
       }
 
       return (
-        <p key={i} className="font-sans text-sm sm:text-base font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-neutral-300 my-4">
+        <p key={i} className="font-sans text-sm sm:text-base font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-[#D3DDF2] my-4">
           {renderInline(trimmed)}
         </p>
       )
@@ -253,19 +253,19 @@ export default async function InsightArticlePage({
         whatsappNumber={homepage?.contactWhatsappNumber || null}
       />
 
-      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040810] dark:text-[#F8FAFC] transition-colors pt-28 pb-24 selection:bg-[#7DD3FC]/20">
+      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040A1C] dark:text-[#FFFFFF] transition-colors pt-28 pb-24 selection:bg-[#7DD3FC]/20 dark:selection:bg-[#FFFFFF]/25">
         <article className="max-w-4xl mx-auto px-4 sm:px-8">
           {/* Back Button & Category */}
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-black/10 dark:border-white/10">
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-black/10 dark:border-[rgba(184,199,230,0.12)]">
             <Link
               href="/insights"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-neutral-500 hover:text-[#7DD3FC] transition-colors"
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-[#A8B8DA] hover:text-[#7DD3FC] dark:hover:text-[#B8C7E6] transition-colors"
             >
               <ArrowLeft size={14} />
               <span>All Insights &amp; Research</span>
             </Link>
 
-            <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-sky-500/10 text-[#7DD3FC] border border-sky-500/20 font-semibold">
+            <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-sky-500/10 dark:bg-[rgba(184,199,230,0.12)] text-[#7DD3FC] dark:text-[#B8C7E6] border border-sky-500/20 dark:border-[rgba(184,199,230,0.40)] font-semibold">
               {article.category}
             </span>
           </div>
@@ -276,19 +276,19 @@ export default async function InsightArticlePage({
           </h1>
 
           {/* Lead Abstract / Excerpt */}
-          <p className="font-sans text-base sm:text-lg font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-neutral-300 mb-8 border-l-2 border-[#0284C7] dark:border-[#7DD3FC] pl-4 italic">
+          <p className="font-sans text-base sm:text-lg font-normal dark:font-light leading-relaxed text-[#1E293B] dark:text-[#D3DDF2] mb-8 border-l-2 border-[#0284C7] dark:border-[#B8C7E6] pl-4 italic">
             {article.excerpt}
           </p>
 
           {/* Author & Meta Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-black/10 dark:border-white/10 mb-10 text-xs text-neutral-600 dark:text-neutral-400 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-black/10 dark:border-[rgba(184,199,230,0.12)] mb-10 text-xs text-neutral-600 dark:text-[#A8B8DA] font-mono">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-[#0B1325]/5 dark:bg-white/10 border border-black/10 dark:border-white/10 flex items-center justify-center font-serif text-sm font-bold text-[#0B1325] dark:text-[#7DD3FC]">
+              <div className="w-9 h-9 rounded-full bg-[#0B1325]/5 dark:bg-[rgba(184,199,230,0.12)] border border-black/10 dark:border-[rgba(184,199,230,0.12)] flex items-center justify-center font-serif text-sm font-bold text-[#0B1325] dark:text-[#B8C7E6]">
                 AP
               </div>
               <div>
-                <span className="block font-medium text-[#0B1325] dark:text-neutral-200 font-sans">{article.authorName}</span>
-                <span className="block text-[11px] text-neutral-600 dark:text-neutral-500">
+                <span className="block font-medium text-[#0B1325] dark:text-[#D3DDF2] font-sans">{article.authorName}</span>
+                <span className="block text-[11px] text-neutral-600 dark:text-[#A8B8DA]">
                   {article.authorRole || 'Senior Advisory Partner'}
                 </span>
               </div>
@@ -314,21 +314,21 @@ export default async function InsightArticlePage({
 
           {/* Cover Hero Image */}
           {article.coverImageUrl && (
-            <div className="rounded-2xl overflow-hidden aspect-video mb-12 bg-neutral-900 border border-black/10 dark:border-white/10 shadow-2xl">
+            <div className="rounded-2xl overflow-hidden aspect-video mb-12 bg-neutral-900 dark:bg-[#071230] border border-black/10 dark:border-[rgba(184,199,230,0.12)] shadow-2xl">
               <img src={article.coverImageUrl} alt={article.title} className="w-full h-full object-cover" />
             </div>
           )}
 
           {/* Article Main Body */}
-          <div className="max-w-none text-[#1E293B] dark:text-neutral-300 font-sans leading-relaxed">
+          <div className="max-w-none text-[#1E293B] dark:text-[#D3DDF2] font-sans leading-relaxed">
             {renderContent(article.content)}
           </div>
 
           {/* FAQ Rich Result Section */}
           {faqs.length > 0 && (
-            <div className="mt-16 pt-12 border-t border-black/10 dark:border-white/10">
+            <div className="mt-16 pt-12 border-t border-black/10 dark:border-[rgba(184,199,230,0.12)]">
               <div className="flex items-center gap-2 mb-6">
-                <HelpCircle className="w-5 h-5 text-[#7DD3FC]" />
+                <HelpCircle className="w-5 h-5 text-[#7DD3FC] dark:text-[#B8C7E6]" />
                 <h2 className="font-serif text-2xl font-bold">Frequently Asked Questions</h2>
               </div>
 
@@ -336,12 +336,12 @@ export default async function InsightArticlePage({
                 {faqs.map((faq: any, idx: number) => (
                   <div
                     key={idx}
-                    className="p-5 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.02]"
+                    className="p-5 rounded-2xl border border-black/10 dark:border-[rgba(184,199,230,0.12)] bg-black/[0.01] dark:bg-[rgba(184,199,230,0.06)]"
                   >
-                    <h3 className="font-serif font-bold text-sm sm:text-base mb-2 text-[#0B1325] dark:text-[#F8FAFC]">
+                    <h3 className="font-serif font-bold text-sm sm:text-base mb-2 text-[#0B1325] dark:text-[#FFFFFF]">
                       {faq.question}
                     </h3>
-                    <p className="font-sans text-xs sm:text-sm font-light text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    <p className="font-sans text-xs sm:text-sm font-light text-neutral-600 dark:text-[#A8B8DA] leading-relaxed">
                       {faq.answer}
                     </p>
                   </div>
@@ -351,20 +351,20 @@ export default async function InsightArticlePage({
           )}
 
           {/* Fiduciary / Consultation Box */}
-          <div className="mt-16 p-8 rounded-3xl border border-sky-500/20 bg-sky-500/[0.03] text-center">
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#7DD3FC] font-semibold block mb-2">
+          <div className="mt-16 p-8 rounded-3xl border border-sky-500/20 dark:border-[rgba(184,199,230,0.25)] bg-sky-500/[0.03] dark:bg-[rgba(184,199,230,0.04)] text-center">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#7DD3FC] dark:text-[#B8C7E6] font-semibold block mb-2">
               Private Client Advisory · India &amp; Global Desks
             </span>
             <h3 className="font-serif text-2xl font-bold mb-3">
               Consult on Your Multi-Jurisdiction Portfolio
             </h3>
-            <p className="font-sans text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 max-w-lg mx-auto mb-6 font-light leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-neutral-600 dark:text-[#D3DDF2] max-w-lg mx-auto mb-6 font-light leading-relaxed">
               Connect directly with our senior acquisition partners in India for bespoke investment dossiers, 
               off-market allocations, or cross-border conveyancing.
             </p>
             <Link
               href="/#contact"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-mono text-xs uppercase tracking-widest bg-[#0B1325] text-white dark:bg-white dark:text-[#040810] hover:opacity-90 transition-opacity font-semibold"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-mono text-xs uppercase tracking-widest bg-[#0B1325] text-white dark:bg-[#0B1838] dark:text-[#FFFFFF] hover:opacity-90 transition-opacity font-semibold"
             >
               <span>Initiate Confidential Discussion</span>
               <ArrowRight size={14} />

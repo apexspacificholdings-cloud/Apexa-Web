@@ -36,7 +36,7 @@ export default async function ServicesIndexPage() {
   return (
     <>
       <Navigation />
-      <main className="min-h-screen bg-[#040810] pt-20">
+      <main className="min-h-screen bg-[#040A1C] pt-20">
         <ServicesSection services={services} />
       </main>
       <Footer />

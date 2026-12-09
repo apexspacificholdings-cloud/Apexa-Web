@@ -913,19 +913,19 @@ export function LaunchesCinematicStack({
               className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full bg-[#070E1C]" />
+            <div className="w-full h-full bg-[#071230]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.90)] via-[rgba(4,10,28,0.25)] to-transparent pointer-events-none" />
 
           <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4 flex items-center justify-between gap-1 sm:gap-2 z-20">
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white font-medium drop-shadow-md truncate">
+              <span className="font-mono text-[8px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#FFFFFF] font-medium drop-shadow-md truncate">
                 {item.title}
               </span>
               {item.subtitle && (
                 <span className={cn(
                   "font-mono text-[7px] sm:text-[9px] uppercase tracking-wider truncate",
-                  isLight ? "text-neutral-300" : "text-[#7DD3FC]/80"
+                  isLight ? "text-neutral-300" : "text-[#B8C7E6]/80"
                 )}>
                   {item.subtitle}
                 </span>
@@ -949,7 +949,7 @@ export function LaunchesCinematicStack({
                 className={cn(
                   "pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-mono text-[7px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 cursor-pointer shrink-0",
                   roundVisitingHref === targetHref
-                    ? "bg-sky-400 text-black border-sky-400 font-semibold shadow-[0_0_15px_rgba(56,189,248,0.5)] cursor-wait"
+                    ? "bg-[#0B1838] text-[#FFFFFF] border-[rgba(184,199,230,0.45)] font-semibold cursor-wait"
                     : themeTokens.spacesInTheRound.visitButton(isLight)
                 )}
                 aria-label={`Visit ${item.title}`}
@@ -1428,13 +1428,13 @@ export function LaunchesCinematicStack({
     COLLECTION_COUNTRIES[normalizedActiveColIndex] || COLLECTION_COUNTRIES[0]
 
   return (
-    <section ref={containerRef} id="home" className={cn("relative w-full transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}>
+    <section ref={containerRef} id="home" className={cn("relative w-full transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]")}>
       {/* Pinned 100vh Viewport Stage */}
       <div
         ref={pinRef}
         className={cn(
           "relative w-full h-screen h-[100dvh] overflow-hidden flex items-center justify-center select-none transition-colors duration-300",
-          isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+          isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
         )}
       >
         {/* ══════════════════════════════════════════════════════════════════
@@ -1443,7 +1443,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer0Ref}
           style={{ zIndex: 10 }}
-          className="absolute inset-0 w-full h-full select-none bg-[#040810] z-10 overflow-hidden"
+          className="absolute inset-0 w-full h-full select-none bg-[#040A1C] z-10 overflow-hidden"
         >
           {/* Background Video (Clickable to toggle play/pause) */}
           <div
@@ -1490,24 +1490,24 @@ export function LaunchesCinematicStack({
                 }}
               />
             ) : !activeHeroVideoThumb ? (
-              <div className="absolute inset-0 bg-[#040810]" />
+              <div className="absolute inset-0 bg-[#040A1C]" />
             ) : null}
 
-            {/* 1. Base Subtle Transparent Midnight Navy Blue Tint (18% opacity, pure architectural cinematic tone) */}
+            {/* 1. Base Subtle Transparent Pacific Ink Tint (18% opacity, pure architectural cinematic tone) */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                backgroundColor: '#071426',
+                backgroundColor: '#040A1C',
                 opacity: 0.18,
                 mixBlendMode: 'multiply',
               }}
             />
 
-            {/* 2. Restrained Midnight Navy Gradient for Depth & Readability (Zero blur, preserves bright highlights & skyline) */}
+            {/* 2. Restrained Pacific Ink Gradient for Depth & Readability */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'linear-gradient(to bottom, rgba(7, 20, 38, 0.10) 0%, rgba(10, 27, 50, 0.16) 50%, rgba(7, 20, 38, 0.32) 100%)',
+                background: 'linear-gradient(to bottom, rgba(4,10,28, 0.10) 0%, rgba(4,10,28, 0.16) 50%, rgba(4,10,28, 0.32) 100%)',
               }}
             />
           </div>
@@ -1534,7 +1534,7 @@ export function LaunchesCinematicStack({
                   "pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer",
                   isLight
                     ? "border-[#0B1325]/20 hover:border-[#0B1325] bg-white/80 hover:bg-white text-[#0B1325] shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
-                    : "border-white/30 hover:border-white bg-black/45 hover:bg-black/70 text-white hover:text-sky-300 shadow-[0_8px_32px_rgba(0,0,0,0.6)]",
+                    : "border-[rgba(184,199,230,0.38)] hover:border-[#FFFFFF] bg-[#020617]/45 hover:bg-[#020617]/70 text-[#FFFFFF] hover:text-[#B8C7E6] shadow-[0_8px_32px_rgba(1,4,14,0.6)]",
                   isPlaying ? "opacity-0 hover:opacity-100 focus:opacity-100" : "opacity-100 scale-100"
                 )}
               >
@@ -1559,10 +1559,10 @@ export function LaunchesCinematicStack({
                   }
                 }}
                 className={cn(
-                  "relative flex items-center justify-between rounded-xl border backdrop-blur-xl px-4 py-3 sm:py-3.5 transition-all duration-300 cursor-pointer group select-none",
+                  "relative flex items-center justify-between rounded-xl border backdrop-blur-2xl px-4 py-3 sm:py-3.5 transition-all duration-300 cursor-pointer group select-none",
                   isLight
-                    ? "border-[#0B1325]/20 hover:border-[#0B1325]/50 bg-white/85 hover:bg-white/95 shadow-[0_8px_30px_rgba(0,0,0,0.12)] text-[#0B1325]"
-                    : "border-white/35 hover:border-white/60 bg-black/60 hover:bg-black/75 shadow-[0_8px_30px_rgba(0,0,0,0.7)] text-white"
+                    ? "border-[#0B1325]/25 hover:border-[#0B1325]/50 bg-white/85 hover:bg-white/95 shadow-[0_8px_30px_rgba(0,0,0,0.12)] text-[#0B1325]"
+                    : "border-[#E3EAF8]/45 hover:border-[#B8C7E6]/80 bg-[#040A1C]/70 hover:bg-[#040A1C]/85 shadow-[0_8px_30px_rgba(1,4,14,0.75)] text-[#FFFFFF]"
                 )}
                 aria-label="Open property search panel"
               >
@@ -1571,12 +1571,12 @@ export function LaunchesCinematicStack({
                     size={18}
                     className={cn(
                       "transition-colors flex-shrink-0",
-                      isLight ? "text-[#0B1325]" : "text-white/85 group-hover:text-sky-300"
+                      isLight ? "text-[#0B1325]" : "text-[#F4F7FF] group-hover:text-[#B8C7E6]"
                     )}
                   />
                   <span className={cn(
                     "text-xs sm:text-sm font-light tracking-wide truncate",
-                    isLight ? "text-[#0B1325] font-medium" : "text-white/90"
+                    isLight ? "text-[#0B1325] font-medium" : "text-[#F4F7FF]"
                   )}>
                     Find your home
                   </span>
@@ -1585,7 +1585,7 @@ export function LaunchesCinematicStack({
                   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase font-medium flex-shrink-0",
                   isLight
                     ? "bg-white text-[#0B1325] border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#F5F2EC] shadow-sm"
-                    : "bg-white/10 group-hover:bg-sky-400/20 text-white group-hover:text-sky-200 border-white/20 group-hover:border-sky-400/40"
+                    : "bg-[rgba(184,199,230,0.12)] group-hover:bg-[#FFFFFF]/20 text-[#FFFFFF] group-hover:text-[#E3EAF8] border-[rgba(184,199,230,0.22)] group-hover:border-[#FFFFFF]/40"
                 )}>
                   <span>SEARCH</span>
                 </div>
@@ -1620,15 +1620,15 @@ export function LaunchesCinematicStack({
                 <defs>
                   <linearGradient id="heroApexSteelMaster" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="35%" stopColor="#BAE6FD" />
-                    <stop offset="70%" stopColor="#7DD3FC" />
-                    <stop offset="100%" stopColor="#38BDF8" />
+                    <stop offset="35%" stopColor="#E3EAF8" />
+                    <stop offset="70%" stopColor="#B8C7E6" />
+                    <stop offset="100%" stopColor="#B8C7E6" />
                   </linearGradient>
                 </defs>
                 <path
                   d="M 486,290 L 514,290 L 695,715 L 628,715 L 573,575 L 427,575 L 372,715 L 305,715 Z"
                   fill="none"
-                  stroke="#7DD3FC"
+                  stroke="#B8C7E6"
                   strokeWidth="6"
                   strokeLinejoin="round"
                   opacity="0.25"
@@ -1664,7 +1664,7 @@ export function LaunchesCinematicStack({
             "absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center px-6 sm:px-12 z-20 will-change-transform transition-colors duration-300",
             isLight
               ? "bg-[#FBF9F6] shadow-[0_-25px_60px_rgba(0,0,0,0.06)]"
-              : "bg-[#040810] shadow-[0_-25px_60px_rgba(0,0,0,0.95)]"
+              : "bg-[#040A1C] shadow-[0_-25px_60px_rgba(1,4,14,0.72)]"
           )}
         >
           {/* Ambient Lighting */}
@@ -1673,45 +1673,45 @@ export function LaunchesCinematicStack({
             style={{
               background: isLight
                 ? 'radial-gradient(ellipse at 50% 50%, rgba(11, 19, 37, 0.04) 0%, transparent 68%)'
-                : 'radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 68%)',
+                : 'radial-gradient(ellipse at 50% 50%, rgba(184,199,230,0.30) 0%, transparent 68%)',
             }}
           />
 
           <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
             {/* Eyebrow */}
             <div className="flex items-center justify-center gap-3 mb-6 sm:mb-8">
-              <span className={cn("w-8 h-px transition-colors", isLight ? "bg-[#0B1325]/30" : "bg-sky-400/60")} />
+              <span className={cn("w-8 h-px transition-colors", isLight ? "bg-[#0B1325]/30" : "bg-[#FFFFFF]/60")} />
               <span className={cn(
                 "font-mono text-xs sm:text-sm tracking-[0.32em] uppercase font-medium transition-colors",
-                isLight ? "text-[#6B6661]" : "text-[#7DD3FC]"
+                isLight ? "text-[#6B6661]" : "text-[#B8C7E6]"
               )}>
                 {homepageContent?.unveilLabel || 'NEW LAUNCHES'}
               </span>
-              <span className={cn("w-8 h-px transition-colors", isLight ? "bg-[#0B1325]/30" : "bg-sky-400/60")} />
+              <span className={cn("w-8 h-px transition-colors", isLight ? "bg-[#0B1325]/30" : "bg-[#FFFFFF]/60")} />
             </div>
 
             {/* Headline */}
             <h2
               className={cn(
                 "heading-display font-bold tracking-tight leading-[1.08] mb-5 sm:mb-8 text-balance transition-colors",
-                isLight ? "text-[#0B1325]" : "text-white"
+                isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
               )}
               style={{ fontSize: 'clamp(2.8rem, 5.8vw, 5.6rem)' }}
             >
               {homepageContent?.unveilHeading ? (
                 renderSplitHeading(
                   homepageContent.unveilHeading,
-                  isLight ? "text-[#1D263B] font-normal" : "text-sky-200"
+                  isLight ? "text-[#1D263B] font-normal" : "text-[#E3EAF8]"
                 )
               ) : (
-                <>Unveil the Latest in <span className={isLight ? "text-[#1D263B] font-normal" : "text-sky-200"}>Exceptional Living</span></>
+                <>Unveil the Latest in <span className={isLight ? "text-[#1D263B] font-normal" : "text-[#E3EAF8]"}>Exceptional Living</span></>
               )}
             </h2>
 
             {/* Subtext */}
             <p className={cn(
               "font-sans text-xs sm:text-base md:text-lg font-light max-w-2xl mx-auto leading-relaxed text-pretty mb-10 sm:mb-14 transition-colors",
-              isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+              isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
             )}>
               {homepageContent?.unveilSubtext || "Discover exceptional properties across our international portfolio, each selected for its location, design and long-term potential."}
             </p>
@@ -1762,30 +1762,30 @@ export function LaunchesCinematicStack({
                 "absolute inset-0 pointer-events-none transition-colors duration-300",
                 isLight
                   ? "bg-gradient-to-t from-[#FBF9F6]/80 via-transparent to-transparent"
-                  : "bg-gradient-to-t from-[#040810]/90 via-black/20 to-transparent"
+                  : "bg-gradient-to-t from-[#040A1C]/90 via-[rgba(4,10,28,0.20)] to-transparent"
               )} />
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 md:p-14 lg:p-16 pb-20 sm:pb-12 md:pb-16 z-20 pointer-events-none">
                 <div className={cn(
                   "max-w-xl pointer-events-auto backdrop-blur-md p-5 sm:p-6 rounded-2xl border transition-all duration-300",
                   isLight
                     ? "bg-white/75 border-[#0B1325]/15 shadow-xl text-[#0B1325]"
-                    : "bg-black/50 border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.8)] text-white"
+                    : "bg-[#020617]/50 border-[rgba(184,199,230,0.22)] shadow-[0_8px_30px_rgba(1,4,14,0.72)] text-[#FFFFFF]"
                 )}>
                   <span className={cn(
                     "inline-block text-[10px] sm:text-xs font-mono tracking-[0.25em] uppercase mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]"
+                    isLight ? "text-[#6B6661] font-semibold" : "text-[#B8C7E6]"
                   )}>
                     {LAUNCHES[0].tag}
                   </span>
                   <h2 className={cn(
                     "font-display text-xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tight mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#0B1325]" : "text-white"
+                    isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
                   )}>
                     {LAUNCHES[0].title}
                   </h2>
                   <div className={cn(
                     "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-xs font-sans tracking-[0.18em] uppercase mb-0.5 sm:mb-2 transition-colors",
-                    isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                    isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                   )}>
                     {[LAUNCHES[0].location, LAUNCHES[0].type, LAUNCHES[0].beds].filter(Boolean).map((tok, i) => (
                       <React.Fragment key={i}>
@@ -1798,13 +1798,13 @@ export function LaunchesCinematicStack({
                     <div className="flex items-baseline gap-2 mb-2.5 sm:mb-4">
                       <span className={cn(
                         "text-[9px] sm:text-[10px] uppercase tracking-[0.2em] transition-colors",
-                        isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                        isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                       )}>
                         From
                       </span>
                       <span className={cn(
                         "font-display text-base sm:text-2xl md:text-3xl tracking-wide transition-colors",
-                        isLight ? "text-[#0B1325] font-normal" : "text-white"
+                        isLight ? "text-[#0B1325] font-normal" : "text-[#FFFFFF]"
                       )}>
                         {LAUNCHES[0].price}
                       </span>
@@ -1818,7 +1818,7 @@ export function LaunchesCinematicStack({
                       "inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer disabled:opacity-90",
                       isLight
                         ? "bg-white text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#FDFCFB] shadow-md"
-                        : "bg-white text-black hover:bg-sky-200 border border-white shadow-[0_4px_25px_rgba(0,0,0,0.9)]"
+                        : "bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(184,199,230,0.45)] shadow-[0_4px_25px_rgba(1,4,14,0.72)]"
                     )}
                   >
                     {navigatingHref?.startsWith(LAUNCHES[0].href) ? (
@@ -1837,12 +1837,12 @@ export function LaunchesCinematicStack({
               </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#040810] text-center px-6">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#040A1C] text-center px-6">
               <div className="max-w-md space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#7DD3FC]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#B8C7E6]">
                   Featured Launch · 01
                 </span>
-                <p className="font-display text-2xl text-white/80 font-light">
+                <p className="font-display text-2xl text-[#F4F7FF] font-light">
                   New Residences Unveiling Soon
                 </p>
               </div>
@@ -1894,30 +1894,30 @@ export function LaunchesCinematicStack({
                 "absolute inset-0 pointer-events-none transition-colors duration-300",
                 isLight
                   ? "bg-gradient-to-t from-[#FBF9F6]/80 via-transparent to-transparent"
-                  : "bg-gradient-to-t from-[#040810]/90 via-black/20 to-transparent"
+                  : "bg-gradient-to-t from-[#040A1C]/90 via-[rgba(4,10,28,0.20)] to-transparent"
               )} />
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 md:p-14 lg:p-16 pb-20 sm:pb-12 md:pb-16 z-20 pointer-events-none">
                 <div className={cn(
                   "max-w-xl pointer-events-auto backdrop-blur-md p-5 sm:p-6 rounded-2xl border transition-all duration-300",
                   isLight
                     ? "bg-white/75 border-[#0B1325]/15 shadow-xl text-[#0B1325]"
-                    : "bg-black/50 border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.8)] text-white"
+                    : "bg-[#020617]/50 border-[rgba(184,199,230,0.22)] shadow-[0_8px_30px_rgba(1,4,14,0.72)] text-[#FFFFFF]"
                 )}>
                   <span className={cn(
                     "inline-block text-[10px] sm:text-xs font-mono tracking-[0.25em] uppercase mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]"
+                    isLight ? "text-[#6B6661] font-semibold" : "text-[#B8C7E6]"
                   )}>
                     {LAUNCHES[1].tag}
                   </span>
                   <h2 className={cn(
                     "font-display text-xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tight mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#0B1325]" : "text-white"
+                    isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
                   )}>
                     {LAUNCHES[1].title}
                   </h2>
                   <div className={cn(
                     "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-xs font-sans tracking-[0.18em] uppercase mb-0.5 sm:mb-2 transition-colors",
-                    isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                    isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                   )}>
                     {[LAUNCHES[1].location, LAUNCHES[1].type, LAUNCHES[1].beds].filter(Boolean).map((tok, i) => (
                       <React.Fragment key={i}>
@@ -1930,13 +1930,13 @@ export function LaunchesCinematicStack({
                     <div className="flex items-baseline gap-2 mb-2.5 sm:mb-4">
                       <span className={cn(
                         "text-[9px] sm:text-[10px] uppercase tracking-[0.2em] transition-colors",
-                        isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                        isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                       )}>
                         From
                       </span>
                       <span className={cn(
                         "font-display text-base sm:text-2xl md:text-3xl tracking-wide transition-colors",
-                        isLight ? "text-[#0B1325] font-normal" : "text-white"
+                        isLight ? "text-[#0B1325] font-normal" : "text-[#FFFFFF]"
                       )}>
                         {LAUNCHES[1].price}
                       </span>
@@ -1950,7 +1950,7 @@ export function LaunchesCinematicStack({
                       "inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer disabled:opacity-90",
                       isLight
                         ? "bg-white text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#FDFCFB] shadow-md"
-                        : "bg-white text-black hover:bg-sky-200 border border-white shadow-[0_4px_25px_rgba(0,0,0,0.9)]"
+                        : "bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(184,199,230,0.45)] shadow-[0_4px_25px_rgba(1,4,14,0.72)]"
                     )}
                   >
                     {navigatingHref?.startsWith(LAUNCHES[1].href) ? (
@@ -1969,12 +1969,12 @@ export function LaunchesCinematicStack({
               </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#040810] text-center px-6">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#040A1C] text-center px-6">
               <div className="max-w-md space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#7DD3FC]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#B8C7E6]">
                   Featured Launch · 02
                 </span>
-                <p className="font-display text-2xl text-white/80 font-light">
+                <p className="font-display text-2xl text-[#F4F7FF] font-light">
                   New Residences Unveiling Soon
                 </p>
               </div>
@@ -2026,30 +2026,30 @@ export function LaunchesCinematicStack({
                 "absolute inset-0 pointer-events-none transition-colors duration-300",
                 isLight
                   ? "bg-gradient-to-t from-[#FBF9F6]/80 via-transparent to-transparent"
-                  : "bg-gradient-to-t from-[#040810]/90 via-black/20 to-transparent"
+                  : "bg-gradient-to-t from-[#040A1C]/90 via-[rgba(4,10,28,0.20)] to-transparent"
               )} />
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-10 md:p-14 lg:p-16 pb-20 sm:pb-12 md:pb-16 z-20 pointer-events-none">
                 <div className={cn(
                   "max-w-xl pointer-events-auto backdrop-blur-md p-5 sm:p-6 rounded-2xl border transition-all duration-300",
                   isLight
                     ? "bg-white/75 border-[#0B1325]/15 shadow-xl text-[#0B1325]"
-                    : "bg-black/50 border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.8)] text-white"
+                    : "bg-[#020617]/50 border-[rgba(184,199,230,0.22)] shadow-[0_8px_30px_rgba(1,4,14,0.72)] text-[#FFFFFF]"
                 )}>
                   <span className={cn(
                     "inline-block text-[10px] sm:text-xs font-mono tracking-[0.25em] uppercase mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#6B6661] font-semibold" : "text-[#7DD3FC]"
+                    isLight ? "text-[#6B6661] font-semibold" : "text-[#B8C7E6]"
                   )}>
                     {LAUNCHES[2].tag}
                   </span>
                   <h2 className={cn(
                     "font-display text-xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tight mb-0.5 sm:mb-1 transition-colors",
-                    isLight ? "text-[#0B1325]" : "text-white"
+                    isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
                   )}>
                     {LAUNCHES[2].title}
                   </h2>
                   <div className={cn(
                     "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-xs font-sans tracking-[0.18em] uppercase mb-0.5 sm:mb-2 transition-colors",
-                    isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                    isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                   )}>
                     {[LAUNCHES[2].location, LAUNCHES[2].type, LAUNCHES[2].beds].filter(Boolean).map((tok, i) => (
                       <React.Fragment key={i}>
@@ -2062,13 +2062,13 @@ export function LaunchesCinematicStack({
                     <div className="flex items-baseline gap-2 mb-2.5 sm:mb-4">
                       <span className={cn(
                         "text-[9px] sm:text-[10px] uppercase tracking-[0.2em] transition-colors",
-                        isLight ? "text-[#6B6661]" : "text-[#94A3B8]"
+                        isLight ? "text-[#6B6661]" : "text-[#A8B8DA]"
                       )}>
                         From
                       </span>
                       <span className={cn(
                         "font-display text-base sm:text-2xl md:text-3xl tracking-wide transition-colors",
-                        isLight ? "text-[#0B1325] font-normal" : "text-white"
+                        isLight ? "text-[#0B1325] font-normal" : "text-[#FFFFFF]"
                       )}>
                         {LAUNCHES[2].price}
                       </span>
@@ -2082,7 +2082,7 @@ export function LaunchesCinematicStack({
                       "inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer disabled:opacity-90",
                       isLight
                         ? "bg-white text-[#0B1325] border border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#FDFCFB] shadow-md"
-                        : "bg-white text-black hover:bg-sky-200 border border-white shadow-[0_4px_25px_rgba(0,0,0,0.9)]"
+                        : "bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(184,199,230,0.45)] shadow-[0_4px_25px_rgba(1,4,14,0.72)]"
                     )}
                   >
                     {navigatingHref?.startsWith(LAUNCHES[2].href) ? (
@@ -2101,12 +2101,12 @@ export function LaunchesCinematicStack({
               </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#040810] text-center px-6">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#040A1C] text-center px-6">
               <div className="max-w-md space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#7DD3FC]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#B8C7E6]">
                   Featured Launch · 03
                 </span>
-                <p className="font-display text-2xl text-white/80 font-light">
+                <p className="font-display text-2xl text-[#F4F7FF] font-light">
                   New Residences Unveiling Soon
                 </p>
               </div>
@@ -2121,9 +2121,9 @@ export function LaunchesCinematicStack({
         <div
           ref={layer5Ref}
           data-section="collection"
-          style={{ zIndex: 60, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ zIndex: 60, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[60] flex flex-col justify-between pt-[calc(env(safe-area-inset-top)+84px)] sm:pt-24 md:pt-28 px-4 sm:px-8 md:px-12 pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-8 border-t overflow-hidden transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[60] flex flex-col justify-between pt-[calc(env(safe-area-inset-top)+84px)] sm:pt-24 md:pt-28 px-4 sm:px-8 md:px-12 pb-[calc(env(safe-area-inset-bottom)+92px)] sm:pb-14 md:pb-16 lg:pb-20 border-t overflow-hidden transition-colors duration-300",
             themeTokens.collection.container(isLight)
           )}
         >
@@ -2152,7 +2152,7 @@ export function LaunchesCinematicStack({
             </div>
 
             {/* Search Input & Country Filter Chips Row */}
-            <div className={cn("flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1.5 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/[0.08]")}>
+            <div className={cn("flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1.5 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]")}>
               {/* Search bar */}
               <div className="relative w-full sm:w-64 md:w-72">
                 <Search
@@ -2177,7 +2177,7 @@ export function LaunchesCinematicStack({
                     }}
                     className={cn(
                       "absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors",
-                      isLight ? "text-[#6B6661] hover:text-[#0B1325]" : "text-[#94A3B8] hover:text-white"
+                      isLight ? "text-[#6B6661] hover:text-[#0B1325]" : "text-[#A8B8DA] hover:text-[#FFFFFF]"
                     )}
                   >
                     <X size={12} />
@@ -2236,7 +2236,7 @@ export function LaunchesCinematicStack({
                     "absolute top-1/2 -translate-y-1/2 left-2 sm:left-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
                     isLight
                       ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-                      : "bg-[#0B1528]/85 border-white/20 text-[#EAE8E3] hover:bg-[#0B1528] hover:border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                      : "bg-[#0C1B45]/85 border-[rgba(184,199,230,0.22)] text-[#FFFFFF] hover:bg-[#0C1B45] hover:border-[rgba(184,199,230,0.38)] shadow-[0_4px_20px_rgba(1,4,14,0.6)]"
                   )}
                 >
                   <ChevronLeft size={18} />
@@ -2253,7 +2253,7 @@ export function LaunchesCinematicStack({
                     "absolute top-1/2 -translate-y-1/2 right-2 sm:right-4 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-md border shadow-2xl cursor-pointer hover:scale-105 active:scale-95",
                     isLight
                       ? "bg-white/85 border-[#0B1325]/15 text-[#0B1325] hover:bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-                      : "bg-[#0B1528]/85 border-white/20 text-[#EAE8E3] hover:bg-[#0B1528] hover:border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+                      : "bg-[#0C1B45]/85 border-[rgba(184,199,230,0.22)] text-[#FFFFFF] hover:bg-[#0C1B45] hover:border-[rgba(184,199,230,0.38)] shadow-[0_4px_20px_rgba(1,4,14,0.6)]"
                   )}
                 >
                   <ChevronRight size={18} />
@@ -2264,7 +2264,7 @@ export function LaunchesCinematicStack({
             <div className="relative w-full h-[185px] sm:h-[220px] md:h-[280px] lg:h-[320px] xl:h-[360px] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
+                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A8B8DA]">
                     No collections published yet
                   </p>
                 </div>
@@ -2338,15 +2338,15 @@ export function LaunchesCinematicStack({
                           priority={isActive}
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#070E1C] flex items-center justify-center">
-                          <span className="font-display text-xl text-white/75">
+                        <div className="w-full h-full bg-[#071230] flex items-center justify-center">
+                          <span className="font-display text-xl text-[#F4F7FF]">
                             {item.displayName || item.countryName}
                           </span>
                         </div>
                       )}
 
                     {/* Subtle Gradient Overlay for Clean Artwork Display */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.55)] via-transparent to-transparent pointer-events-none" />
 
                     {/* Card Overlay: Place/country text removed as requested since artwork already contains it */}
                     <div className="absolute inset-0 flex flex-col justify-end p-3.5 sm:p-5 pointer-events-none">
@@ -2382,7 +2382,7 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 3. Bottom Controls Bar: Active Destination Title & Specs + Direct Explore Action */}
-          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto shrink-0 pointer-events-auto pt-1 pr-12 sm:pr-14">
+          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto shrink-0 pointer-events-auto -mt-2 sm:-mt-4 pt-1 pr-12 sm:pr-14">
             {activeColItem && (
             <div className="flex items-end justify-between gap-4">
               {/* Left: Active Country Details & Specs */}
@@ -2443,7 +2443,7 @@ export function LaunchesCinematicStack({
            ══════════════════════════════════════════════════════════════════ */}
         <div
           ref={layer6Ref}
-          style={{ zIndex: 70, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ zIndex: 70, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[70] flex flex-col items-center justify-center text-center px-6 sm:px-12 border-t overflow-hidden transition-colors duration-300",
             themeTokens.oneTeam.container(isLight)
@@ -2455,7 +2455,7 @@ export function LaunchesCinematicStack({
             style={{
               background: isLight
                 ? 'radial-gradient(ellipse at 50% 50%, rgba(11, 19, 37, 0.04) 0%, transparent 68%)'
-                : 'radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 68%)',
+                : 'radial-gradient(ellipse at 50% 50%, rgba(184,199,230,0.30) 0%, transparent 68%)',
               opacity: isLight ? 1 : 0.25,
             }}
           />
@@ -2496,7 +2496,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer7Ref}
           data-section="services"
-          style={{ zIndex: 80, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ zIndex: 80, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[80] flex flex-col justify-center items-center px-3 sm:px-6 md:px-8 lg:px-12 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-8 pt-4 sm:pt-6 overflow-hidden border-t transition-colors duration-300",
             themeTokens.oneTeam.container(isLight)
@@ -2522,7 +2522,7 @@ export function LaunchesCinematicStack({
                 className={cn(
                   "relative h-28 sm:h-36 md:h-44 lg:h-52 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 group shadow-xl cursor-pointer select-none",
                   navigatingHref === luxuryVillasCard.href
-                    ? "border-sky-400 ring-2 ring-sky-400/50 shadow-[0_0_30px_rgba(56,189,248,0.4)]"
+                    ? "border-[rgba(184,199,230,0.45)] ring-2 ring-[rgba(255,255,255,0.35)]"
                     : themeTokens.oneTeam.cardBorder(isLight)
                 )}
               >
@@ -2538,20 +2538,20 @@ export function LaunchesCinematicStack({
                     sizes="(max-width: 768px) 50vw, 30vw"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-[#070E1C]" />
+                  <div className="absolute inset-0 bg-[#071230]" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.85)] via-[rgba(4,10,28,0.25)] to-transparent pointer-events-none" />
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
-                    <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="w-3.5 h-px bg-[#FFFFFF]/60 block mb-1" />
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-[#FFFFFF] group-hover:text-[#E3EAF8] transition-colors truncate">
                       {luxuryVillasCard.title}
                     </span>
                   </div>
                   <div className="shrink-0 pointer-events-none">
                     {navigatingHref === luxuryVillasCard.href ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-400 text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
-                        <OrbitalLoader size="xs" className="w-3 h-3 text-black" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1838] text-[#FFFFFF] text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
+                        <OrbitalLoader size="xs" className="w-3 h-3 text-[#040A1C]" />
                         <span>Loading...</span>
                       </span>
                     ) : (
@@ -2580,7 +2580,7 @@ export function LaunchesCinematicStack({
                 className={cn(
                   "relative h-28 sm:h-36 md:h-44 lg:h-52 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 group shadow-xl cursor-pointer select-none",
                   navigatingHref === commercialCard.href
-                    ? "border-sky-400 ring-2 ring-sky-400/50 shadow-[0_0_30px_rgba(56,189,248,0.4)]"
+                    ? "border-[rgba(184,199,230,0.45)] ring-2 ring-[rgba(255,255,255,0.35)]"
                     : themeTokens.oneTeam.cardBorder(isLight)
                 )}
               >
@@ -2596,20 +2596,20 @@ export function LaunchesCinematicStack({
                     sizes="(max-width: 768px) 50vw, 30vw"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-[#070E1C]" />
+                  <div className="absolute inset-0 bg-[#071230]" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.85)] via-[rgba(4,10,28,0.25)] to-transparent pointer-events-none" />
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
-                    <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="w-3.5 h-px bg-[#FFFFFF]/60 block mb-1" />
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-[#FFFFFF] group-hover:text-[#E3EAF8] transition-colors truncate">
                       {commercialCard.title}
                     </span>
                   </div>
                   <div className="shrink-0 pointer-events-none">
                     {navigatingHref === commercialCard.href ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-400 text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
-                        <OrbitalLoader size="xs" className="w-3 h-3 text-black" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1838] text-[#FFFFFF] text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
+                        <OrbitalLoader size="xs" className="w-3 h-3 text-[#040A1C]" />
                         <span>Loading...</span>
                       </span>
                     ) : (
@@ -2655,15 +2655,15 @@ export function LaunchesCinematicStack({
                   style={{ opacity: 1 }}
                 />
               ) : (
-                <div className="w-full h-full bg-[#070E1C]" />
+                <div className="w-full h-full bg-[#071230]" />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#040810]/80 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040A1C]/80 via-transparent to-transparent pointer-events-none" />
 
               <div className="absolute bottom-2 sm:bottom-3.5 left-2.5 sm:left-4 z-10">
-                <span className="font-mono text-[8px] sm:text-[10px] tracking-widest uppercase text-[#7DD3FC] block mb-0.5">
+                <span className="font-mono text-[8px] sm:text-[10px] tracking-widest uppercase text-[#B8C7E6] block mb-0.5">
                   {oneTeamContent?.bannerLabel || 'APEX PACIFIC HOLDINGS'}
                 </span>
-                <p className="font-serif text-xs sm:text-base md:text-lg text-white font-bold">
+                <p className="font-serif text-xs sm:text-base md:text-lg text-[#FFFFFF] font-bold">
                   {oneTeamContent?.bannerHeading || 'One team, end to end'}
                 </p>
               </div>
@@ -2687,7 +2687,7 @@ export function LaunchesCinematicStack({
                 className={cn(
                   "relative h-28 sm:h-36 md:h-44 lg:h-52 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 group shadow-xl cursor-pointer select-none",
                   navigatingHref === skyResidencesCard.href
-                    ? "border-sky-400 ring-2 ring-sky-400/50 shadow-[0_0_30px_rgba(56,189,248,0.4)]"
+                    ? "border-[rgba(184,199,230,0.45)] ring-2 ring-[rgba(255,255,255,0.35)]"
                     : themeTokens.oneTeam.cardBorder(isLight)
                 )}
               >
@@ -2703,20 +2703,20 @@ export function LaunchesCinematicStack({
                     sizes="(max-width: 768px) 50vw, 30vw"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-[#070E1C]" />
+                  <div className="absolute inset-0 bg-[#071230]" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.85)] via-[rgba(4,10,28,0.25)] to-transparent pointer-events-none" />
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
-                    <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="w-3.5 h-px bg-[#FFFFFF]/60 block mb-1" />
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-[#FFFFFF] group-hover:text-[#E3EAF8] transition-colors truncate">
                       {skyResidencesCard.title}
                     </span>
                   </div>
                   <div className="shrink-0 pointer-events-none">
                     {navigatingHref === skyResidencesCard.href ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-400 text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
-                        <OrbitalLoader size="xs" className="w-3 h-3 text-black" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1838] text-[#FFFFFF] text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
+                        <OrbitalLoader size="xs" className="w-3 h-3 text-[#040A1C]" />
                         <span>Loading...</span>
                       </span>
                     ) : (
@@ -2745,7 +2745,7 @@ export function LaunchesCinematicStack({
                 className={cn(
                   "relative h-28 sm:h-36 md:h-44 lg:h-52 rounded-xl sm:rounded-2xl overflow-hidden border transition-all duration-300 group shadow-xl cursor-pointer select-none",
                   navigatingHref === waterfrontCard.href
-                    ? "border-sky-400 ring-2 ring-sky-400/50 shadow-[0_0_30px_rgba(56,189,248,0.4)]"
+                    ? "border-[rgba(184,199,230,0.45)] ring-2 ring-[rgba(255,255,255,0.35)]"
                     : themeTokens.oneTeam.cardBorder(isLight)
                 )}
               >
@@ -2761,20 +2761,20 @@ export function LaunchesCinematicStack({
                     sizes="(max-width: 768px) 50vw, 30vw"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-[#070E1C]" />
+                  <div className="absolute inset-0 bg-[#071230]" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.85)] via-[rgba(4,10,28,0.25)] to-transparent pointer-events-none" />
                 <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 z-10 flex items-end justify-between gap-2">
                   <div className="flex flex-col min-w-0 pr-1">
-                    <span className="w-3.5 h-px bg-sky-400/60 block mb-1" />
-                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                    <span className="w-3.5 h-px bg-[#FFFFFF]/60 block mb-1" />
+                    <span className="font-serif text-xs sm:text-base md:text-lg font-bold text-[#FFFFFF] group-hover:text-[#E3EAF8] transition-colors truncate">
                       {waterfrontCard.title}
                     </span>
                   </div>
                   <div className="shrink-0 pointer-events-none">
                     {navigatingHref === waterfrontCard.href ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-400 text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
-                        <OrbitalLoader size="xs" className="w-3 h-3 text-black" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1838] text-[#FFFFFF] text-[9px] sm:text-[10px] font-mono uppercase tracking-wider font-semibold shadow-lg">
+                        <OrbitalLoader size="xs" className="w-3 h-3 text-[#040A1C]" />
                         <span>Loading...</span>
                       </span>
                     ) : (
@@ -2799,9 +2799,9 @@ export function LaunchesCinematicStack({
            ══════════════════════════════════════════════════════════════════ */}
         <div
           ref={layer8Ref}
-          style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-20 sm:pt-20 lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-center px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >
@@ -2811,12 +2811,12 @@ export function LaunchesCinematicStack({
               "hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[460px] blur-3xl pointer-events-none transition-all duration-500",
               isLight
                 ? "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0B1325]/5 via-transparent to-transparent"
-                : "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#CBD5E1]/5 via-[#0B1528]/30 to-transparent"
+                : "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#D3DDF2]/5 via-[#0C1B45]/30 to-transparent"
             )}
           />
 
-          {/* 1. Top Header: Clean Breathing Gap for Laptop & Desktop Screens */}
-          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 shrink-0 pointer-events-auto mb-2 sm:mb-4 lg:mb-6">
+          {/* 1. Top Header: Positioned close to the rotating 3D carousel with balanced breathing room */}
+          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 shrink-0 pointer-events-auto mb-5 sm:mb-8 lg:mb-10">
             <div>
               <h2 className={cn("heading-display font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
                 {renderSplitHeading(
@@ -2832,10 +2832,10 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 2. 3D Rotating Circular Carousel Stage using Framer Motion 3D Physics */}
-          <div className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex flex-col items-center justify-center pointer-events-auto my-auto overflow-visible px-4 sm:px-8 pt-2 sm:pt-4">
+          <div className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col items-center justify-center pointer-events-auto mt-2 sm:mt-4 overflow-visible px-4 sm:px-8">
             {roundCarouselCards.length === 0 ? (
               <div className="text-center px-6 py-12">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A8B8DA]">
                   No residences currently assigned to Spaces in the Round
                 </p>
               </div>
@@ -2844,7 +2844,7 @@ export function LaunchesCinematicStack({
                 cards={roundCarouselCards}
                 showControls={true}
                 enableLightbox={false}
-                autoRotateSpeed={isMobile ? 0 : 8}
+                autoRotateSpeed={isMobile ? 6 : 8}
                 heightClassName="h-[260px] sm:h-[310px] md:h-[350px] lg:h-[380px] xl:h-[410px]"
                 isLight={isLight}
                 onItemClick={(item) => {
@@ -2868,7 +2868,7 @@ export function LaunchesCinematicStack({
         <div
           ref={layer9Ref}
           data-section="speak-with-us"
-          style={{ zIndex: 100, backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+          style={{ zIndex: 100, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
             "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[100] flex flex-col items-center justify-center text-center px-6 sm:px-12 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-0 border-t overflow-hidden select-none pointer-events-auto transition-colors duration-300",
             themeTokens.privateAdvisory.container(isLight)
@@ -2905,7 +2905,7 @@ export function LaunchesCinematicStack({
                 }}
               />
             ) : (
-              <div className="absolute inset-0 bg-[#040810]" />
+              <div className="absolute inset-0 bg-[#040A1C]" />
             )}
             {/* Subtle, crystal-clear dark overlay at ~12% opacity (preserving natural brightness and clarity) */}
             <div className={cn(
@@ -2982,7 +2982,7 @@ export function LaunchesCinematicStack({
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className={cn(
               "fixed inset-0 z-[9999] flex flex-col items-center justify-center pointer-events-auto select-none transition-colors",
-              isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+              isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
             )}
           >
             <OrbitalLoader

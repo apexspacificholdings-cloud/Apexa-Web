@@ -135,7 +135,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
         style={{
           background: isLight
             ? 'radial-gradient(ellipse at center, rgba(11, 19, 37, 0.04) 0%, transparent 70%)'
-            : 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.18) 0%, transparent 70%)',
+            : 'radial-gradient(ellipse at center, rgba(184,199,230, 0.14) 0%, transparent 70%)',
         }}
       />
 
@@ -176,7 +176,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
           <Link
             href="/collection"
             className={cn(
-              "group inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] transition-colors duration-200",
+              "group inline-flex items-center gap-1.5 min-h-[24px] py-1 font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] transition-colors duration-200",
               themeTokens.footer.exploreLink(isLight)
             )}
           >
@@ -200,19 +200,19 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             )}>
               PORTFOLIO
             </h4>
-            <ul className={cn("space-y-1 font-sans text-[11px] transition-colors duration-300", themeTokens.footer.colList(isLight))}>
+            <ul className={cn("space-y-0.5 font-sans text-[11px] leading-5 transition-colors duration-300", themeTokens.footer.colList(isLight))}>
               <li>
-                <Link href="/#launches" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+                <Link href="/#launches" className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
                   New Launches
                 </Link>
               </li>
               <li>
-                <Link href="/collection" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+                <Link href="/collection" className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
                   All Residences
                 </Link>
               </li>
               <li>
-                <Link href="/#communities" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+                <Link href="/#communities" className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
                   The Collection
                 </Link>
               </li>
@@ -226,10 +226,10 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             )}>
               SERVICES
             </h4>
-            <ul className={cn("space-y-1 font-sans text-[11px] transition-colors duration-300", themeTokens.footer.colList(isLight))}>
+            <ul className={cn("space-y-0.5 font-sans text-[11px] leading-5 transition-colors duration-300", themeTokens.footer.colList(isLight))}>
               {displayServices.map((svc) => (
                 <li key={svc.id || svc.slug}>
-                  <Link href={`/services/${svc.slug}`} className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+                  <Link href={`/services/${svc.slug}`} className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
                     {svc.name}
                   </Link>
                 </li>
@@ -244,10 +244,10 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             )}>
               DESTINATIONS
             </h4>
-            <ul className={cn("space-y-1 font-sans text-[11px] transition-colors duration-300", themeTokens.footer.colList(isLight))}>
+            <ul className={cn("space-y-0.5 font-sans text-[11px] leading-5 transition-colors duration-300", themeTokens.footer.colList(isLight))}>
               {displayDestinations.map((c) => (
                 <li key={c.id || c.slug}>
-                  <Link href={`/collection/${c.slug}`} className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+                  <Link href={`/collection/${c.slug}`} className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
                     {c.displayName || c.name}
                   </Link>
                 </li>
@@ -262,11 +262,11 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             )}>
               PRIVATE ADVISORY
             </h4>
-            <ul className={cn("space-y-1 font-sans text-[11px] transition-colors duration-300", themeTokens.footer.colList(isLight))}>
+            <ul className={cn("space-y-0.5 font-sans text-[11px] leading-5 transition-colors duration-300", themeTokens.footer.colList(isLight))}>
               <li>
                 <Link
                   href="/about"
-                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                  className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}
                 >
                   Firm Dossier &amp; Presence
                 </Link>
@@ -274,7 +274,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
               <li>
                 <Link
                   href="/insights"
-                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                  className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}
                 >
                   Insights &amp; Editorial
                 </Link>
@@ -283,7 +283,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
                 <Link
                   href="/#contact"
                   onClick={(e) => handleLinkClick(e, '/#contact')}
-                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                  className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}
                 >
                   Register Interest
                 </Link>
@@ -292,7 +292,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
                 <Link
                   href="/#contact"
                   onClick={(e) => handleLinkClick(e, '/#contact')}
-                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                  className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}
                 >
                   Private Portfolio Dossier
                 </Link>
@@ -301,7 +301,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
                 <Link
                   href="/#contact"
                   onClick={(e) => handleLinkClick(e, '/#contact')}
-                  className={cn("transition-colors", themeTokens.footer.colLink(isLight))}
+                  className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}
                 >
                   Direct Advisory Enquiries
                 </Link>
@@ -322,13 +322,13 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
             )}>
               Connect With Us
             </span>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <a
                 href="https://www.instagram.com/apexpacificholdings/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+                className={cn("inline-flex items-center justify-center min-w-[24px] min-h-[24px] p-1.5 transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
               >
                 <InstagramIcon className="w-4 h-4" />
               </a>
@@ -337,7 +337,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className={cn("transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
+                className={cn("inline-flex items-center justify-center min-w-[24px] min-h-[24px] p-1.5 transition-colors hover:opacity-70", themeTokens.footer.colLink(isLight))}
               >
                 <FacebookIcon className="w-4 h-4" />
               </a>
@@ -351,7 +351,7 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
           )}>
             <a
               href="mailto:contact@apexpacificholdings.com"
-              className={cn("inline-flex items-center gap-1.5 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
+              className={cn("inline-flex items-center gap-1.5 min-h-[24px] py-1 transition-colors hover:opacity-75", themeTokens.footer.colLink(isLight))}
             >
               <Mail className="w-3.5 h-3.5 opacity-70 shrink-0" />
               <span>contact@apexpacificholdings.com</span>
@@ -367,15 +367,15 @@ export function Footer({ initialServices, initialCountries, hideMandateBanner }:
           <span>© {currentYear} APEX PACIFIC HOLDINGS. ALL RIGHTS RESERVED.</span>
 
           <div className={cn("flex flex-wrap items-center gap-2.5 sm:gap-3.5 transition-colors duration-300", themeTokens.footer.legalLinks(isLight))}>
-            <Link href="/privacy-policy" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+            <Link href="/privacy-policy" className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
               Privacy Notice
             </Link>
             <span className={themeTokens.footer.legalDot(isLight)}>·</span>
-            <Link href="/terms" className={cn("transition-colors", themeTokens.footer.colLink(isLight))}>
+            <Link href="/terms" className={cn("inline-flex items-center min-h-[24px] py-1.5 transition-colors", themeTokens.footer.colLink(isLight))}>
               Terms of Service
             </Link>
             <span className={themeTokens.footer.legalDot(isLight)}>·</span>
-            <span className="opacity-60 normal-case tracking-normal text-[8px] sm:text-[9px]">
+            <span className="normal-case tracking-normal text-[8px] sm:text-[9px]">
               Do Not Sell / Share My Data
             </span>
           </div>

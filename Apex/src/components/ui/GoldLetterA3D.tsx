@@ -63,15 +63,15 @@ export function GoldLetterA3D({
           <defs>
             <linearGradient id="steelGold3D" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-              <stop offset="25%" stopColor="#A5C8E4" stopOpacity="0.75" />
-              <stop offset="50%" stopColor="#89CFF0" stopOpacity="0.55" />
-              <stop offset="75%" stopColor="#4A607A" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.85" />
+              <stop offset="25%" stopColor="#B8C7E6" stopOpacity="0.75" />
+              <stop offset="50%" stopColor="#B8C7E6" stopOpacity="0.55" />
+              <stop offset="75%" stopColor="#1A3AA6" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#D3DDF2" stopOpacity="0.85" />
             </linearGradient>
 
             <linearGradient id="steelDepth" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#4A607A" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#1A1F27" stopOpacity="0.2" />
+              <stop offset="0%" stopColor="#1A3AA6" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#040A1C" stopOpacity="0.2" />
             </linearGradient>
 
             <filter id="steelAura" x="-20%" y="-20%" width="140%" height="140%">

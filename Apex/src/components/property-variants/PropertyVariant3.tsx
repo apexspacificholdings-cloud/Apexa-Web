@@ -65,18 +65,18 @@ export function PropertyVariant3({ property }: { property: any }) {
                 id="gallery-prev-btn"
                 aria-label="Previous image"
                 onClick={() => setGalleryIdx((prev) => (prev - 1 + allImages.length) % allImages.length)}
-                className="w-10 h-10 bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                className="w-10 h-10 bg-[#020617]/60 backdrop-blur-sm flex items-center justify-center text-[#FFFFFF] hover:bg-[#020617]/80 transition-colors"
               >
                 <ArrowLeft size={16} strokeWidth={1.5} />
               </button>
-              <span className="font-mono text-xs text-white/80 bg-black/40 px-2 py-1 backdrop-blur-sm">
+              <span className="font-mono text-xs text-[#F4F7FF] bg-[#020617]/40 px-2 py-1 backdrop-blur-sm">
                 {String(galleryIdx + 1).padStart(2, '0')} / {String(allImages.length).padStart(2, '0')}
               </span>
               <button
                 id="gallery-next-btn"
                 aria-label="Next image"
                 onClick={() => setGalleryIdx((prev) => (prev + 1) % allImages.length)}
-                className="w-10 h-10 bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                className="w-10 h-10 bg-[#020617]/60 backdrop-blur-sm flex items-center justify-center text-[#FFFFFF] hover:bg-[#020617]/80 transition-colors"
               >
                 <ArrowRight size={16} strokeWidth={1.5} />
               </button>

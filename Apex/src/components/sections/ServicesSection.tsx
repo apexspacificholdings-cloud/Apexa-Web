@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 function ServiceCardIcon({ type }: { type: ServiceItem['iconType'] }) {
   if (type === 'villa') {
     return (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#7DD3FC]">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#B8C7E6]">
         <path d="M3 22L14 6L25 22H3Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
         <path d="M10 22V15H18V22" stroke="currentColor" strokeWidth="1.2" />
         <line x1="6" y1="22" x2="22" y2="22" stroke="currentColor" strokeWidth="1.5" />
@@ -21,7 +21,7 @@ function ServiceCardIcon({ type }: { type: ServiceItem['iconType'] }) {
   }
   if (type === 'sky') {
     return (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#7DD3FC]">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#B8C7E6]">
         <rect x="8" y="5" width="12" height="18" stroke="currentColor" strokeWidth="1.2" />
         <line x1="5" y1="23" x2="23" y2="23" stroke="currentColor" strokeWidth="1.5" />
         <line x1="11" y1="9" x2="17" y2="9" stroke="currentColor" strokeWidth="1" />
@@ -31,7 +31,7 @@ function ServiceCardIcon({ type }: { type: ServiceItem['iconType'] }) {
     )
   }
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#7DD3FC]">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-[#B8C7E6]">
       <path d="M4 23V8L14 3L24 8V23H4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
       <line x1="3" y1="23" x2="25" y2="23" stroke="currentColor" strokeWidth="1.5" />
       <rect x="9" y="11" width="3" height="3" stroke="currentColor" strokeWidth="1" />
@@ -69,29 +69,29 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
   return (
     <section
       id="services"
-      className="relative w-full overflow-hidden bg-[#040810] text-[#F8FAFC] py-20 sm:py-28 lg:py-36 border-t border-white/[0.06]"
+      className="relative w-full overflow-hidden bg-[#040A1C] text-[#FFFFFF] py-20 sm:py-28 lg:py-36 border-t border-[rgba(184,199,230,0.12)]"
       aria-label="Apex What We Do — Core Practice"
     >
-      {/* Background ambient steel-blue glow */}
+      {/* Background ambient pacific glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[500px] rounded-full opacity-20 blur-[140px]"
-          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.25) 0%, #070E1C 70%, transparent 100%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(184,199,230,0.30) 0%, #071230 70%, transparent 100%)' }}
         />
       </div>
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Section Header */}
         <div className="flex items-center gap-4 mb-12 sm:mb-16">
-          <div className="w-8 h-px bg-sky-400" />
-          <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#7DD3FC] font-medium">
+          <div className="w-8 h-px bg-[#FFFFFF]" />
+          <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#B8C7E6] font-medium">
             WHAT WE DO · INTEGRATED PRACTICE
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 mb-14 sm:mb-20">
           <motion.h2
-            className="font-serif font-bold text-white tracking-tight leading-[0.96]"
+            className="font-serif font-bold text-[#FFFFFF] tracking-tight leading-[0.96]"
             style={{ fontSize: 'clamp(3.0rem, 4.8vw, 5.3rem)' }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -99,13 +99,13 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
             transition={{ duration: 0.7 }}
           >
             One team,{' '}
-            <span className="font-serif font-bold text-sky-200">
+            <span className="font-serif font-bold text-[#E3EAF8]">
               end to end
             </span>
           </motion.h2>
 
           <motion.p
-            className="font-sans text-[#94A3B8] text-sm sm:text-base font-light leading-relaxed lg:pt-4 text-pretty"
+            className="font-sans text-[#A8B8DA] text-sm sm:text-base font-light leading-relaxed lg:pt-4 text-pretty"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -119,7 +119,7 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
             DESKTOP LAYOUT (>= 768px): 3-Card Architectural Grid
            ════════════════════════════════════════════════════════════════ */}
         {services.length === 0 ? (
-          <div className="rounded-2xl p-10 bg-[#070E1C] border border-white/10 text-center text-sm text-[#94A3B8]">
+          <div className="rounded-2xl p-10 bg-[#071230] border border-[rgba(184,199,230,0.12)] text-center text-sm text-[#A8B8DA]">
             Practice disciplines are currently being updated in the Admin Panel.
           </div>
         ) : (
@@ -134,7 +134,7 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
             >
               <Link
                 href={service.route}
-                className="group relative block h-full rounded-2xl p-8 bg-[#070E1C] border border-white/10 hover:border-sky-400/50 transition-all duration-500 overflow-hidden shadow-lg hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_20px_rgba(56,189,248,0.15)] hover:-translate-y-1"
+                className="group relative block h-full rounded-2xl p-8 bg-[#071230] border border-[rgba(184,199,230,0.12)] hover:border-[rgba(255,255,255,0.45)] transition-all duration-500 overflow-hidden shadow-lg hover:shadow-[0_20px_50px_rgba(1,4,14,0.6)] hover:-translate-y-1"
                 aria-label={`Explore ${service.title}`}
               >
                 {/* Background Architectural Photo on Hover Reveal */}
@@ -147,21 +147,21 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     sizes="33vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070E1C] via-[#070E1C]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071230] via-[#071230]/60 to-transparent" />
                 </div>
                 )}
 
                 {/* Top Bar: Service Number & Custom Emblem + Circular Arrow */}
-                <div className="relative z-10 flex items-start justify-between mb-8 pb-6 border-b border-white/10">
+                <div className="relative z-10 flex items-start justify-between mb-8 pb-6 border-b border-[rgba(184,199,230,0.12)]">
                   <div className="flex items-center gap-4">
-                    <span className="font-mono text-xs text-[#7DD3FC] tracking-widest">
+                    <span className="font-mono text-xs text-[#B8C7E6] tracking-widest">
                       {service.number}
                     </span>
-                    <span className="w-4 h-px bg-white/20" />
+                    <span className="w-4 h-px bg-[rgba(184,199,230,0.20)]" />
                     <ServiceCardIcon type={service.iconType} />
                   </div>
 
-                  <div className="w-10 h-10 rounded-full border border-sky-400/40 group-hover:border-sky-400 flex items-center justify-center text-sky-400 group-hover:bg-sky-400 group-hover:text-[#040810] transition-all duration-300">
+                  <div className="w-10 h-10 rounded-full border border-[rgba(184,199,230,0.35)] group-hover:border-[#FFFFFF] flex items-center justify-center text-[#B8C7E6] group-hover:bg-[#FFFFFF] group-hover:text-[#0A1A3F] transition-all duration-300">
                     <ArrowUpRight
                       size={17}
                       strokeWidth={1.8}
@@ -172,25 +172,25 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
 
                 {/* Service Heading & Subtitle */}
                 <div className="relative z-10 mb-4">
-                  <span className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-sky-400/80 block mb-1.5 font-medium">
+                  <span className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#B8C7E6]/80 block mb-1.5 font-medium">
                     {service.subtitle}
                   </span>
-                  <h3 className="font-serif text-4xl text-white font-bold tracking-tight group-hover:text-sky-200 transition-colors duration-300">
+                  <h3 className="font-serif text-4xl text-[#FFFFFF] font-bold tracking-tight group-hover:text-[#E3EAF8] transition-colors duration-300">
                     {service.title}
                   </h3>
                 </div>
 
                 {/* Service Description */}
-                <p className="relative z-10 font-sans text-xs sm:text-[13px] text-[#94A3B8] leading-relaxed font-light mb-8 line-clamp-3">
+                <p className="relative z-10 font-sans text-xs sm:text-[13px] text-[#A8B8DA] leading-relaxed font-light mb-8 line-clamp-3">
                   {service.description}
                 </p>
 
                 {/* Bottom Architectural Focus Pills */}
-                <div className="relative z-10 flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                <div className="relative z-10 flex flex-wrap gap-2 pt-4 border-t border-[rgba(184,199,230,0.12)]">
                   {service.architecturalFocus.slice(0, 2).map((focus, idx) => (
                     <span
                       key={idx}
-                      className="text-[10px] font-sans uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-sky-400/10 text-sky-300 border border-sky-400/20 truncate"
+                      className="text-[10px] font-sans uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-[rgba(184,199,230,0.08)] text-[#B8C7E6] border border-[rgba(184,199,230,0.25)] truncate"
                     >
                       {focus}
                     </span>
@@ -218,26 +218,26 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
               >
                 <Link
                   href={activeMobileService.route}
-                  className="block rounded-2xl p-7 bg-[#070E1C] border border-white/10"
+                  className="block rounded-2xl p-7 bg-[#071230] border border-[rgba(184,199,230,0.12)]"
                 >
-                  <div className="flex items-center justify-between pb-4 mb-6 border-b border-white/10">
-                    <span className="font-mono text-xs text-[#7DD3FC]">
+                  <div className="flex items-center justify-between pb-4 mb-6 border-b border-[rgba(184,199,230,0.12)]">
+                    <span className="font-mono text-xs text-[#B8C7E6]">
                       {activeMobileService.number}
                     </span>
                     <ServiceCardIcon type={activeMobileService.iconType} />
                   </div>
 
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#94A3B8] block mb-1">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#A8B8DA] block mb-1">
                     {activeMobileService.subtitle}
                   </span>
-                  <h3 className="font-serif text-4xl text-white font-bold mb-3">
+                  <h3 className="font-serif text-4xl text-[#FFFFFF] font-bold mb-3">
                     {activeMobileService.title}
                   </h3>
-                  <p className="font-sans text-xs text-[#CBD5E1] font-light leading-relaxed mb-6">
+                  <p className="font-sans text-xs text-[#D3DDF2] font-light leading-relaxed mb-6">
                     {activeMobileService.description}
                   </p>
 
-                  <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono text-sky-400">
+                  <div className="flex items-center justify-between pt-4 border-t border-[rgba(184,199,230,0.12)] text-xs font-mono text-[#B8C7E6]">
                     <span>EXPLORE PRACTICE</span>
                     <ArrowUpRight size={14} />
                   </div>
@@ -253,7 +253,7 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
                     onClick={() => setMobileIndex(idx)}
                     className={cn(
                       'h-1.5 rounded-full transition-all duration-300',
-                      safeIndex === idx ? 'w-6 bg-sky-400' : 'w-2 bg-white/20'
+                      safeIndex === idx ? 'w-6 bg-[#FFFFFF]' : 'w-2 bg-[rgba(184,199,230,0.20)]'
                     )}
                   />
                 ))}
@@ -262,13 +262,13 @@ export function ServicesSection({ services = [] }: { services?: ServiceItem[] })
               <div className="flex items-center gap-2">
                 <button
                   onClick={handlePrev}
-                  className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white"
+                  className="w-9 h-9 rounded-full border border-[rgba(184,199,230,0.12)] flex items-center justify-center text-[#FFFFFF]"
                 >
                   <ArrowLeft size={14} />
                 </button>
                 <button
                   onClick={handleNext}
-                  className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white"
+                  className="w-9 h-9 rounded-full border border-[rgba(184,199,230,0.12)] flex items-center justify-center text-[#FFFFFF]"
                 >
                   <ArrowRight size={14} />
                 </button>

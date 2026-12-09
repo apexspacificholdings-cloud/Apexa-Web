@@ -210,7 +210,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   // Section 2: Property Details (slides up as card overlay over Section 1, pinned)
   // Section 3: Architectural Spaces & Finishes (slides up as card overlay over Section 2, pinned)
   // Section 4: Enquiry About This Property (slides up as card overlay over Section 3, pinned)
-  useIsomorphicLayoutEffect(() => {
+  useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
     ScrollTrigger.config({ ignoreMobileResize: true })
 
@@ -228,8 +228,6 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
-      // Calibrated scroll distance: 1800px on mobile allows ~1 to 1.5 natural fluid swipes per section transition
-      const scrollDist = isMob ? 1800 : 3000
 
       // Set initial state
       gsap.set(s1, { yPercent: 0, opacity: 1 })
@@ -241,12 +239,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: `+=${scrollDist}`,
+          end: () => `+=${window.innerWidth < 768 ? 1800 : 3000}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.2 : 0.85,
+          scrub: isMob ? 0.3 : 0.65,
           anticipatePin: 1,
-          invalidateOnRefresh: true,
         },
       })
 
@@ -355,7 +352,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
   const priceDisplay = property.price ? String(property.price).trim() : ''
 
   return (
-    <div className={cn("relative w-full max-w-[100vw] overflow-x-hidden selection:bg-[#7DD3FC]/20 selection:text-white transition-colors duration-300", themeTokens.propertyDetail.pageBg(isLight))}>
+    <div className={cn("relative w-full max-w-[100vw] overflow-x-clip transition-colors duration-300", isLight ? "selection:bg-[#7DD3FC]/20 selection:text-white" : "selection:bg-[#FFFFFF]/25 selection:text-[#FFFFFF]", themeTokens.propertyDetail.pageBg(isLight))}>
       {/* Top Fixed Navigation */}
       <Navigation />
 
@@ -368,10 +365,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           - Section 3: Architectural Spaces & Finishes (Overlay card rising from bottom, pinned)
           - Section 4: Enquiry About This Property (Overlay card rising from bottom, pinned)
       ========================================================================= */}
-      <div ref={containerRef} className="relative w-full overflow-x-hidden">
+      <div ref={containerRef} className="relative w-full overflow-x-clip">
         <div
           ref={pinRef}
-          className={cn("relative w-full h-screen overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040810]")}
+          className={cn("relative w-full h-[100dvh] max-h-[100dvh] overflow-hidden transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]")}
         >
           {/* =========================================================================
               SECTION 1: FULL-SCREEN PROPERTY VIDEO (PINNED HERO)
@@ -379,7 +376,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           <section
             ref={section1Ref}
             id="property-hero-video"
-            className="absolute inset-0 w-full h-full z-10 overflow-hidden bg-black flex items-center justify-center"
+            className="absolute inset-0 w-full h-full z-10 overflow-hidden will-change-transform bg-black flex items-center justify-center"
           >
             {videoSrc ? (
               <video
@@ -400,11 +397,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />
             ) : (
-              <div className="absolute inset-0 bg-[#040810]" />
+              <div className="absolute inset-0 bg-[#040A1C]" />
             )}
 
             {/* Cinematic gradient vignette */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#040810]/80 via-black/30 to-black/50 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.80)] via-[rgba(3,10,11,0.30)] to-[rgba(3,10,11,0.50)] pointer-events-none" />
 
             {/* Dynamic Discrete Back Pill (Top Left, context-aware reverse routing) */}
             <div className="absolute top-24 left-6 sm:left-12 z-20">
@@ -427,14 +424,14 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             </div>
 
             {/* Cinematic Property Name Hero Title — Refined Bespoke Typography */}
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-start sm:justify-center text-center px-6 pt-32 sm:pt-0 pointer-events-none">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-start sm:justify-center text-center px-6 pt-28 sm:pt-0 pointer-events-none">
               <motion.div
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
                 className="max-w-5xl"
               >
-                <h1 className="font-serif font-bold text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-white tracking-[0.03em] leading-tight drop-shadow-[0_4px_35px_rgba(0,0,0,0.95)]">
+                <h1 className="font-serif font-bold text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-[#FFFFFF] tracking-[0.03em] leading-tight drop-shadow-[0_4px_35px_rgba(1,4,14,0.95)]">
                   {property.name}
                 </h1>
               </motion.div>
@@ -445,7 +442,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, delay: 0.35, ease: 'easeOut' }}
-              className="absolute left-3 right-3 sm:left-8 md:left-12 lg:left-16 bottom-[calc(env(safe-area-inset-bottom)+102px)] sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
+              className="absolute left-3 right-3 sm:left-8 md:left-12 lg:left-16 bottom-[calc(env(safe-area-inset-bottom)+112px)] sm:bottom-16 lg:bottom-20 z-25 max-w-sm sm:max-w-md pointer-events-auto"
             >
               <div className={cn("rounded-2xl p-3 sm:p-5 transition-all duration-300", themeTokens.propertyDetail.heroCard(isLight))}>
                 {/* Architectural Style Tag */}
@@ -485,7 +482,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <Sparkles size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-sky-300 group-hover:text-black")} />
+                      <Sparkles size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-[#B8C7E6] group-hover:text-[#040A1C]")} />
                       <span className="truncate">Architectural Spaces &amp; Finishes</span>
                     </div>
                     <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform shrink-0" />
@@ -507,7 +504,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <MapPin size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-[#7DD3FC]")} />
+                      <MapPin size={12} className={cn("transition-colors shrink-0", isLight ? "text-[#0B1325]" : "text-[#B8C7E6]")} />
                       <span className="truncate">Explore via Map</span>
                     </div>
                     <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
@@ -529,15 +526,15 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           <section
             ref={section2Ref}
             id="property-details-section"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-20 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center touch-pan-y transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-20 overflow-hidden will-change-transform flex flex-col items-center justify-center transition-colors duration-300",
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
           >
-            {/* 21.dev GatewayFlow Background Animation */}
-            <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-300">
+            {/* 21.dev GatewayFlow Background Animation (desktop only for 120Hz mobile scroll) */}
+            <div className="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-300">
               <GatewayFlow
                 key={isLight ? "gateway-light" : "gateway-dark"}
                 mode={isLight ? "light" : "dark"}
@@ -551,16 +548,16 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
             {/* Ambient Radial Vignette for framing */}
             <div className={cn(
-              "absolute inset-0 z-1 pointer-events-none transition-all duration-500",
+              "hidden md:block absolute inset-0 z-1 pointer-events-none transition-all duration-500",
               isLight
                 ? "bg-[radial-gradient(ellipse_at_center,rgba(251,249,246,0.80)_0%,rgba(251,249,246,0.25)_55%,rgba(251,249,246,0.70)_100%)]"
-                : "bg-[radial-gradient(ellipse_at_center,rgba(4,8,16,0.80)_0%,rgba(4,8,16,0.25)_55%,rgba(4,8,16,0.70)_100%)]"
+                : "bg-[radial-gradient(ellipse_at_center,rgba(4,10,28,0.80)_0%,rgba(4,10,28,0.25)_55%,rgba(4,10,28,0.70)_100%)]"
             )} />
 
             {/* Soft Typography Legibility Halo */}
             <div className={cn(
-              "absolute inset-0 max-w-3xl mx-auto my-auto h-96 rounded-full blur-3xl pointer-events-none z-[5] transition-colors duration-500",
-              isLight ? "bg-[#FBF9F6]/90" : "bg-[#040810]/90"
+              "hidden md:block absolute inset-0 max-w-3xl mx-auto my-auto h-96 rounded-full blur-3xl pointer-events-none z-[5] transition-colors duration-500",
+              isLight ? "bg-[#FBF9F6]/90" : "bg-[#040A1C]/90"
             )} />
 
             {/* Centered Luxury Details Container */}
@@ -602,7 +599,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     <button
                       type="button"
                       onClick={() => setIsDescExpanded(!isDescExpanded)}
-                      className="sm:hidden mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC] hover:underline cursor-pointer"
+                      className={cn("sm:hidden mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] hover:underline cursor-pointer", isLight ? "text-[#7DD3FC]" : "text-[#B8C7E6]")}
                     >
                       <span>{isDescExpanded ? '− Show Less' : '+ Read Full Overview'}</span>
                     </button>
@@ -612,7 +609,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
 
               {/* Highlights bullet points */}
               {highlights.length > 0 && (
-                <div className={cn("w-full max-w-2xl mx-auto pt-2 sm:pt-5 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-white/10")}>
+                <div className={cn("w-full max-w-2xl mx-auto pt-2 sm:pt-5 border-t transition-colors duration-300", isLight ? "border-[#0B1325]/10" : "border-[rgba(184,199,230,0.12)]")}>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-left">
                     {highlights.slice(0, 4).map((h, i) => (
                       <li key={i} className={cn("flex items-start gap-2 text-[11px] sm:text-[13px] font-light leading-snug transition-colors duration-300", themeTokens.propertyDetail.highlightItem(isLight))}>
@@ -634,9 +631,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           <section
             ref={section3Ref}
             id="property-images-section"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#060D1A' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#060F28' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-30 flex flex-col items-center justify-center overflow-hidden px-2 sm:px-8 transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-30 flex flex-col items-center justify-center overflow-hidden will-change-transform px-2 sm:px-8 transition-colors duration-300",
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)]",
               themeTokens.propertyDetail.showcaseContainer(isLight)
             )}
@@ -644,10 +641,10 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             {/* Subtle Ambient Background Gradients (Desktop only to prevent masking mobile headings) */}
             <div className={cn(
               "hidden sm:block absolute top-0 inset-x-0 h-40 pointer-events-none transition-colors duration-300",
-              isLight ? "bg-gradient-to-b from-[#FBF9F6] to-transparent" : "bg-gradient-to-b from-[#040810] to-transparent"
+              isLight ? "bg-gradient-to-b from-[#FBF9F6] to-transparent" : "bg-gradient-to-b from-[#040A1C] to-transparent"
             )} />
-            <div className="absolute -top-32 right-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-32 left-12 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="hidden md:block absolute -top-32 right-12 w-96 h-96 bg-[#FFFFFF]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="hidden md:block absolute -bottom-32 left-12 w-96 h-96 bg-[#FFFFFF]/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center items-center px-1 sm:px-8 py-1 sm:py-4">
               {/* Section Header */}
@@ -673,13 +670,13 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     testimonials={testimonialsData}
                     autoplay={testimonialsData.length > 1}
                     colors={{
-                      name: isLight ? '#0B1325' : '#F8FAFC',
-                      designation: isLight ? '#6B6661' : '#7DD3FC',
-                      testimony: isLight ? '#6B6661' : '#CBD5E1',
-                      arrowBackground: isLight ? '#FFFFFF' : '#040810',
-                      arrowForeground: isLight ? '#0B1325' : '#F8FAFC',
-                      arrowHoverBackground: isLight ? '#F5F2EC' : '#38BDF8',
-                      arrowBorder: isLight ? 'rgba(11, 19, 37, 0.2)' : 'rgba(255, 255, 255, 0.15)',
+                      name: isLight ? '#0B1325' : '#FFFFFF',
+                      designation: isLight ? '#6B6661' : '#B8C7E6',
+                      testimony: isLight ? '#6B6661' : '#D3DDF2',
+                      arrowBackground: isLight ? '#FFFFFF' : '#040A1C',
+                      arrowForeground: isLight ? '#0B1325' : '#FFFFFF',
+                      arrowHoverBackground: isLight ? '#F5F2EC' : '#0B1838',
+                      arrowBorder: isLight ? 'rgba(11, 19, 37, 0.2)' : 'rgba(184,199,230,0.22)',
                     }}
                     fontSizes={{
                       name: '1.5rem',
@@ -706,9 +703,9 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
           <section
             ref={section4Ref}
             id="property-enquiry-section"
-            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040810' }}
+            style={{ backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
             className={cn(
-              "absolute inset-0 w-full h-full z-40 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col items-center justify-center transition-colors duration-300",
+              "absolute inset-0 w-full h-full z-40 overflow-hidden will-change-transform flex flex-col items-center justify-center transition-colors duration-300",
               "pt-[calc(env(safe-area-inset-top)+64px)] pb-[calc(env(safe-area-inset-bottom)+76px)] px-3 sm:px-6",
               themeTokens.propertyDetail.sectionContainer(isLight)
             )}
@@ -716,7 +713,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             {/* Ambient glow */}
             <div className={cn(
               "absolute inset-0 pointer-events-none transition-opacity duration-300",
-              isLight ? "opacity-0" : "bg-[radial-gradient(circle_at_50%_30%,rgba(56,189,248,0.06)_0%,transparent_70%)] opacity-100"
+              isLight ? "opacity-0" : "bg-[radial-gradient(circle_at_50%_30%,rgba(184,199,230,0.10)_0%,transparent_70%)] opacity-100"
             )} />
 
             <div className="relative z-10 max-w-2xl w-full mx-auto my-auto">
@@ -754,19 +751,19 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                     animate={{ opacity: 1, scale: 1 }}
                     className="py-10 text-center flex flex-col items-center"
                   >
-                    <div className="w-16 h-16 rounded-full border border-sky-400 bg-sky-400/10 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(56,189,248,0.3)]">
-                      <Check size={28} className="text-[#7DD3FC]" strokeWidth={2} />
+                    <div className="w-16 h-16 rounded-full border border-[rgba(184,199,230,0.45)] bg-[rgba(184,199,230,0.08)] flex items-center justify-center mb-6">
+                      <Check size={28} className="text-[#B8C7E6]" strokeWidth={2} />
                     </div>
                     <h3 className={cn("heading-display text-2xl sm:text-3xl font-bold mb-2 transition-colors", themeTokens.propertyDetail.enquiryTitle(isLight))}>
                       Enquiry Registered Confidentially
                     </h3>
                     <p className={cn("text-sm max-w-md mx-auto mb-6 leading-relaxed transition-colors", themeTokens.propertyDetail.enquiryDesc(isLight))}>
-                      Thank you for registering interest in <strong className={isLight ? "text-[#0B1325]" : "text-white"}>{property.name}</strong>. Our private advisory desk has been notified and will reach out directly.
+                      Thank you for registering interest in <strong className={isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"}>{property.name}</strong>. Our private advisory desk has been notified and will reach out directly.
                     </p>
                     {enquiryRef && (
                       <div className={cn(
                         "inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs mb-6",
-                        isLight ? "bg-black/5 border border-black/10 text-[#0B1325]" : "bg-white/[0.04] border border-white/10 text-[#7DD3FC]"
+                        isLight ? "bg-black/5 border border-black/10 text-[#0B1325]" : "bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.12)] text-[#B8C7E6]"
                       )}>
                         <span className="opacity-40 uppercase">Ref:</span>
                         <span className="font-semibold">{enquiryRef}</span>
@@ -859,7 +856,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         <span className="font-medium truncate">{property.name}</span>
                         <span className={cn(
                           "font-mono text-[10px] uppercase ml-2 flex-shrink-0 font-medium transition-colors",
-                          isLight ? "text-[#6B6661]" : "text-[#7DD3FC]"
+                          isLight ? "text-[#6B6661]" : "text-[#B8C7E6]"
                         )}>
                           {property.city || 'Dubai'}
                         </span>
@@ -891,7 +888,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         onChange={(e) => setFormConsent(e.target.checked)}
                         className={cn(
                           "w-3.5 h-3.5 sm:w-4 sm:h-4 rounded cursor-pointer",
-                          isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-[#7DD3FC] focus:ring-0"
+                          isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-[rgba(184,199,230,0.22)] bg-[rgba(184,199,230,0.06)] text-[#B8C7E6] focus:ring-0"
                         )}
                       />
                       <label htmlFor="property-enquiry-consent" className={cn("text-[10px] sm:text-[11px] cursor-pointer transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
@@ -921,7 +918,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
       {/* =========================================================================
           FOOTER (Follows the 4 stacked pinned sections)
       ========================================================================= */}
-      <div className={cn("relative z-20 border-t transition-colors duration-300", isLight ? "bg-[#FBF9F6] border-[#0B1325]/10" : "bg-[#040810] border-white/10")}>
+      <div className={cn("relative z-20 border-t transition-colors duration-300", isLight ? "bg-[#FBF9F6] border-[#0B1325]/10" : "bg-[#040A1C] border-[rgba(184,199,230,0.12)]")}>
         <Footer />
       </div>
 
@@ -935,7 +932,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               transition={{ duration: 0.35, ease: 'easeOut' }}
               className={cn(
                 "fixed inset-0 z-[9999] flex flex-col items-center justify-center pointer-events-auto select-none transition-colors",
-                isLight ? "bg-[#FBF9F6]" : "bg-[#040810]"
+                isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
               )}
             >
               <OrbitalLoader

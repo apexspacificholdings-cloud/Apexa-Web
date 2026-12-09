@@ -223,7 +223,7 @@ export function DialogContainer({ children, className }: DialogContainerProps) {
         <>
           <motion.div
             key={`backdrop-${uniqueId}`}
-            className="fixed inset-0 h-full z-50 w-full bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 h-full z-50 w-full bg-[#020617]/80 backdrop-blur-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

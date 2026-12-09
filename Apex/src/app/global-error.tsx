@@ -36,8 +36,8 @@ export default function GlobalError({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#040810',
-          color: '#F8FAFC',
+          backgroundColor: '#040A1C',
+          color: '#FFFFFF',
           fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
           padding: '24px',
         }}
@@ -49,8 +49,8 @@ export default function GlobalError({
             textAlign: 'center',
             padding: '40px 28px',
             borderRadius: '20px',
-            border: '1px solid rgba(255,255,255,0.12)',
-            backgroundColor: '#070E1C',
+            border: '1px solid rgba(184,199,230,0.22)',
+            backgroundColor: '#071230',
           }}
         >
           <p
@@ -58,7 +58,7 @@ export default function GlobalError({
               fontSize: '10px',
               letterSpacing: '0.28em',
               textTransform: 'uppercase',
-              color: '#7DD3FC',
+              color: '#B8C7E6',
               marginBottom: '12px',
             }}
           >
@@ -67,7 +67,7 @@ export default function GlobalError({
           <h1 style={{ fontSize: '24px', fontWeight: 600, margin: '0 0 12px 0' }}>
             Platform Under Brief Maintenance
           </h1>
-          <p style={{ fontSize: '14px', color: '#94A3B8', lineHeight: 1.6, margin: '0 0 24px 0' }}>
+          <p style={{ fontSize: '14px', color: '#A8B8DA', lineHeight: 1.6, margin: '0 0 24px 0' }}>
             We are currently performing a brief update to enhance your browsing experience. Please refresh the page or return to our homepage.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -81,8 +81,8 @@ export default function GlobalError({
                 padding: '12px 24px',
                 borderRadius: '999px',
                 border: 'none',
-                backgroundColor: '#FFFFFF',
-                color: '#040810',
+                backgroundColor: '#0B1838',
+                color: '#040A1C',
                 fontSize: '12px',
                 fontWeight: 600,
                 letterSpacing: '0.12em',
@@ -97,8 +97,8 @@ export default function GlobalError({
               style={{
                 padding: '12px 24px',
                 borderRadius: '999px',
-                border: '1px solid rgba(255,255,255,0.2)',
-                color: '#F8FAFC',
+                border: '1px solid rgba(184,199,230,0.22)',
+                color: '#FFFFFF',
                 fontSize: '12px',
                 fontWeight: 600,
                 letterSpacing: '0.12em',
@@ -109,9 +109,9 @@ export default function GlobalError({
               Return Home
             </a>
           </div>
-          <p style={{ fontSize: '11px', color: '#64748B', marginTop: '24px' }}>
+          <p style={{ fontSize: '11px', color: '#8A9BBE', marginTop: '24px' }}>
             Assistance:{' '}
-            <a href="mailto:contact@apexpacificholdings.com" style={{ color: '#7DD3FC' }}>
+            <a href="mailto:contact@apexpacificholdings.com" style={{ color: '#B8C7E6' }}>
               contact@apexpacificholdings.com
             </a>
           </p>

@@ -73,7 +73,7 @@ export function ScrollCornerNavigator() {
         className={`relative group w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl flex items-center justify-center transition-all duration-300 cursor-pointer select-none ${
           isLight
             ? 'bg-white/90 hover:bg-[#FDFCFB] border border-[#0B1325]/20 hover:border-[#0B1325] text-[#0B1325] hover:text-[#0B1325] shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_0_20px_rgba(11,19,37,0.15)]'
-            : 'bg-[#071426]/85 hover:bg-[#0A1B32] border border-white/20 hover:border-sky-400 text-white hover:text-sky-300 shadow-[0_8px_30px_rgba(0,0,0,0.65)] hover:shadow-[0_0_25px_rgba(56,189,248,0.35)]'
+            : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#0B1838] border border-[rgba(184,199,230,0.40)] hover:border-[#0B1838] text-[#FFFFFF] shadow-[0_8px_30px_rgba(1,4,14,0.65)]'
         }`}
       >
         {/* Subtle SVG Scroll Progress Ring */}
@@ -87,7 +87,7 @@ export function ScrollCornerNavigator() {
             cy="24"
             r={radius}
             fill="none"
-            stroke={isLight ? 'rgba(11, 19, 37, 0.12)' : 'rgba(255, 255, 255, 0.12)'}
+            stroke={isLight ? 'rgba(11, 19, 37, 0.12)' : 'rgba(184,199,230, 0.12)'}
             strokeWidth="2"
           />
           {/* Active progress fill */}
@@ -96,7 +96,7 @@ export function ScrollCornerNavigator() {
             cy="24"
             r={radius}
             fill="none"
-            stroke={isLight ? '#0B1325' : '#38BDF8'}
+            stroke={isLight ? '#0B1325' : '#FFFFFF'}
             strokeWidth="2"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
@@ -138,7 +138,7 @@ export function ScrollCornerNavigator() {
           className={`hidden sm:inline-block absolute right-full mr-3.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md text-[10px] font-mono tracking-widest uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg ${
             isLight
               ? 'bg-white/95 border border-[#0B1325]/15 text-[#0B1325]'
-              : 'bg-[#071426]/90 border border-white/15 text-white'
+              : 'bg-[#071230]/90 border border-[rgba(184,199,230,0.22)] text-[#FFFFFF]'
           }`}
         >
           {isAtTop ? 'EXPLORE' : 'TOP'}

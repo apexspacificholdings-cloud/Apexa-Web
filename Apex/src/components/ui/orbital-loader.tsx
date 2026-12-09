@@ -62,31 +62,31 @@ export function OrbitalLoader({
 
   const ringOuterColor =
     isLightProp !== undefined
-      ? (isLightProp ? "border-t-[#0B1325]" : "border-t-sky-400")
+      ? (isLightProp ? "border-t-[#0B1325]" : "border-t-[#FFFFFF]")
       : isLight
       ? "border-t-[#0B1325]"
-      : "border-t-[#0B1325] dark:border-t-sky-400"
+      : "border-t-[#0B1325] dark:border-t-[#FFFFFF]"
 
   const ringMidColor =
     isLightProp !== undefined
-      ? (isLightProp ? "border-t-[#6B6661]" : "border-t-white")
+      ? (isLightProp ? "border-t-[#6B6661]" : "border-t-[#FFFFFF]")
       : isLight
       ? "border-t-[#6B6661]"
-      : "border-t-[#6B6661] dark:border-t-white"
+      : "border-t-[#6B6661] dark:border-t-[#FFFFFF]"
 
   const ringInnerColor =
     isLightProp !== undefined
-      ? (isLightProp ? "border-t-[#0B1325]/40" : "border-t-sky-300")
+      ? (isLightProp ? "border-t-[#0B1325]/40" : "border-t-[#B8C7E6]")
       : isLight
       ? "border-t-[#0B1325]/40"
-      : "border-t-[#0B1325]/40 dark:border-t-sky-300"
+      : "border-t-[#0B1325]/40 dark:border-t-[#B8C7E6]"
 
   const messageColor =
     isLightProp !== undefined
-      ? (isLightProp ? "text-[#0B1325] font-semibold" : "text-sky-200")
+      ? (isLightProp ? "text-[#0B1325] font-semibold" : "text-[#E3EAF8]")
       : isLight
       ? "text-[#0B1325] font-semibold"
-      : "text-[#0B1325] font-semibold dark:text-sky-200 dark:font-normal"
+      : "text-[#0B1325] font-semibold dark:text-[#E3EAF8] dark:font-normal"
 
   return (
     <div className={cn(orbitalLoaderVariants({ messagePlacement }))}>

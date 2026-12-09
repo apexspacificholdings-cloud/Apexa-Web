@@ -100,7 +100,7 @@ export default async function Home() {
         initialCountries={initialCountries}
         whatsappNumber={homepage?.contactWhatsappNumber || null}
       />
-      <main className="bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040810] dark:text-[#F8FAFC] transition-colors">
+      <main className="bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040A1C] dark:text-[#FFFFFF] transition-colors">
         {/* Master Pinned Cinematic Stack (Server Component fetching dynamic DB data) */}
         <LaunchesCinematicStackServer />
 

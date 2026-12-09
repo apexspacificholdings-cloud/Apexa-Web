@@ -52,7 +52,7 @@ export default async function ContactPage() {
         initialCountries={countries.map((c) => ({ id: c.id, slug: c.slug, name: c.name, displayName: c.displayName }))}
         whatsappNumber={homepage?.contactWhatsappNumber || null}
       />
-      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040810] dark:text-[#F8FAFC] pt-32 pb-24 relative overflow-hidden">
+      <main className="min-h-screen bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040A1C] dark:text-[#FFFFFF] pt-32 pb-24 relative overflow-hidden">
         {/* Background Video (Admin-managed via Homepage Content advisoryVideoUrl) */}
         <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
           {advisoryVideoUrl && (
@@ -66,11 +66,11 @@ export default async function ContactPage() {
               className="w-full h-full object-cover object-center opacity-20 dark:opacity-30"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FBF9F6] via-[#FBF9F6]/80 to-[#FBF9F6] dark:from-[#040810] dark:via-transparent dark:to-[#040810]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FBF9F6] via-[#FBF9F6]/80 to-[#FBF9F6] dark:from-[#040A1C] dark:via-transparent dark:to-[#040A1C]" />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-8">
-          <Suspense fallback={<div className="text-center py-20 text-xs font-mono text-sky-400">Loading advisory portal...</div>}>
+          <Suspense fallback={<div className="text-center py-20 text-xs font-mono text-[#0B1325] dark:text-[#B8C7E6]">Loading advisory portal...</div>}>
             <ContactForm serviceOptions={serviceOptions} contactCms={homepage} />
           </Suspense>
         </div>
