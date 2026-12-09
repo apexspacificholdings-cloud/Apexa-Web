@@ -404,7 +404,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.80)] via-[rgba(3,10,11,0.30)] to-[rgba(3,10,11,0.50)] pointer-events-none" />
 
             {/* Dynamic Discrete Back Pill (Top Left, context-aware reverse routing) */}
-            <div className="absolute top-24 left-6 sm:left-12 z-20">
+            <div className="absolute top-20 sm:top-24 left-4 sm:left-12 z-30">
               <Link
                 href={targetBackHref}
                 onClick={(e) => {
@@ -424,7 +424,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
             </div>
 
             {/* Cinematic Property Name Hero Title — Refined Bespoke Typography */}
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-start sm:justify-center text-center px-6 pt-28 sm:pt-0 pointer-events-none">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pt-12 pb-44 sm:pt-0 sm:pb-0 pointer-events-none">
               <motion.div
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
