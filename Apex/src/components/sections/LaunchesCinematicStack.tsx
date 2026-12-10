@@ -305,11 +305,13 @@ export function LaunchesCinematicStack({
   const colPointerIdRef = useRef<number | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isMobileDevice, setIsMobileDevice] = useState(false)
+  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 1280, h: 800 })
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768)
       setIsMobileDevice(window.innerWidth <= 1024)
+      setViewportSize({ w: window.innerWidth, h: window.innerHeight })
     }
     handleResize()
     window.addEventListener('resize', handleResize)
@@ -2261,7 +2263,7 @@ export function LaunchesCinematicStack({
               </>
             )}
 
-            <div className="relative w-full h-[clamp(165px,28dvh,230px)] sm:h-[clamp(190px,36dvh,330px)] flex items-center justify-center">
+            <div className="relative w-full h-[clamp(165px,28dvh,230px)] sm:h-[clamp(210px,40dvh,350px)] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A8B8DA]">
@@ -2280,9 +2282,12 @@ export function LaunchesCinematicStack({
                   const isWrappingAround = Math.abs(diff - prevDiff) > Math.max(2, totalItems / 2)
 
                   const isActive = diff === 0
-                  const spacing = isMobile ? 215 : (typeof window !== 'undefined' && window.innerWidth < 1180 ? 315 : 420)
+                  const cardWidthPx = viewportSize.w < 640
+                    ? Math.min(Math.max(viewportSize.w * 0.68, 240), 320)
+                    : Math.round(Math.min(Math.max(viewportSize.h * 0.40, 210), 350) * 1.54)
+                  const spacing = Math.round(cardWidthPx * 0.76)
                   const tx = diff * spacing
-                  const scale = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.86 : 0.74
+                  const scale = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.82 : 0.68
                   const opacity = isActive ? 1.0 : Math.abs(diff) === 1 ? 0.50 : 0.20
                   const zIndex = isActive ? 30 : 25 - Math.abs(diff)
 
@@ -2324,7 +2329,7 @@ export function LaunchesCinematicStack({
                         zIndex,
                       }}
                       className={cn(
-                        'absolute w-[clamp(240px,68vw,320px)] h-[clamp(165px,28dvh,230px)] sm:w-auto sm:h-[clamp(190px,36dvh,330px)] sm:aspect-[1.54/1] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
+                        'absolute w-[clamp(240px,68vw,320px)] h-[clamp(165px,28dvh,230px)] sm:w-auto sm:h-[clamp(210px,40dvh,350px)] sm:aspect-[1.54/1] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
                         themeTokens.collection.carouselCard(isLight, isActive)
                       )}
                     >
