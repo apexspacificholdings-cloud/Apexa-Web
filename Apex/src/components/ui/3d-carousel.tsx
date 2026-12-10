@@ -182,20 +182,41 @@ const Carousel = memo(
     onRotateRef,
   }: CarouselProps) => {
     const [isMounted, setIsMounted] = useState(false)
+    const [viewport, setViewport] = useState<{ w: number; h: number }>({ w: 1280, h: 800 })
     useEffect(() => {
       setIsMounted(true)
+      const updateViewport = () => {
+        setViewport({ w: window.innerWidth, h: window.innerHeight })
+      }
+      updateViewport()
+      window.addEventListener("resize", updateViewport)
+      return () => window.removeEventListener("resize", updateViewport)
     }, [])
-    const isScreenSizeSm = useMediaQuery("(max-width: 640px)")
-    const effectiveScreenSizeSm = isMounted ? isScreenSizeSm : false
-    // Consistent card geometry: cards maintain luxury proportions across any number of items
+    const effectiveVw = isMounted ? viewport.w : 1280
+    const effectiveVh = isMounted ? viewport.h : 800
+    const isMobileViewport = effectiveVw < 640
+    // Fluid card width scaled to both viewport width and height so cards are
+    // crisp and prominent on phones & large desktops without crowding 14" laptops.
     const faceCount = Math.max(cards.length, 6)
-    const faceWidth = effectiveScreenSizeSm ? 175 : 270
+    const faceWidth = isMobileViewport
+      ? Math.round(Math.min(Math.max(effectiveVw * 0.53, 190), 255))
+      : Math.round(
+          Math.min(
+            Math.max(Math.min(effectiveVw * 0.22, effectiveVh * 0.36), 240),
+            420
+          )
+        )
+    const perspectivePx = isMobileViewport
+      ? 920
+      : Math.round(Math.min(Math.max(effectiveVw * 0.85, 1050), 1500))
     const radius = Math.round(faceWidth / (2 * Math.tan(Math.PI / faceCount)))
     const cylinderWidth = faceWidth * faceCount
     const rotation = useMotionValue(0)
+    // Translate cylinder back by -radius so the front-most card sits at z=0 (scale=1.0)
+    // instead of z=+radius where perspective magnifies it into surrounding text and controls.
     const transform = useTransform(
       rotation,
-      (value) => `rotate3d(0, 1, 0, ${value}deg)`
+      (value) => `translateZ(-${radius}px) rotate3d(0, 1, 0, ${value}deg)`
     )
 
     const isHoveredRef = useRef(false)
@@ -477,7 +498,7 @@ const Carousel = memo(
         suppressHydrationWarning
         className="flex h-full items-center justify-center bg-transparent touch-pan-y"
         style={{
-          perspective: effectiveScreenSizeSm ? "850px" : "1200px",
+          perspective: `${perspectivePx}px`,
           transformStyle: "preserve-3d",
           willChange: "transform",
           touchAction: "pan-y",
@@ -664,7 +685,7 @@ function ThreeDPhotoCarousel({
       </div>
 
       {showControls && (
-        <div className="w-full flex items-center justify-center gap-6 sm:gap-8 mt-7 sm:mt-10 pt-2 pb-2 shrink-0 pointer-events-auto relative z-20">
+        <div className="w-full flex items-center justify-center gap-10 sm:gap-14 mt-[clamp(22px,3.5dvh,48px)] pt-2 pb-2 shrink-0 pointer-events-auto relative z-20">
           <button
             type="button"
             onClick={handlePrev}

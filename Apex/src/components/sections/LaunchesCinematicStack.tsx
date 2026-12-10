@@ -858,7 +858,7 @@ export function LaunchesCinematicStack({
           tabIndex={0}
           data-interactive="true"
           className={cn(
-            "relative w-full h-[200px] sm:h-[270px] md:h-[300px] lg:h-[330px] xl:h-[360px] max-h-[38vh] rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
+            "relative w-full h-full rounded-2xl overflow-hidden transition-all duration-300 group cursor-pointer touch-pan-y",
             themeTokens.spacesInTheRound.cardBorder(isLight)
           )}
           style={{
@@ -2801,7 +2801,7 @@ export function LaunchesCinematicStack({
           ref={layer8Ref}
           style={{ zIndex: 90, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-center px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+70px)] sm:pb-6 border-t overflow-hidden select-none transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[90] flex flex-col justify-center px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-[calc(env(safe-area-inset-bottom)+78px)] sm:pb-8 border-t overflow-hidden select-none transition-colors duration-300",
             themeTokens.spacesInTheRound.container(isLight)
           )}
         >
@@ -2815,8 +2815,8 @@ export function LaunchesCinematicStack({
             )}
           />
 
-          {/* 1. Top Header: Positioned close to the rotating 3D carousel with balanced breathing room */}
-          <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 shrink-0 pointer-events-auto mb-5 sm:mb-8 lg:mb-10">
+          {/* 1. Top Header: Positioned above the rotating 3D carousel with guaranteed clearance */}
+          <div className="relative z-20 w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 shrink-0 pointer-events-auto mb-[clamp(18px,3dvh,42px)]">
             <div>
               <h2 className={cn("heading-display font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-tight leading-none transition-colors duration-300", themeTokens.spacesInTheRound.title(isLight))}>
                 {renderSplitHeading(
@@ -2832,7 +2832,7 @@ export function LaunchesCinematicStack({
           </div>
 
           {/* 2. 3D Rotating Circular Carousel Stage using Framer Motion 3D Physics */}
-          <div className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col items-center justify-center pointer-events-auto mt-2 sm:mt-4 overflow-visible px-4 sm:px-8">
+          <div className="relative z-10 w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col items-center justify-center pointer-events-auto mt-1 sm:mt-2 overflow-visible px-4 sm:px-8">
             {roundCarouselCards.length === 0 ? (
               <div className="text-center px-6 py-12">
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A8B8DA]">
@@ -2845,7 +2845,7 @@ export function LaunchesCinematicStack({
                 showControls={true}
                 enableLightbox={false}
                 autoRotateSpeed={isMobile ? 6 : 8}
-                heightClassName="h-[260px] sm:h-[310px] md:h-[350px] lg:h-[380px] xl:h-[410px]"
+                heightClassName="h-[clamp(235px,38dvh,330px)] sm:h-[clamp(260px,48dvh,520px)]"
                 isLight={isLight}
                 onItemClick={(item) => {
                   if (item.href) {
