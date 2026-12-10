@@ -122,15 +122,15 @@ const CarouselCard = memo(
     const angleBase = index * (360 / faceCount)
 
     // Calculate dynamic visibility and opacity based on angle from camera
-    // Front hemisphere cards stay 100% visible, smoothly fading as they rotate towards the back (> 80 deg)
+    // Front arc cards stay 100% visible, smoothly dissolving as they curve into the side/back arc
     const cardOpacity = useTransform(rotation, (rot: number) => {
       let angle = (angleBase + rot) % 360
       if (angle > 180) angle -= 360
       if (angle < -180) angle += 360
       const absAngle = Math.abs(angle)
-      if (absAngle >= 96) return 0
-      if (absAngle <= 80) return 1
-      return (96 - absAngle) / 16
+      if (absAngle >= 84) return 0
+      if (absAngle <= 56) return 1
+      return (84 - absAngle) / 28
     })
 
     const pointerEvents = useTransform(cardOpacity, (op: number) =>
@@ -195,20 +195,24 @@ const Carousel = memo(
     const effectiveVw = isMounted ? viewport.w : 1280
     const effectiveVh = isMounted ? viewport.h : 800
     const isMobileViewport = effectiveVw < 640
-    // Fluid card width scaled to both viewport width and height so cards are
-    // crisp and prominent on phones & large desktops without crowding 14" laptops.
+    // Fluid card width constrained so the visible 3D ring fits INSIDE any viewport width & height
     const faceCount = Math.max(cards.length, 6)
+    const availableWidth = isMobileViewport
+      ? Math.max(effectiveVw - 32, 260)
+      : Math.min(effectiveVw - 96, 1200)
+    const ringFactor = 1 / Math.tan(Math.PI / faceCount) + 0.45
+    const maxFaceForRing = Math.floor(availableWidth / ringFactor)
     const faceWidth = isMobileViewport
-      ? Math.round(Math.min(Math.max(effectiveVw * 0.53, 190), 255))
+      ? Math.round(Math.min(Math.max(maxFaceForRing, 140), Math.min(effectiveVw * 0.44, 210)))
       : Math.round(
           Math.min(
-            Math.max(Math.min(effectiveVw * 0.22, effectiveVh * 0.36), 240),
-            420
+            Math.max(Math.min(maxFaceForRing, effectiveVh * 0.34), 210),
+            360
           )
         )
     const perspectivePx = isMobileViewport
-      ? 920
-      : Math.round(Math.min(Math.max(effectiveVw * 0.85, 1050), 1500))
+      ? 680
+      : Math.round(Math.min(Math.max(effectiveVw * 0.72, 920), 1250))
     const radius = Math.round(faceWidth / (2 * Math.tan(Math.PI / faceCount)))
     const cylinderWidth = faceWidth * faceCount
     const rotation = useMotionValue(0)

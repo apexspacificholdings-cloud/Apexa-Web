@@ -2123,7 +2123,7 @@ export function LaunchesCinematicStack({
           data-section="collection"
           style={{ zIndex: 60, backgroundColor: isLight ? '#FBF9F6' : '#040A1C' }}
           className={cn(
-            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[60] flex flex-col justify-between pt-[calc(env(safe-area-inset-top)+84px)] sm:pt-24 md:pt-28 px-4 sm:px-8 md:px-12 pb-[calc(env(safe-area-inset-bottom)+92px)] sm:pb-14 md:pb-16 lg:pb-20 border-t overflow-hidden transition-colors duration-300",
+            "absolute inset-0 w-full h-[100dvh] max-h-[100dvh] will-change-transform z-[60] flex flex-col justify-between pt-[calc(env(safe-area-inset-top)+76px)] sm:pt-20 md:pt-24 px-4 sm:px-8 md:px-12 pb-[calc(env(safe-area-inset-bottom)+84px)] sm:pb-8 md:pb-10 lg:pb-12 border-t overflow-hidden transition-colors duration-300",
             themeTokens.collection.container(isLight)
           )}
         >
@@ -2220,7 +2220,7 @@ export function LaunchesCinematicStack({
               }
             }}
             style={{ touchAction: 'pan-y' }}
-            className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex items-center justify-center my-auto px-4 sm:px-10 overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
+            className="relative w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex items-center justify-center my-2 sm:my-3 px-4 sm:px-10 overflow-hidden select-none pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* Left / Right Floating Chevrons for effortless 1-click circular rotation */}
             {totalItems > 1 && (
@@ -2261,7 +2261,7 @@ export function LaunchesCinematicStack({
               </>
             )}
 
-            <div className="relative w-full h-[185px] sm:h-[220px] md:h-[280px] lg:h-[320px] xl:h-[360px] flex items-center justify-center">
+            <div className="relative w-full h-[clamp(165px,28dvh,230px)] sm:h-[clamp(190px,36dvh,330px)] flex items-center justify-center">
               {COLLECTION_COUNTRIES.length === 0 ? (
                 <div className="text-center px-6">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A8B8DA]">
@@ -2324,7 +2324,7 @@ export function LaunchesCinematicStack({
                         zIndex,
                       }}
                       className={cn(
-                        'absolute w-[250px] h-[175px] sm:w-[300px] sm:h-[205px] md:w-[370px] md:h-[245px] lg:w-[460px] lg:h-[300px] xl:w-[500px] xl:h-[325px] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
+                        'absolute w-[clamp(240px,68vw,320px)] h-[clamp(165px,28dvh,230px)] sm:w-auto sm:h-[clamp(190px,36dvh,330px)] sm:aspect-[1.54/1] rounded-2xl overflow-hidden shadow-2xl transition-shadow cursor-pointer will-change-transform group',
                         themeTokens.collection.carouselCard(isLight, isActive)
                       )}
                     >
@@ -2333,12 +2333,12 @@ export function LaunchesCinematicStack({
                           src={item.image}
                           alt={`${item.displayName || item.countryName} Collection`}
                           fill
-                          className="object-fill transition-transform duration-700 group-hover:scale-105"
-                          sizes="(max-width: 768px) 280px, 540px"
+                          className="object-fill rounded-2xl transition-transform duration-700 group-hover:scale-105"
+                          sizes="(max-width: 768px) 320px, 540px"
                           priority={isActive}
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#071230] flex items-center justify-center">
+                        <div className="w-full h-full rounded-2xl bg-[#071230] flex items-center justify-center">
                           <span className="font-display text-xl text-[#F4F7FF]">
                             {item.displayName || item.countryName}
                           </span>
@@ -2346,7 +2346,7 @@ export function LaunchesCinematicStack({
                       )}
 
                     {/* Subtle Gradient Overlay for Clean Artwork Display */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,10,28,0.55)] via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-[rgba(4,10,28,0.55)] via-transparent to-transparent pointer-events-none" />
 
                     {/* Card Overlay: Place/country text removed as requested since artwork already contains it */}
                     <div className="absolute inset-0 flex flex-col justify-end p-3.5 sm:p-5 pointer-events-none">
