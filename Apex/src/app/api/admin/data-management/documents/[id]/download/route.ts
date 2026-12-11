@@ -48,6 +48,8 @@ export async function GET(
         'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${safeDownloadName}"`,
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Content-Security-Policy': "default-src 'self'; frame-ancestors 'self'",
       },
     })
   } catch (error) {

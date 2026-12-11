@@ -155,6 +155,13 @@ const nextConfig: NextConfig = {
         },
       ],
     },
+    {
+      source: '/api/admin/data-management/documents/:id/download',
+      headers: [
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "default-src 'self'; frame-ancestors 'self'" },
+      ],
+    },
   ],
 }
 
