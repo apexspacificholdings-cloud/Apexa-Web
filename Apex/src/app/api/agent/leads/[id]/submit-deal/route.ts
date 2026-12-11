@@ -134,7 +134,7 @@ export async function POST(
         soldAreaSqft: resolvedSqft,
         commissionRatePerSqft: resolvedRate,
         commissionAmount: computedComm,
-        commissionCurrency: 'INR',
+        commissionCurrency: (lead.commissionCurrency || 'INR').toUpperCase(),
         status: 'UNDER_CONTRACT' as const,
         submittedByAgentId: agent.id,
         submittedAt: new Date(),

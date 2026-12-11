@@ -188,7 +188,11 @@ export async function PATCH(
       }
     }
 
-    if (data.assignedSqft !== undefined || data.commissionRatePerSqft !== undefined) {
+    if (
+      data.assignedSqft !== undefined ||
+      data.commissionRatePerSqft !== undefined ||
+      data.commissionCurrency !== undefined
+    ) {
       const nextSqft =
         data.assignedSqft !== undefined
           ? data.assignedSqft
@@ -204,7 +208,11 @@ export async function PATCH(
 
       updateData.assignedSqft = nextSqft
       updateData.commissionRatePerSqft = nextRate
-      updateData.commissionCurrency = (data.commissionCurrency || 'INR').toUpperCase()
+      updateData.commissionCurrency = (
+        data.commissionCurrency ||
+        existing.commissionCurrency ||
+        'INR'
+      ).toUpperCase()
       if (nextSqft && nextRate && nextSqft > 0 && nextRate > 0) {
         updateData.estimatedCommission = computePerSqftCommission(nextSqft, nextRate)
         updateData.commissionStatus = 'CONFIRMED'

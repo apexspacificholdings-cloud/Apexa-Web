@@ -78,6 +78,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
   const containerRef = useRef<HTMLDivElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
   const section1Ref = useRef<HTMLElement>(null)
+  const videoStageRef = useRef<HTMLDivElement>(null)
   const videoWrapperRef = useRef<HTMLDivElement>(null)
   const section2Ref = useRef<HTMLElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -99,12 +100,45 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
   const [enquiryRef, setEnquiryRef] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
   const [videoLoaded, setVideoLoaded] = useState(false)
+  const [mediaAspect, setMediaAspect] = useState<number | null>(null)
+  const [desktopBox, setDesktopBox] = useState<{ width: number; height: number } | null>(null)
   const [isGsapReady, setIsGsapReady] = useState(false)
   const [isPageReady, setIsPageReady] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [country.slug])
+
+  // Compute exact aspect-matched box dimensions on tablet/laptop/desktop so the
+  // video fits crisply inside its container without ultra-wide cropping or upscaling blur.
+  useEffect(() => {
+    const stageEl = videoStageRef.current
+    if (!stageEl) return
+
+    const computeBox = () => {
+      if (window.innerWidth < 640) {
+        setDesktopBox(null)
+        return
+      }
+      const rect = stageEl.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+      const targetRatio = mediaAspect || 16 / 9
+      const fitW = Math.floor(Math.min(rect.width, rect.height * targetRatio))
+      const fitH = Math.floor(fitW / targetRatio)
+      if (fitW > 0 && fitH > 0) {
+        setDesktopBox({ width: fitW, height: fitH })
+      }
+    }
+
+    computeBox()
+    const ro = new ResizeObserver(computeBox)
+    ro.observe(stageEl)
+    window.addEventListener('resize', computeBox)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', computeBox)
+    }
+  }, [mediaAspect])
 
   // Mark collection page ready when both GSAP is initialized and hero video/fallback has loaded
   useEffect(() => {
@@ -149,9 +183,9 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
 
-      // Initial positions
+      // Initial positions (start at 0.96 scale on desktop so video stays razor-sharp without raster blur)
       gsap.set(s1, { yPercent: 0, opacity: 1 })
-      gsap.set(videoWrap, { scale: 0.84, opacity: 0.92, transformOrigin: 'center center' })
+      gsap.set(videoWrap, { scale: isMob ? 0.9 : 0.96, opacity: 0.95, transformOrigin: 'center center' })
       gsap.set(s2, { yPercent: 100 })
       gsap.set(s3, { yPercent: 100 })
 
@@ -406,12 +440,20 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                 </div>
               </div>
 
-              {/* Balanced Video Container — Takes ~65-70% of viewport, zooms to full size on scroll */}
-              <div className="flex-1 min-h-0 w-full flex flex-col justify-center pb-2 sm:pb-3 items-center">
+              {/* Balanced Video Container — Fits natural video aspect ratio cleanly on laptop/desktop */}
+              <div
+                ref={videoStageRef}
+                className="flex-1 min-h-0 w-full flex flex-col justify-center pb-2 sm:pb-3 items-center"
+              >
                 <div
                   ref={videoWrapperRef}
+                  style={
+                    desktopBox
+                      ? { width: `${desktopBox.width}px`, height: `${desktopBox.height}px` }
+                      : undefined
+                  }
                   className={cn(
-                    "relative w-full h-[52vh] sm:h-[62vh] lg:h-[65vh] max-h-[68vh] rounded-2xl sm:rounded-3xl overflow-hidden will-change-transform transition-all duration-300",
+                    "relative w-full h-[52vh] sm:w-auto sm:h-full max-w-full max-h-full rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-300",
                     themeTokens.collectionCountry.videoFrame(isLight)
                   )}
                 >
@@ -426,6 +468,13 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       muted
                       playsInline
                       preload="auto"
+                      onLoadedMetadata={(e) => {
+                        const vw = e.currentTarget.videoWidth
+                        const vh = e.currentTarget.videoHeight
+                        if (vw > 0 && vh > 0) {
+                          setMediaAspect(vw / vh)
+                        }
+                      }}
                       onLoadedData={() => {
                         setVideoLoaded(true)
                       }}
@@ -435,7 +484,14 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                     <img
                       src={encodeURI(country.heroVideoThumb || country.cardImage!)}
                       alt={country.displayName || country.name}
-                      onLoad={() => setVideoLoaded(true)}
+                      onLoad={(e) => {
+                        const nw = e.currentTarget.naturalWidth
+                        const nh = e.currentTarget.naturalHeight
+                        if (nw > 0 && nh > 0) {
+                          setMediaAspect(nw / nh)
+                        }
+                        setVideoLoaded(true)
+                      }}
                       className="w-full h-full object-cover object-center pointer-events-none"
                     />
                   ) : (

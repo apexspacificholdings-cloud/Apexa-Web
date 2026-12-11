@@ -5,6 +5,7 @@ import { closeDealTransaction } from '@/../prisma/deal_service'
 import { revalidatePropertyCms } from '@/lib/revalidate'
 import { sendAgentDealClosedEmail, sendClientDealClosedEmail } from '@/lib/email'
 import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
+import { formatCurrencyAmount } from '@/config/currencies'
 import { customAlphabet } from 'nanoid'
 
 const generateDealRef = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 8)
@@ -30,6 +31,7 @@ export async function POST(
       createLead,
       soldAreaSqft,
       commissionRatePerSqft,
+      commissionCurrency,
     } = body
 
     if (actualSalePrice === undefined || actualSalePrice === null) {
@@ -113,7 +115,7 @@ export async function POST(
     const linkedLead = result.lead?.id
       ? await db.lead.findUnique({
           where: { id: result.lead.id },
-          select: { assignedSqft: true, commissionRatePerSqft: true },
+          select: { assignedSqft: true, commissionRatePerSqft: true, commissionCurrency: true },
         })
       : null
 
@@ -141,6 +143,13 @@ export async function POST(
         ? Number(property.commissionRatePerSqft)
         : null
 
+    const finalCommissionCurrency = (
+      (typeof commissionCurrency === 'string' && commissionCurrency.trim()) ||
+      targetDeal.commissionCurrency ||
+      linkedLead?.commissionCurrency ||
+      'INR'
+    ).toUpperCase()
+
     let finalCommissionAmount: number | null = null
     if (finalSqft && finalRatePerSqft && finalSqft > 0 && finalRatePerSqft > 0) {
       finalCommissionAmount = computePerSqftCommission(finalSqft, finalRatePerSqft)
@@ -150,7 +159,7 @@ export async function POST(
           soldAreaSqft: finalSqft,
           commissionRatePerSqft: finalRatePerSqft,
           commissionAmount: finalCommissionAmount,
-          commissionCurrency: 'INR',
+          commissionCurrency: finalCommissionCurrency,
         },
       })
     }
@@ -182,7 +191,7 @@ export async function POST(
               : (salePriceNum * commissionPct) / 100
           const commDisplay =
             finalCommissionAmount !== null && finalSqft && finalRatePerSqft
-              ? `₹${finalCommissionAmount.toLocaleString('en-IN')} (${finalSqft.toLocaleString()} sqft × ₹${finalRatePerSqft}/sqft)`
+              ? `${formatCurrencyAmount(finalCommissionAmount, finalCommissionCurrency)} (${finalSqft.toLocaleString()} sqft × ${formatCurrencyAmount(finalRatePerSqft, finalCommissionCurrency)}/sqft)`
               : `${currency} ${commissionAmount.toLocaleString()} (${commissionPct}%)`
 
           await db.agentNotification.create({

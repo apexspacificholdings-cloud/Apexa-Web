@@ -20,6 +20,7 @@ import {
 import { useAdminToast } from '../AdminToast'
 import { LEAD_STATUS_META, LEAD_STATUS_ORDER } from '@/lib/leads'
 import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
+import { SUPPORTED_CURRENCY_REGISTRY, formatCurrencyAmount } from '@/config/currencies'
 import { LeadStatus } from '@prisma/client'
 
 interface PropertyOption {
@@ -232,6 +233,7 @@ export default function AllLeadsClient({
   } | null>(null)
   const [assignSqft, setAssignSqft] = useState('')
   const [assignRatePerSqft, setAssignRatePerSqft] = useState('10')
+  const [assignCurrency, setAssignCurrency] = useState('INR')
   const [assigningSave, setAssigningSave] = useState(false)
 
   const fetchLeads = useCallback(async () => {
@@ -342,6 +344,7 @@ export default function AllLeadsClient({
       leadRef: string
       assignedSqft?: number | null
       commissionRatePerSqft?: number | null
+      commissionCurrency?: string | null
       propertyInterests?: Array<{
         source?: string | null
         property: {
@@ -373,8 +376,11 @@ export default function AllLeadsClient({
         ? Number(activeProp.commissionRatePerSqft)
         : 10)
 
+    const initialCurrency = (sourceLead?.commissionCurrency || 'INR').toUpperCase()
+
     setAssignSqft(initialSqft ? String(initialSqft) : '')
     setAssignRatePerSqft(initialRate !== null && initialRate !== undefined ? String(initialRate) : '10')
+    setAssignCurrency(initialCurrency)
     setAssignModal({
       leadId,
       leadName: sourceLead?.name || 'Lead',
@@ -425,7 +431,7 @@ export default function AllLeadsClient({
           assignedAgentId: assignModal.agentId,
           assignedSqft: sqftVal,
           commissionRatePerSqft: rateVal,
-          commissionCurrency: 'INR',
+          commissionCurrency: assignCurrency,
         }),
       })
       const data = await res.json()
@@ -433,7 +439,7 @@ export default function AllLeadsClient({
       toast(
         'success',
         `Assigned to ${assignModal.agentName}${
-          sqftVal && rateVal ? ` · ₹${computePerSqftCommission(sqftVal, rateVal).toLocaleString('en-IN')} commission set` : ''
+          sqftVal && rateVal ? ` · ${formatCurrencyAmount(computePerSqftCommission(sqftVal, rateVal), assignCurrency)} commission set` : ''
         }.`
       )
       const targetId = assignModal.leadId
@@ -1045,13 +1051,23 @@ export default function AllLeadsClient({
                               <span>
                                 Agent Commission:{' '}
                                 <strong>{Number(profile.assignedSqft).toLocaleString()} sqft</strong> ×{' '}
-                                <strong>₹{Number(profile.commissionRatePerSqft)}/sqft</strong> ={' '}
+                                <strong>
+                                  {formatCurrencyAmount(
+                                    Number(profile.commissionRatePerSqft),
+                                    profile.commissionCurrency || 'INR'
+                                  )}
+                                  /sqft
+                                </strong>{' '}
+                                ={' '}
                                 <strong className="text-emerald-700">
-                                  ₹{Number(profile.estimatedCommission || 0).toLocaleString('en-IN')}
+                                  {formatCurrencyAmount(
+                                    Number(profile.estimatedCommission || 0),
+                                    profile.commissionCurrency || 'INR'
+                                  )}
                                 </strong>
                               </span>
                             ) : (
-                              <span className="text-slate-500">Agent ₹/sqft commission not set yet.</span>
+                              <span className="text-slate-500">Agent per-sqft commission not set yet.</span>
                             )}
                           </div>
                           <button
@@ -1061,7 +1077,9 @@ export default function AllLeadsClient({
                             }
                             className="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 border border-sky-400 text-[#0B1320] text-[11px] font-semibold cursor-pointer"
                           >
-                            {profile.commissionRatePerSqft ? 'Edit ₹/sqft Rate' : 'Set ₹/sqft Rate'}
+                            {profile.commissionRatePerSqft
+                              ? `Edit ${profile.commissionCurrency || 'INR'} Rate`
+                              : 'Set Commission Rate'}
                           </button>
                         </div>
                       )}
@@ -1418,6 +1436,23 @@ export default function AllLeadsClient({
                 </span>
               </div>
 
+              <div>
+                <label className="text-slate-700 font-medium block mb-1">
+                  Commission Currency *
+                </label>
+                <select
+                  value={assignCurrency}
+                  onChange={(e) => setAssignCurrency(e.target.value)}
+                  className="w-full bg-slate-50 border border-black/15 rounded-lg px-3 py-2 font-mono text-[#0B1320]"
+                >
+                  {Object.values(SUPPORTED_CURRENCY_REGISTRY).map((cur) => (
+                    <option key={cur.code} value={cur.code}>
+                      {cur.code} ({cur.symbol}) — {cur.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 font-medium block mb-1">
@@ -1436,7 +1471,7 @@ export default function AllLeadsClient({
                 </div>
                 <div>
                   <label className="text-slate-700 font-medium block mb-1">
-                    Commission per Sqft (₹) *
+                    Commission per Sqft ({SUPPORTED_CURRENCY_REGISTRY[assignCurrency]?.symbol || assignCurrency}) *
                   </label>
                   <input
                     type="number"
@@ -1453,10 +1488,13 @@ export default function AllLeadsClient({
 
               <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between">
                 <span className="text-emerald-900 font-medium">
-                  Calculated Total Commission:
+                  Calculated Total Commission ({assignCurrency}):
                 </span>
                 <span className="text-base font-mono font-bold text-emerald-800">
-                  ₹{computePerSqftCommission(Number(assignSqft), Number(assignRatePerSqft)).toLocaleString('en-IN')}
+                  {formatCurrencyAmount(
+                    computePerSqftCommission(Number(assignSqft), Number(assignRatePerSqft)),
+                    assignCurrency
+                  )}
                 </span>
               </div>
 

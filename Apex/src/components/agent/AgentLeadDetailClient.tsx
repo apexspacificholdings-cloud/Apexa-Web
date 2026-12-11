@@ -26,7 +26,7 @@ import {
   LEAD_STATUS_META,
   requiresOutcomeReason,
 } from '@/lib/leads'
-import { SUPPORTED_CURRENCY_CODES } from '@/config/currencies'
+import { SUPPORTED_CURRENCY_CODES, formatCurrencyAmount } from '@/config/currencies'
 import { LeadStatus } from '@prisma/client'
 
 interface LeadDetail {
@@ -776,16 +776,27 @@ export default function AgentLeadDetailClient({
                 )}
                 {lead.commissionStatus === 'PENDING_RATE_REVIEW' || !lead.commissionRatePerSqft ? (
                   <span className="font-mono text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                    Pending Admin ₹/sqft Rate
+                    Pending Admin Rate
                   </span>
                 ) : (
                   <>
                     <span className="font-mono text-[#0E2A47]">
-                      Rate: <strong>₹{Number(lead.commissionRatePerSqft)}/sqft</strong>
+                      Rate:{' '}
+                      <strong>
+                        {formatCurrencyAmount(
+                          Number(lead.commissionRatePerSqft),
+                          lead.commissionCurrency || 'INR'
+                        )}
+                        /sqft
+                      </strong>
                     </span>
                     {lead.estimatedCommission !== null && (
                       <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                        Est. Commission: ₹{Number(lead.estimatedCommission).toLocaleString('en-IN')}
+                        Est. Commission:{' '}
+                        {formatCurrencyAmount(
+                          Number(lead.estimatedCommission),
+                          lead.commissionCurrency || 'INR'
+                        )}
                       </span>
                     )}
                   </>
