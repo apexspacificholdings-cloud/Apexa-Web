@@ -204,6 +204,29 @@ export async function PATCH(
 
     revalidateOneTeamAndServices([existing.slug, updated.slug])
 
+    if (image !== undefined) {
+      const slugToOneTeamField: Record<string, string> = {
+        'luxury-villas': 'luxuryVillasImageUrl',
+        'commercial-properties': 'commercialImageUrl',
+        'sky-residences': 'skyResidencesImageUrl',
+        'waterfront-residences': 'waterfrontImageUrl',
+      }
+      const targetField = slugToOneTeamField[updated.slug] || slugToOneTeamField[existing.slug]
+      if (targetField) {
+        try {
+          const oneTeamRow = await db.oneTeamContent.findFirst({ orderBy: { createdAt: 'asc' } })
+          if (oneTeamRow) {
+            await db.oneTeamContent.update({
+              where: { id: oneTeamRow.id },
+              data: { [targetField]: image || null, updatedBy: auth.email },
+            })
+          }
+        } catch {
+          // Non-fatal if OneTeamContent table is absent
+        }
+      }
+    }
+
     await logAdminActivity({
       adminId: auth.id,
       adminEmail: auth.email,

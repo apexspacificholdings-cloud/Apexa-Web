@@ -185,7 +185,7 @@ export function LaunchesCinematicStack({
     return {
       title: svc?.name || 'Luxury Villas',
       href: svc ? `/services/${svc.slug}` : '/services/luxury-villas',
-      image: oneTeamContent?.luxuryVillasImageUrl ?? svc?.image ?? null,
+      image: svc?.image ?? oneTeamContent?.luxuryVillasImageUrl ?? null,
     }
   }, [serviceBySlug, oneTeamContent])
 
@@ -194,7 +194,7 @@ export function LaunchesCinematicStack({
     return {
       title: svc?.name || 'Commercial Properties',
       href: svc ? `/services/${svc.slug}` : '/services/commercial-properties',
-      image: oneTeamContent?.commercialImageUrl ?? svc?.image ?? null,
+      image: svc?.image ?? oneTeamContent?.commercialImageUrl ?? null,
     }
   }, [serviceBySlug, oneTeamContent])
 
@@ -203,7 +203,7 @@ export function LaunchesCinematicStack({
     return {
       title: svc?.name || 'Sky Residences',
       href: svc ? `/services/${svc.slug}` : '/services/sky-residences',
-      image: oneTeamContent?.skyResidencesImageUrl ?? svc?.image ?? null,
+      image: svc?.image ?? oneTeamContent?.skyResidencesImageUrl ?? null,
     }
   }, [serviceBySlug, oneTeamContent])
 
@@ -212,7 +212,7 @@ export function LaunchesCinematicStack({
     return {
       title: svc?.name || 'Waterfront Residences',
       href: svc ? `/services/${svc.slug}` : '/services/waterfront-residences',
-      image: oneTeamContent?.waterfrontImageUrl ?? svc?.image ?? null,
+      image: svc?.image ?? oneTeamContent?.waterfrontImageUrl ?? null,
     }
   }, [serviceBySlug, oneTeamContent])
 

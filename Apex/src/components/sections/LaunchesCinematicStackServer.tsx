@@ -270,10 +270,10 @@ export async function LaunchesCinematicStackServer() {
     sectionDescription: dbOneTeam?.sectionDescription ?? null,
     bannerLabel: dbOneTeam?.bannerLabel ?? null,
     bannerHeading: dbOneTeam?.bannerHeading ?? null,
-    luxuryVillasImageUrl: dbOneTeam?.luxuryVillasImageUrl ?? luxuryVillasSvc?.image ?? null,
-    commercialImageUrl: dbOneTeam?.commercialImageUrl ?? commercialSvc?.image ?? null,
-    skyResidencesImageUrl: dbOneTeam?.skyResidencesImageUrl ?? skyResidencesSvc?.image ?? null,
-    waterfrontImageUrl: dbOneTeam?.waterfrontImageUrl ?? waterfrontSvc?.image ?? null,
+    luxuryVillasImageUrl: luxuryVillasSvc?.image ?? dbOneTeam?.luxuryVillasImageUrl ?? null,
+    commercialImageUrl: commercialSvc?.image ?? dbOneTeam?.commercialImageUrl ?? null,
+    skyResidencesImageUrl: skyResidencesSvc?.image ?? dbOneTeam?.skyResidencesImageUrl ?? null,
+    waterfrontImageUrl: waterfrontSvc?.image ?? dbOneTeam?.waterfrontImageUrl ?? null,
     centerVideoUrl: dbOneTeam?.centerVideoUrl ?? dbHomepageContent?.oneTeamVideoUrl ?? null,
   }
 
