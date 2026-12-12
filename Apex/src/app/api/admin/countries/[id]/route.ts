@@ -56,6 +56,8 @@ export async function PATCH(
       cities,
       tagline,
       description,
+      metaTitle,
+      metaDescription,
       heroVideoUrl,
       heroVideoThumb,
       cardImage,
@@ -91,6 +93,12 @@ export async function PATCH(
         ...(cities !== undefined && { cities: cities.trim() }),
         ...(tagline !== undefined && { tagline: tagline || null }),
         ...(description !== undefined && { description: description || null }),
+        ...(metaTitle !== undefined && {
+          metaTitle: typeof metaTitle === 'string' ? metaTitle.trim() || null : null,
+        }),
+        ...(metaDescription !== undefined && {
+          metaDescription: typeof metaDescription === 'string' ? metaDescription.trim() || null : null,
+        }),
         ...(heroVideoUrl !== undefined && { heroVideoUrl: heroVideoUrl || null }),
         ...(heroVideoThumb !== undefined && { heroVideoThumb: heroVideoThumb || null }),
         ...(cardImage !== undefined && { cardImage: cardImage || null }),

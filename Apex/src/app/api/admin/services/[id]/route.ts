@@ -73,6 +73,8 @@ export async function PATCH(
       tagline,
       description,
       heroDescription,
+      metaTitle,
+      metaDescription,
       image,
       videoUrl,
       deliverablesVideoUrl,
@@ -135,6 +137,12 @@ export async function PATCH(
           ...(tagline !== undefined && { tagline: tagline || null }),
           ...(description !== undefined && { description: description || null }),
           ...(heroDescription !== undefined && { heroDescription: heroDescription || null }),
+          ...(metaTitle !== undefined && {
+            metaTitle: typeof metaTitle === 'string' ? metaTitle.trim() || null : null,
+          }),
+          ...(metaDescription !== undefined && {
+            metaDescription: typeof metaDescription === 'string' ? metaDescription.trim() || null : null,
+          }),
           ...(image !== undefined && { image: image || null }),
           ...(videoUrl !== undefined && { videoUrl: videoUrl || null }),
           ...(deliverablesVideoUrl !== undefined && { deliverablesVideoUrl: deliverablesVideoUrl || null }),

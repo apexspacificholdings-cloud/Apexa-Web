@@ -148,6 +148,8 @@ export default function PropertyForm({
   const [type, setType] = useState(initialProperty?.type || 'Luxury Villa')
   const [tagline, setTagline] = useState(initialProperty?.tagline || '')
   const [description, setDescription] = useState(initialProperty?.description || '')
+  const [metaTitle, setMetaTitle] = useState(initialProperty?.metaTitle || '')
+  const [metaDescription, setMetaDescription] = useState(initialProperty?.metaDescription || '')
   const [countryId, setCountryId] = useState(initialProperty?.countryId || (countries[0]?.id || ''))
   const selectedCountryObj = countries.find((c) => c.id === countryId)
   const selectedCountrySlug = selectedCountryObj?.slug || selectedCountryObj?.name || 'general'
@@ -567,6 +569,8 @@ export default function PropertyForm({
         type: type.trim() || 'Luxury Villa',
         tagline: tagline.trim() || null,
         description: description.trim() || null,
+        metaTitle: metaTitle.trim() || null,
+        metaDescription: metaDescription.trim() || null,
         highlights: cleanedHighlights,
         beds: beds.trim() || null,
         baths: baths.trim() || null,
@@ -627,6 +631,8 @@ export default function PropertyForm({
           type: payload.type,
           tagline: payload.tagline,
           description: payload.description,
+          metaTitle: payload.metaTitle,
+          metaDescription: payload.metaDescription,
           highlights: payload.highlights,
           beds: payload.beds,
           baths: payload.baths,
@@ -974,6 +980,40 @@ export default function PropertyForm({
             className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-[#7DD3FC] resize-y leading-relaxed"
             placeholder="Detailed architectural narrative, spatial flow, and craftsmanship story..."
           />
+        </div>
+
+        <div className="pt-3 border-t border-white/10 grid grid-cols-1 gap-4">
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-gray-300 font-medium">Meta Title</label>
+              <span className="text-[11px] font-mono text-gray-400">
+                Ideal length: ~60 characters ({metaTitle.length}/60)
+              </span>
+            </div>
+            <input
+              type="text"
+              value={metaTitle}
+              onChange={(e) => setMetaTitle(e.target.value)}
+              className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#7DD3FC]"
+              placeholder="Optional SEO title (defaults to property name)"
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-gray-300 font-medium">Meta Description</label>
+              <span className="text-[11px] font-mono text-gray-400">
+                Ideal length: ~155 characters ({metaDescription.length}/155)
+              </span>
+            </div>
+            <textarea
+              rows={2}
+              value={metaDescription}
+              onChange={(e) => setMetaDescription(e.target.value)}
+              className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-[#7DD3FC] resize-y leading-relaxed"
+              placeholder="Optional SEO description (defaults to property description)"
+            />
+          </div>
         </div>
 
         {/* 6 Key Architectural Features & Highlights */}

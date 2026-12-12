@@ -115,6 +115,8 @@ export async function PATCH(
       tagline,
       shortDescription,
       description,
+      metaTitle,
+      metaDescription,
       type,
       beds,
       baths,
@@ -186,6 +188,12 @@ export async function PATCH(
       ...(tagline !== undefined && { tagline: tagline || null }),
       ...(shortDescription !== undefined && { shortDescription: shortDescription || null }),
       ...(description !== undefined && { description: description || null }),
+      ...(metaTitle !== undefined && {
+        metaTitle: typeof metaTitle === 'string' ? metaTitle.trim() || null : null,
+      }),
+      ...(metaDescription !== undefined && {
+        metaDescription: typeof metaDescription === 'string' ? metaDescription.trim() || null : null,
+      }),
       ...(type !== undefined && { type }),
       ...(beds !== undefined && { beds: beds || null }),
       ...(baths !== undefined && { baths: baths || null }),

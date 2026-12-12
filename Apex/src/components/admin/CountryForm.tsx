@@ -23,6 +23,8 @@ export default function CountryForm({ initialCountry }: CountryFormProps) {
   const [cities, setCities] = useState(initialCountry?.cities || '')
   const [tagline, setTagline] = useState(initialCountry?.tagline || '')
   const [description, setDescription] = useState(initialCountry?.description || '')
+  const [metaTitle, setMetaTitle] = useState(initialCountry?.metaTitle || '')
+  const [metaDescription, setMetaDescription] = useState(initialCountry?.metaDescription || '')
   const [heroVideoUrl, setHeroVideoUrl] = useState(initialCountry?.heroVideoUrl || '')
   const [heroVideoThumb, setHeroVideoThumb] = useState(initialCountry?.heroVideoThumb || '')
   const [cardImage, setCardImage] = useState(initialCountry?.cardImage || '')
@@ -73,6 +75,8 @@ export default function CountryForm({ initialCountry }: CountryFormProps) {
       cities,
       tagline,
       description,
+      metaTitle,
+      metaDescription,
       heroVideoUrl,
       heroVideoThumb,
       cardImage,
@@ -288,6 +292,40 @@ export default function CountryForm({ initialCountry }: CountryFormProps) {
                 placeholder="Comprehensive editorial overview of this destination..."
                 className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
               />
+            </div>
+
+            <div className="md:col-span-2 pt-2 border-t border-white/10 grid grid-cols-1 gap-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono text-gray-300">Meta Title</label>
+                  <span className="text-[11px] font-mono text-gray-400">
+                    Ideal length: ~60 characters ({metaTitle.length}/60)
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={metaTitle}
+                  onChange={(e) => setMetaTitle(e.target.value)}
+                  placeholder="Optional SEO title (defaults to country name)"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono text-gray-300">Meta Description</label>
+                  <span className="text-[11px] font-mono text-gray-400">
+                    Ideal length: ~155 characters ({metaDescription.length}/155)
+                  </span>
+                </div>
+                <textarea
+                  rows={2}
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="Optional SEO description (defaults to destination description)"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
             </div>
           </div>
         </div>

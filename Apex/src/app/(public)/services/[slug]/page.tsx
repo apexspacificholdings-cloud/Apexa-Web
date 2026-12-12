@@ -26,8 +26,9 @@ export async function generateMetadata({
     notFound()
   }
 
-  const title = dbService.name
+  const title = dbService.metaTitle?.trim() || dbService.name
   const description =
+    dbService.metaDescription?.trim() ||
     dbService.heroDescription ||
     dbService.description ||
     dbService.tagline ||
@@ -42,7 +43,7 @@ export async function generateMetadata({
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${title} | Apex Pacific Holdings`,
+      title,
       description,
       url: `https://www.apexpacificholdings.com${canonicalUrl}`,
       siteName: 'Apex Pacific Holdings',

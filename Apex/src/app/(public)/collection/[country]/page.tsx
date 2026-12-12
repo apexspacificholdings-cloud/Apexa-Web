@@ -27,8 +27,9 @@ export async function generateMetadata({
   }
 
   const titleName = country.displayName || country.name || countrySlug.toUpperCase()
-  const title = `Real Estate in ${titleName}`
+  const title = country.metaTitle?.trim() || `Real Estate in ${titleName}`
   const description =
+    country.metaDescription?.trim() ||
     country.description ||
     country.tagline ||
     `Explore ultra-prime luxury residential collections, architectural residences, and private capital opportunities in ${titleName} with Apex Pacific Holdings.`
@@ -42,7 +43,7 @@ export async function generateMetadata({
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${title} | Apex Pacific Holdings`,
+      title,
       description,
       url: `https://www.apexpacificholdings.com${canonicalUrl}`,
       siteName: 'Apex Pacific Holdings',

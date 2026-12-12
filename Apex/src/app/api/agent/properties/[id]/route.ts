@@ -52,6 +52,8 @@ export async function GET(
         tagline: property.tagline,
         shortDescription: property.shortDescription,
         description: property.description,
+        metaTitle: property.metaTitle,
+        metaDescription: property.metaDescription,
         cityName: property.cityName,
         locationLine: property.locationLine,
         latitude: property.latitude,

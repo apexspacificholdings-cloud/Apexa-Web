@@ -22,6 +22,8 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
   const [tagline, setTagline] = useState(initialService?.tagline || '')
   const [description, setDescription] = useState(initialService?.description || '')
   const [heroDescription, setHeroDescription] = useState(initialService?.heroDescription || '')
+  const [metaTitle, setMetaTitle] = useState(initialService?.metaTitle || '')
+  const [metaDescription, setMetaDescription] = useState(initialService?.metaDescription || '')
   const [image, setImage] = useState(initialService?.image || '')
   const [videoUrl, setVideoUrl] = useState(initialService?.videoUrl || '')
   const [deliverablesVideoUrl, setDeliverablesVideoUrl] = useState(
@@ -93,6 +95,8 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
       tagline,
       description,
       heroDescription,
+      metaTitle,
+      metaDescription,
       image,
       videoUrl,
       deliverablesVideoUrl,
@@ -308,6 +312,40 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
                 placeholder="Full hero editorial displayed on /services/[slug]..."
                 className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
               />
+            </div>
+
+            <div className="md:col-span-2 pt-2 border-t border-white/10 grid grid-cols-1 gap-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono text-gray-300">Meta Title</label>
+                  <span className="text-[11px] font-mono text-gray-400">
+                    Ideal length: ~60 characters ({metaTitle.length}/60)
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={metaTitle}
+                  onChange={(e) => setMetaTitle(e.target.value)}
+                  placeholder="Optional SEO title (defaults to service name)"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono text-gray-300">Meta Description</label>
+                  <span className="text-[11px] font-mono text-gray-400">
+                    Ideal length: ~155 characters ({metaDescription.length}/155)
+                  </span>
+                </div>
+                <textarea
+                  rows={2}
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="Optional SEO description (defaults to service description)"
+                  className="w-full bg-[#040810] border border-white/10 rounded-lg p-3 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#7DD3FC]"
+                />
+              </div>
             </div>
           </div>
         </div>

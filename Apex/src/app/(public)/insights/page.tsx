@@ -41,6 +41,13 @@ export const metadata: Metadata = {
     locale: 'en_US',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Insights & Market Research | Apex Pacific Holdings',
+    description:
+      'Institutional research, foreign investment guides, cross-border tax frameworks, and luxury property market analysis across Dubai, Australia, Malaysia, Thailand, and Georgia.',
+    images: ['/opengraph-image.jpg'],
+  },
 }
 
 export default async function InsightsPage() {

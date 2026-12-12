@@ -100,9 +100,11 @@ model Country {
   displayName    String
   region         String
   cities         String
-  tagline        String?
-  description    String?
-  heroVideoUrl   String?
+  tagline         String?
+  description     String?
+  metaTitle       String?
+  metaDescription String?
+  heroVideoUrl    String?
   heroVideoThumb String?
   cardImage      String?
   displayOrder    Int              @default(0)
@@ -123,6 +125,8 @@ model ServiceCategory {
   tagline            String?
   description        String?
   heroDescription    String?
+  metaTitle          String?
+  metaDescription    String?
   image              String?
   videoUrl           String?
   architecturalFocus String[]          @default([])
@@ -154,6 +158,8 @@ model Property {
   tagline          String?
   shortDescription String?
   description      String?
+  metaTitle        String?
+  metaDescription  String?
   type             String?
 
   // Textual display specs (backward compatible)

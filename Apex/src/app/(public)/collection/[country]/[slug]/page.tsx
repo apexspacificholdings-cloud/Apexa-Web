@@ -33,6 +33,8 @@ export async function generateMetadata({
         cityName: true,
         description: true,
         shortDescription: true,
+        metaTitle: true,
+        metaDescription: true,
         mainImage: true,
         price: true,
         images: { take: 1, select: { url: true } },
@@ -51,8 +53,9 @@ export async function generateMetadata({
   }
 
   const countryName = dbProperty.country?.displayName || dbProperty.country?.name || country.toUpperCase()
-  const title = `${dbProperty.name} in ${countryName}`
+  const title = dbProperty.metaTitle?.trim() || `${dbProperty.name} in ${countryName}`
   const description =
+    dbProperty.metaDescription?.trim() ||
     dbProperty.shortDescription ||
     dbProperty.description ||
     `Explore ${dbProperty.name}, an ultra-prime residential landmark in ${countryName} presented exclusively by Apex Pacific Holdings.`
@@ -66,7 +69,7 @@ export async function generateMetadata({
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${title} | Apex Pacific Holdings`,
+      title,
       description,
       url: `https://www.apexpacificholdings.com${canonicalUrl}`,
       siteName: 'Apex Pacific Holdings',
