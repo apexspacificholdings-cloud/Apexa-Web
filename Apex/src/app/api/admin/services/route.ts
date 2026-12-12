@@ -6,12 +6,13 @@ import { revalidateOneTeamAndServices } from '@/lib/revalidate'
 async function ensureServiceDeliverablesColumnsExist() {
   try {
     await db.$executeRawUnsafe(`
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesVideoUrl" TEXT;
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesImageUrl" TEXT;
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesSubtitle" TEXT;
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerHeading" TEXT;
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerSubtext" TEXT;
-      ALTER TABLE "ServiceCategory" ADD COLUMN IF NOT EXISTS "deliverablesBannerEyebrow" TEXT;
+      ALTER TABLE "ServiceCategory"
+        ADD COLUMN IF NOT EXISTS "deliverablesVideoUrl" TEXT,
+        ADD COLUMN IF NOT EXISTS "deliverablesImageUrl" TEXT,
+        ADD COLUMN IF NOT EXISTS "deliverablesSubtitle" TEXT,
+        ADD COLUMN IF NOT EXISTS "deliverablesBannerHeading" TEXT,
+        ADD COLUMN IF NOT EXISTS "deliverablesBannerSubtext" TEXT,
+        ADD COLUMN IF NOT EXISTS "deliverablesBannerEyebrow" TEXT;
     `)
   } catch (err) {
     console.warn('[ServiceCategory] ensureServiceDeliverablesColumnsExist notice:', err)
