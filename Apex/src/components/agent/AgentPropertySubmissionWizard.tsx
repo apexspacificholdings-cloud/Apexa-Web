@@ -27,9 +27,13 @@ import {
   FileText,
   Smartphone,
   Monitor,
+  Sparkles,
+  RotateCcw,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
 import { calculateListingFinancials } from '@/lib/agent/financialCalculator'
+import { useAiStatus } from '@/hooks/useAiStatus'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
 
 interface AgentPropertySubmissionWizardProps {
   agent: {
@@ -45,6 +49,7 @@ export default function AgentPropertySubmissionWizard({
   agent,
 }: AgentPropertySubmissionWizardProps) {
   const router = useRouter()
+  const aiStatus = useAiStatus()
   const [currentStep, setCurrentStep] = useState<number>(1)
   const [loading, setLoading] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -77,12 +82,22 @@ export default function AgentPropertySubmissionWizard({
   const [showManualMobileVideo, setShowManualMobileVideo] = useState(false)
 
   // Photos: Array of uploaded / manual images
-  const [photos, setPhotos] = useState<Array<{ id: string; url: string; filename: string; isCover: boolean }>>([])
+  const [photos, setPhotos] = useState<
+    Array<{ id: string; url: string; filename: string; alt?: string; isCover: boolean }>
+  >([])
   const [photosUploading, setPhotosUploading] = useState(false)
   const [manualPhotoUrl, setManualPhotoUrl] = useState('')
   const [showManualPhotoInput, setShowManualPhotoInput] = useState(false)
 
   const [description, setDescription] = useState('')
+  const [aiGeneratingCopy, setAiGeneratingCopy] = useState(false)
+  const [aiCopyUndo, setAiCopyUndo] = useState<{
+    type: string
+    tagline: string
+    description: string
+  } | null>(null)
+  const [analyzingPhotoId, setAnalyzingPhotoId] = useState<string | null>(null)
+  const [aiNotice, setAiNotice] = useState<string | null>(null)
 
   // Step 3: Legal & Due Diligence - 4 Categories
   const [mandateType, setMandateType] = useState<'EXCLUSIVE' | 'OPEN' | 'OFF_MARKET_PRIVATE'>('EXCLUSIVE')
@@ -341,6 +356,84 @@ export default function AgentPropertySubmissionWizard({
     setCurrentStep((prev) => Math.max(1, prev - 1))
   }
 
+  const handleAiDraftPropertyCopy = async () => {
+    if (!name.trim()) {
+      setErrorMessage('Enter the Property Name in Step 1 before using Apex AI.')
+      return
+    }
+    setAiGeneratingCopy(true)
+    setAiNotice(null)
+    setErrorMessage(null)
+    try {
+      const res = await fetch('/api/ai/generate-copy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-ai-portal': 'agent',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          entity: 'property',
+          fields: ['type', 'tagline', 'description'],
+          context: {
+            name: name.trim(),
+            type: type.trim() || undefined,
+            cityName: cityName.trim() || undefined,
+            locationLine: locationLine.trim() || undefined,
+            beds: bedroomsCount.trim() || undefined,
+            baths: bathroomsCount.trim() || undefined,
+            area: areaNumeric.trim() ? `${areaNumeric.trim()} ${areaUnit}` : undefined,
+          },
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Failed to generate property copy.')
+
+      setAiCopyUndo({ type, tagline, description })
+      if (data.type) setType(data.type)
+      if (data.tagline) setTagline(data.tagline)
+      if (data.description) setDescription(data.description)
+      setAiNotice('Apex AI drafted Property Type, Tagline & Description. Review before submitting.')
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Unable to generate property copy.')
+    } finally {
+      setAiGeneratingCopy(false)
+    }
+  }
+
+  const handleAnalyzePhoto = async (photoId: string, imageUrl: string) => {
+    setAnalyzingPhotoId(photoId)
+    setErrorMessage(null)
+    try {
+      const res = await fetch('/api/ai/analyze-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-ai-portal': 'agent',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          imageUrl,
+          context: {
+            propertyName: name.trim() || undefined,
+            cityName: cityName.trim() || undefined,
+            type: type.trim() || undefined,
+          },
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Failed to analyze photo.')
+      setPhotos((prev) =>
+        prev.map((p) => (p.id === photoId ? { ...p, alt: data.alt || p.alt } : p))
+      )
+      setAiNotice(`Analyzed photo: "${data.alt || 'Title updated'}".`)
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Unable to analyze image.')
+    } finally {
+      setAnalyzingPhotoId(null)
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!validateStep(4)) return
@@ -352,7 +445,7 @@ export default function AgentPropertySubmissionWizard({
       const formattedImages = photos.map((p, idx) => ({
         url: p.url,
         isCover: p.isCover,
-        alt: `${name.trim()} View ${idx + 1}`,
+        alt: p.alt || `${name.trim()} View ${idx + 1}`,
       }))
 
       const confidentialDocs: any[] = []
@@ -1024,20 +1117,34 @@ export default function AgentPropertySubmissionWizard({
                               </button>
                             </div>
 
-                            <div className="p-2 flex items-center justify-between text-[11px] bg-slate-50">
-                              <span className="truncate max-w-[100px] text-[#0B1320]/70 font-mono text-[10px]">
-                                {item.filename}
-                              </span>
+                            <div className="p-2 space-y-1 bg-slate-50">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="truncate max-w-[90px] text-[#0B1320]/70 font-mono text-[10px]">
+                                  {item.alt || item.filename}
+                                </span>
 
-                              {!item.isCover && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleSetCoverPhoto(item.id)}
-                                  className="text-amber-700 hover:text-amber-900 font-medium text-[10px]"
-                                >
-                                  Set Cover
-                                </button>
-                              )}
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAnalyzePhoto(item.id, item.url)}
+                                    disabled={analyzingPhotoId === item.id || (!aiStatus.loading && !aiStatus.vision)}
+                                    className="inline-flex items-center gap-0.5 text-[#0B1325] hover:underline font-semibold text-[10px] disabled:opacity-40"
+                                    title="Analyze image with Apex AI"
+                                  >
+                                    <Sparkles className="w-2.5 h-2.5" />
+                                    <span>{analyzingPhotoId === item.id ? '...' : 'AI'}</span>
+                                  </button>
+                                  {!item.isCover && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSetCoverPhoto(item.id)}
+                                      className="text-amber-700 hover:text-amber-900 font-medium text-[10px]"
+                                    >
+                                      Cover
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           </div>
                         ))}
@@ -1046,10 +1153,47 @@ export default function AgentPropertySubmissionWizard({
                   </div>
 
                   {/* Architectural Description */}
-                  <div className="pt-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                      Architectural Overview & Description
-                    </label>
+                  <div className="pt-2 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70">
+                        Architectural Overview & Description
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {aiCopyUndo && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setType(aiCopyUndo.type)
+                              setTagline(aiCopyUndo.tagline)
+                              setDescription(aiCopyUndo.description)
+                              setAiCopyUndo(null)
+                              setAiNotice('Restored previous property copy.')
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#0B1325]/20 bg-white px-2.5 py-1 text-[11px] font-medium text-[#0B1325] hover:bg-slate-50"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Undo</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleAiDraftPropertyCopy}
+                          disabled={aiGeneratingCopy || (!aiStatus.loading && !aiStatus.text)}
+                          className={APEX_AI_BUTTON_CLASS}
+                          style={APEX_AI_BUTTON_STYLE}
+                        >
+                          <ApexAiLogoIcon size={14} />
+                          <span>
+                            {aiGeneratingCopy ? 'Drafting Copy...' : 'Apex AI — Draft Tagline & Description'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                    {aiNotice && (
+                      <div className="rounded-lg border border-[#D8D0C5] bg-[#F5EFE6] px-3 py-2 text-[11px] text-[#0B1325]">
+                        {aiNotice}
+                      </div>
+                    )}
                     <textarea
                       rows={4}
                       placeholder="Describe the architectural highlights, private amenities, and bespoke finishes..."

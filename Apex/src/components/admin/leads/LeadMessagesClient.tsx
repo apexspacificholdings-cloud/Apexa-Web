@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
+import AdminAiReplyAssistant from '../AdminAiReplyAssistant'
 
 interface MessageSummary {
   id: string
@@ -598,6 +599,26 @@ export default function LeadMessagesClient() {
                     </button>
                   ))}
                 </div>
+
+                <AdminAiReplyAssistant
+                  leadId={detail.lead?.id}
+                  variant="light"
+                  previousThread={[
+                    `Client: ${detail.name} (${detail.email})`,
+                    detail.property?.name ? `Property: ${detail.property.name}` : null,
+                    detail.subject ? `Subject: ${detail.subject}` : null,
+                    detail.message ? `Enquiry: ${detail.message}` : null,
+                    ...(detail.replies || []).slice(-4).map((r) => `Reply (${r.direction}): ${r.body}`),
+                  ]
+                    .filter(Boolean)
+                    .join('\n')}
+                  onInsert={(draft) => {
+                    if (draft.subject && composerMode === 'EMAIL') {
+                      setReplySubject(draft.subject)
+                    }
+                    setReplyBody(draft.message)
+                  }}
+                />
 
                 {composerMode === 'EMAIL' && (
                   <input

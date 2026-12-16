@@ -411,18 +411,18 @@ export default function AgentLayoutShell({
           )}
         </Link>
 
-        {/* 2. Listings */}
+        {/* 2. Assigned Leads */}
         <Link
-          href="/agent/properties"
+          href="/agent/leads"
           className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
-            pathname === '/agent/properties'
+            pathname.startsWith('/agent/leads')
               ? 'text-[#0B1320] font-bold'
               : 'text-[#0B1320]/50 hover:text-[#0B1320]'
           }`}
         >
-          <Building className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Listings</span>
-          {pathname === '/agent/properties' && (
+          <Target className="w-5 h-5 mb-0.5" />
+          <span className="text-[10px] tracking-tight">Leads</span>
+          {pathname.startsWith('/agent/leads') && (
             <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
           )}
         </Link>
@@ -516,6 +516,7 @@ export default function AgentLayoutShell({
             {/* Menu Items */}
             <div className="space-y-1">
               {[
+                { label: 'My Listings', href: '/agent/properties', icon: Building },
                 { label: 'My Profile', href: '/agent/profile', icon: User },
                 { label: 'Documents & KYC', href: '/agent/documents', icon: FileText },
                 { label: 'Advisory Support Desk', href: '/agent/messages', icon: MessageSquare },

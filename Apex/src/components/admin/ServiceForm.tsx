@@ -3,9 +3,11 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Save, Trash2, AlertCircle, CheckCircle2, X, Film, Sparkles, Layout } from 'lucide-react'
+import { ArrowLeft, Save, Trash2, AlertCircle, CheckCircle2, X, Film, Sparkles, Layout, Loader2, RotateCcw } from 'lucide-react'
 import MediaField from './MediaField'
 import { useAdminToast } from './AdminToast'
+import { useAiStatus } from '@/hooks/useAiStatus'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
 
 interface ServiceFormProps {
   initialService?: any
@@ -58,6 +60,20 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
   )
 
   const adminToast = useAdminToast()
+  const aiStatus = useAiStatus()
+  const [generatingAi, setGeneratingAi] = useState(false)
+  const [confirmOverwrite, setConfirmOverwrite] = useState(false)
+  const [aiUndoSnapshot, setAiUndoSnapshot] = useState<{
+    tagline: string
+    description: string
+    heroDescription: string
+    metaTitle: string
+    metaDescription: string
+  } | null>(null)
+  const [aiFeedback, setAiFeedback] = useState<{
+    type: 'success' | 'error'
+    message: string
+  } | null>(null)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -172,6 +188,91 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
     }
   }
 
+  const runGenerateServiceAi = async (confirmed = false) => {
+    if (!name.trim()) {
+      setAiFeedback({ type: 'error', message: 'Enter Service Name first.' })
+      return
+    }
+
+    const hasExisting = Boolean(
+      tagline.trim() ||
+        description.trim() ||
+        heroDescription.trim() ||
+        metaTitle.trim() ||
+        metaDescription.trim()
+    )
+    if (hasExisting && !confirmed) {
+      setConfirmOverwrite(true)
+      setAiFeedback(null)
+      return
+    }
+
+    setConfirmOverwrite(false)
+    setGeneratingAi(true)
+    setAiFeedback(null)
+
+    try {
+      const res = await fetch('/api/ai/generate-copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          entity: 'service',
+          fields: ['tagline', 'description', 'heroDescription', 'meta'],
+          context: {
+            name: name.trim(),
+            subtitle: subtitle.trim() || null,
+            architecturalFocus: architecturalFocusText
+              .split('\n')
+              .map((line: string) => line.trim())
+              .filter(Boolean),
+          },
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        const retryMsg = data?.retryAfter ? ` (retry in ${data.retryAfter}s)` : ''
+        setAiFeedback({
+          type: 'error',
+          message: `${data?.error || 'AI generation failed.'}${retryMsg}`,
+        })
+        return
+      }
+
+      setAiUndoSnapshot({
+        tagline,
+        description,
+        heroDescription,
+        metaTitle,
+        metaDescription,
+      })
+      if (typeof data.tagline === 'string') setTagline(data.tagline)
+      if (typeof data.description === 'string') setDescription(data.description)
+      if (typeof data.heroDescription === 'string') setHeroDescription(data.heroDescription)
+      if (typeof data.metaTitle === 'string') setMetaTitle(data.metaTitle)
+      if (typeof data.metaDescription === 'string') setMetaDescription(data.metaDescription)
+      setAiFeedback({
+        type: 'success',
+        message: 'Apex AI drafted Tagline, Descriptions, and SEO Meta fields (review before saving).',
+      })
+    } catch {
+      setAiFeedback({ type: 'error', message: 'Network error calling Apex AI.' })
+    } finally {
+      setGeneratingAi(false)
+    }
+  }
+
+  const handleUndoServiceAi = () => {
+    if (!aiUndoSnapshot) return
+    setTagline(aiUndoSnapshot.tagline)
+    setDescription(aiUndoSnapshot.description)
+    setHeroDescription(aiUndoSnapshot.heroDescription)
+    setMetaTitle(aiUndoSnapshot.metaTitle)
+    setMetaDescription(aiUndoSnapshot.metaDescription)
+    setAiUndoSnapshot(null)
+    setAiFeedback(null)
+  }
+
   return (
     <div className="space-y-8 max-w-4xl">
       {/* Toast Alert */}
@@ -238,9 +339,87 @@ export default function ServiceForm({ initialService }: ServiceFormProps) {
       {/* Form Fields */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="bg-[#070E1C] border border-white/10 rounded-xl p-6 space-y-5">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC]">
-            Service Information
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC]">
+              Service Information
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              {aiUndoSnapshot && (
+                <button
+                  type="button"
+                  onClick={handleUndoServiceAi}
+                  className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/15 text-[10px] font-mono text-gray-300 flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Undo Copy</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => runGenerateServiceAi()}
+                disabled={!aiStatus.text || generatingAi || !name.trim()}
+                title={
+                  !aiStatus.text
+                    ? "AI assistant isn't configured"
+                    : !name.trim()
+                      ? 'Enter Service Name first'
+                      : 'Draft Tagline, Descriptions, and SEO Meta tags with Apex AI'
+                }
+                className={APEX_AI_BUTTON_CLASS}
+                style={APEX_AI_BUTTON_STYLE}
+              >
+                {generatingAi ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#202124]" />
+                ) : (
+                  <ApexAiLogoIcon size={14} />
+                )}
+                <span>{generatingAi ? 'Drafting...' : 'Use Apex AI — Draft Copy & SEO'}</span>
+              </button>
+            </div>
+          </div>
+
+          {confirmOverwrite && (
+            <div className="p-3 rounded-lg bg-[#0B1528] border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="text-amber-200 font-mono text-[11px]">
+                Existing Tagline, Descriptions, or SEO text will be replaced. Continue?
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setConfirmOverwrite(false)}
+                  className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 text-[11px] font-mono cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runGenerateServiceAi(true)}
+                  className="px-2.5 py-1 rounded bg-[#7DD3FC] text-[#040810] font-semibold text-[11px] font-mono cursor-pointer"
+                >
+                  Confirm Replace
+                </button>
+              </div>
+            </div>
+          )}
+
+          {aiFeedback && (
+            <div
+              className={`px-3 py-2 rounded-lg border text-[11px] font-mono flex items-center justify-between gap-2 ${
+                aiFeedback.type === 'success'
+                  ? 'bg-[#F5EFE6] border-[#D6C7B2] text-[#0B1325]'
+                  : 'bg-rose-950/70 border-rose-500/40 text-rose-300'
+              }`}
+            >
+              <span>{aiFeedback.message}</span>
+              <button
+                type="button"
+                onClick={() => setAiFeedback(null)}
+                className={`${aiFeedback.type === 'success' ? 'text-[#0B1325]/60 hover:text-[#0B1325]' : 'text-gray-400 hover:text-white'} font-bold cursor-pointer`}
+              >
+                ×
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>

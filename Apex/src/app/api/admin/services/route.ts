@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { revalidateOneTeamAndServices } from '@/lib/revalidate'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 
 async function ensureServiceDeliverablesColumnsExist() {
   try {
@@ -181,6 +182,7 @@ export async function POST(request: NextRequest) {
     }
 
     revalidateOneTeamAndServices([service.slug])
+    scheduleKnowledgeSync('SERVICE', service.id)
 
     return NextResponse.json(service, { status: 201 })
   } catch (error) {

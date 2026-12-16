@@ -4,6 +4,7 @@ import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { revalidatePropertyCms } from '@/lib/revalidate'
+import { scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 
 /**
  * POST /api/admin/projects/[id]/archive
@@ -89,6 +90,7 @@ export async function POST(
       slug: archived.slug,
       countrySlug: project.country?.slug,
     })
+    scheduleKnowledgeDelete('PROPERTY', archived.id)
 
     return NextResponse.json({
       ok: true,

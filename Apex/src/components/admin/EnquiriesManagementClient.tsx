@@ -24,6 +24,7 @@ import {
   Copy,
   Check,
 } from 'lucide-react'
+import AdminAiReplyAssistant from './AdminAiReplyAssistant'
 
 interface NoteItem {
   id: string
@@ -1109,6 +1110,22 @@ ${contactPhone}`
                 {/* Reply Form (Locked if Consent Withdrawn) */}
                 {selectedEnquiry.status?.toUpperCase() !== 'CONSENT_WITHDRAWN' && (
                 <form onSubmit={handleSendReply} className="space-y-2 pt-2 border-t border-white/5">
+                  <AdminAiReplyAssistant
+                    variant="dark"
+                    previousThread={[
+                      `Client: ${selectedEnquiry.name} (${selectedEnquiry.email})`,
+                      selectedEnquiry.property?.name ? `Property: ${selectedEnquiry.property.name}` : null,
+                      selectedEnquiry.subject ? `Subject: ${selectedEnquiry.subject}` : null,
+                      selectedEnquiry.message ? `Enquiry: ${selectedEnquiry.message}` : null,
+                      ...(selectedEnquiry.replies || []).slice(-4).map((r) => `Reply (${r.sender?.name || 'Admin'}): ${r.message}`),
+                    ]
+                      .filter(Boolean)
+                      .join('\n')}
+                    onInsert={(draft) => {
+                      if (draft.subject) setReplySubject(draft.subject)
+                      setReplyMessage(draft.message)
+                    }}
+                  />
                   <input
                     type="text"
                     value={replySubject}

@@ -1015,4 +1015,45 @@ model VaultDocument {
   @@index([documentTypeId])
 }
 
+// ==========================================
+// MODULE H: AI KNOWLEDGE BASE (PGVECTOR) & OBSERVABILITY
+// ==========================================
+
+model KnowledgeChunk {
+  id         String                       @id @default(cuid())
+  sourceType String                       // "PROPERTY" | "COUNTRY" | "SERVICE" | "INSIGHT" | "LLMS_TXT"
+  sourceId   String
+  chunkIndex Int                          @default(0)
+  visibility String                       @default("PUBLIC") // "PUBLIC" | "INTERNAL"
+  content    String                       @db.Text
+  metadata   Json?
+  embedding  Unsupported("vector(768)")?
+  createdAt  DateTime                     @default(now())
+  updatedAt  DateTime                     @updatedAt
+
+  @@unique([sourceType, sourceId, chunkIndex])
+  @@index([sourceType, sourceId])
+  @@index([visibility])
+}
+
+model AiAuditLog {
+  id               String   @id @default(cuid())
+  userId           String?
+  userRole         String   // "ADMIN" | "AGENT" | "PUBLIC"
+  task             String   // "analyze_image" | "generate_copy" | "crm_draft" | "generate_insight" | "concierge" | "embed"
+  provider         String
+  model            String
+  cacheHit         Boolean  @default(false)
+  latencyMs        Int
+  promptTokens     Int?
+  completionTokens Int?
+  status           String   // "SUCCESS" | "REJECTED" | "ERROR"
+  errorCode        String?
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([task, status, createdAt])
+}
+
+
 

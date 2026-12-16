@@ -6,6 +6,7 @@ import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { validateAndNormalizePricing } from '@/lib/projectValidation'
 import { syncProjectMediaAssets } from '@/lib/mediaAssetStore'
 import { revalidatePropertyCms } from '@/lib/revalidate'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 import { Prisma } from '@prisma/client'
 
 let propertyColumnsEnsured = false
@@ -333,6 +334,7 @@ export async function POST(request: NextRequest) {
       countrySlug: project.country?.slug,
       serviceSlugs: project.services.map((ps) => ps.service?.slug).filter(Boolean) as string[],
     })
+    scheduleKnowledgeSync('PROPERTY', project.id)
 
     return NextResponse.json(project, { status: 201 })
   } catch (error) {

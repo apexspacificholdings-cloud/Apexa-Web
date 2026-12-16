@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 import {
   getAllArticlesAdmin,
   isSlugTaken,
@@ -92,6 +93,10 @@ export async function POST(request: NextRequest) {
       metaTitle: metaTitle || title,
       metaDescription: metaDescription || excerpt,
     })
+
+    if (article?.id) {
+      scheduleKnowledgeSync('INSIGHT', article.id)
+    }
 
     return NextResponse.json(article, { status: 201 })
   } catch (error: any) {

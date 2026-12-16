@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { revalidateCollectionAndCountries } from '@/lib/revalidate'
+import { scheduleKnowledgeSync, scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 
 export async function GET(
   request: NextRequest,
@@ -128,6 +129,7 @@ export async function PATCH(
     }
 
     revalidateCollectionAndCountries([existing.slug, updated.slug])
+    scheduleKnowledgeSync('COUNTRY', updated.id)
 
     await logAdminActivity({
       adminId: auth.id,
@@ -167,6 +169,7 @@ export async function DELETE(
 
     const deleted = await db.country.delete({ where: { id } })
     revalidateCollectionAndCountries([deleted.slug])
+    scheduleKnowledgeDelete('COUNTRY', id)
     return NextResponse.json({ ok: true, message: 'Country deleted' })
   } catch (error) {
     console.error('Error deleting country:', error)

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { revalidateCollectionAndCountries } from '@/lib/revalidate'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 
 export async function GET(request: NextRequest) {
   const auth = await requirePermission(request, PERMISSIONS.CONTENT_READ)
@@ -103,6 +104,7 @@ export async function POST(request: NextRequest) {
     }
 
     revalidateCollectionAndCountries([country.slug])
+    scheduleKnowledgeSync('COUNTRY', country.id)
 
     return NextResponse.json(country, { status: 201 })
   } catch (error) {

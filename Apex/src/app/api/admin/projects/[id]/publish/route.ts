@@ -4,6 +4,7 @@ import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 import { sendAgentPropertyPublishedEmail } from '@/lib/email'
 
 /**
@@ -72,6 +73,7 @@ export async function POST(
       countrySlug: project.country?.slug,
     })
     revalidateHomepageCms()
+    scheduleKnowledgeSync('PROPERTY', updated.id)
 
     if (project.agent && !project.isPublished) {
       await db.agentNotification.create({

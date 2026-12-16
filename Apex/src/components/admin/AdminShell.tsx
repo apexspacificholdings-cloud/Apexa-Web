@@ -241,7 +241,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     pathname.startsWith('/admin/launches') ||
     pathname.startsWith('/admin/space-in-round') ||
     pathname.startsWith('/admin/insights') ||
-    pathname.startsWith('/admin/media')
+    pathname.startsWith('/admin/media') ||
+    pathname.startsWith('/admin/ai-usage')
 
   const CMS_SUB_TABS = [
     { label: 'Settings Hub', href: '/admin/settings' },
@@ -255,6 +256,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     { label: 'Spaces in Round', href: '/admin/space-in-round' },
     { label: 'Insights', href: '/admin/insights' },
     { label: 'Media Library', href: '/admin/media' },
+    { label: 'AI Audit', href: '/admin/ai-usage' },
   ]
 
   const isNavItemActive = (item: { label: string; href: string }) => {

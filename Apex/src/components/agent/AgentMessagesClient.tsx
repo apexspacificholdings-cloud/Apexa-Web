@@ -15,6 +15,7 @@ import {
   Headphones,
 } from 'lucide-react'
 import AgentLayoutShell from './AgentLayoutShell'
+import ApexAiCrmChatbox from './ApexAiCrmChatbox'
 
 export interface SupportReply {
   id: string
@@ -195,7 +196,7 @@ export default function AgentMessagesClient({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g. Title Deed Verification Query"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs placeholder-[#0B1320]/40 focus:outline-none focus:ring-1 focus:ring-[#0B1320]"
+                  className="w-full max-h-72 overflow-y-auto resize-y px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs placeholder-[#0B1320]/40 focus:outline-none focus:ring-1 focus:ring-[#0B1320]"
                 />
               </div>
 
@@ -217,16 +218,53 @@ export default function AgentMessagesClient({
               </div>
 
               <div>
+                <div className="mb-2">
+                  <ApexAiCrmChatbox
+                    mode="admin_message"
+                    defaultChannel="INTERNAL"
+                    includeKbSearch={false}
+                    previousThread={(() => {
+                      const activeThread = enquiries.find(
+                        (item) => item.id === expandedId
+                      )
+                      if (!activeThread) return undefined
+                      const repliesText = activeThread.replies
+                        .slice(-3)
+                        .map((r) => `Admin Reply: ${r.body}`)
+                        .join('\n')
+                      return [
+                        `Topic: ${category}`,
+                        `Subject: ${activeThread.subject || 'Support Request'}`,
+                        `Message: ${activeThread.message || ''}`,
+                        repliesText,
+                      ]
+                        .filter(Boolean)
+                        .join('\n')
+                        .slice(0, 3500)
+                    })()}
+                    onInsert={(draft) => {
+                      if (draft.subject) setSubject(draft.subject)
+                      setMessage(draft.message)
+                    }}
+                  />
+                </div>
                 <label className="block text-xs font-medium text-[#0B1320] mb-1">
                   Detailed Message *
                 </label>
                 <textarea
                   required
-                  rows={5}
+                  rows={8}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
+                  onWheel={(e) => {
+                    const el = e.currentTarget
+                    if (el.scrollHeight > el.clientHeight) {
+                      e.stopPropagation()
+                    }
+                  }}
+                  data-lenis-prevent
                   placeholder="Detail your request, property reference code, or specific adjustment needed..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs placeholder-[#0B1320]/40 focus:outline-none focus:ring-1 focus:ring-[#0B1320]"
+                  className="w-full min-h-[160px] max-h-96 overflow-y-auto overscroll-contain resize-y px-3.5 py-2.5 rounded-lg border border-[#0B1320]/20 bg-white text-[#0B1320] text-xs placeholder-[#0B1320]/40 focus:outline-none focus:ring-1 focus:ring-[#0B1320]"
                 />
               </div>
 

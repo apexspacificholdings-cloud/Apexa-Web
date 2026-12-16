@@ -1,6 +1,8 @@
 import { db } from './db'
 import { r2, R2_BUCKET_NAME, isR2Configured } from './r2'
 import { HeadBucketCommand } from '@aws-sdk/client-s3'
+import nodemailer from 'nodemailer'
+import { resolveConfig } from './ai/modelFactory'
 
 export interface ConnectivityResult {
   database: {
@@ -15,6 +17,22 @@ export interface ConnectivityResult {
     latencyMs?: number
     error?: string
   }
+  smtp: {
+    status: 'CONNECTED' | 'DISCONNECTED' | 'NOT_CONFIGURED'
+    host?: string
+    latencyMs?: number
+    error?: string
+  }
+  adminAgentAi: {
+    status: 'CONNECTED' | 'DISCONNECTED' | 'NOT_CONFIGURED'
+    provider?: string
+    model?: string
+    latencyMs?: number
+    error?: string
+  }
+  tavily: {
+    status: 'CONFIGURED' | 'NOT_CONFIGURED'
+  }
   timestamp: string
 }
 
@@ -27,6 +45,11 @@ export async function checkSystemConnectivity(): Promise<ConnectivityResult> {
   const result: ConnectivityResult = {
     database: { status: 'DISCONNECTED' },
     r2Storage: { status: 'DISCONNECTED' },
+    smtp: { status: 'NOT_CONFIGURED' },
+    adminAgentAi: { status: 'NOT_CONFIGURED' },
+    tavily: {
+      status: process.env.TAVILY_API_KEY?.trim() ? 'CONFIGURED' : 'NOT_CONFIGURED',
+    },
     timestamp: new Date().toISOString(),
   }
 
@@ -69,6 +92,77 @@ export async function checkSystemConnectivity(): Promise<ConnectivityResult> {
         bucket: R2_BUCKET_NAME,
         error: err?.message || 'R2 bucket unreachable',
         latencyMs: Math.round(performance.now() - r2Start),
+      }
+    }
+  }
+
+  // 3. Check SMTP_HOST
+  const smtpHost = process.env.SMTP_HOST?.trim()
+  const smtpUser = process.env.SMTP_USER?.trim()
+  const smtpPass = process.env.SMTP_PASS?.trim()
+  if (smtpHost && smtpUser && smtpPass) {
+    const smtpStart = performance.now()
+    try {
+      const port = Number(process.env.SMTP_PORT || 587)
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port,
+        secure: port === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+        connectionTimeout: 3000,
+        greetingTimeout: 3000,
+      })
+      await transporter.verify()
+      result.smtp = {
+        status: 'CONNECTED',
+        host: smtpHost,
+        latencyMs: Math.round(performance.now() - smtpStart),
+      }
+    } catch (err: any) {
+      result.smtp = {
+        status: 'DISCONNECTED',
+        host: smtpHost,
+        error: err?.message || 'SMTP unreachable',
+        latencyMs: Math.round(performance.now() - smtpStart),
+      }
+    }
+  }
+
+  // 4. Check ADMIN_AGENT_AI (free 0-token metadata ping)
+  const aiStart = performance.now()
+  try {
+    const cfg = resolveConfig('text')
+    const pingUrl =
+      cfg.provider === 'gemini'
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}?key=${cfg.apiKey}`
+        : cfg.provider === 'openai'
+          ? 'https://api.openai.com/v1/models'
+          : 'https://api.groq.com/openai/v1/models'
+    const headers: Record<string, string> =
+      cfg.provider === 'gemini' ? {} : { Authorization: `Bearer ${cfg.apiKey}` }
+    const res = await fetch(pingUrl, { headers, signal: AbortSignal.timeout(3000) })
+    result.adminAgentAi = res.ok
+      ? {
+          status: 'CONNECTED',
+          provider: cfg.provider,
+          model: cfg.model,
+          latencyMs: Math.round(performance.now() - aiStart),
+        }
+      : {
+          status: 'DISCONNECTED',
+          provider: cfg.provider,
+          model: cfg.model,
+          error: `HTTP ${res.status}`,
+          latencyMs: Math.round(performance.now() - aiStart),
+        }
+  } catch (err: any) {
+    if (err?.code === 'AI_NOT_CONFIGURED' || err?.status === 503) {
+      result.adminAgentAi = { status: 'NOT_CONFIGURED' }
+    } else {
+      result.adminAgentAi = {
+        status: 'DISCONNECTED',
+        error: err?.message || 'AI check failed',
+        latencyMs: Math.round(performance.now() - aiStart),
       }
     }
   }
@@ -116,13 +210,58 @@ export async function logStartupConnectivity(force = false): Promise<void> {
     r2Detail = `(${info.r2Storage.error || 'Unreachable'})`
   }
 
+  const formatLine = (
+    status: string,
+    okText: string,
+    detail: string,
+    errDetail: string
+  ) => {
+    if (status === 'CONNECTED' || status === 'CONFIGURED') {
+      return `${green}✓ ${okText}${reset} ${detail}`
+    }
+    if (status === 'NOT_CONFIGURED') {
+      return `${yellow}⚠ NOT CONFIGURED${reset} ${detail}`
+    }
+    return `${red}✗ DISCONNECTED${reset} ${errDetail}`
+  }
+
+  const smtpLine = formatLine(
+    info.smtp.status,
+    'CONNECTED',
+    info.smtp.status === 'CONNECTED'
+      ? `(${info.smtp.host} · ${info.smtp.latencyMs}ms)`
+      : '(Missing SMTP credentials)',
+    `(${info.smtp.error || 'Failed'})`
+  )
+
+  const aiLine = formatLine(
+    info.adminAgentAi.status,
+    'CONNECTED',
+    info.adminAgentAi.status === 'CONNECTED'
+      ? `(${info.adminAgentAi.provider} / ${info.adminAgentAi.model} · ${info.adminAgentAi.latencyMs}ms)`
+      : '(Missing ADMIN_AGENT_AI_API_KEY)',
+    `(${info.adminAgentAi.provider || 'AI'} · ${info.adminAgentAi.error || 'Failed'})`
+  )
+
+  const tavilyLine = formatLine(
+    info.tavily.status,
+    'ACTIVE',
+    info.tavily.status === 'CONFIGURED'
+      ? '(Web Research Ready)'
+      : '(Missing TAVILY_API_KEY)',
+    '(Invalid)'
+  )
+
   console.log(`
 ${cyan}${bold}┌────────────────────────────────────────────────────────────────────────┐
 │                      APEX PACIFIC HOLDINGS                             │
 │                  INFRASTRUCTURE CONNECTIVITY STATUS                    │
 ├────────────────────────────────────────────────────────────────────────┤${reset}
-│  ${bold}DATABASE${reset}   : ${dbSymbol} ${dbDetail}
-│  ${bold}STORAGE R2${reset} : ${r2Symbol} ${r2Detail}
+│  ${bold}DATABASE${reset}       : ${dbSymbol} ${dbDetail}
+│  ${bold}STORAGE R2${reset}     : ${r2Symbol} ${r2Detail}
+│  ${bold}SMTP_HOST${reset}      : ${smtpLine}
+│  ${bold}ADMIN_AGENT_AI${reset} : ${aiLine}
+│  ${bold}TAVILY_API_KEY${reset} : ${tavilyLine}
 ${cyan}${bold}└────────────────────────────────────────────────────────────────────────┘${reset}
 `)
 }

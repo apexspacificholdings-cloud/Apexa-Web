@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { requireAnyPermission, requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { revalidateOneTeamAndServices } from '@/lib/revalidate'
+import { scheduleKnowledgeSync, scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 
 async function ensureServiceDeliverablesColumnsExist() {
   try {
@@ -204,6 +205,7 @@ export async function PATCH(
     }
 
     revalidateOneTeamAndServices([existing.slug, updated.slug])
+    scheduleKnowledgeSync('SERVICE', updated.id)
 
     if (image !== undefined) {
       const slugToOneTeamField: Record<string, string> = {
@@ -262,6 +264,7 @@ export async function DELETE(
     await db.propertyService.deleteMany({ where: { serviceId: id } })
     await db.serviceCategory.delete({ where: { id } })
     revalidateOneTeamAndServices([existing.slug])
+    scheduleKnowledgeDelete('SERVICE', id)
 
     return NextResponse.json({ ok: true, message: 'Service deleted' })
   } catch (error) {

@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { revalidatePropertyCms } from '@/lib/revalidate'
+import { scheduleKnowledgeSync } from '@/lib/ai/knowledgeSync'
 
 /**
  * POST /api/admin/projects/[id]/restore
@@ -61,6 +62,7 @@ export async function POST(
       slug: restored.slug,
       countrySlug: project.country?.slug,
     })
+    scheduleKnowledgeSync('PROPERTY', restored.id)
 
     return NextResponse.json({
       ok: true,

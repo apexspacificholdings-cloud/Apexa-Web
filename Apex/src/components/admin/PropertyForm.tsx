@@ -27,12 +27,15 @@ import {
   Monitor,
   Smartphone,
   Calculator,
+  RotateCcw,
 } from 'lucide-react'
 import MediaField from './MediaField'
 import MediaLibraryModal from './MediaLibraryModal'
 import { SUPPORTED_CURRENCY_CODES } from '@/config/currencies'
 import { useAdminToast } from './AdminToast'
 import { extractPriceAndCurrency } from '@/lib/priceParser'
+import { useAiStatus } from '@/hooks/useAiStatus'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
 
 interface CountryOption {
   id: string
@@ -77,6 +80,15 @@ const DEFAULT_GALLERY_SLOTS: GalleryImageItem[] = [
   { url: '', alt: 'Private Courtyard & Pool', description: 'Sun-drenched outdoor lap pool and landscaped terrace', order: 3 },
   { url: '', alt: 'Architectural Wellness Suite', description: 'Private spa, sauna, and wellness pavilion', order: 4 },
 ]
+
+const DEFAULT_GALLERY_DESCRIPTION_SET = new Set(
+  DEFAULT_GALLERY_SLOTS.map((s) => s.description.trim())
+)
+
+function isSlotNeedsAiDescription(slot: GalleryImageItem): boolean {
+  const d = slot.description.trim()
+  return !d || DEFAULT_GALLERY_DESCRIPTION_SET.has(d)
+}
 
 function hydrateGallerySlots(images?: any[]): GalleryImageItem[] {
   if (!Array.isArray(images) || images.length === 0) {
@@ -145,7 +157,7 @@ export default function PropertyForm({
   // 1. Basic Information
   const [name, setName] = useState(initialProperty?.name || '')
   const [slug, setSlug] = useState(initialProperty?.slug || '')
-  const [type, setType] = useState(initialProperty?.type || 'Luxury Villa')
+  const [type, setType] = useState(initialProperty?.type || '')
   const [tagline, setTagline] = useState(initialProperty?.tagline || '')
   const [description, setDescription] = useState(initialProperty?.description || '')
   const [metaTitle, setMetaTitle] = useState(initialProperty?.metaTitle || '')
@@ -361,6 +373,26 @@ export default function PropertyForm({
   const [gallerySlotFeedback, setGallerySlotFeedback] = useState<
     Record<number, { type: 'success' | 'error'; message: string }>
   >({})
+  const aiStatus = useAiStatus()
+  const [analyzingSlot, setAnalyzingSlot] = useState<number | null>(null)
+  const [analyzingAllSlots, setAnalyzingAllSlots] = useState(false)
+  const [slotUndoMap, setSlotUndoMap] = useState<
+    Record<number, { alt: string; description: string }>
+  >({})
+  const [generatingCopy, setGeneratingCopy] = useState<'copy' | 'highlights' | null>(null)
+  const [pendingOverwriteConfirm, setPendingOverwriteConfirm] = useState<'copy' | 'highlights' | null>(null)
+  const [copyUndoSnapshot, setCopyUndoSnapshot] = useState<{
+    type: string
+    tagline: string
+    description: string
+    metaTitle: string
+    metaDescription: string
+  } | null>(null)
+  const [highlightsUndoSnapshot, setHighlightsUndoSnapshot] = useState<string[] | null>(null)
+  const [aiCopyFeedback, setAiCopyFeedback] = useState<{
+    type: 'success' | 'error'
+    message: string
+  } | null>(null)
 
   // Auto-generate slug from name if creating
   const handleNameChange = (val: string) => {
@@ -388,6 +420,273 @@ export default function PropertyForm({
     const updated = [...galleryImages]
     updated[index] = { ...updated[index], [field]: val }
     setGalleryImages(updated)
+  }
+
+  const analyzeGallerySlot = async (index: number): Promise<boolean> => {
+    const slot = galleryImages[index]
+    const imageUrl = slot?.url?.trim()
+    if (!imageUrl) {
+      setGallerySlotFeedback((prev) => ({
+        ...prev,
+        [index]: { type: 'error', message: 'Upload or select an image first.' },
+      }))
+      return false
+    }
+
+    setAnalyzingSlot(index)
+    setGallerySlotFeedback((prev) => {
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
+
+    const selectedCountry = countries.find((c) => c.id === countryId)
+
+    try {
+      const res = await fetch('/api/ai/analyze-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          imageUrl,
+          context: {
+            name: name.trim() || null,
+            cityName: cityName.trim() || null,
+            countryName: selectedCountry?.displayName || selectedCountry?.name || null,
+            type: type.trim() || null,
+          },
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        const retryMsg = data?.retryAfter ? ` (retry in ${data.retryAfter}s)` : ''
+        setGallerySlotFeedback((prev) => ({
+          ...prev,
+          [index]: {
+            type: 'error',
+            message: `${data?.error || 'AI analysis failed.'}${retryMsg}`,
+          },
+        }))
+        return false
+      }
+
+      setSlotUndoMap((prev) => ({
+        ...prev,
+        [index]: { alt: slot.alt, description: slot.description },
+      }))
+
+      setGalleryImages((prev) => {
+        const next = [...prev]
+        if (!next[index]) return prev
+        next[index] = {
+          ...next[index],
+          alt: data.alt || next[index].alt,
+          description: data.description || next[index].description,
+        }
+        return next
+      })
+
+      setGallerySlotFeedback((prev) => ({
+        ...prev,
+        [index]: {
+          type: 'success',
+          message: 'Apex AI filled title & description (review before saving).',
+        },
+      }))
+      return true
+    } catch {
+      setGallerySlotFeedback((prev) => ({
+        ...prev,
+        [index]: { type: 'error', message: 'Network error calling Apex AI.' },
+      }))
+      return false
+    } finally {
+      setAnalyzingSlot(null)
+    }
+  }
+
+  const handleUndoSlotAi = (index: number) => {
+    const prevValues = slotUndoMap[index]
+    if (!prevValues) return
+    setGalleryImages((prev) => {
+      const next = [...prev]
+      if (!next[index]) return prev
+      next[index] = {
+        ...next[index],
+        alt: prevValues.alt,
+        description: prevValues.description,
+      }
+      return next
+    })
+    setSlotUndoMap((prev) => {
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
+    setGallerySlotFeedback((prev) => {
+      const next = { ...prev }
+      delete next[index]
+      return next
+    })
+  }
+
+  const analyzeEmptyGallerySlots = async () => {
+    const targetIndices = galleryImages
+      .map((slot, idx) => ({ slot, idx }))
+      .filter(({ slot }) => Boolean(slot.url.trim()) && isSlotNeedsAiDescription(slot))
+      .map(({ idx }) => idx)
+
+    if (targetIndices.length === 0) {
+      setToast({
+        type: 'error',
+        message: 'No uploaded gallery slots with empty descriptions found.',
+      })
+      return
+    }
+
+    setAnalyzingAllSlots(true)
+    let completed = 0
+    try {
+      for (const idx of targetIndices) {
+        const ok = await analyzeGallerySlot(idx)
+        if (!ok) break
+        completed++
+      }
+      if (completed > 0) {
+        setToast({
+          type: 'success',
+          message: `Apex AI analyzed ${completed} gallery ${completed === 1 ? 'slot' : 'slots'}. Review before saving.`,
+        })
+      }
+    } finally {
+      setAnalyzingAllSlots(false)
+    }
+  }
+
+  const runGeneratePropertyCopy = async (
+    mode: 'copy' | 'highlights',
+    confirmedOverwrite = false
+  ) => {
+    if (!name.trim()) {
+      setAiCopyFeedback({
+        type: 'error',
+        message: 'Enter a Project Name first so Apex AI can research and draft copy.',
+      })
+      return
+    }
+
+    const hasExisting =
+      mode === 'copy'
+        ? Boolean(
+            tagline.trim() ||
+              description.trim() ||
+              metaTitle.trim() ||
+              metaDescription.trim()
+          )
+        : highlights.some((h) => h.trim().length > 0)
+
+    if (hasExisting && !confirmedOverwrite) {
+      setPendingOverwriteConfirm(mode)
+      setAiCopyFeedback(null)
+      return
+    }
+
+    setPendingOverwriteConfirm(null)
+    setGeneratingCopy(mode)
+    setAiCopyFeedback(null)
+
+    const selectedCountry = countries.find((c) => c.id === countryId)
+    const fields =
+      mode === 'copy'
+        ? ['type', 'tagline', 'description', 'meta']
+        : ['highlights']
+
+    try {
+      const res = await fetch('/api/ai/generate-copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          entity: 'property',
+          fields,
+          context: {
+            name: name.trim(),
+            type: type.trim() || null,
+            countryName: selectedCountry?.displayName || selectedCountry?.name || null,
+            cityName: cityName.trim() || null,
+            locationLine: locationLine.trim() || null,
+            beds: beds.trim() || null,
+            baths: baths.trim() || null,
+            area: area.trim() || null,
+            highlights: highlights.map((h) => h.trim()).filter(Boolean),
+          },
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        const retryMsg = data?.retryAfter ? ` (retry in ${data.retryAfter}s)` : ''
+        setAiCopyFeedback({
+          type: 'error',
+          message: `${data?.error || 'AI generation failed.'}${retryMsg}`,
+        })
+        return
+      }
+
+      if (mode === 'copy') {
+        setCopyUndoSnapshot({
+          type,
+          tagline,
+          description,
+          metaTitle,
+          metaDescription,
+        })
+        if (typeof data.type === 'string') setType(data.type)
+        if (typeof data.tagline === 'string') setTagline(data.tagline)
+        if (typeof data.description === 'string') setDescription(data.description)
+        if (typeof data.metaTitle === 'string') setMetaTitle(data.metaTitle)
+        if (typeof data.metaDescription === 'string') setMetaDescription(data.metaDescription)
+        setAiCopyFeedback({
+          type: 'success',
+          message: 'Apex AI drafted Property Type, Tagline, Description, and SEO Meta fields (review before saving).',
+        })
+      } else {
+        setHighlightsUndoSnapshot([...highlights])
+        if (Array.isArray(data.highlights) && data.highlights.length === 6) {
+          setHighlights(data.highlights)
+        }
+        setAiCopyFeedback({
+          type: 'success',
+          message: 'Apex AI filled all 6 Architectural Highlights (review before saving).',
+        })
+      }
+    } catch {
+      setAiCopyFeedback({
+        type: 'error',
+        message: 'Network error calling Apex AI.',
+      })
+    } finally {
+      setGeneratingCopy(null)
+    }
+  }
+
+  const handleUndoCopyAi = () => {
+    if (!copyUndoSnapshot) return
+    setType(copyUndoSnapshot.type)
+    setTagline(copyUndoSnapshot.tagline)
+    setDescription(copyUndoSnapshot.description)
+    setMetaTitle(copyUndoSnapshot.metaTitle)
+    setMetaDescription(copyUndoSnapshot.metaDescription)
+    setCopyUndoSnapshot(null)
+    setAiCopyFeedback(null)
+  }
+
+  const handleUndoHighlightsAi = () => {
+    if (!highlightsUndoSnapshot) return
+    setHighlights(highlightsUndoSnapshot)
+    setHighlightsUndoSnapshot(null)
+    setAiCopyFeedback(null)
   }
 
   const handleAddMoreSlots = () => {
@@ -947,6 +1246,95 @@ export default function PropertyForm({
           </div>
         </div>
 
+        <div className="pt-2 border-t border-white/10 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-gray-400">
+              Editorial Narrative &amp; SEO
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {copyUndoSnapshot && (
+                <button
+                  type="button"
+                  onClick={handleUndoCopyAi}
+                  className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/15 text-[10px] font-mono text-gray-300 flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Restore previous Tagline, Description, and SEO fields"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Undo Copy</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => runGeneratePropertyCopy('copy')}
+                disabled={!aiStatus.text || generatingCopy !== null || !name.trim()}
+                title={
+                  !aiStatus.text
+                    ? "AI assistant isn't configured"
+                    : !name.trim()
+                      ? 'Enter Project Name first'
+                      : 'Research project & draft Tagline, Description, and SEO Meta tags'
+                }
+                className={APEX_AI_BUTTON_CLASS}
+                style={APEX_AI_BUTTON_STYLE}
+              >
+                {generatingCopy === 'copy' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#202124]" />
+                ) : (
+                  <ApexAiLogoIcon size={14} />
+                )}
+                <span>
+                  {generatingCopy === 'copy'
+                    ? 'Drafting...'
+                    : 'Use Apex AI — Draft Copy & SEO'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {pendingOverwriteConfirm === 'copy' && (
+            <div className="p-3 rounded-lg bg-[#0B1528] border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="text-amber-200 font-mono text-[11px]">
+                Existing Tagline, Description, or SEO text will be replaced. Continue?
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPendingOverwriteConfirm(null)}
+                  className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 text-[11px] font-mono cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runGeneratePropertyCopy('copy', true)}
+                  className="px-2.5 py-1 rounded bg-[#7DD3FC] text-[#040810] font-semibold text-[11px] font-mono cursor-pointer"
+                >
+                  Confirm Replace
+                </button>
+              </div>
+            </div>
+          )}
+
+          {aiCopyFeedback && (
+            <div
+              className={`px-3 py-2 rounded-lg border text-[11px] font-mono flex items-center justify-between gap-2 ${
+                aiCopyFeedback.type === 'success'
+                  ? 'bg-[#F5EFE6] border-[#D6C7B2] text-[#0B1325]'
+                  : 'bg-rose-950/70 border-rose-500/40 text-rose-300'
+              }`}
+            >
+              <span>{aiCopyFeedback.message}</span>
+              <button
+                type="button"
+                onClick={() => setAiCopyFeedback(null)}
+                className={`${aiCopyFeedback.type === 'success' ? 'text-[#0B1325]/60 hover:text-[#0B1325]' : 'text-gray-400 hover:text-white'} font-bold cursor-pointer`}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-gray-300 block mb-1.5 font-medium">Property Type</label>
@@ -1027,10 +1415,72 @@ export default function PropertyForm({
                 Top 3 appear as verification badges on Country Card; all 6 appear on the Property Detail page under the description.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-[#7DD3FC] bg-[#7DD3FC]/10 border border-[#7DD3FC]/20 px-2 py-0.5 rounded">
-              6 Points System
-            </span>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {highlightsUndoSnapshot && (
+                <button
+                  type="button"
+                  onClick={handleUndoHighlightsAi}
+                  className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/15 text-[10px] font-mono text-gray-300 flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Restore previous 6 architectural highlights"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Undo 6 Points</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => runGeneratePropertyCopy('highlights')}
+                disabled={!aiStatus.text || generatingCopy !== null || !name.trim()}
+                title={
+                  !aiStatus.text
+                    ? "AI assistant isn't configured"
+                    : !name.trim()
+                      ? 'Enter Project Name first'
+                      : 'Research project & autofill 6 key architectural points'
+                }
+                className={APEX_AI_BUTTON_CLASS}
+                style={APEX_AI_BUTTON_STYLE}
+              >
+                {generatingCopy === 'highlights' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#202124]" />
+                ) : (
+                  <ApexAiLogoIcon size={14} />
+                )}
+                <span>
+                  {generatingCopy === 'highlights'
+                    ? 'Researching...'
+                    : 'Use Apex AI — Autofill 6 Points'}
+                </span>
+              </button>
+              <span className="text-[10px] font-mono text-[#7DD3FC] bg-[#7DD3FC]/10 border border-[#7DD3FC]/20 px-2 py-0.5 rounded">
+                6 Points System
+              </span>
+            </div>
           </div>
+
+          {pendingOverwriteConfirm === 'highlights' && (
+            <div className="mb-3 p-3 rounded-lg bg-[#0B1528] border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="text-amber-200 font-mono text-[11px]">
+                Existing 6-point highlights will be replaced. Continue?
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPendingOverwriteConfirm(null)}
+                  className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 text-[11px] font-mono cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runGeneratePropertyCopy('highlights', true)}
+                  className="px-2.5 py-1 rounded bg-[#7DD3FC] text-[#040810] font-semibold text-[11px] font-mono cursor-pointer"
+                >
+                  Confirm Replace
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {highlights.map((h, idx) => (
@@ -1474,9 +1924,34 @@ export default function PropertyForm({
                 Add individual gallery images with bespoke names &amp; descriptions. These are displayed in Section 3 &quot;Architectural Spaces &amp; Finishes&quot; on the public property page.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-md shrink-0">
-              {galleryImages.filter((g) => g.url.trim()).length} of {galleryImages.length} configured
-            </span>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={analyzeEmptyGallerySlots}
+                disabled={
+                  !aiStatus.vision ||
+                  analyzingAllSlots ||
+                  analyzingSlot !== null ||
+                  galleryImages.every((g) => !g.url.trim() || !isSlotNeedsAiDescription(g))
+                }
+                title={
+                  !aiStatus.vision
+                    ? "AI assistant isn't configured"
+                    : 'Sequentially analyze uploaded gallery images with empty descriptions'
+                }
+                className="px-2.5 py-1 rounded-md bg-[#0B1528] hover:bg-[#11203B] border border-[#7DD3FC]/30 text-[10px] font-mono text-[#7DD3FC] flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              >
+                {analyzingAllSlots ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3 h-3" />
+                )}
+                <span>{analyzingAllSlots ? 'Analyzing...' : 'Analyze Empty Slots'}</span>
+              </button>
+              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-md shrink-0">
+                {galleryImages.filter((g) => g.url.trim()).length} of {galleryImages.length} configured
+              </span>
+            </div>
           </div>
 
           {/* Gallery Slots List (Default 5 Slots) */}
@@ -1581,13 +2056,13 @@ export default function PropertyForm({
                     <div
                       className={`mt-1.5 px-2.5 py-1.5 rounded-md text-[10px] font-mono flex items-center justify-between gap-1.5 border transition-all ${
                         gallerySlotFeedback[idx].type === 'success'
-                          ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-300'
+                          ? 'bg-[#F5EFE6] border-[#D6C7B2] text-[#0B1325]'
                           : 'bg-rose-950/90 border-rose-500/60 text-rose-300'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
                         {gallerySlotFeedback[idx].type === 'success' ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0B1325] shrink-0" />
                         ) : (
                           <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                         )}
@@ -1602,7 +2077,7 @@ export default function PropertyForm({
                             return next
                           })
                         }
-                        className="text-gray-400 hover:text-white px-1 font-bold text-xs shrink-0"
+                        className={`${gallerySlotFeedback[idx].type === 'success' ? 'text-[#0B1325]/60 hover:text-[#0B1325]' : 'text-gray-400 hover:text-white'} px-1 font-bold text-xs shrink-0`}
                         title="Dismiss"
                       >
                         ×
@@ -1613,6 +2088,48 @@ export default function PropertyForm({
 
                 {/* Right Column: Name & Description */}
                 <div className="flex-1 space-y-2.5 min-w-0 pr-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-white/5">
+                    <span className="text-[10px] font-mono text-gray-400 uppercase tracking-wider">
+                      Architectural Details
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {slotUndoMap[idx] && (
+                        <button
+                          type="button"
+                          onClick={() => handleUndoSlotAi(idx)}
+                          className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/15 text-[10px] font-mono text-gray-300 flex items-center gap-1 cursor-pointer transition-colors"
+                          title="Restore previous title and description"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Undo</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => analyzeGallerySlot(idx)}
+                        disabled={!slot.url.trim() || !aiStatus.vision || analyzingSlot !== null || analyzingAllSlots}
+                        title={
+                          !aiStatus.vision
+                            ? "AI assistant isn't configured"
+                            : !slot.url.trim()
+                              ? 'Upload or select an image first'
+                              : 'Analyze image with Apex AI to fill title & description'
+                        }
+                        className={APEX_AI_BUTTON_CLASS}
+                        style={APEX_AI_BUTTON_STYLE}
+                      >
+                        {analyzingSlot === idx ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#202124]" />
+                        ) : (
+                          <ApexAiLogoIcon size={14} />
+                        )}
+                        <span>
+                          {analyzingSlot === idx ? 'Analyzing...' : 'Use Apex AI — Analyze Image'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
                   <div>
                     <label className="text-[11px] font-mono text-gray-300 block mb-1">
                       Image Name / Architectural Title

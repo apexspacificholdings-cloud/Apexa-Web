@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePermission, PERMISSIONS } from '@/lib/rbac'
+import { scheduleKnowledgeSync, scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 import {
   getInsightArticleById,
   isSlugTaken,
@@ -102,6 +103,8 @@ export async function PUT(
       metaDescription: metaDescription || excerpt,
     })
 
+    scheduleKnowledgeSync('INSIGHT', id)
+
     return NextResponse.json(updated)
   } catch (error: any) {
     console.error('Error updating insight article:', error)
@@ -122,6 +125,7 @@ export async function DELETE(
   try {
     const { id } = await params
     await deleteInsightArticle(id)
+    scheduleKnowledgeDelete('INSIGHT', id)
     return NextResponse.json({ success: true, message: 'Article deleted successfully' })
   } catch (error: any) {
     console.error('Error deleting insight article:', error)

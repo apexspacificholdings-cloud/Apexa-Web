@@ -12,8 +12,16 @@ import {
   Plus,
   HelpCircle,
   X,
+  Sparkles,
+  RotateCcw,
+  Eye,
+  Pencil,
+  Loader2,
 } from 'lucide-react'
 import { useAdminToast } from './AdminToast'
+import { useAiStatus } from '@/hooks/useAiStatus'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
+import MediaField from './MediaField'
 
 interface FAQ {
   question: string
@@ -67,8 +75,25 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
   )
 
   const adminToast = useAdminToast()
+  const aiStatus = useAiStatus()
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [aiTopic, setAiTopic] = useState('')
+  const [aiAudience, setAiAudience] = useState('')
+  const [aiKeyPoints, setAiKeyPoints] = useState('')
+  const [aiWebSearch, setAiWebSearch] = useState(true)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [confirmOverwrite, setConfirmOverwrite] = useState(false)
+  const [previewMarkdown, setPreviewMarkdown] = useState(false)
+  const [aiUndoSnapshot, setAiUndoSnapshot] = useState<{
+    title: string
+    slug: string
+    excerpt: string
+    content: string
+    readTime: string
+    faqs: FAQ[]
+  } | null>(null)
   const [toastState, setToastState] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const setToast = (t: { type: 'success' | 'error'; message: string } | null) => {
     setToastState(t)
@@ -97,6 +122,128 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
   const calculatedReadTime = `${Math.max(1, Math.ceil(wordCount / 200))} min read`
+
+  const runAiDraftArticle = async (confirmed = false) => {
+    const effectiveTopic = aiTopic.trim() || title.trim()
+    if (effectiveTopic.length < 3) {
+      setToast({ type: 'error', message: 'Enter an article topic or headline idea first.' })
+      return
+    }
+    const hasExisting = Boolean(title.trim() || content.trim() || excerpt.trim())
+    if (hasExisting && !confirmed) {
+      setConfirmOverwrite(true)
+      return
+    }
+
+    setConfirmOverwrite(false)
+    setAiLoading(true)
+    try {
+      const res = await fetch('/api/ai/generate-insight', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          topic: effectiveTopic,
+          category,
+          ...(aiAudience.trim() ? { audience: aiAudience.trim() } : {}),
+          ...(aiKeyPoints.trim() ? { keyPoints: aiKeyPoints.trim() } : {}),
+          useWebSearch: aiWebSearch,
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        throw new Error(data?.error || `Failed to draft article (${res.status})`)
+      }
+
+      setAiUndoSnapshot({
+        title,
+        slug,
+        excerpt,
+        content,
+        readTime,
+        faqs: [...faqs],
+      })
+
+      setTitle(data.title || '')
+      if (autoSlug) {
+        setSlug(data.slug || generateSlug(data.title || ''))
+      }
+      setExcerpt(data.excerpt || '')
+      setContent(data.content || '')
+      setReadTime(data.readTime || '6 min read')
+      if (Array.isArray(data.faqs)) {
+        setFaqs(data.faqs)
+      }
+      setToast({
+        type: 'success',
+        message: 'Apex AI drafted the article, FAQs, and reading time. Review before saving.',
+      })
+    } catch (err: any) {
+      setToast({ type: 'error', message: err?.message || 'Unable to draft article.' })
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const handleUndoAiDraft = () => {
+    if (!aiUndoSnapshot) return
+    setTitle(aiUndoSnapshot.title)
+    setSlug(aiUndoSnapshot.slug)
+    setExcerpt(aiUndoSnapshot.excerpt)
+    setContent(aiUndoSnapshot.content)
+    setReadTime(aiUndoSnapshot.readTime)
+    setFaqs(aiUndoSnapshot.faqs)
+    setAiUndoSnapshot(null)
+    setToast({ type: 'success', message: 'Restored previous article fields.' })
+  }
+
+  const renderMarkdownPreview = (md: string) => {
+    if (!md.trim()) {
+      return <p className="text-xs text-gray-500 italic">Nothing to preview yet.</p>
+    }
+    const renderInline = (text: string) =>
+      text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+        part.startsWith('**') && part.endsWith('**') ? (
+          <strong key={idx} className="font-semibold text-white">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          part
+        )
+      )
+
+    return md.split('\n').map((line, i) => {
+      const trimmed = line.trim()
+      if (!trimmed) return <div key={i} className="h-2" />
+      if (trimmed.startsWith('### ')) {
+        return (
+          <h4 key={i} className="text-sm font-semibold text-[#7DD3FC] pt-2">
+            {renderInline(trimmed.slice(4))}
+          </h4>
+        )
+      }
+      if (trimmed.startsWith('## ')) {
+        return (
+          <h3 key={i} className="text-base font-display font-medium text-white pt-3 border-b border-white/10 pb-1">
+            {renderInline(trimmed.slice(3))}
+          </h3>
+        )
+      }
+      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        return (
+          <div key={i} className="flex items-start gap-2 text-xs text-gray-300 pl-2">
+            <span className="text-[#7DD3FC] mt-0.5">•</span>
+            <span>{renderInline(trimmed.slice(2))}</span>
+          </div>
+        )
+      }
+      return (
+        <p key={i} className="text-xs text-gray-300 leading-relaxed">
+          {renderInline(trimmed)}
+        </p>
+      )
+    })
+  }
 
   const addFAQ = () => {
     setFaqs([...faqs, { question: '', answer: '' }])
@@ -233,7 +380,27 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {aiUndoSnapshot && (
+            <button
+              type="button"
+              onClick={handleUndoAiDraft}
+              className="px-3 py-2 rounded-lg bg-[#070E1C] border border-white/15 hover:border-[#7DD3FC]/50 text-xs text-gray-200 flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-[#7DD3FC]" />
+              <span>Undo AI Draft</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setAiOpen((prev) => !prev)}
+            disabled={!aiStatus.loading && !aiStatus.text}
+            className={APEX_AI_BUTTON_CLASS}
+            style={APEX_AI_BUTTON_STYLE}
+          >
+            <ApexAiLogoIcon size={15} />
+            <span>Draft Article</span>
+          </button>
           {isEditing && (
             <button
               type="button"
@@ -255,6 +422,123 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
           </button>
         </div>
       </div>
+
+      {/* Apex AI Draft Article Drawer */}
+      {aiOpen && (
+        <div className="bg-[#070E1C] border border-[#7DD3FC]/30 rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#7DD3FC]" />
+              <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC]">
+                Apex AI — Draft Article &amp; SEO FAQs
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAiOpen(false)}
+              className="text-gray-400 hover:text-white cursor-pointer"
+              aria-label="Close Draft Article panel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-[11px] font-mono text-gray-300 mb-1">
+                Topic / Research Angle *
+              </label>
+              <input
+                type="text"
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                placeholder="e.g. Dubai Golden Visa & Freehold Luxury Property Rules for Foreign Buyers in 2026"
+                className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-mono text-gray-300 mb-1">
+                Target Audience (optional)
+              </label>
+              <input
+                type="text"
+                value={aiAudience}
+                onChange={(e) => setAiAudience(e.target.value)}
+                placeholder="e.g. UHNW Family Offices & Cross-Border Buyers"
+                className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-mono text-gray-300 mb-1">
+                Key Points to Cover (optional)
+              </label>
+              <input
+                type="text"
+                value={aiKeyPoints}
+                onChange={(e) => setAiKeyPoints(e.target.value)}
+                placeholder="e.g. Freehold zones, DLD fees, escrow protections, yields"
+                className="w-full bg-[#040810] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC]"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label className="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={aiWebSearch}
+                onChange={(e) => setAiWebSearch(e.target.checked)}
+                className="rounded border-white/20 bg-[#040810]"
+              />
+              <span>Ground with live Web Research (Tavily)</span>
+            </label>
+
+            <div className="flex items-center gap-2">
+              {confirmOverwrite ? (
+                <>
+                  <span className="text-[11px] text-amber-300 font-mono">
+                    Replace existing fields?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => runAiDraftArticle(true)}
+                    disabled={aiLoading}
+                    className="px-3 py-1.5 rounded-lg bg-[#F5EFE6] text-[#0B1325] text-xs font-semibold cursor-pointer"
+                  >
+                    Confirm Overwrite
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmOverwrite(false)}
+                    className="px-2.5 py-1.5 rounded-lg border border-white/15 text-xs text-gray-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => runAiDraftArticle(false)}
+                  disabled={aiLoading}
+                  className="px-4 py-2 rounded-lg bg-[#F5EFE6] hover:bg-[#EDE4D6] text-[#0B1325] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {aiLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Drafting Article...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Generate Draft Article</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -340,19 +624,49 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
                   Use <code className="text-[#7DD3FC] font-mono">## Header</code> for main topics and <code className="text-[#7DD3FC] font-mono">- bullet</code> for lists.
                 </span>
               </div>
-              <div className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#040810] border border-white/10 text-gray-300 self-start sm:self-auto">
-                {wordCount} words · {calculatedReadTime}
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <div className="flex items-center rounded-lg bg-[#040810] border border-white/10 p-0.5 text-[11px] font-mono">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMarkdown(false)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md cursor-pointer transition ${
+                      !previewMarkdown ? 'bg-[#7DD3FC]/20 text-[#7DD3FC]' : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMarkdown(true)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md cursor-pointer transition ${
+                      previewMarkdown ? 'bg-[#7DD3FC]/20 text-[#7DD3FC]' : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>Preview Markdown</span>
+                  </button>
+                </div>
+                <div className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#040810] border border-white/10 text-gray-300">
+                  {wordCount} words · {calculatedReadTime}
+                </div>
               </div>
             </div>
 
-            <textarea
-              required
-              rows={22}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder={`## 1. Executive Summary & Market Context\nProvide clear market context and asset classes.\n\n## 2. Key Foreign Investor Regulations\nExplain freehold zones, sovereign approvals, and tax treatments.\n\n## 3. Step-by-Step Acquisition Process\n1. Private Mandate & Title Verification\n2. Escrow Structuring\n3. Sovereign Registration`}
-              className="w-full bg-[#040810] border border-white/10 rounded-lg p-3.5 text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC] leading-relaxed min-h-[420px]"
-            />
+            {previewMarkdown ? (
+              <div className="w-full bg-[#040810] border border-white/10 rounded-lg p-4 min-h-[420px] max-h-[560px] overflow-y-auto space-y-2">
+                {renderMarkdownPreview(content)}
+              </div>
+            ) : (
+              <textarea
+                required
+                rows={22}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder={`## 1. Executive Summary & Market Context\nProvide clear market context and asset classes.\n\n## 2. Key Foreign Investor Regulations\nExplain freehold zones, sovereign approvals, and tax treatments.\n\n## 3. Step-by-Step Acquisition Process\n1. Private Mandate & Title Verification\n2. Escrow Structuring\n3. Sovereign Registration`}
+                className="w-full bg-[#040810] border border-white/10 rounded-lg p-3.5 text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC] leading-relaxed min-h-[420px]"
+              />
+            )}
 
             <div className="flex items-center justify-between pt-1 text-[11px] font-mono">
               <span className="text-gray-400">Target: 1,500+ words for top Google rankings</span>
@@ -558,27 +872,18 @@ export default function InsightForm({ initialArticle }: InsightFormProps) {
           {/* Cover Media Card */}
           <div className="bg-[#070E1C] border border-white/10 rounded-xl p-6 space-y-4">
             <h2 className="text-xs font-mono uppercase tracking-wider text-[#7DD3FC]">
-              Cover Image URL
+              Cover Image
             </h2>
 
-            <div>
-              <input
-                type="url"
-                value={coverImageUrl}
-                onChange={(e) => setCoverImageUrl(e.target.value)}
-                placeholder="https://... or /images/..."
-                className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#040810] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#7DD3FC] font-mono"
-              />
-              <span className="text-[11px] text-gray-400 block mt-1.5">
-                Paste URL from Media Library or image link.
-              </span>
-            </div>
-
-            {coverImageUrl && (
-              <div className="rounded-lg overflow-hidden border border-white/10 aspect-video bg-[#040810] relative">
-                <img src={coverImageUrl} alt="Preview" className="w-full h-full object-cover" />
-              </div>
-            )}
+            <MediaField
+              label="Upload from Explorer, Pick from R2 Media Library, or Paste URL"
+              value={coverImageUrl}
+              onChange={setCoverImageUrl}
+              accept="image/*"
+              folder="general"
+              mediaRole="OTHER"
+              placeholder="https://... or /images/..."
+            />
           </div>
         </div>
       </div>

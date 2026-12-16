@@ -6,6 +6,7 @@ import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { hasForbiddenFinancialFields } from '@/lib/projectValidation'
 import { syncProjectMediaAssets } from '@/lib/mediaAssetStore'
 import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
+import { scheduleKnowledgeSync, scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 import { deleteR2Object, extractR2KeyFromUrl, listR2Objects } from '@/lib/mediaStorage'
 import { Prisma } from '@prisma/client'
 
@@ -383,6 +384,7 @@ export async function PATCH(
       serviceSlugs: updated.services.map((ps) => ps.service?.slug).filter(Boolean) as string[],
     })
     revalidateHomepageCms()
+    scheduleKnowledgeSync('PROPERTY', updated.id)
 
     return NextResponse.json(updated)
   } catch (error) {
@@ -534,6 +536,7 @@ export async function DELETE(
         slug: project.slug,
         countrySlug: project.country?.slug,
       })
+      scheduleKnowledgeDelete('PROPERTY', id)
 
       return NextResponse.json({
         ok: true,
@@ -610,6 +613,7 @@ export async function DELETE(
       slug: archived.slug,
       countrySlug: project.country?.slug,
     })
+    scheduleKnowledgeDelete('PROPERTY', archived.id)
 
     return NextResponse.json({
       ok: true,

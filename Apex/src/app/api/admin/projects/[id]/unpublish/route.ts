@@ -4,6 +4,7 @@ import { requirePermission, PERMISSIONS } from '@/lib/rbac'
 import { logAdminActivity } from '@/lib/activityLog'
 import { reconcileFeaturedLaunches } from '@/lib/launchesQueue'
 import { revalidatePropertyCms, revalidateHomepageCms } from '@/lib/revalidate'
+import { scheduleKnowledgeDelete } from '@/lib/ai/knowledgeSync'
 
 /**
  * POST /api/admin/projects/[id]/unpublish
@@ -68,6 +69,7 @@ export async function POST(
       countrySlug: project.country?.slug,
     })
     revalidateHomepageCms()
+    scheduleKnowledgeDelete('PROPERTY', updated.id)
 
     return NextResponse.json({
       ok: true,

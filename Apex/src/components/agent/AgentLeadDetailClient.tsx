@@ -28,6 +28,8 @@ import {
 } from '@/lib/leads'
 import { SUPPORTED_CURRENCY_CODES, formatCurrencyAmount } from '@/config/currencies'
 import { LeadStatus } from '@prisma/client'
+import ApexAiCrmChatbox from './ApexAiCrmChatbox'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
 
 interface LeadDetail {
   id: string
@@ -130,6 +132,7 @@ interface LeadDetail {
 interface InventoryProperty {
   id: string
   name: string
+  slug?: string
   cityName: string | null
   locationLine: string | null
   latitude: number | null
@@ -147,7 +150,7 @@ interface InventoryProperty {
   askingCurrency: string | null
   type: string | null
   mandateType: string | null
-  country: { name: string; displayName?: string; region?: string } | null
+  country: { name: string; displayName?: string; region?: string; slug?: string } | null
   convertedPriceInBudgetCurrency: number | null
   budgetCurrency: string | null
 }
@@ -243,6 +246,18 @@ export default function AgentLeadDetailClient({
   const [invTolerancePct, setInvTolerancePct] = useState('20')
   const [invResults, setInvResults] = useState<InventoryProperty[]>([])
   const [invSearching, setInvSearching] = useState(false)
+  const [aiMatching, setAiMatching] = useState(false)
+  const [aiMatches, setAiMatches] = useState<
+    Array<{
+      id: string
+      name: string
+      cityName: string | null
+      countryName: string
+      type: string | null
+      price: string | null
+      fitReason: string
+    }>
+  >([])
   const [selectedInventoryProp, setSelectedInventoryProp] = useState<InventoryProperty | null>(null)
   const [liveFxRates, setLiveFxRates] = useState<Record<string, number>>({})
   const [quickViewTargetCurrency, setQuickViewTargetCurrency] = useState('USD')
@@ -552,6 +567,32 @@ export default function AgentLeadDetailClient({
       showMsg('error', err?.message || 'Failed to complete follow-up.')
     } finally {
       setCompletingSaving(false)
+    }
+  }
+
+  const handleAiMatchProperties = async () => {
+    setAiMatching(true)
+    try {
+      const res = await fetch('/api/ai/match-properties', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-ai-portal': 'agent',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ leadId }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Failed to match properties.')
+      const list = Array.isArray(data?.matches) ? data.matches : []
+      setAiMatches(list)
+      if (list.length === 0) {
+        showMsg('error', 'No additional published properties matched this lead.')
+      }
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Unable to match properties.')
+    } finally {
+      setAiMatching(false)
     }
   }
 
@@ -1105,6 +1146,61 @@ export default function AgentLeadDetailClient({
             </div>
 
             <div className="pt-2 border-t border-black/10 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleAiMatchProperties}
+                  disabled={aiMatching || !!lead.isDeleted}
+                  className={APEX_AI_BUTTON_CLASS}
+                  style={APEX_AI_BUTTON_STYLE}
+                >
+                  <ApexAiLogoIcon size={15} />
+                  <span>{aiMatching ? 'Matching...' : 'Apex AI — Match Properties'}</span>
+                </button>
+                {aiMatches.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAiMatches([])}
+                    className="text-[11px] text-slate-500 hover:text-[#0B1320] cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              {aiMatches.length > 0 && (
+                <div className="space-y-1.5 rounded-xl border border-[#D8D0C5] bg-[#FAF8F5] p-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    AI Recommended Matches ({aiMatches.length})
+                  </p>
+                  {aiMatches.map((m) => (
+                    <div
+                      key={m.id}
+                      className="flex items-start justify-between gap-2 rounded-lg border border-[#E7E1D8] bg-white p-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#0B1325] truncate">{m.name}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">
+                          {[m.cityName, m.countryName].filter(Boolean).join(', ')} · {m.price || 'POA'}
+                        </div>
+                        <p className="text-[11px] text-[#334155] mt-0.5">{m.fitReason}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleRecommendProperty({ id: m.id, name: m.name } as InventoryProperty)
+                          setAiMatches((prev) => prev.filter((item) => item.id !== m.id))
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0B1325] text-white text-[11px] font-semibold shrink-0 cursor-pointer hover:bg-[#16223F]"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Recommend</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -1278,7 +1374,7 @@ export default function AgentLeadDetailClient({
           )}
 
           {/* Communication & Interaction History */}
-          <div className="bg-white rounded-2xl border border-[#0B1320]/10 p-5 space-y-4 text-xs shadow-xs">
+          <div className="relative bg-white rounded-2xl border border-[#0B1320]/10 p-5 space-y-4 text-xs shadow-xs">
             <h2 className="text-sm font-serif font-semibold text-[#0B1320]">
               Communication & Interaction History
             </h2>
@@ -1417,17 +1513,55 @@ export default function AgentLeadDetailClient({
                 </div>
               )}
 
+              <ApexAiCrmChatbox
+                mode="lead_followup"
+                leadId={lead.id}
+                panelClassName="fixed right-4 top-20 max-h-[calc(100dvh-11rem)] w-[360px] max-w-[calc(100vw-2rem)] min-[1600px]:absolute min-[1600px]:left-[calc(100%+1rem)] min-[1600px]:right-auto min-[1600px]:top-0 min-[1600px]:bottom-0 min-[1600px]:max-h-none min-[1600px]:w-[340px] z-40 flex flex-col overflow-hidden rounded-2xl border border-[#D8D0C5] bg-[#FAF8F5] shadow-2xl overscroll-contain"
+                defaultChannel={
+                  commChannel === 'WHATSAPP'
+                    ? 'WHATSAPP'
+                    : commChannel === 'CALL'
+                      ? 'CALL_SCRIPT'
+                      : 'EMAIL'
+                }
+                onInsert={(draft) => {
+                  const mappedChannel =
+                    draft.channel === 'CALL_SCRIPT'
+                      ? 'CALL'
+                      : draft.channel === 'WHATSAPP'
+                        ? 'WHATSAPP'
+                        : 'EMAIL'
+                  setCommChannel(mappedChannel)
+                  setCommInternal(false)
+                  if (mappedChannel === 'EMAIL') {
+                    setCommEmailSubject(draft.subject)
+                    if (lead.email) setCommSendEmail(true)
+                  }
+                  setCommSummary(draft.message)
+                  if (draft.suggestedNextStep && !fuTitle.trim()) {
+                    setFuTitle(draft.suggestedNextStep)
+                  }
+                }}
+              />
+
               <textarea
-                rows={commChannel === 'EMAIL' && !commInternal ? 6 : 3}
+                rows={commChannel === 'EMAIL' && !commInternal ? 10 : 6}
                 required
                 value={commSummary}
                 onChange={(e) => setCommSummary(e.target.value)}
+                onWheel={(e) => {
+                  const el = e.currentTarget
+                  if (el.scrollHeight > el.clientHeight) {
+                    e.stopPropagation()
+                  }
+                }}
+                data-lenis-prevent
                 placeholder={
                   commChannel === 'EMAIL' && !commInternal
                     ? 'Edit email body (include purpose, meeting time, and key details before sending)...'
                     : 'Write interaction summary (e.g., Spoke with buyer regarding VR Sky Tower...)'
                 }
-                className="w-full bg-white border border-black/15 rounded-lg px-3 py-2 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                className="w-full min-h-[160px] max-h-96 overflow-y-auto overscroll-contain resize-y bg-white border border-black/15 rounded-lg px-3 py-2"
               />
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -1928,13 +2062,17 @@ export default function AgentLeadDetailClient({
               )
             })()}
 
-            {selectedInventoryProp.description && (
+            {(selectedInventoryProp.description || selectedInventoryProp.shortDescription) ? (
               <div className="space-y-1">
                 <h4 className="font-semibold text-[#0B1320]">Full Property Overview</h4>
                 <p className="text-slate-700 whitespace-pre-wrap leading-relaxed">
-                  {selectedInventoryProp.description}
+                  {selectedInventoryProp.description || selectedInventoryProp.shortDescription}
                 </p>
               </div>
+            ) : (
+              <p className="text-[11px] text-slate-400 italic">
+                No editorial description added for this property yet.
+              </p>
             )}
 
             {selectedInventoryProp.highlights && selectedInventoryProp.highlights.length > 0 && (
@@ -1948,7 +2086,18 @@ export default function AgentLeadDetailClient({
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-black/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/10">
+              {selectedInventoryProp.country?.slug && selectedInventoryProp.slug ? (
+                <Link
+                  href={`/collection/${selectedInventoryProp.country.slug}/${selectedInventoryProp.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-lg border border-black/15 text-[#0E2A47] hover:bg-slate-50 font-medium inline-flex items-center gap-1"
+                >
+                  <span>Open Full Public Dossier ↗</span>
+                </Link>
+              ) : <span />}
+              <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedInventoryProp(null)}
@@ -1966,6 +2115,7 @@ export default function AgentLeadDetailClient({
               >
                 + Recommend to Buyer
               </button>
+              </div>
             </div>
           </div>
         </div>

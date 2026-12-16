@@ -16,8 +16,10 @@ import {
   CalendarPlus,
   RefreshCw,
   Trash2,
+  Sparkles,
 } from 'lucide-react'
 import { useAdminToast } from '../AdminToast'
+import { ApexAiLogoIcon, APEX_AI_BUTTON_CLASS, APEX_AI_BUTTON_STYLE } from '@/components/ai/ApexAiButton'
 import { LEAD_STATUS_META, LEAD_STATUS_ORDER } from '@/lib/leads'
 import { computePerSqftCommission, parseAreaSqft } from '@/lib/agent/financialCalculator'
 import { SUPPORTED_CURRENCY_REGISTRY, formatCurrencyAmount } from '@/config/currencies'
@@ -213,6 +215,18 @@ export default function AllLeadsClient({
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileNotes, setProfileNotes] = useState('')
   const [savingNotes, setSavingNotes] = useState(false)
+  const [aiMatching, setAiMatching] = useState(false)
+  const [aiMatches, setAiMatches] = useState<
+    Array<{
+      id: string
+      name: string
+      cityName: string | null
+      countryName: string
+      type: string | null
+      price: string | null
+      fitReason: string
+    }>
+  >([])
 
   // Quick Follow-up inside drawer
   const [fuTitle, setFuTitle] = useState('')
@@ -289,6 +303,7 @@ export default function AllLeadsClient({
 
   useEffect(() => {
     if (selectedLeadId) {
+      setAiMatches([])
       fetchProfile(selectedLeadId)
     } else {
       setProfile(null)
@@ -1220,10 +1235,68 @@ export default function AllLeadsClient({
 
                 {/* Interested Properties */}
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#0E2A47]" />
-                    <span>Interested Properties ({profile.propertyInterests.length})</span>
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-semibold text-sm flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-[#0E2A47]" />
+                      <span>Interested Properties ({profile.propertyInterests.length})</span>
+                    </h3>
+                    <button
+                      type="button"
+                      disabled={aiMatching}
+                      onClick={async () => {
+                        setAiMatching(true)
+                        try {
+                          const res = await fetch('/api/ai/match-properties', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ leadId: profile.id }),
+                          })
+                          const data = await res.json().catch(() => null)
+                          if (!res.ok) throw new Error(data?.error || 'Failed to match properties.')
+                          const list = Array.isArray(data?.matches) ? data.matches : []
+                          setAiMatches(list)
+                          if (list.length === 0) toast('error', 'No additional published properties matched.')
+                        } catch (err: any) {
+                          toast('error', err?.message || 'Unable to match properties.')
+                        } finally {
+                          setAiMatching(false)
+                        }
+                      }}
+                      className={APEX_AI_BUTTON_CLASS}
+                      style={APEX_AI_BUTTON_STYLE}
+                    >
+                      <ApexAiLogoIcon size={14} />
+                      <span>{aiMatching ? 'Matching...' : 'Apex AI — Match Properties'}</span>
+                    </button>
+                  </div>
+                  {aiMatches.length > 0 && (
+                    <div className="rounded-xl border border-[#D8D0C5] bg-[#FAF8F5] p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                          AI Portfolio Matches ({aiMatches.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setAiMatches([])}
+                          className="text-[11px] text-slate-500 hover:text-[#0B1320] cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {aiMatches.map((m) => (
+                          <div key={m.id} className="rounded-lg border border-[#E7E1D8] bg-white p-2.5">
+                            <div className="font-semibold text-[#0B1320] truncate">{m.name}</div>
+                            <div className="text-[10px] text-slate-500 font-mono">
+                              {[m.cityName, m.countryName].filter(Boolean).join(', ')} · {m.price || 'POA'}
+                            </div>
+                            <p className="text-[11px] text-[#334155] mt-1">{m.fitReason}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {profile.propertyInterests.length === 0 ? (
                     <p className="text-slate-500">No specific properties linked yet.</p>
                   ) : (
