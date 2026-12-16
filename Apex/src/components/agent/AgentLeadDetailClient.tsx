@@ -1784,16 +1784,20 @@ export default function AgentLeadDetailClient({
             No published properties matched this search / budget range. Try increasing tolerance or clearing the budget filter.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {invResults.map((prop) => {
-              const alreadyRecommended = lead.propertyInterests.some(
-                (pi) => pi.property.id === prop.id
-              )
-              return (
-                <div
-                  key={prop.id}
-                  className="rounded-xl border border-black/10 bg-slate-50/60 overflow-hidden flex flex-col justify-between"
-                >
+          <div className="space-y-2">
+            <div className="md:hidden text-[11px] font-mono text-slate-500">
+              Swipe horizontally to browse {invResults.length} properties →
+            </div>
+            <div className="flex md:grid md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {invResults.map((prop) => {
+                const alreadyRecommended = lead.propertyInterests.some(
+                  (pi) => pi.property.id === prop.id
+                )
+                return (
+                  <div
+                    key={prop.id}
+                    className="shrink-0 w-[82vw] sm:w-[300px] md:w-auto snap-start rounded-xl border border-black/10 bg-slate-50/60 overflow-hidden flex flex-col justify-between"
+                  >
                   <div>
                     {prop.mainImage && (
                       <div className="h-32 w-full bg-slate-200 overflow-hidden">
@@ -1877,6 +1881,7 @@ export default function AgentLeadDetailClient({
                 </div>
               )
             })}
+            </div>
           </div>
         )}
       </div>

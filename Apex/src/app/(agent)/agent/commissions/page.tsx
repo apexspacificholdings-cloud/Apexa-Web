@@ -51,7 +51,16 @@ export default async function AgentCommissionsPage() {
 
   return (
     <AgentCommissionsClient
-      agent={agent}
+      agent={{
+        id: agent.id,
+        agentCode: agent.agentCode,
+        name: agent.name,
+        email: agent.email,
+        phone: agent.phone,
+        avatarUrl: agent.photoUrl,
+        agencyName: agent.agencyName,
+        verificationStatus: agent.verificationStatus,
+      }}
       initialSummary={ledger.summary}
       initialCurrencyBreakdown={ledger.currencyBreakdown}
       initialRecords={ledger.records}

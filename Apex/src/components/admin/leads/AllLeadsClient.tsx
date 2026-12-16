@@ -637,9 +637,144 @@ export default function AllLeadsClient({
         </select>
       </div>
 
-      {/* Leads Table */}
+      {/* Leads Table / Mobile Cards */}
       <div className="rounded-2xl bg-white border border-black/10 overflow-hidden text-[#0B1320] shadow-sm">
-        <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        {/* Mobile Card List (No horizontal scroll) */}
+        <div className="block md:hidden divide-y divide-black/10">
+          {loading && leads.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500">
+              Loading leads...
+            </div>
+          ) : leads.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500">
+              No leads match your current filters.
+            </div>
+          ) : (
+            leads.map((lead) => {
+              const activeInterests = lead.propertyInterests
+                .filter((pi) => pi.source !== 'NOT_INTERESTED')
+                .sort((a, b) =>
+                  a.source === 'EXPLICIT_INTEREST' ? -1 : b.source === 'EXPLICIT_INTEREST' ? 1 : 0
+                )
+              const displayList = activeInterests.length > 0 ? activeInterests : lead.propertyInterests
+
+              return (
+                <div key={lead.id} className="p-4 space-y-3">
+                  {/* Top: Name, Ref & Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-[#0B1320] break-words">
+                        {lead.name}
+                      </div>
+                      <div className="text-[11px] font-mono text-[#0E2A47] mt-0.5">
+                        {lead.leadRef} · {lead.source.replace(/_/g, ' ')}
+                      </div>
+                      {lead.wasPreviouslyDeleted && (
+                        <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-semibold">
+                          Prev. Deleted · Re-enquired
+                        </span>
+                      )}
+                    </div>
+                    <select
+                      aria-label={`Status for ${lead.name}`}
+                      value={lead.status}
+                      onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                      className={`px-2.5 py-1 rounded-full border text-[10px] font-mono font-semibold cursor-pointer shrink-0 ${
+                        STATUS_BADGE[lead.status] || 'bg-slate-100 border-slate-200 text-[#0B1320]'
+                      }`}
+                    >
+                      {LEAD_STATUSES.map((s) => (
+                        <option key={s} value={s} className="bg-white text-[#0B1320]">
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Contact & Location */}
+                  <div className="rounded-xl bg-slate-50 border border-black/5 p-2.5 space-y-1 text-xs">
+                    {lead.email && (
+                      <div className="text-slate-700 flex items-center gap-1.5 break-all">
+                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{lead.email}</span>
+                      </div>
+                    )}
+                    {lead.phone && (
+                      <div className="text-slate-700 flex items-center gap-1.5 font-mono text-[11px]">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{lead.phone}</span>
+                      </div>
+                    )}
+                    {lead.country && (
+                      <div className="text-slate-600 flex items-center gap-1.5 text-[11px]">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{lead.country}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Interested Properties */}
+                  {displayList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {displayList.slice(0, 3).map((pi) => {
+                        const isExplicit = pi.source === 'EXPLICIT_INTEREST'
+                        return (
+                          <span
+                            key={pi.id}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] ${
+                              isExplicit
+                                ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold'
+                                : 'bg-slate-100 border-black/10 text-[#0B1320]'
+                            }`}
+                          >
+                            <Building2 className="w-3 h-3 text-[#0E2A47] shrink-0" />
+                            <span>{pi.property.name}</span>
+                          </span>
+                        )
+                      })}
+                      {displayList.length > 3 && (
+                        <span className="text-[10px] text-slate-500 self-center">
+                          +{displayList.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Agent Assign + Activity + View Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <select
+                      aria-label={`Assign agent for ${lead.name}`}
+                      value={lead.assignedAgentId || ''}
+                      onChange={(e) => handleAssignAgent(lead.id, e.target.value)}
+                      className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-black/15 bg-slate-50 text-[11px] text-[#0B1320]"
+                    >
+                      <option value="">Unassigned</option>
+                      {agents.map((ag) => (
+                        <option key={ag.id} value={ag.id}>
+                          {ag.name} ({ag.agentCode})
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-[10px] font-mono text-slate-500">
+                      {lead._count.enquiries}m · {lead._count.followUps}t
+                      {lead._count.deals > 0 ? ` · ${lead._count.deals} deal` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLeadId(lead.id)}
+                      className="px-3 py-1.5 rounded-lg bg-[#0B1320] text-white text-[11px] font-semibold cursor-pointer"
+                    >
+                      View Profile
+                    </button>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </div>
+
+        {/* Desktop & Tablet Table */}
+        <div className="hidden md:block overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <table className="w-full text-left border-collapse text-[11px]">
             <thead>
               <tr className="border-b border-black/10 text-[10px] uppercase font-mono text-slate-500 bg-slate-50">

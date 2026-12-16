@@ -54,6 +54,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const router = useRouter()
 
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [profile, setProfile] = useState<AdminProfile | null>(null)
   const [profileModalOpen, setProfileModalOpen] = useState(false)
@@ -747,10 +748,260 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         )}
-        <div className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+        <div className="flex-1 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 max-w-7xl w-full mx-auto">
           {children}
         </div>
       </main>
+
+      {/* ======================================================== */}
+      {/* MOBILE FIXED BOTTOM NAVIGATION BAR (ADMIN)               */}
+      {/* ======================================================== */}
+      <nav
+        aria-label="Admin mobile bottom navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-black/10 px-1.5 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 shadow-[0_-4px_20px_rgba(11,19,32,0.08)]"
+      >
+        {/* Left group (3 items): Dashboard, All Leads, Agents */}
+        <div className="grid grid-cols-3 items-center">
+          <Link
+            href="/admin"
+            className={`flex flex-col items-center justify-center py-1 px-0.5 rounded-lg transition ${
+              pathname === '/admin'
+                ? 'text-[#0B1320] font-bold'
+                : 'text-[#0B1320]/55 hover:text-[#0B1320]'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4 mb-0.5" />
+            <span className="text-[9px] tracking-tight truncate max-w-full">Dashboard</span>
+            {pathname === '/admin' && (
+              <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+            )}
+          </Link>
+
+          <Link
+            href="/admin/leads/all"
+            className={`flex flex-col items-center justify-center py-1 px-0.5 rounded-lg transition ${
+              pathname.startsWith('/admin/leads')
+                ? 'text-[#0B1320] font-bold'
+                : 'text-[#0B1320]/55 hover:text-[#0B1320]'
+            }`}
+          >
+            <Target className="w-4 h-4 mb-0.5" />
+            <span className="text-[9px] tracking-tight truncate max-w-full">All Leads</span>
+            {pathname.startsWith('/admin/leads') && (
+              <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+            )}
+          </Link>
+
+          <Link
+            href="/admin/agents"
+            className={`flex flex-col items-center justify-center py-1 px-0.5 rounded-lg transition ${
+              pathname.startsWith('/admin/agents') || pathname === '/admin/submissions'
+                ? 'text-[#0B1320] font-bold'
+                : 'text-[#0B1320]/55 hover:text-[#0B1320]'
+            }`}
+          >
+            <Users className="w-4 h-4 mb-0.5" />
+            <span className="text-[9px] tracking-tight truncate max-w-full">Agents</span>
+            {(pathname.startsWith('/admin/agents') || pathname === '/admin/submissions') && (
+              <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+            )}
+          </Link>
+        </div>
+
+        {/* Center (Dead-Center Raised Button): Add Project */}
+        <Link
+          href="/admin/properties/new"
+          className="flex flex-col items-center justify-center -mt-5 px-1.5 group"
+        >
+          <div className="w-12 h-12 rounded-full bg-[#0B1320] text-white flex items-center justify-center shadow-lg shadow-black/25 ring-4 ring-white group-active:scale-95 transition">
+            <PlusCircle className="w-6 h-6 stroke-[2.2]" />
+          </div>
+          <span className="text-[9.5px] text-[#0B1320] font-bold mt-1 whitespace-nowrap">
+            Add Project
+          </span>
+        </Link>
+
+        {/* Right group (2 items): Messages, More */}
+        <div className="grid grid-cols-2 items-center">
+          <Link
+            href="/admin/messages"
+            className={`relative flex flex-col items-center justify-center py-1 px-1 rounded-lg transition ${
+              pathname === '/admin/messages' || pathname.startsWith('/admin/enquiries')
+                ? 'text-[#0B1320] font-bold'
+                : 'text-[#0B1320]/55 hover:text-[#0B1320]'
+            }`}
+          >
+            <div className="relative">
+              <Mail className="w-4 h-4 mb-0.5" />
+              {Boolean(adminAlerts?.newEnquiries) && (
+                <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#0B1320] text-white text-[8px] font-mono flex items-center justify-center">
+                  {adminAlerts?.newEnquiries}
+                </span>
+              )}
+            </div>
+            <span className="text-[9.5px] tracking-tight truncate max-w-full">Messages</span>
+            {(pathname === '/admin/messages' || pathname.startsWith('/admin/enquiries')) && (
+              <span className="w-1 h-1 rounded-full bg-[#0B1320] mt-0.5" />
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMoreOpen(true)}
+            className={`flex flex-col items-center justify-center py-1 px-1 rounded-lg transition cursor-pointer ${
+              mobileMoreOpen ? 'text-[#0B1320] font-bold' : 'text-[#0B1320]/55 hover:text-[#0B1320]'
+            }`}
+          >
+            <Menu className="w-4 h-4 mb-0.5" />
+            <span className="text-[9.5px] tracking-tight">More</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* ======================================================== */}
+      {/* MOBILE SLIDE-UP "MORE" DRAWER (ALL ADMIN OPTIONS)        */}
+      {/* ======================================================== */}
+      {mobileMoreOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-sm">
+          <div
+            className="fixed inset-0"
+            onClick={() => setMobileMoreOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-label="Admin Navigation Menu"
+            className="relative z-10 bg-white rounded-t-3xl border-t border-black/15 p-5 shadow-2xl max-h-[82vh] overflow-y-auto space-y-5"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-black/10">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[#070E1C] p-1.5 flex items-center justify-center">
+                  <Image
+                    src="/apex-logo-icon.png"
+                    alt="Apex Pacific Holdings"
+                    width={24}
+                    height={24}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#0B1320]">
+                    {profile?.name || 'Administrator'}
+                  </h3>
+                  <p className="text-[11px] font-mono text-[#0B1320]/60">
+                    {profile?.role || 'SUPER_ADMIN'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(false)}
+                aria-label="Close Admin menu"
+                className="p-1.5 rounded-full text-[#0B1320]/50 hover:text-[#0B1320] hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.title} className="space-y-1.5">
+                  <h4 className="px-2 text-[10px] font-mono uppercase tracking-wider text-[#0B1320]/50 font-semibold">
+                    {group.title}
+                  </h4>
+                  <div className="grid grid-cols-1 gap-1">
+                    {group.items.map((item) => {
+                      const Icon = item.icon
+                      const active = isNavItemActive(item)
+                      return (
+                        <div key={item.href + item.label} className="space-y-1">
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileMoreOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition ${
+                              active
+                                ? 'bg-[#0B1320] text-white font-semibold'
+                                : 'text-[#0B1320] hover:bg-slate-100'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <Icon className="w-4 h-4 shrink-0" />
+                              <span>{item.label}</span>
+                            </div>
+                            {item.badge && (
+                              <span
+                                className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                                  active
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-[#0B1320]/10 text-[#0B1320]'
+                                }`}
+                              >
+                                {item.badge}
+                              </span>
+                            )}
+                          </Link>
+                          {'children' in item && Array.isArray(item.children) && (
+                            <div className="pl-7 grid grid-cols-2 gap-1">
+                              {item.children.map((child) => (
+                                <Link
+                                  key={child.href}
+                                  href={child.href}
+                                  onClick={() => setMobileMoreOpen(false)}
+                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between ${
+                                    pathname === child.href
+                                      ? 'bg-[#0B1320]/10 text-[#0B1320] font-semibold'
+                                      : 'text-[#0B1320]/70 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  <span className="truncate">{child.label}</span>
+                                  {child.badge && (
+                                    <span className="text-[9px] font-mono px-1 rounded bg-[#0B1320]/10">
+                                      {child.badge}
+                                    </span>
+                                  )}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {/* AI Audit quick link */}
+              <div className="space-y-1.5">
+                <h4 className="px-2 text-[10px] font-mono uppercase tracking-wider text-[#0B1320]/50 font-semibold">
+                  Intelligence
+                </h4>
+                <Link
+                  href="/admin/ai-usage"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs transition ${
+                    pathname.startsWith('/admin/ai-usage')
+                      ? 'bg-[#0B1320] text-white font-semibold'
+                      : 'text-[#0B1320] hover:bg-slate-100'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>AI Usage &amp; Audit</span>
+                </Link>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="w-full py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-100 cursor-pointer disabled:opacity-50"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{loggingOut ? 'Signing Out...' : 'Sign Out Admin Session'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Profile Modal */}
       {profileModalOpen && (

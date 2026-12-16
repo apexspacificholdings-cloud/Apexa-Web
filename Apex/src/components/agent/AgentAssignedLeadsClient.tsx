@@ -195,9 +195,128 @@ export default function AgentAssignedLeadsClient({
         </label>
       </div>
 
-      {/* Table */}
+      {/* Table / Mobile Cards */}
       <div className="rounded-2xl bg-white border border-[#0B1320]/10 overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List (No horizontal scroll) */}
+        <div className="block md:hidden divide-y divide-[#0B1320]/10">
+          {filteredLeads.length === 0 ? (
+            <div className="py-12 text-center text-xs text-slate-500">
+              No assigned leads match your filters.
+            </div>
+          ) : (
+            filteredLeads.map((lead) => {
+              const meta = LEAD_STATUS_META[lead.status as LeadStatus] || {
+                label: lead.status,
+                badgeClass: 'bg-slate-100 border-slate-200 text-slate-700',
+              }
+              const isOverdue =
+                lead.nextFollowUp && new Date(lead.nextFollowUp.dueAt) < new Date()
+
+              return (
+                <div key={lead.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/agent/leads/${lead.id}`}
+                        className="font-semibold text-sm text-[#0B1320] hover:underline break-words"
+                      >
+                        {lead.name}
+                      </Link>
+                      <div className="text-[11px] font-mono text-[#0E2A47] mt-0.5">
+                        {lead.leadRef} · Assigned{' '}
+                        {lead.assignedAgentAt
+                          ? new Date(lead.assignedAgentAt).toLocaleDateString()
+                          : new Date(lead.createdAt).toLocaleDateString()}
+                      </div>
+                      {lead.isDeleted && (
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-semibold">
+                          Removed by Apex Administrator
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-semibold whitespace-nowrap shrink-0 ${meta.badgeClass}`}
+                    >
+                      {meta.label}
+                    </span>
+                  </div>
+
+                  {/* Contact & Requirements */}
+                  <div className="rounded-xl bg-slate-50 border border-[#0B1320]/5 p-2.5 space-y-1.5 text-xs">
+                    {lead.email && (
+                      <div className="text-slate-700 flex items-center gap-1.5 break-all">
+                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{lead.email}</span>
+                      </div>
+                    )}
+                    {lead.phone && (
+                      <div className="text-slate-600 flex items-center gap-1.5 font-mono text-[11px]">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{lead.phone}</span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/5 text-[11px]">
+                      <span className="text-slate-700 font-medium">
+                        {lead.preferredCountry || lead.country || 'Any Country'}
+                        {lead.preferredCategory ? ` · ${lead.preferredCategory}` : ''}
+                      </span>
+                      {(lead.budgetMin !== null || lead.budgetMax !== null) && (
+                        <span className="font-mono text-emerald-700 font-semibold">
+                          {lead.budgetCurrency || 'USD'}{' '}
+                          {lead.budgetMin !== null ? lead.budgetMin.toLocaleString() : '0'}
+                          {lead.budgetMax !== null ? ` – ${lead.budgetMax.toLocaleString()}` : '+'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interested Properties */}
+                  {lead.propertyInterests.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {lead.propertyInterests.slice(0, 3).map((pi) => (
+                        <span
+                          key={pi.id}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-black/10 text-[10px]"
+                        >
+                          <Building2 className="w-3 h-3 text-[#0E2A47] shrink-0" />
+                          <span>{pi.property.name}</span>
+                        </span>
+                      ))}
+                      {lead.propertyInterests.length > 3 && (
+                        <span className="text-[10px] text-slate-500 self-center">
+                          +{lead.propertyInterests.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Footer: Last Comm / Follow-up + Open Lead */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="text-[11px] text-slate-500 min-w-0 truncate">
+                      {lead.nextFollowUp ? (
+                        <span className={isOverdue ? 'text-rose-600 font-semibold' : ''}>
+                          Next: {new Date(lead.nextFollowUp.dueAt).toLocaleDateString()}
+                        </span>
+                      ) : lead.lastCommunication ? (
+                        <span>Last: {lead.lastCommunication.summary}</span>
+                      ) : (
+                        <span>No recent activity</span>
+                      )}
+                    </div>
+                    <Link
+                      href={`/agent/leads/${lead.id}`}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B1320] text-white text-[11px] font-semibold shrink-0"
+                    >
+                      <span>Open Lead →</span>
+                    </Link>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#0B1320]/10 text-[11px] uppercase font-mono text-slate-500 bg-slate-50">

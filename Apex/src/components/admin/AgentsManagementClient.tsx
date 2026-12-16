@@ -441,9 +441,90 @@ export default function AgentsManagementClient({
         </div>
       </div>
 
-      {/* Agents Table */}
+      {/* Agents Table / Mobile Cards */}
       <div className="bg-white rounded-xl border border-[#0B1320]/15 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List (No horizontal scroll) */}
+        <div className="block md:hidden divide-y divide-[#0B1320]/10">
+          {filteredAgents.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[#0B1320]/50">
+              No agents found matching your query.
+            </div>
+          ) : (
+            filteredAgents.map((agent) => (
+              <div
+                key={agent.id}
+                onClick={() => handleOpenDossier(agent.id)}
+                className="p-4 space-y-3 hover:bg-[#0B1320]/[0.02] transition cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[#0B1320] break-words">
+                      {agent.name}
+                    </div>
+                    <div className="text-[11px] font-mono text-[#0B1320]/65 mt-0.5">
+                      {agent.agentCode}
+                      {agent.agencyName ? ` · ${agent.agencyName}` : ''}
+                    </div>
+                  </div>
+                  <div className="shrink-0">{getStatusBadge(agent.verificationStatus)}</div>
+                </div>
+
+                <div className="rounded-lg bg-slate-50 border border-[#0B1320]/5 p-2.5 space-y-1 text-xs">
+                  <div className="flex items-center gap-1.5 text-[#0B1320] break-all">
+                    <Mail className="w-3.5 h-3.5 text-[#0B1320]/40 shrink-0" />
+                    <span>{agent.email}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[#0B1320]/75 font-mono text-[11px]">
+                    <Phone className="w-3.5 h-3.5 text-[#0B1320]/40 shrink-0" />
+                    <span>{agent.phone}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#0B1320]/65">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#0B1320]/40" />
+                      {agent.locationCity || '—'}
+                    </span>
+                    <span className="font-mono">
+                      {agent.propertiesCount} listings · {new Date(agent.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center gap-2 pt-0.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    disabled={impersonatingId === agent.id || agent.verificationStatus === 'SUSPENDED'}
+                    onClick={() => handleLoginAsAgent(agent)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-950 text-[11px] font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    <LogIn className="w-3 h-3" />
+                    <span>{impersonatingId === agent.id ? 'Opening...' : 'Login as Agent'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(agent)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-[#0B1320] text-[11px] font-semibold cursor-pointer"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDossier(agent.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#0B1320]/15 bg-white text-[#0B1320] text-[11px] font-medium cursor-pointer"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>Dossier</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm text-[#0B1320]">
             <thead className="bg-[#0B1320]/[0.03] border-b border-[#0B1320]/10 text-xs uppercase tracking-wider text-[#0B1320]/70 font-semibold">
               <tr>

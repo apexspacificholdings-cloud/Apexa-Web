@@ -693,7 +693,7 @@ ${contactPhone}`
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#070E1C] border border-white/10 w-fit overflow-x-auto">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1.5 rounded-lg bg-[#070E1C] border border-white/10 w-full sm:w-fit">
         <button
           onClick={() => setFilter('ALL')}
           className={`px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all ${
@@ -756,14 +756,112 @@ ${contactPhone}`
         </button>
       </div>
 
-      {/* Enquiries Table */}
+      {/* Enquiries Table / Mobile Cards */}
       <div className="bg-[#070E1C] border border-white/10 rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-xs text-gray-400 font-mono">
             No inquiries match the current filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+            {/* Mobile Card List (No horizontal scroll) */}
+            <div className="block md:hidden divide-y divide-white/10">
+              {filtered.map((enq) => {
+                const dateStr = new Date(enq.submittedAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+                const normStatus = (enq.status || 'NEW').toUpperCase()
+
+                return (
+                  <div
+                    key={enq.id}
+                    onClick={() => handleOpenEnquiry(enq)}
+                    className={`p-4 space-y-3 cursor-pointer hover:bg-white/[0.03] transition ${
+                      normStatus === 'NEW' ? 'bg-rose-500/[0.04]' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-white break-words">
+                          {enq.name}
+                        </div>
+                        <div className="text-[11px] font-mono text-[#7DD3FC] mt-0.5">
+                          {enq.enquiryRef} · {dateStr}
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border shrink-0 ${
+                          normStatus === 'NEW'
+                            ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                            : normStatus === 'READ'
+                            ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                            : normStatus === 'IN_PROGRESS'
+                            ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
+                            : normStatus === 'CONSENT_WITHDRAWN'
+                            ? 'bg-rose-500/15 text-rose-300 border-rose-500/40 font-semibold'
+                            : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                        }`}
+                      >
+                        {normStatus === 'CONSENT_WITHDRAWN' ? 'WITHDRAWN' : normStatus}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg bg-[#040810] border border-white/10 p-2.5 space-y-1 text-xs">
+                      <div className="text-gray-200 break-all">{enq.email}</div>
+                      {enq.phone && (
+                        <div className="text-[11px] text-gray-400 font-mono">{enq.phone}</div>
+                      )}
+                      <div className="pt-1 border-t border-white/5 text-[11px] text-gray-300">
+                        <span>{enq.serviceInterest || 'General Inquiry'}</span>
+                        {enq.property && (
+                          <span className="block text-sky-300 font-mono mt-0.5">
+                            {enq.property.name}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-gray-400 font-mono">
+                        Assigned:{' '}
+                        {enq.assignedAdmin
+                          ? enq.assignedAdmin.name || enq.assignedAdmin.email
+                          : 'Unassigned'}
+                      </div>
+                    </div>
+
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedEnquiry(enq)
+                          setConvertError(null)
+                          setConvertAgencyName('')
+                          setConvertCommissionPct('2.00')
+                          setShowConvertModal(true)
+                        }}
+                        disabled={normStatus === 'CONSENT_WITHDRAWN'}
+                        className="px-2.5 py-1.5 rounded bg-[#040810] hover:bg-sky-500/20 border border-sky-500/40 text-[11px] font-mono text-sky-300 disabled:opacity-30 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <UserPlus className="w-3 h-3 text-sky-400" />
+                        <span>Convert to Agent</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEnquiry(enq)}
+                        className="px-3 py-1.5 rounded bg-[#CBD5E1] text-[#040810] text-[11px] font-semibold cursor-pointer"
+                      >
+                        Open &amp; Reply
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#040810]/70 text-gray-400 font-mono uppercase text-[10px] tracking-wider border-b border-white/5">
                 <tr>
@@ -885,6 +983,7 @@ ${contactPhone}`
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
