@@ -127,8 +127,8 @@ export function resolveValidatedVisionConfig(opts?: {
 }): { config: ResolvedModelConfig; capabilities: VisionCapabilities } {
   const hasExplicitVisionOverride = Boolean(
     process.env.AI_VISION_PROVIDER?.trim() ||
-      process.env.AI_VISION_API_KEY?.trim() ||
-      process.env.AI_VISION_MODEL?.trim()
+    process.env.AI_VISION_API_KEY?.trim() ||
+    process.env.AI_VISION_MODEL?.trim()
   )
 
   const config =
@@ -318,8 +318,8 @@ async function resolveVisionModelInstance(opts: {
 }) {
   const hasExplicitVisionOverride = Boolean(
     process.env.AI_VISION_PROVIDER?.trim() ||
-      process.env.AI_VISION_API_KEY?.trim() ||
-      process.env.AI_VISION_MODEL?.trim()
+    process.env.AI_VISION_API_KEY?.trim() ||
+    process.env.AI_VISION_MODEL?.trim()
   )
 
   const { capabilities } = resolveValidatedVisionConfig({
