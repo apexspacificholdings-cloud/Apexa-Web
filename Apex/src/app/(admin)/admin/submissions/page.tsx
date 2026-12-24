@@ -69,6 +69,7 @@ export default async function AdminSubmissionsPage() {
       ownerExpectedPrice: p.ownerExpectedPrice ? Number(p.ownerExpectedPrice) : null,
       agentCommissionPct: p.agentCommissionPct ? Number(p.agentCommissionPct) : null,
       apexCommissionPct: p.apexCommissionPct ? Number(p.apexCommissionPct) : null,
+      commissionRatePerSqft: p.commissionRatePerSqft ? Number(p.commissionRatePerSqft) : null,
       askingPriceNumeric: p.askingPriceNumeric ? Number(p.askingPriceNumeric) : null,
       askingCurrency: p.askingCurrency || 'AED',
       price: p.price || '',

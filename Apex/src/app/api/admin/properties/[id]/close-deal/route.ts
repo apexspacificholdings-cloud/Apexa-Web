@@ -184,7 +184,10 @@ export async function POST(
         })
 
         if (agent) {
-          const commissionPct = Number(property.agentCommissionPct || agent.defaultCommissionPct || 2.0)
+          const commissionPct =
+            property.agentCommissionPct !== null && property.agentCommissionPct !== undefined
+              ? Number(property.agentCommissionPct)
+              : 0
           const commissionAmount =
             finalCommissionAmount !== null
               ? finalCommissionAmount

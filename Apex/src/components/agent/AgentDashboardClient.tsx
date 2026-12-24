@@ -194,123 +194,6 @@ export default function AgentDashboardClient({
           </div>
         </div>
 
-        {/* 6 KEY METRIC CARDS - ALL CLICKABLE */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {/* Card 1: Total Properties */}
-          <Link
-            href="/agent/properties"
-            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-[#0B1320]/30 hover:shadow-md transition group block cursor-pointer"
-            title="View All Submissions"
-          >
-            <div className="flex items-center justify-between text-[#0B1320]/70 text-xs">
-              <span className="group-hover:underline">Submissions</span>
-              <Building className="w-4 h-4 text-[#0B1320]/40 group-hover:text-[#0B1320]" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-[#0B1320]">
-              {metrics.totalProperties}
-            </div>
-            <p className="text-[11px] text-[#0B1320]/50 flex items-center justify-between">
-              <span>All mandates</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-[#0B1320]/40" />
-            </p>
-          </Link>
-
-          {/* Card 2: Under Review */}
-          <Link
-            href="/agent/properties?status=PENDING_REVIEW"
-            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-amber-400 hover:shadow-md transition group block cursor-pointer"
-            title="View Properties Under Review"
-          >
-            <div className="flex items-center justify-between text-amber-700 text-xs">
-              <span className="group-hover:underline">Under Review</span>
-              <Clock className="w-4 h-4 text-amber-600" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-amber-900">
-              {metrics.pendingReview}
-            </div>
-            <p className="text-[11px] text-amber-800/60 flex items-center justify-between">
-              <span>Apex audit</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-amber-600" />
-            </p>
-          </Link>
-
-          {/* Card 3: Action Required */}
-          <Link
-            href="/agent/properties?status=CHANGES_REQUESTED"
-            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-rose-400 hover:shadow-md transition group block cursor-pointer"
-            title="View Feedback & Changes Requested"
-          >
-            <div className="flex items-center justify-between text-rose-700 text-xs">
-              <span className="group-hover:underline">Action Needed</span>
-              <AlertCircle className="w-4 h-4 text-rose-600" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-rose-900">
-              {metrics.changesRequested}
-            </div>
-            <p className="text-[11px] text-rose-800/60 flex items-center justify-between">
-              <span>Feedback notes</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-rose-600" />
-            </p>
-          </Link>
-
-          {/* Card 4: Published Live */}
-          <Link
-            href="/agent/properties?status=APPROVED"
-            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-emerald-400 hover:shadow-md transition group block cursor-pointer"
-            title="View Published Properties"
-          >
-            <div className="flex items-center justify-between text-emerald-700 text-xs">
-              <span className="group-hover:underline">Published Live</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-emerald-900">
-              {metrics.approvedPublished}
-            </div>
-            <p className="text-[11px] text-emerald-800/60 flex items-center justify-between">
-              <span>Active listings</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-emerald-600" />
-            </p>
-          </Link>
-
-          {/* Card 5: Pipeline Commission */}
-          <Link
-            href="/agent/commissions"
-            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-sky-400 hover:shadow-md transition group block cursor-pointer"
-            title="View Pipeline Commissions & Ledger"
-          >
-            <div className="flex items-center justify-between text-sky-700 text-xs">
-              <span className="group-hover:underline">Pipeline Cut</span>
-              <TrendingUp className="w-4 h-4 text-sky-600" />
-            </div>
-            <div className="text-lg sm:text-xl font-serif font-bold text-sky-950 truncate" title={formatMultiCurrencyTotals(metrics.pipelineByCurrency, 'No active pipeline')}>
-              {formatMultiCurrencyTotals(metrics.pipelineByCurrency, '—')}
-            </div>
-            <p className="text-[11px] text-sky-800/60 flex items-center justify-between">
-              <span>{metrics.totalProperties === 0 ? 'Add property to set currency' : 'Est. pipeline'}</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-sky-600" />
-            </p>
-          </Link>
-
-          {/* Card 6: Received Commission / Sold Projects */}
-          <Link
-            href="/agent/properties?status=SOLD"
-            className="p-5 bg-emerald-50/60 rounded-xl border border-emerald-300 hover:border-emerald-500 shadow-sm space-y-2 hover:shadow-md transition group block cursor-pointer"
-            title="View Sold Projects and Commission Payouts"
-          >
-            <div className="flex items-center justify-between text-emerald-900 text-xs font-semibold">
-              <span className="group-hover:underline">Received Cut</span>
-              <Award className="w-4 h-4 text-emerald-700" />
-            </div>
-            <div className="text-lg sm:text-xl font-serif font-bold text-emerald-950 truncate" title={formatMultiCurrencyTotals(metrics.receivedByCurrency, 'No payouts yet')}>
-              {formatMultiCurrencyTotals(metrics.receivedByCurrency, '—')}
-            </div>
-            <div className="text-[11px] text-emerald-800 flex items-center justify-between font-medium">
-              <span>{metrics.dealsClosed} Sold Projects</span>
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-emerald-700" />
-            </div>
-          </Link>
-        </div>
-
         {/* ASSIGNED LEADS OVERVIEW (BUYER CRM) */}
         {leadMetrics && (
           <div className="bg-white rounded-xl border border-[#0B1320]/10 shadow-sm p-6 space-y-4">
@@ -428,6 +311,123 @@ export default function AgentDashboardClient({
           </div>
         )}
 
+        {/* 6 KEY METRIC CARDS - ALL CLICKABLE */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {/* Card 1: Total Properties */}
+          <Link
+            href="/agent/properties"
+            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-[#0B1320]/30 hover:shadow-md transition group block cursor-pointer"
+            title="View All Submissions"
+          >
+            <div className="flex items-center justify-between text-[#0B1320]/70 text-xs">
+              <span className="group-hover:underline">Submissions</span>
+              <Building className="w-4 h-4 text-[#0B1320]/40 group-hover:text-[#0B1320]" />
+            </div>
+            <div className="text-2xl font-serif font-bold text-[#0B1320]">
+              {metrics.totalProperties}
+            </div>
+            <p className="text-[11px] text-[#0B1320]/50 flex items-center justify-between">
+              <span>All mandates</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-[#0B1320]/40" />
+            </p>
+          </Link>
+
+          {/* Card 2: Under Review */}
+          <Link
+            href="/agent/properties?status=PENDING_REVIEW"
+            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-amber-400 hover:shadow-md transition group block cursor-pointer"
+            title="View Properties Under Review"
+          >
+            <div className="flex items-center justify-between text-amber-700 text-xs">
+              <span className="group-hover:underline">Under Review</span>
+              <Clock className="w-4 h-4 text-amber-600" />
+            </div>
+            <div className="text-2xl font-serif font-bold text-amber-900">
+              {metrics.pendingReview}
+            </div>
+            <p className="text-[11px] text-amber-800/60 flex items-center justify-between">
+              <span>Apex audit</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-amber-600" />
+            </p>
+          </Link>
+
+          {/* Card 3: Action Required */}
+          <Link
+            href="/agent/properties?status=CHANGES_REQUESTED"
+            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-rose-400 hover:shadow-md transition group block cursor-pointer"
+            title="View Feedback & Changes Requested"
+          >
+            <div className="flex items-center justify-between text-rose-700 text-xs">
+              <span className="group-hover:underline">Action Needed</span>
+              <AlertCircle className="w-4 h-4 text-rose-600" />
+            </div>
+            <div className="text-2xl font-serif font-bold text-rose-900">
+              {metrics.changesRequested}
+            </div>
+            <p className="text-[11px] text-rose-800/60 flex items-center justify-between">
+              <span>Feedback notes</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-rose-600" />
+            </p>
+          </Link>
+
+          {/* Card 4: Published Live */}
+          <Link
+            href="/agent/properties?status=APPROVED"
+            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-emerald-400 hover:shadow-md transition group block cursor-pointer"
+            title="View Published Properties"
+          >
+            <div className="flex items-center justify-between text-emerald-700 text-xs">
+              <span className="group-hover:underline">Published Live</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            </div>
+            <div className="text-2xl font-serif font-bold text-emerald-900">
+              {metrics.approvedPublished}
+            </div>
+            <p className="text-[11px] text-emerald-800/60 flex items-center justify-between">
+              <span>Active listings</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-emerald-600" />
+            </p>
+          </Link>
+
+          {/* Card 5: Pipeline Commission */}
+          <Link
+            href="/agent/commissions"
+            className="p-5 bg-white rounded-xl border border-[#0B1320]/10 shadow-sm space-y-2 hover:border-sky-400 hover:shadow-md transition group block cursor-pointer"
+            title="View Pipeline Commissions & Ledger"
+          >
+            <div className="flex items-center justify-between text-sky-700 text-xs">
+              <span className="group-hover:underline">Pipeline Cut</span>
+              <TrendingUp className="w-4 h-4 text-sky-600" />
+            </div>
+            <div className="text-lg sm:text-xl font-serif font-bold text-sky-950 truncate" title={formatMultiCurrencyTotals(metrics.pipelineByCurrency, 'No active pipeline')}>
+              {formatMultiCurrencyTotals(metrics.pipelineByCurrency, '—')}
+            </div>
+            <p className="text-[11px] text-sky-800/60 flex items-center justify-between">
+              <span>{metrics.totalProperties === 0 ? 'Add property to set currency' : 'Est. pipeline'}</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-sky-600" />
+            </p>
+          </Link>
+
+          {/* Card 6: Received Commission / Sold Projects */}
+          <Link
+            href="/agent/properties?status=SOLD"
+            className="p-5 bg-emerald-50/60 rounded-xl border border-emerald-300 hover:border-emerald-500 shadow-sm space-y-2 hover:shadow-md transition group block cursor-pointer"
+            title="View Sold Projects and Commission Payouts"
+          >
+            <div className="flex items-center justify-between text-emerald-900 text-xs font-semibold">
+              <span className="group-hover:underline">Received Cut</span>
+              <Award className="w-4 h-4 text-emerald-700" />
+            </div>
+            <div className="text-lg sm:text-xl font-serif font-bold text-emerald-950 truncate" title={formatMultiCurrencyTotals(metrics.receivedByCurrency, 'No payouts yet')}>
+              {formatMultiCurrencyTotals(metrics.receivedByCurrency, '—')}
+            </div>
+            <div className="text-[11px] text-emerald-800 flex items-center justify-between font-medium">
+              <span>{metrics.dealsClosed} Sold Projects</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition text-emerald-700" />
+            </div>
+          </Link>
+        </div>
+
         {/* Recent Properties Section */}
         <div className="bg-white rounded-xl border border-[#0B1320]/10 overflow-hidden shadow-sm space-y-4 p-6">
           <div className="flex items-center justify-between">
@@ -466,10 +466,11 @@ export default function AgentDashboardClient({
             /* Responsive Card Stack - Zero Horizontal Scroll */
             <div className="space-y-3">
               {recentProperties.map((p) => {
-                const commPct = p.agentCommissionPct || agent.defaultCommissionPct || 2.0
-                const estimatedCut = p.ownerExpectedPrice
-                  ? Math.round((p.ownerExpectedPrice * commPct) / 100)
-                  : null
+                const commPct = p.agentCommissionPct
+                const estimatedCut =
+                  p.ownerExpectedPrice && commPct !== null && commPct !== undefined
+                    ? Math.round((p.ownerExpectedPrice * commPct) / 100)
+                    : null
 
                 return (
                   <div
@@ -509,10 +510,18 @@ export default function AgentDashboardClient({
                           Your Cut
                         </span>
                         <span className="font-mono font-bold text-xs text-emerald-800 block mt-0.5">
-                          {commPct}%
-                          {estimatedCut && (
-                            <span className="text-[11px] font-normal text-emerald-700/80 ml-1">
-                              ({p.askingCurrency} {estimatedCut.toLocaleString()})
+                          {commPct !== null && commPct !== undefined ? (
+                            <>
+                              {commPct}%
+                              {estimatedCut !== null && (
+                                <span className="text-[11px] font-normal text-emerald-700/80 ml-1">
+                                  ({p.askingCurrency} {estimatedCut.toLocaleString()})
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-[11px] font-sans font-medium text-amber-700">
+                              Pending Admin Review
                             </span>
                           )}
                         </span>

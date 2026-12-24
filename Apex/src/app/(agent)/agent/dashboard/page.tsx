@@ -140,7 +140,9 @@ export default async function AgentDashboardPage() {
   let receivedCommissionTotal = 0
   const receivedByCurrency: Record<string, number> = {}
   for (const d of completedDeals) {
-    const pct = Number(d.property?.agentCommissionPct || 2.0)
+    const pct = d.property?.agentCommissionPct !== null && d.property?.agentCommissionPct !== undefined
+      ? Number(d.property.agentCommissionPct)
+      : 0
     const resolved = resolveDealCommission({ ...d, fallbackPct: pct })
     receivedCommissionTotal += resolved.amount
     receivedByCurrency[resolved.currency] =

@@ -79,7 +79,10 @@ export async function POST(
     })
 
     if (deal.property?.agentId && deal.property?.agent) {
-      const commissionPct = Number(deal.property.agentCommissionPct || 2.0)
+      const commissionPct =
+        deal.property.agentCommissionPct !== null && deal.property.agentCommissionPct !== undefined
+          ? Number(deal.property.agentCommissionPct)
+          : 0
       const salePriceNum = Number(actualSalePrice) || 0
       const commissionAmount = (salePriceNum * commissionPct) / 100
 

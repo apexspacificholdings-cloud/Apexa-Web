@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { requireAgent } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
-import { calculateListingFinancials } from '@/lib/agent/financialCalculator'
+import { formatLuxuryPriceString } from '@/lib/agent/financialCalculator'
 import { logAdminActivity } from '@/lib/activityLog'
 
 function slugify(text: string): string {
@@ -97,9 +97,19 @@ export async function POST(request: NextRequest) {
     }
 
     const currencyCode = (askingCurrency && typeof askingCurrency === 'string' ? askingCurrency.trim() : 'AED').toUpperCase()
-    // Agents cannot set commission rates; Admin assigns per-sqft commission on review or lead assignment.
-    const apexCut = 2.00
-    const financials = calculateListingFinancials(ownerNetVal, 0, apexCut, currencyCode)
+    // Agents cannot set their own or company commission rates.
+    // Both Agent Commission and Company (Apex) Commission are added by Admin after document verification.
+    const financials = {
+      ownerNetPrice: ownerNetVal,
+      agentCommissionPct: null as number | null,
+      apexCommissionPct: null as number | null,
+      totalFeePct: null as number | null,
+      publicListingPrice: ownerNetVal,
+      agentPayout: null as number | null,
+      apexPayout: null as number | null,
+      formattedDisplayPrice: formatLuxuryPriceString(ownerNetVal, currencyCode),
+      currency: currencyCode,
+    }
 
     // 4. Generate unique slug
     const baseSlug = slugify(name)
@@ -134,14 +144,14 @@ export async function POST(request: NextRequest) {
           baths: bathroomsCount ? `${bathroomsCount} Baths` : null,
           area: areaNumeric ? `${Number(areaNumeric).toLocaleString()} ${areaUnit || 'sq ft'}` : null,
 
-          // Financial fields (agentCommissionPct & commissionRatePerSqft remain null until Admin sets them)
+          // Financial fields (both agent & company commissions remain null until Admin verifies & sets them)
           askingCurrency: currencyCode,
           askingPriceNumeric: financials.publicListingPrice,
           price: financials.formattedDisplayPrice,
           ownerExpectedPrice: financials.ownerNetPrice,
           agentCommissionPct: null,
           commissionRatePerSqft: null,
-          apexCommissionPct: financials.apexCommissionPct,
+          apexCommissionPct: null,
 
           // Agent linkage & security enforcement
           agentId: liveAgent.id,

@@ -180,3 +180,67 @@ export async function getModel(
 
   return { model, provider: cfg.provider, modelName: cfg.model }
 }
+
+export type BotScope = 'CLIENT' | 'AGENT' | 'ADMIN'
+
+/**
+ * Resolves the dedicated provider, model, and API key for the Apex AI Bot
+ * (ADMIN_AGENT_BOT / ADMIN_AGENT_BOT_MODEL / ADMIN_AGENT_BOT_AI_MODEL).
+ * Leaves existing resolveConfig() untouched so creative/vision endpoints stay isolated.
+ */
+export function resolveBotConfig(_scope: BotScope): ResolvedModelConfig {
+  const botKey = process.env.ADMIN_AGENT_BOT?.trim()
+  const botProviderRaw = process.env.ADMIN_AGENT_BOT_MODEL?.trim().toLowerCase()
+  const botModelRaw =
+    process.env.ADMIN_AGENT_BOT_AI_MODEL?.trim() ||
+    process.env.ADMIN_AGENT__BOT_AI_MODEL?.trim()
+
+  if (!botKey) {
+    return resolveConfig('text')
+  }
+
+  let provider: Provider | undefined
+  if (botProviderRaw) {
+    if (!PRIORITY.includes(botProviderRaw as Provider)) {
+      throw new AiError(
+        500,
+        `Unknown bot AI provider "${botProviderRaw}" in ADMIN_AGENT_BOT_MODEL.`,
+        { code: 'AI_INVALID_PROVIDER' }
+      )
+    }
+    provider = botProviderRaw as Provider
+  } else {
+    provider = detectProviderFromKey(botKey)
+  }
+
+  if (!provider) {
+    throw new AiError(
+      500,
+      'ADMIN_AGENT_BOT is set, but provider could not be auto-detected. Set ADMIN_AGENT_BOT_MODEL.',
+      { code: 'AI_MISSING_PROVIDER' }
+    )
+  }
+
+  const model = botModelRaw || DEFAULT_MODEL.text[provider]
+  return { provider, model, apiKey: botKey }
+}
+
+/**
+ * Returns a cached LangChain BaseChatModel instance for the Apex AI Bot.
+ */
+export async function getBotModel(
+  scope: BotScope,
+  opts: { temperature?: number } = {}
+): Promise<{ model: BaseChatModel; provider: Provider; modelName: string }> {
+  const cfg = resolveBotConfig(scope)
+  const temperature = opts.temperature ?? 0.3
+  const cacheKey = `bot:${scope}|${cfg.provider}|${cfg.model}|${temperature}|${cfg.apiKey.slice(0, 8)}`
+
+  let model = modelCache.get(cacheKey)
+  if (!model) {
+    model = await buildChatModel(cfg, temperature)
+    modelCache.set(cacheKey, model)
+  }
+
+  return { model, provider: cfg.provider, modelName: cfg.model }
+}

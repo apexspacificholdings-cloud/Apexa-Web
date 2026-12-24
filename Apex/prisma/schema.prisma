@@ -243,6 +243,7 @@ model Property {
   leadFollowUps      LeadFollowUp[]
   valuationSnapshots PropertyValuationSnapshot[]
   vaultDocuments     VaultDocument[]
+  imageEmbeddings    PropertyImageEmbedding[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -264,7 +265,8 @@ model PropertyImage {
   isCover     Boolean  @default(false)
   order       Int      @default(0)
   propertyId  String
-  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property    Property                @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  embedding   PropertyImageEmbedding?
 
   @@index([propertyId, order])
 }
@@ -1021,10 +1023,13 @@ model VaultDocument {
 
 model KnowledgeChunk {
   id         String                       @id @default(cuid())
-  sourceType String                       // "PROPERTY" | "COUNTRY" | "SERVICE" | "INSIGHT" | "LLMS_TXT"
+  sourceType String                       // "PROPERTY" | "COUNTRY" | "SERVICE" | "INSIGHT" | "LLMS_TXT" | "KB_DOC" | "CRAWL_SUMMARY"
   sourceId   String
   chunkIndex Int                          @default(0)
   visibility String                       @default("PUBLIC") // "PUBLIC" | "INTERNAL"
+  kbScope    String                       @default("CLIENT") // "CLIENT" | "AGENT" | "ADMIN"
+  documentId String?
+  document   KnowledgeDocument?           @relation(fields: [documentId], references: [id], onDelete: Cascade)
   content    String                       @db.Text
   metadata   Json?
   embedding  Unsupported("vector(768)")?
@@ -1034,6 +1039,81 @@ model KnowledgeChunk {
   @@unique([sourceType, sourceId, chunkIndex])
   @@index([sourceType, sourceId])
   @@index([visibility])
+  @@index([kbScope, visibility])
+  @@index([documentId])
+}
+
+model KnowledgeDocument {
+  id                String           @id @default(cuid())
+  title             String
+  fileName          String
+  kbScope           String           // "CLIENT" | "AGENT" | "ADMIN"
+  mimeType          String           @default("text/markdown")
+  sizeBytes         Int              @default(0)
+  status            String           @default("INDEXING") // "INDEXING" | "READY" | "FAILED"
+  errorMessage      String?          @db.Text
+  chunkCount        Int              @default(0)
+  tokenEstimate     Int              @default(0)
+  isActive          Boolean          @default(true)
+  r2Key             String?
+  ingestionMode     String           @default("TEXT_EXTRACTION") // "TEXT_EXTRACTION" | "VISION_OCR"
+  uploadedByAdminId String?
+  lastIndexedAt     DateTime?
+  chunks            KnowledgeChunk[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([kbScope, isActive, createdAt])
+  @@index([status])
+}
+
+model CrawlRun {
+  id                String    @id @default(cuid())
+  kbScope           String    // "CLIENT" | "AGENT" | "ADMIN"
+  source            String    @default("PORTAL_DB") // "PORTAL_DB" | "WEBSITE"
+  status            String    @default("RUNNING") // "RUNNING" | "COMPLETED" | "FAILED"
+  itemsProcessed    Int       @default(0)
+  chunksCreated     Int       @default(0)
+  tokenEstimate     Int       @default(0)
+  summary           Json?
+  errorMessage      String?   @db.Text
+  triggeredByAdminId String?
+  startedAt         DateTime  @default(now())
+  finishedAt        DateTime?
+
+  @@index([kbScope, startedAt])
+  @@index([status])
+}
+
+model AiChatSession {
+  id        String          @id @default(cuid())
+  botScope  String          // "CLIENT" | "AGENT" | "ADMIN"
+  userRole  String          // "ADMIN" | "AGENT" | "PUBLIC"
+  userId    String?
+  title       String?
+  messages    AiChatMessage[]
+  attachments AiChatAttachment[]
+  createdAt   DateTime           @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([botScope, userId, updatedAt])
+}
+
+model AiChatMessage {
+  id               String        @id @default(cuid())
+  sessionId        String
+  session          AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role             String        // "user" | "assistant" | "system" | "tool"
+  content          String        @db.Text
+  promptTokens     Int?
+  completionTokens Int?
+  latencyMs        Int?
+  sources          Json?
+  metadata         Json?         // Reserved for future MCP tool call traces
+  attachments      AiChatAttachment[]
+  createdAt        DateTime           @default(now())
+
+  @@index([sessionId, createdAt])
 }
 
 model AiAuditLog {
@@ -1053,6 +1133,68 @@ model AiAuditLog {
 
   @@index([userId, createdAt])
   @@index([task, status, createdAt])
+}
+
+model AiChatAttachment {
+  id            String         @id @default(cuid())
+  sessionId     String?
+  session       AiChatSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  messageId     String?
+  message       AiChatMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  ownerRole     String         // "ADMIN" | "AGENT" | "PUBLIC"
+  ownerId       String
+  scope         String         // "ADMIN" | "AGENT" | "CLIENT"
+  stagingKey    String?        @unique
+  r2Key         String?        @unique
+  fileName      String
+  detectedMime  String?
+  sizeBytes     Int?
+  sha256        String?
+  status        String         @default("PENDING_UPLOAD") // "PENDING_UPLOAD" | "VERIFIED" | "PROCESSING" | "READY" | "REJECTED" | "EXPIRED"
+  summary       String?        @db.Text
+  extractedText String?        @db.Text
+  expiresAt     DateTime
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([ownerRole, ownerId, createdAt])
+  @@index([sessionId])
+  @@index([status, expiresAt])
+}
+
+model PropertyImageEmbedding {
+  id                String                      @id @default(cuid())
+  propertyImageId   String                      @unique
+  propertyImage     PropertyImage               @relation(fields: [propertyImageId], references: [id], onDelete: Cascade)
+  propertyId        String
+  property          Property                    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  imageHash         String?
+  visualDescriptor  Json?
+  descriptorText    String?                     @db.Text
+  descriptorVersion String                      @default("v1")
+  visionProvider    String?
+  visionModel       String?
+  embeddingModel    String?
+  embedding         Unsupported("vector(768)")?
+
+  // Durable PostgreSQL job queue & lease/retry columns (VPS-restart safe)
+  status            String                      @default("PENDING") // "PENDING" | "PROCESSING" | "INDEXED" | "FAILED"
+  attempts          Int                         @default(0)
+  maxAttempts       Int                         @default(3)
+  nextRunAt         DateTime                    @default(now())
+  lockedAt          DateTime?
+  lockedBy          String?
+  leaseExpiresAt    DateTime?
+  lastError         String?                     @db.Text
+  indexedAt         DateTime?
+
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+
+  @@index([propertyId])
+  @@index([status, nextRunAt])
+  @@index([status, leaseExpiresAt])
+  @@index([imageHash])
 }
 
 

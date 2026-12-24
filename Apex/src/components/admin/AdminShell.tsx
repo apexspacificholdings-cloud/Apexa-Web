@@ -34,6 +34,9 @@ import {
   ChevronDown,
   Target,
   DollarSign,
+  Bot,
+  Activity,
+  MessageSquare,
 } from 'lucide-react'
 import { AdminToastProvider } from './AdminToast'
 import AdminNotificationBell from './AdminNotificationBell'
@@ -230,6 +233,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         },
       ],
     },
+    {
+      title: 'Apex AI',
+      icon: Bot,
+      items: [
+        { label: 'Knowledge Base', href: '/admin/apex-ai/knowledge-base', icon: BookOpen, badge: 'RAG' },
+        { label: 'Token Usage', href: '/admin/apex-ai/usage', icon: Activity },
+        { label: 'AI Chat', href: '/admin/apex-ai/chat', icon: MessageSquare, badge: 'Agent' },
+      ],
+    },
   ]
 
   const isCmsSubpage =
@@ -328,6 +340,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     if (item.label === 'Settings Hub') {
       return pathname === '/admin/settings'
     }
+    if (item.label === 'Knowledge Base') {
+      return pathname.startsWith('/admin/apex-ai/knowledge-base') || pathname === '/admin/apex-ai'
+    }
+    if (item.label === 'Token Usage') {
+      return pathname.startsWith('/admin/apex-ai/usage')
+    }
+    if (item.label === 'AI Chat') {
+      return pathname.startsWith('/admin/apex-ai/chat')
+    }
     return pathname === item.href
   }
 
@@ -357,11 +378,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       pathname.startsWith('/admin/space-in-round') ||
       pathname.startsWith('/admin/media')
 
+    const isApexAi = pathname.startsWith('/admin/apex-ai')
+
     return {
-      'Portfolio': !isOps && !isCms && !isCrm,
+      'Portfolio': !isOps && !isCms && !isCrm && !isApexAi,
       'Website CMS': isCms,
       'Operations': isOps,
       'CRM': isCrm,
+      'Apex AI': isApexAi,
     }
   })
 

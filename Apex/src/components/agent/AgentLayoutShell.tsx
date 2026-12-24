@@ -21,8 +21,10 @@ import {
   X,
   ExternalLink,
   Target,
+  Globe,
 } from 'lucide-react'
 import AgentNotificationBell from './AgentNotificationBell'
+import AgentFloatingBot from './AgentFloatingBot'
 
 interface AgentLayoutShellProps {
   agent: {
@@ -81,6 +83,12 @@ export default function AgentLayoutShell({
       href: '/agent/properties',
       icon: Building,
       description: 'Submitted luxury mandates',
+    },
+    {
+      label: 'All Projects',
+      href: '/agent/projects',
+      icon: Globe,
+      description: 'Explore all countries & projects',
     },
     {
       label: 'Assigned Leads',
@@ -567,6 +575,9 @@ export default function AgentLayoutShell({
           </div>
         </div>
       )}
+
+      {/* Floating RAG Assistant Bot */}
+      <AgentFloatingBot />
     </div>
   )
 }

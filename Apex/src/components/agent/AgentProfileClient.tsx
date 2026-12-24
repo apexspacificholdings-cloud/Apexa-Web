@@ -325,10 +325,10 @@ export default function AgentProfileClient({ agent: initialAgent }: AgentProfile
 
                 <div className="flex items-center justify-between text-[#0B1320]/70">
                   <span className="flex items-center gap-1.5 font-medium">
-                    Default Commission:
+                    Commission Policy:
                   </span>
-                  <span className="font-mono font-semibold text-emerald-700">
-                    {agent.defaultCommissionPct}%
+                  <span className="font-sans text-[11px] font-semibold text-amber-700">
+                    Set per property by Admin
                   </span>
                 </div>
               </div>

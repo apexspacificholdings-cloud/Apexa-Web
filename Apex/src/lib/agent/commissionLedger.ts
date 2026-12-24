@@ -141,7 +141,9 @@ export async function getAgentCommissionLedger(
 
   const allRecords: CommissionRecord[] = allDeals.map((d) => {
     const salePrice = Number(d.actualSalePrice || d.property?.ownerExpectedPrice || 0)
-    const pct = Number(d.property?.agentCommissionPct || defaultCommissionPct || 2.0)
+    const pct = d.property?.agentCommissionPct !== null && d.property?.agentCommissionPct !== undefined
+      ? Number(d.property.agentCommissionPct)
+      : 0
     const resolved = resolveDealCommission({ ...d, fallbackPct: pct })
     const isCompleted = d.status === 'COMPLETED'
     const recordDate = d.closedAt

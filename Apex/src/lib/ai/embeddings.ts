@@ -10,11 +10,38 @@ function detectProviderFromKey(key: string): EmbeddingProvider | undefined {
   return undefined
 }
 
-function resolveEmbeddingConfig(): {
+function resolveEmbeddingConfig(useBotKey = false): {
   provider: EmbeddingProvider
   apiKey: string
   model: string
 } {
+  if (useBotKey) {
+    const botKey = process.env.ADMIN_AGENT_BOT?.trim()
+    if (botKey) {
+      const botProviderRaw = (
+        process.env.ADMIN_AGENT_BOT_MODEL || ''
+      )
+        .trim()
+        .toLowerCase()
+      const provider: EmbeddingProvider | undefined =
+        botProviderRaw === 'gemini' || botProviderRaw === 'openai'
+          ? botProviderRaw
+          : detectProviderFromKey(botKey)
+
+      if (!provider) {
+        throw new Error(
+          `Cannot determine bot embedding provider from "${botProviderRaw || 'auto'}". Set ADMIN_AGENT_BOT_MODEL to "gemini" or "openai".`
+        )
+      }
+
+      const model =
+        process.env.AI_EMBEDDING_MODEL ||
+        (provider === 'gemini' ? 'gemini-embedding-001' : 'text-embedding-3-small')
+
+      return { provider, apiKey: botKey, model }
+    }
+  }
+
   const explicitProvider = (
     process.env.AI_EMBEDDING_PROVIDER ||
     process.env.ADMIN_AGENT_AI_PROVIDER ||
@@ -74,13 +101,14 @@ function resolveEmbeddingConfig(): {
   return { provider, apiKey, model }
 }
 
-let cachedEmbedder: { key: string; client: Embeddings } | null = null
+const cachedEmbedders = new Map<string, Embeddings>()
 
-async function getEmbedder(): Promise<Embeddings> {
-  const cfg = resolveEmbeddingConfig()
-  const cacheKey = `${cfg.provider}|${cfg.model}|${cfg.apiKey.slice(0, 8)}`
-  if (cachedEmbedder && cachedEmbedder.key === cacheKey) {
-    return cachedEmbedder.client
+async function getEmbedder(useBotKey = false): Promise<Embeddings> {
+  const cfg = resolveEmbeddingConfig(useBotKey)
+  const cacheKey = `${useBotKey ? 'bot' : 'default'}|${cfg.provider}|${cfg.model}|${cfg.apiKey.slice(0, 8)}`
+  const existing = cachedEmbedders.get(cacheKey)
+  if (existing) {
+    return existing
   }
 
   let client: Embeddings
@@ -100,19 +128,23 @@ async function getEmbedder(): Promise<Embeddings> {
     })
   }
 
-  cachedEmbedder = { key: cacheKey, client }
+  cachedEmbedders.set(cacheKey, client)
   return client
 }
 
 /**
  * Generates a normalized 768-dimensional embedding vector for a single text string.
+ * Pass { useBotKey: true } to strictly use ADMIN_AGENT_BOT for bot RAG queries.
  */
-export async function embedText(text: string): Promise<number[]> {
+export async function embedText(
+  text: string,
+  opts: { useBotKey?: boolean } = {}
+): Promise<number[]> {
   const cleaned = text.replace(/\s+/g, ' ').trim()
   if (!cleaned) {
     throw new Error('Cannot generate embedding for empty text.')
   }
-  const embedder = await getEmbedder()
+  const embedder = await getEmbedder(Boolean(opts.useBotKey))
   const vector = await embedder.embedQuery(cleaned)
   if (!Array.isArray(vector) || vector.length !== EMBEDDING_DIMENSIONS) {
     throw new Error(
@@ -124,11 +156,15 @@ export async function embedText(text: string): Promise<number[]> {
 
 /**
  * Generates 768-dimensional embedding vectors for multiple documents in one batch.
+ * Pass { useBotKey: true } to strictly use ADMIN_AGENT_BOT for bot KB uploads/crawling.
  */
-export async function embedBatch(texts: string[]): Promise<number[][]> {
+export async function embedBatch(
+  texts: string[],
+  opts: { useBotKey?: boolean } = {}
+): Promise<number[][]> {
   const cleaned = texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean)
   if (cleaned.length === 0) return []
-  const embedder = await getEmbedder()
+  const embedder = await getEmbedder(Boolean(opts.useBotKey))
   const vectors = await embedder.embedDocuments(cleaned)
   for (const v of vectors) {
     if (!Array.isArray(v) || v.length !== EMBEDDING_DIMENSIONS) {

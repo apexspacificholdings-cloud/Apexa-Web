@@ -395,10 +395,18 @@ export default function AgentPropertiesClient({
                         Your Commission Cut
                       </span>
                       <span className="font-mono font-bold text-sm text-emerald-800 block mt-0.5">
-                        {p.agentCommissionPct ? `${p.agentCommissionPct}%` : '2% Standard'}
-                        {estimatedComm && (
-                          <span className="text-xs font-normal text-emerald-700/80 ml-1.5">
-                            ({p.askingCurrency} {estimatedComm.toLocaleString()})
+                        {p.agentCommissionPct !== null && p.agentCommissionPct !== undefined ? (
+                          <>
+                            {p.agentCommissionPct}%
+                            {estimatedComm !== null && (
+                              <span className="text-xs font-normal text-emerald-700/80 ml-1.5">
+                                ({p.askingCurrency} {estimatedComm.toLocaleString()})
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-xs font-sans font-medium text-amber-700">
+                            Pending Admin Review
                           </span>
                         )}
                       </span>
@@ -532,7 +540,9 @@ export default function AgentPropertiesClient({
                           : '-'}
                       </td>
                       <td className="py-3.5 px-4 font-mono font-semibold text-[#0B1320]">
-                        {p.agentCommissionPct ? `${p.agentCommissionPct}%` : '-'}
+                        {p.agentCommissionPct !== null && p.agentCommissionPct !== undefined
+                          ? `${p.agentCommissionPct}%`
+                          : <span className="text-[11px] font-sans font-medium text-amber-700">Pending</span>}
                       </td>
                       <td className="py-3.5 px-4 font-mono">
                         {p.askingPriceNumeric

@@ -188,10 +188,14 @@ export default function PropertyForm({
     initialProperty?.ownerExpectedPrice ? String(initialProperty.ownerExpectedPrice) : ''
   )
   const [agentCommissionPct, setAgentCommissionPct] = useState<string>(
-    initialProperty?.agentCommissionPct ? String(initialProperty.agentCommissionPct) : '2.00'
+    initialProperty?.agentCommissionPct !== null && initialProperty?.agentCommissionPct !== undefined
+      ? String(initialProperty.agentCommissionPct)
+      : ''
   )
   const [apexCommissionPct, setApexCommissionPct] = useState<string>(
-    initialProperty?.apexCommissionPct ? String(initialProperty.apexCommissionPct) : '2.00'
+    initialProperty?.apexCommissionPct !== null && initialProperty?.apexCommissionPct !== undefined
+      ? String(initialProperty.apexCommissionPct)
+      : ''
   )
 
   const agentFinancialBreakdown = useMemo(() => {

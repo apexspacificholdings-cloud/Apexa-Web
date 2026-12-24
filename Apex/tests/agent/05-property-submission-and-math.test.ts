@@ -154,7 +154,7 @@ export async function runPropertySubmissionAndMathTests(): Promise<boolean> {
     assert.strictEqual(Number(propInDb.ownerExpectedPrice), 18000000.00)
     assert.strictEqual(propInDb.agentCommissionPct, null, 'Agents cannot set commission on submission')
     assert.strictEqual(Number(propInDb.areaSqft), 7200)
-    assert.strictEqual(Number(propInDb.apexCommissionPct), 2.00)
+    assert.strictEqual(propInDb.apexCommissionPct, null, 'Company commission must remain null until Admin verifies and sets it')
     assert(Array.isArray(propInDb.confidentialDocs as any), 'Confidential docs must be saved in DB')
   })
 

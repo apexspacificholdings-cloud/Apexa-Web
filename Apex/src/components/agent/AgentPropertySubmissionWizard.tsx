@@ -139,17 +139,16 @@ export default function AgentPropertySubmissionWizard({
   const mobileVideoInputRef = useRef<HTMLInputElement | null>(null)
   const photosInputRef = useRef<HTMLInputElement | null>(null)
 
-  // Step 4: Financials & Calculator
+  // Step 4: Financials (Owner expected net price only; Admin sets both Agent & Company commissions after verification)
   const [askingCurrency, setAskingCurrency] = useState('AED')
   const [ownerExpectedPrice, setOwnerExpectedPrice] = useState('')
-  const apexCommissionPct = 2.00 // Fixed platform fee
 
-  // Dynamic live calculation (Agent commission is assigned per-sqft by Admin upon review)
+  // Live preview of owner net price (commissions are added by Admin after document verification)
   const calculatedFinancials = useMemo(() => {
     try {
       const net = parseFloat(ownerExpectedPrice)
       if (!net || isNaN(net) || net <= 0) return null
-      return calculateListingFinancials(net, 0, apexCommissionPct, askingCurrency)
+      return calculateListingFinancials(net, 0, 0, askingCurrency)
     } catch {
       return null
     }
@@ -593,16 +592,16 @@ export default function AgentPropertySubmissionWizard({
 
             <div className="p-4 bg-[#0B1320]/[0.02] border border-[#0B1320]/10 rounded-xl text-left font-mono text-xs text-[#0B1320] space-y-2 max-w-md mx-auto">
               <div className="flex justify-between border-b border-[#0B1320]/10 pb-1.5">
-                <span className="text-[#0B1320]/50 font-sans">Public Asking Price:</span>
-                <span className="font-bold text-sky-900">{successResult.financials?.formattedDisplayPrice}</span>
+                <span className="text-[#0B1320]/50 font-sans">Owner Net Value:</span>
+                <span className="font-bold text-[#0B1320]">{askingCurrency} {parseFloat(ownerExpectedPrice).toLocaleString()}</span>
               </div>
               <div className="flex justify-between border-b border-[#0B1320]/10 pb-1.5">
-                <span className="text-[#0B1320]/50 font-sans">Owner Net Value:</span>
-                <span>{askingCurrency} {parseFloat(ownerExpectedPrice).toLocaleString()}</span>
+                <span className="text-[#0B1320]/50 font-sans">Agent & Company Commission:</span>
+                <span className="font-sans font-semibold text-amber-800">Set by Admin after verification</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#0B1320]/50 font-sans">Your Expected Commission:</span>
-                <span className="font-bold text-emerald-800">{askingCurrency} {successResult.financials?.agentPayout?.toLocaleString()}</span>
+                <span className="text-[#0B1320]/50 font-sans">Public Asking Price:</span>
+                <span className="font-sans font-medium text-sky-900">Calculated upon approval</span>
               </div>
             </div>
 
@@ -1733,9 +1732,9 @@ export default function AgentPropertySubmissionWizard({
               {currentStep === 4 && (
                 <div className="space-y-6">
                   <div className="border-b border-[#0B1320]/10 pb-4">
-                    <h2 className="text-xl font-serif text-[#0B1320]">4. Interactive Financial & Commission Calculator</h2>
+                    <h2 className="text-xl font-serif text-[#0B1320]">4. Financial Details & Owner Net Price</h2>
                     <p className="text-xs text-[#0B1320]/50 mt-0.5">
-                      Enter the owner's net payout requirements and your agreed commission. The public asking price is calculated automatically.
+                      Enter the owner&apos;s expected net price and currency. After document verification, Apex Administration will set both the Agent Commission and Company Commission.
                     </p>
                   </div>
 
@@ -1780,12 +1779,12 @@ export default function AgentPropertySubmissionWizard({
                       <p className="text-[11px] text-[#0B1320]/50 mt-1">What the seller receives in hand.</p>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-slate-50 border border-black/10 flex flex-col justify-center">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#0B1320]/70 mb-1">
-                        Agent Commission (₹ / sqft)
+                    <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200/80 flex flex-col justify-center">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-amber-900 mb-1">
+                        Commission Structure
                       </span>
-                      <p className="text-[11px] text-[#0B1320]/70">
-                        Commission rate (₹/sqft) is assigned by Apex Administration upon property review or lead assignment.
+                      <p className="text-[11px] text-amber-800/90 leading-relaxed">
+                        Both <strong>Agent Commission</strong> and <strong>Company Commission</strong> are set by Apex Administration after document verification.
                       </p>
                     </div>
                   </div>
@@ -1808,34 +1807,34 @@ export default function AgentPropertySubmissionWizard({
 
                         <div className="p-3 bg-white rounded-lg border border-[#0B1320]/10">
                           <span className="text-[#0B1320]/50 block font-sans text-[11px]">Agent Commission:</span>
-                          <span className="text-xs font-semibold text-sky-800">
-                            Assigned per sqft by Admin
+                          <span className="text-xs font-semibold text-amber-800">
+                            Set by Admin upon verification
                           </span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="p-3 bg-white rounded-lg border border-[#0B1320]/10">
-                          <span className="text-[#0B1320]/50 block font-sans text-[11px]">Apex Platform Fee ({apexCommissionPct}%):</span>
-                          <span className="text-base font-bold text-[#0B1320]">
-                            {askingCurrency} {calculatedFinancials.apexPayout.toLocaleString()}
+                          <span className="text-[#0B1320]/50 block font-sans text-[11px]">Company (Apex) Commission:</span>
+                          <span className="text-xs font-semibold text-amber-800">
+                            Set by Admin upon verification
                           </span>
                         </div>
 
                         <div className="p-3 bg-sky-50 rounded-lg border border-sky-200">
-                          <span className="text-sky-800 block font-sans text-[11px] font-semibold">Calculated Public Asking Price:</span>
-                          <span className="text-lg font-bold text-sky-950">
-                            {calculatedFinancials.formattedDisplayPrice}
+                          <span className="text-sky-800 block font-sans text-[11px] font-semibold">Final Public Asking Price:</span>
+                          <span className="text-sm font-bold text-sky-950">
+                            Calculated upon Admin verification
                           </span>
                           <div className="text-[10px] text-sky-700 font-sans mt-0.5">
-                            Exact: {askingCurrency} {calculatedFinancials.publicListingPrice.toLocaleString()}
+                            Owner Net Base: {askingCurrency} {calculatedFinancials.ownerNetPrice.toLocaleString()}
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 text-[11px] text-[#0B1320]/60 font-sans pt-1">
                         <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                        Formula: Owner Net / (1 - (Agent% + Apex%)). All payouts balance cleanly with 0% margin loss.
+                        After Admin verifies your documents and sets Agent &amp; Company commissions, the final public listing price is calculated automatically as Owner Net / (1 - (Agent% + Company%)).
                       </div>
                     </div>
                   ) : (

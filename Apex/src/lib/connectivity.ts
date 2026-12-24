@@ -2,7 +2,7 @@ import { db } from './db'
 import { r2, R2_BUCKET_NAME, isR2Configured } from './r2'
 import { HeadBucketCommand } from '@aws-sdk/client-s3'
 import nodemailer from 'nodemailer'
-import { resolveConfig } from './ai/modelFactory'
+import { resolveConfig, resolveBotConfig } from './ai/modelFactory'
 
 export interface ConnectivityResult {
   database: {
@@ -30,6 +30,13 @@ export interface ConnectivityResult {
     latencyMs?: number
     error?: string
   }
+  adminAgentBot: {
+    status: 'CONNECTED' | 'DISCONNECTED' | 'NOT_CONFIGURED'
+    provider?: string
+    model?: string
+    latencyMs?: number
+    error?: string
+  }
   tavily: {
     status: 'CONFIGURED' | 'NOT_CONFIGURED'
   }
@@ -47,6 +54,7 @@ export async function checkSystemConnectivity(): Promise<ConnectivityResult> {
     r2Storage: { status: 'DISCONNECTED' },
     smtp: { status: 'NOT_CONFIGURED' },
     adminAgentAi: { status: 'NOT_CONFIGURED' },
+    adminAgentBot: { status: 'NOT_CONFIGURED' },
     tavily: {
       status: process.env.TAVILY_API_KEY?.trim() ? 'CONFIGURED' : 'NOT_CONFIGURED',
     },
@@ -167,6 +175,46 @@ export async function checkSystemConnectivity(): Promise<ConnectivityResult> {
     }
   }
 
+  // 5. Check ADMIN_AGENT_BOT (free 0-token metadata ping, no fallback to ADMIN_AGENT_AI)
+  if (process.env.ADMIN_AGENT_BOT?.trim()) {
+    const botStart = performance.now()
+    try {
+      const botCfg = resolveBotConfig('AGENT')
+      const botPingUrl =
+        botCfg.provider === 'gemini'
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${botCfg.model}?key=${botCfg.apiKey}`
+          : botCfg.provider === 'openai'
+            ? 'https://api.openai.com/v1/models'
+            : 'https://api.groq.com/openai/v1/models'
+      const botHeaders: Record<string, string> =
+        botCfg.provider === 'gemini' ? {} : { Authorization: `Bearer ${botCfg.apiKey}` }
+      const botRes = await fetch(botPingUrl, {
+        headers: botHeaders,
+        signal: AbortSignal.timeout(3000),
+      })
+      result.adminAgentBot = botRes.ok
+        ? {
+            status: 'CONNECTED',
+            provider: botCfg.provider,
+            model: botCfg.model,
+            latencyMs: Math.round(performance.now() - botStart),
+          }
+        : {
+            status: 'DISCONNECTED',
+            provider: botCfg.provider,
+            model: botCfg.model,
+            error: `HTTP ${botRes.status}`,
+            latencyMs: Math.round(performance.now() - botStart),
+          }
+    } catch (err: any) {
+      result.adminAgentBot = {
+        status: 'DISCONNECTED',
+        error: err?.message || 'Bot AI check failed',
+        latencyMs: Math.round(performance.now() - botStart),
+      }
+    }
+  }
+
   return result
 }
 
@@ -243,6 +291,15 @@ export async function logStartupConnectivity(force = false): Promise<void> {
     `(${info.adminAgentAi.provider || 'AI'} · ${info.adminAgentAi.error || 'Failed'})`
   )
 
+  const botLine = formatLine(
+    info.adminAgentBot.status,
+    'CONNECTED',
+    info.adminAgentBot.status === 'CONNECTED'
+      ? `(${info.adminAgentBot.provider} / ${info.adminAgentBot.model} · ${info.adminAgentBot.latencyMs}ms)`
+      : '(Missing ADMIN_AGENT_BOT)',
+    `(${info.adminAgentBot.provider || 'BOT'} · ${info.adminAgentBot.error || 'Failed'})`
+  )
+
   const tavilyLine = formatLine(
     info.tavily.status,
     'ACTIVE',
@@ -257,11 +314,12 @@ ${cyan}${bold}┌─────────────────────
 │                      APEX PACIFIC HOLDINGS                             │
 │                  INFRASTRUCTURE CONNECTIVITY STATUS                    │
 ├────────────────────────────────────────────────────────────────────────┤${reset}
-│  ${bold}DATABASE${reset}       : ${dbSymbol} ${dbDetail}
-│  ${bold}STORAGE R2${reset}     : ${r2Symbol} ${r2Detail}
-│  ${bold}SMTP_HOST${reset}      : ${smtpLine}
-│  ${bold}ADMIN_AGENT_AI${reset} : ${aiLine}
-│  ${bold}TAVILY_API_KEY${reset} : ${tavilyLine}
+│  ${bold}DATABASE${reset}        : ${dbSymbol} ${dbDetail}
+│  ${bold}STORAGE R2${reset}      : ${r2Symbol} ${r2Detail}
+│  ${bold}SMTP_HOST${reset}       : ${smtpLine}
+│  ${bold}ADMIN_AGENT_AI${reset}  : ${aiLine}
+│  ${bold}ADMIN_AGENT_BOT${reset} : ${botLine}
+│  ${bold}TAVILY_API_KEY${reset}  : ${tavilyLine}
 ${cyan}${bold}└────────────────────────────────────────────────────────────────────────┘${reset}
 `)
 }

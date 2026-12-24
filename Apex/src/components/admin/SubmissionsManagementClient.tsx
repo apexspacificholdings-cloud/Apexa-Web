@@ -30,6 +30,7 @@ import {
   CheckSquare,
   Square,
 } from 'lucide-react'
+import { calculateListingFinancials } from '@/lib/agent/financialCalculator'
 
 const STANDARD_DOC_CATEGORIES = [
   {
@@ -90,6 +91,7 @@ export interface PropertySubmissionItem {
   ownerExpectedPrice: number | null
   agentCommissionPct: number | null
   apexCommissionPct: number | null
+  commissionRatePerSqft?: number | null
   askingPriceNumeric: number | null
   askingCurrency: string
   price: string
@@ -146,7 +148,9 @@ export default function SubmissionsManagementClient({
   const [selectedMissingDocs, setSelectedMissingDocs] = useState<string[]>([])
   const [attachRequestInstructions, setAttachRequestInstructions] = useState('')
   const [attachRequestSending, setAttachRequestSending] = useState(false)
-  const [approvalRatePerSqft, setApprovalRatePerSqft] = useState('15')
+  const [approvalAgentCommissionPct, setApprovalAgentCommissionPct] = useState('')
+  const [approvalApexCommissionPct, setApprovalApexCommissionPct] = useState('')
+  const [approvalRatePerSqft, setApprovalRatePerSqft] = useState('')
 
   // Review modal state
   const [actionInProgress, setActionInProgress] = useState<string | null>(null)
@@ -176,7 +180,7 @@ export default function SubmissionsManagementClient({
     return matchesStatus && matchesSearch
   })
 
-  // Synchronize missing documents selection when selecting a submission
+  // Synchronize missing documents selection and commission inputs when selecting a submission
   React.useEffect(() => {
     if (selectedSubmission) {
       const missing = STANDARD_DOC_CATEGORIES.filter(
@@ -184,6 +188,21 @@ export default function SubmissionsManagementClient({
       ).map((c) => c.label)
       setSelectedMissingDocs(missing)
       setAttachRequestInstructions('')
+      setApprovalAgentCommissionPct(
+        selectedSubmission.agentCommissionPct !== null && selectedSubmission.agentCommissionPct !== undefined
+          ? String(selectedSubmission.agentCommissionPct)
+          : ''
+      )
+      setApprovalApexCommissionPct(
+        selectedSubmission.apexCommissionPct !== null && selectedSubmission.apexCommissionPct !== undefined
+          ? String(selectedSubmission.apexCommissionPct)
+          : ''
+      )
+      setApprovalRatePerSqft(
+        selectedSubmission.commissionRatePerSqft !== null && selectedSubmission.commissionRatePerSqft !== undefined
+          ? String(selectedSubmission.commissionRatePerSqft)
+          : ''
+      )
     }
   }, [selectedSubmission])
 
@@ -259,47 +278,50 @@ export default function SubmissionsManagementClient({
       setActionInProgress('APPROVE')
       setErrorMessage(null)
 
+      const agentPctVal = approvalAgentCommissionPct.trim() !== '' ? Number(approvalAgentCommissionPct) : null
+      const apexPctVal = approvalApexCommissionPct.trim() !== '' ? Number(approvalApexCommissionPct) : null
+      if ((agentPctVal !== null && agentPctVal < 0) || (apexPctVal !== null && apexPctVal < 0)) {
+        throw new Error('Commission percentages must be zero or positive numbers.')
+      }
+      if ((agentPctVal ?? 0) + (apexPctVal ?? 0) >= 100) {
+        throw new Error('Combined Agent Commission % and Company Commission % must be less than 100%.')
+      }
+
       const res = await fetch(`/api/admin/submissions/${submission.id}/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'APPROVE',
-          commissionRatePerSqft: approvalRatePerSqft ? Number(approvalRatePerSqft) : null,
+          agentCommissionPct: agentPctVal,
+          apexCommissionPct: apexPctVal,
+          commissionRatePerSqft: approvalRatePerSqft.trim() !== '' ? Number(approvalRatePerSqft) : null,
         }),
       })
 
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to approve submission')
 
+      const updatedFields = {
+        submissionStatus: 'APPROVED' as const,
+        isPublished: true,
+        isPubliclyVisible: true,
+        adminFeedbackNotes: null,
+        agentCommissionPct: data.property?.agentCommissionPct ?? submission.agentCommissionPct,
+        apexCommissionPct: data.property?.apexCommissionPct ?? submission.apexCommissionPct,
+        commissionRatePerSqft: data.property?.commissionRatePerSqft ?? submission.commissionRatePerSqft,
+        askingPriceNumeric: data.property?.askingPriceNumeric ?? submission.askingPriceNumeric,
+        price: data.property?.price ?? submission.price,
+      }
+
       setSubmissions((prev) =>
-        prev.map((s) =>
-          s.id === submission.id
-            ? {
-                ...s,
-                submissionStatus: 'APPROVED',
-                isPublished: true,
-                isPubliclyVisible: true,
-                adminFeedbackNotes: null,
-              }
-            : s
-        )
+        prev.map((s) => (s.id === submission.id ? { ...s, ...updatedFields } : s))
       )
 
       if (selectedSubmission?.id === submission.id) {
-        setSelectedSubmission((prev) =>
-          prev
-            ? {
-                ...prev,
-                submissionStatus: 'APPROVED',
-                isPublished: true,
-                isPubliclyVisible: true,
-                adminFeedbackNotes: null,
-              }
-            : null
-        )
+        setSelectedSubmission((prev) => (prev ? { ...prev, ...updatedFields } : null))
       }
 
-      setSuccessToast(`Property "${submission.title}" approved and published live.`)
+      setSuccessToast(`Property "${submission.title}" verified, commissions saved, and published live.`)
       setTimeout(() => setSuccessToast(null), 4000)
     } catch (err: any) {
       setErrorMessage(err.message || 'Error executing approval.')
@@ -964,52 +986,111 @@ export default function SubmissionsManagementClient({
                   Financial Calculation Audit
                 </h3>
 
-                {/* Financial Summary Box */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-3 font-mono">
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
-                    <span className="text-slate-600">Owner Net Expectation:</span>
-                    <span className="text-sm font-semibold text-[#0B1320]">
-                      {formatCurrency(selectedSubmission.ownerExpectedPrice, selectedSubmission.askingCurrency)}
-                    </span>
-                  </div>
+                {/* Financial Summary & Commission Assignment Box */}
+                {(() => {
+                  const ownerNet = selectedSubmission.ownerExpectedPrice ?? 0
+                  const aPct = approvalAgentCommissionPct.trim() !== '' ? Number(approvalAgentCommissionPct) : 0
+                  const cPct = approvalApexCommissionPct.trim() !== '' ? Number(approvalApexCommissionPct) : 0
+                  const hasAnyPct =
+                    approvalAgentCommissionPct.trim() !== '' || approvalApexCommissionPct.trim() !== ''
+                  let preview: ReturnType<typeof calculateListingFinancials> | null = null
+                  if (ownerNet > 0 && aPct >= 0 && cPct >= 0 && aPct + cPct < 100) {
+                    preview = calculateListingFinancials(
+                      ownerNet,
+                      aPct,
+                      cPct,
+                      selectedSubmission.askingCurrency || 'AED'
+                    )
+                  }
 
-                  <div className="flex items-center justify-between gap-3 text-xs pb-2 border-b border-slate-200">
-                    <span className="text-slate-600 font-medium">
-                      Admin Commission Rate (₹ / sqft):
-                    </span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      value={approvalRatePerSqft}
-                      onChange={(e) => setApprovalRatePerSqft(e.target.value)}
-                      className="w-28 bg-white border border-sky-400 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-[#0B1320]"
-                    />
-                  </div>
+                  return (
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-3 font-mono">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
+                        <span className="text-slate-600">Owner Net Expectation:</span>
+                        <span className="text-sm font-semibold text-[#0B1320]">
+                          {formatCurrency(selectedSubmission.ownerExpectedPrice, selectedSubmission.askingCurrency)}
+                        </span>
+                      </div>
 
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200">
-                    <span className="text-slate-600">
-                      Apex Platform Fee ({selectedSubmission.apexCommissionPct}%):
-                    </span>
-                    <span className="text-sky-700 font-medium">
-                      {selectedSubmission.askingPriceNumeric && selectedSubmission.apexCommissionPct
-                        ? formatCurrency(
-                            (selectedSubmission.askingPriceNumeric * selectedSubmission.apexCommissionPct) / 100,
-                            selectedSubmission.askingCurrency
-                          )
-                        : 'N/A'}
-                    </span>
-                  </div>
+                      <div className="space-y-2 pb-2 border-b border-slate-200">
+                        <div className="text-[10px] uppercase tracking-wider text-amber-800 font-semibold font-sans">
+                          Set Commissions (Admin Verification)
+                        </div>
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="text-slate-700 font-medium">Agent Commission (%):</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max="99"
+                            step="0.1"
+                            placeholder="e.g. 2.0"
+                            value={approvalAgentCommissionPct}
+                            onChange={(e) => setApprovalAgentCommissionPct(e.target.value)}
+                            className="w-28 bg-white border border-emerald-400 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-[#0B1320]"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="text-slate-700 font-medium">Company / Apex Commission (%):</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max="99"
+                            step="0.1"
+                            placeholder="e.g. 2.0"
+                            value={approvalApexCommissionPct}
+                            onChange={(e) => setApprovalApexCommissionPct(e.target.value)}
+                            className="w-28 bg-white border border-sky-400 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-[#0B1320]"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="text-slate-500">Rate / sqft (optional, {selectedSubmission.askingCurrency}):</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.5"
+                            placeholder="Optional"
+                            value={approvalRatePerSqft}
+                            onChange={(e) => setApprovalRatePerSqft(e.target.value)}
+                            className="w-28 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-right font-mono text-[#0B1320]"
+                          />
+                        </div>
+                      </div>
 
-                  <div className="flex items-center justify-between text-xs pt-1 font-bold">
-                    <span className="text-[#0B1320] uppercase tracking-wider">
-                      Public Listing Price:
-                    </span>
-                    <span className="text-base text-[#0B1320]">
-                      {formatCurrency(selectedSubmission.askingPriceNumeric, selectedSubmission.askingCurrency)}
-                    </span>
-                  </div>
-                </div>
+                      {preview && hasAnyPct && (
+                        <div className="space-y-1.5 text-xs pb-2 border-b border-slate-200">
+                          <div className="flex items-center justify-between">
+                            <span className="text-emerald-800">Agent Payout ({aPct}%):</span>
+                            <span className="font-semibold text-emerald-800">
+                              {formatCurrency(preview.agentPayout, selectedSubmission.askingCurrency)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sky-800">Company Payout ({cPct}%):</span>
+                            <span className="font-semibold text-sky-800">
+                              {formatCurrency(preview.apexPayout, selectedSubmission.askingCurrency)}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between text-xs pt-1 font-bold">
+                        <span className="text-[#0B1320] uppercase tracking-wider">
+                          Public Listing Price:
+                        </span>
+                        <span className="text-base text-[#0B1320]">
+                          {preview && hasAnyPct
+                            ? formatCurrency(preview.publicListingPrice, selectedSubmission.askingCurrency)
+                            : formatCurrency(selectedSubmission.askingPriceNumeric, selectedSubmission.askingCurrency)}
+                        </span>
+                      </div>
+                      {preview && hasAnyPct && (
+                        <div className="text-[10px] text-slate-500 font-sans">
+                          Formula: Owner Net / (1 - (Agent% + Company%)) — updates live listing price on approval.
+                        </div>
+                      )}
+                    </div>
+                  )
+                })()}
 
                 {/* Submitting Agent Info */}
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">

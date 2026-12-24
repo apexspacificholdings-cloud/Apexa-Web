@@ -200,6 +200,8 @@ export async function runAdminApprovalGateTests(): Promise<boolean> {
         body: JSON.stringify({
           action: 'APPROVE',
           notes: 'Full title deed verified and video presentation approved.',
+          agentCommissionPct: 2.5,
+          apexCommissionPct: 1.5,
         }),
       }
     )
@@ -214,7 +216,7 @@ export async function runAdminApprovalGateTests(): Promise<boolean> {
     assert.strictEqual(data.submissionStatus, 'APPROVED')
     assert.strictEqual(data.isPublished, true)
 
-    // Verify directly in DB
+    // Verify directly in DB (including Admin-set agent & company commissions and recalculated price)
     const dbProp = await db.property.findUnique({
       where: { id: submissionToApproveId! },
     })
@@ -222,6 +224,10 @@ export async function runAdminApprovalGateTests(): Promise<boolean> {
     assert.strictEqual(dbProp.submissionStatus, 'APPROVED')
     assert.strictEqual(dbProp.isPublished, true)
     assert.strictEqual(dbProp.isDraft, false)
+    assert.strictEqual(Number(dbProp.agentCommissionPct), 2.5, 'Admin-set agent commission must persist')
+    assert.strictEqual(Number(dbProp.apexCommissionPct), 1.5, 'Admin-set company commission must persist')
+    // 20,000,000 / (1 - 0.04) = 20,833,333.33
+    assert.strictEqual(Number(dbProp.askingPriceNumeric), 20833333.33, 'Public asking price must be recalculated from owner net and both commissions')
 
     // Verify property appears in public collection endpoint (/api/public/properties)
     const pubRes = await getPublicProperties()
