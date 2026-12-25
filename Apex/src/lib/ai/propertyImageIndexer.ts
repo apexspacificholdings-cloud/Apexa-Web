@@ -111,7 +111,7 @@ async function claimNextJobs(
      SET "status" = 'PROCESSING',
          "lockedAt" = NOW(),
          "lockedBy" = $2,
-         "leaseExpiresAt" = NOW() + make_interval(mins => $3),
+         "leaseExpiresAt" = NOW() + make_interval(mins => $3::int),
          "attempts" = pie."attempts" + 1,
          "updatedAt" = NOW()
      FROM candidates
