@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getAgentFromRequest } from '@/lib/agent/agentAuth'
 import { db } from '@/lib/db'
 import { toResponse, AiError } from '@/lib/ai/errors'
+import { checkRateLimit } from '@/lib/ai/rateLimit'
 import { runScopedRagChat } from '@/lib/ai/ragEngine'
 
 export const dynamic = 'force-dynamic'
@@ -137,6 +138,8 @@ export async function POST(req: Request) {
         code: 'AI_AGENT_SUSPENDED',
       })
     }
+
+    checkRateLimit(`agent-chat:${agent.id}`)
 
     const body = await req.json().catch(() => ({}))
     const message = String(body?.message || '').trim()

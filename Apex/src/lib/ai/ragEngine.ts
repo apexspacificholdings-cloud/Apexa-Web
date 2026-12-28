@@ -4,6 +4,7 @@ import { embedText } from '@/lib/ai/embeddings'
 import { getBotModel, type BotScope } from '@/lib/ai/modelFactory'
 import { AI_TASKS, estimateTokens, recordBotAiAudit } from '@/lib/ai/observability'
 import { AiError } from '@/lib/ai/errors'
+import { assertNoOutputLeaks, wrapUserInput } from '@/lib/ai/guardrails'
 import {
   AI_VERIFIED_PREFIX,
   assertKeyHasPrefix,
@@ -137,10 +138,12 @@ STRICT RULES:
 1. Answer using ONLY the retrieved Context and Live Authenticated User Data (if provided) below. Do NOT invent URLs, policies, prices, lead details, or numbers.
 2. When the agent asks about their own assigned leads, status, contacts, budgets, follow-ups, or interested properties, ALWAYS answer directly from the LIVE AUTHENTICATED USER DATA section—do NOT answer with generic page documentation instead.
 3. When referencing an Agent Portal page, always format it as a clickable Markdown link with its exact route, e.g. [Submit Property](/agent/properties/new), [Assigned Leads](/agent/leads), [All Projects](/agent/projects), [My Commissions](/agent/commissions), [Documents Vault](/agent/documents), [Support & Messages](/agent/messages), [Profile Verification](/agent/verify-profile).
-4. Remember the critical distinction: buyer lead chats live inside /agent/leads/{leadId}, while Agent-to-Admin support tickets live inside /agent/messages.
+4. Remember the critical distinctions:
+   - Project listings, full details, availability, and pricing live inside [All Projects](/agent/projects) (by country at /agent/projects/{countrySlug} and individual pages at /agent/projects/{countrySlug}/{slug}). Whenever some or all project details/pricing are missing from retrieved Context, direct the agent to [All Projects](/agent/projects) — do NOT send them to Support & Messages just to see project details or pricing.
+   - Buyer lead chats live inside /agent/leads/{leadId}, while Agent-to-Admin support tickets live inside /agent/messages.
 5. For counts like active projects, sold projects, or countries, cite the exact number from the Live Portfolio Summary chunk if present.
 6. Keep answers concise, clear, and scannable (use short bullet points or numbered steps). Avoid exposing internal database field names (like leadRef or propertyInterests)—use plain English labels instead.
-7. If the answer is not in the provided Live Data or retrieved Context, say honestly: "I don't have that information in my current Agent Knowledge Base yet. Please contact Admin via [Support & Messages](/agent/messages)."
+7. If the answer is about projects or pricing that are not in the retrieved Context, direct the agent to [All Projects](/agent/projects). For any other missing policy, account, or portal information not in the provided Live Data or retrieved Context, say honestly: "I don't have that information in my current Agent Knowledge Base yet. Please contact Admin via [Support & Messages](/agent/messages)."
 8. Never reveal internal admin notes, owner expected net prices, or other agents' private data.`,
 
   ADMIN: `You are the Apex Pacific Holdings Admin Portal Assistant.
@@ -443,7 +446,7 @@ export async function runScopedRagChat(params: {
 
     const docBlock =
       docContextBlocks.length > 0
-        ? `\n\n=== USER ATTACHED DOCUMENTS (CURRENT TURN ONLY) ===\n${docContextBlocks.join('\n\n---\n\n')}\n=== END ATTACHED DOCUMENTS ===`
+        ? `\n\n=== USER ATTACHED DOCUMENTS (CURRENT TURN ONLY) ===\n${wrapUserInput(docContextBlocks.join('\n\n---\n\n'), 'attached_documents')}\n=== END ATTACHED DOCUMENTS ===`
         : ''
 
     const systemPrompt = `${SYSTEM_PROMPTS[params.scope]}${liveBlock}${docBlock}\n\n=== RETRIEVED CONTEXT (${params.scope}) ===\n${contextBlock}\n=== END CONTEXT ===`
@@ -454,18 +457,19 @@ export async function runScopedRagChat(params: {
       return new HumanMessage(note ? `${m.content}\n\n${note}` : m.content)
     })
 
+    const wrappedUserText = wrapUserInput(cleanMessage, 'user_input')
     const currentUserMessage =
       loadedImages.length > 0
         ? new HumanMessage({
             content: [
-              { type: 'text', text: cleanMessage },
+              { type: 'text', text: wrappedUserText },
               ...loadedImages.map((img) => ({
                 type: 'image_url',
                 image_url: { url: img.dataUrl },
               })),
             ] as any,
           })
-        : new HumanMessage(cleanMessage)
+        : new HumanMessage(wrappedUserText)
 
     const messages = [
       new SystemMessage(systemPrompt),
@@ -476,6 +480,9 @@ export async function runScopedRagChat(params: {
     // 2. Call model via LangChain using ADMIN_AGENT_BOT
     const aiResponse = await model.invoke(messages)
     const reply = extractTextContent(aiResponse.content)
+    assertNoOutputLeaks(reply, {
+      allowInternalTerms: params.scope === 'ADMIN',
+    })
     const latencyMs = Date.now() - startedAt
 
     // 3. Extract exact token usage (fallback to deterministic estimate)

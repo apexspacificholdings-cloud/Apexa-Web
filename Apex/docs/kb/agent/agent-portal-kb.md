@@ -27,9 +27,10 @@ The Agent AI Assistant operates on a **hybrid architecture**:
    - If multiple assigned leads share a name (e.g., two leads named *Ravi*), the assistant lists all matching leads with their `leadRef` (e.g., `LEAD-A1B2C3D4`) and direct links to each `/agent/leads/{leadId}` page rather than guessing.
 
 > **Critical Routing Distinction:**
+> - **All Projects, Full Property Details & Pricing** live inside `/agent/projects` (by country at `/agent/projects/{countrySlug}` and individual project pages at `/agent/projects/{countrySlug}/{slug}`).
 > - **Buyer Lead Conversations & Enquiries** live inside `/agent/leads/{leadId}`.
 > - **Agent-to-Admin Advisory Support Tickets** live inside `/agent/messages`.
-> - Never direct an agent to `/agent/messages` when they are asking about a buyer lead's chat or communication history.
+> - Never direct an agent to `/agent/messages` when they are asking about a buyer lead's chat or communication history, or when they are asking to view project details, availability, or pricing that can be browsed in `/agent/projects`.
 
 ### 1.3 Master Route Map (All Agent Portal Pages)
 
@@ -43,6 +44,9 @@ The Agent AI Assistant operates on a **hybrid architecture**:
 | **My Profile** | `/agent/profile` | Authenticated Agent | Edit personal/agency info, headshot, and password |
 | **Assigned Leads** | `/agent/leads` | Authenticated Agent | Search and filter buyer leads assigned to you |
 | **Lead Detail & CRM** | `/agent/leads/{leadId}` | Authenticated Agent (assigned lead) | Full CRM workspace: comms, follow-ups, matching, deals |
+| **All Projects** | `/agent/projects` | **Verified Agent Only (`VERIFIED`)** | Browse all published Apex Pacific projects by country, with full details and pricing |
+| **Projects by Country** | `/agent/projects/{countrySlug}` | **Verified Agent Only (`VERIFIED`)** | View all published projects in a specific country (e.g., Dubai, Australia, Thailand, Malaysia, Georgia) |
+| **Project Detail & Pricing** | `/agent/projects/{countrySlug}/{slug}` | **Verified Agent Only (`VERIFIED`)** | Full project specs, location, highlights, availability, and asking price |
 | **My Listings** | `/agent/properties` | Authenticated Agent | View submitted mandates, feedback, and live status |
 | **Submit Property** | `/agent/properties/new` | **Verified Agent Only (`VERIFIED`)** | 4-step wizard to submit a new luxury property mandate |
 | **Edit / Manage Listing** | `/agent/properties/{propertyId}` | Authenticated Agent (own listing) | Update listing & confidential mandate documents |
@@ -270,6 +274,14 @@ Available directly inside `/agent/leads/{leadId}`:
 | `APPROVED` | Approved by Admin (live on public site if `isPublished === true`) | Request an edit via `/api/agent/properties/{id}/request-edit` |
 | `REJECTED` | Declined by Admin (see `adminFeedbackNotes`) | Review notes or contact Admin via `/agent/messages` |
 
+### 7.4 All Projects Directory (`/agent/projects`)
+- **Purpose:** Verified agents can browse the complete live Apex Pacific portfolio directly inside the Agent Portal — **without** contacting Admin via Support & Messages.
+- **Routes:**
+  - `/agent/projects` — All published countries with live project counts and total portfolio count.
+  - `/agent/projects/{countrySlug}` — All published projects in that country market (e.g. `/agent/projects/dubai`, `/agent/projects/australia`, `/agent/projects/thailand`, `/agent/projects/malaysia`, `/agent/projects/georgia`).
+  - `/agent/projects/{countrySlug}/{slug}` — Full details for an individual project, including specs, location, highlights, availability status, and asking price.
+- **Routing Rule for AI Assistant:** Whenever an agent asks for all project details, full list of projects, or pricing for projects not included in the retrieved context, direct them to **`[All Projects](/agent/projects)`** — do **not** direct them to `/agent/messages` just to view project details or pricing.
+
 ---
 
 ## Chapter 8: Submit Property Wizard (`/agent/properties/new`)
@@ -441,3 +453,5 @@ All media files are uploaded directly to **Cloudflare R2** via `/api/agent/prope
    - **A:** Go to `/agent/documents` and click **Replace** on the Government ID or Real Estate License card.
 10. **Q: How do I fix a property marked `CHANGES_REQUESTED`?**
     - **A:** Check `adminFeedbackNotes` on `/agent/dashboard` or `/agent/properties`, open `/agent/properties/{propertyId}`, apply the requested updates/documents, and resubmit.
+11. **Q: Where can I view all Apex Pacific projects, full details, and pricing?**
+    - **A:** Go to **`[All Projects](/agent/projects)`** in the Agent Portal to browse all published projects by country (`/agent/projects/{countrySlug}`) and open any project's full details and pricing (`/agent/projects/{countrySlug}/{slug}`). Do **not** contact Admin via `/agent/messages` just to view project listings or pricing.

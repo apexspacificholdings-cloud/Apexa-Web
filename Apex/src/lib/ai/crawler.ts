@@ -4,7 +4,12 @@ import { embedBatch } from '@/lib/ai/embeddings'
 import { resolveBotConfig, type BotScope } from '@/lib/ai/modelFactory'
 import { AI_TASKS, estimateTokens, recordBotAiAudit } from '@/lib/ai/observability'
 
-const EMBED_BATCH_SIZE = 25
+const EMBED_BATCH_SIZE = 20
+const EMBED_BATCH_DELAY_MS = 400
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
 
 function formatVectorLiteral(vector: number[]): string {
   return `[${vector.join(',')}]`
@@ -260,6 +265,9 @@ export async function runKnowledgeCrawl(
       totalTokens += texts.reduce((acc, t) => acc + estimateTokens(t), 0)
       const vectors = await embedBatch(texts, { useBotKey: true })
       allVectors.push(...vectors)
+      if (i + EMBED_BATCH_SIZE < pendingChunks.length) {
+        await sleep(EMBED_BATCH_DELAY_MS)
+      }
     }
 
     const visibility = scope === 'CLIENT' ? 'PUBLIC' : 'INTERNAL'
@@ -632,6 +640,9 @@ export async function runWebsiteCrawl(
       totalTokens += texts.reduce((acc, t) => acc + estimateTokens(t), 0)
       const vectors = await embedBatch(texts, { useBotKey: true })
       allVectors.push(...vectors)
+      if (i + EMBED_BATCH_SIZE < pendingChunks.length) {
+        await sleep(EMBED_BATCH_DELAY_MS)
+      }
     }
 
     const visibility = scope === 'CLIENT' ? 'PUBLIC' : 'INTERNAL'
