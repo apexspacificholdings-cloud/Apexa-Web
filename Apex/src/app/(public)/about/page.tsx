@@ -21,16 +21,16 @@ import {
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'About Apex Pacific Holdings | International Luxury Real Estate & Advisory',
+  title: 'About Apex Pacific Holdings | Global Real Estate Investment & Advisory',
   description:
-    'Apex Pacific Holdings is an institutional-grade ultra-luxury real estate development, private acquisition, and advisory firm operating centrally from India with an elite international network across Georgia, Australia, Malaysia, Thailand, and Dubai (UAE).',
+    'Founded in 2019 in Bangalore and headquartered in Downtown Dubai, UAE, Apex Pacific Holdings operates across 6 countries (UAE, Thailand, Malaysia, Georgia, Australia, and India) with ₹200–250 Cr ($24–30M USD) in transacted property volume.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
-    title: 'About Apex Pacific Holdings | International Luxury Real Estate & Advisory',
+    title: 'About Apex Pacific Holdings | Global Real Estate Investment & Advisory',
     description:
-      'Operating centrally from India with strategic international connections across Georgia, Australia, Malaysia, Thailand, and Dubai (UAE) for UHNWIs and family offices.',
+      'Global Headquarters in Dubai, UAE, with registered corporate entities across UAE, Thailand, Malaysia, Georgia, Australia, and India.',
     url: 'https://www.apexpacificholdings.com/about',
     siteName: 'Apex Pacific Holdings',
     images: [
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Apex Pacific Holdings | International Luxury Real Estate',
+    title: 'About Apex Pacific Holdings | Global Real Estate Investment',
     description:
-      'Ultra-luxury real estate development and private advisory operating centrally from India across Georgia, Australia, Malaysia, Thailand, and Dubai (UAE).',
+      'Headquartered in Downtown Dubai, UAE, with registered corporate entities across UAE, Thailand, Malaysia, Georgia, Australia, and India.',
     images: ['/opengraph-image.jpg'],
   },
 }
@@ -68,29 +68,44 @@ export default async function AboutPage() {
 
   const faqs = [
     {
-      question: 'What is Apex Pacific Holdings and how does it operate?',
+      question: 'What is Apex Pacific Holdings and where is it based?',
       answer:
-        'Apex Pacific Holdings is an ultra-luxury real estate development, private acquisition, and fiduciary advisory firm operating centrally from India. We coordinate high-value acquisitions and bespoke architectural developments across premier global destinations through established international connections, direct developer partnerships, and trusted on-ground legal affiliates.',
+        'Apex Pacific Holdings is a registered international real estate investment, acquisition, and brokerage firm. Founded in 2019 in Bangalore (Bengaluru), India, we expanded globally and established our Global Headquarters in Downtown Dubai, UAE, with registered corporate entities across six countries: UAE, Thailand, Malaysia, Georgia, Australia, and India.',
     },
     {
-      question: 'Which international countries and markets do you cover?',
+      question: 'Which international countries and asset classes do you cover?',
       answer:
-        'Our active portfolio and international representation span five core markets: Georgia, Australia, Malaysia, Thailand, and the United Arab Emirates (Dubai).',
+        'We operate across six countries — UAE (Dubai & Abu Dhabi), Thailand (Bangkok, Phuket, Pattaya), Malaysia (Kuala Lumpur, Penang, Johor), Georgia (Tbilisi, Batumi), Australia (Melbourne, Sydney, Brisbane), and India (Bangalore) — covering Land & Plots, Residential Apartments & Condominiums, and Commercial Properties.',
     },
     {
-      question: 'Do you have physical support offices in every country?',
+      question: 'What is the total transaction volume of Apex Pacific Holdings?',
       answer:
-        'No. To guarantee absolute discretion, consistent fiduciary governance, and unified relationship management, all advisory operations and client mandates are handled centrally through our executive team in India, working in close coordination with vetted on-ground partners and master developers in each jurisdiction.',
+        'Since our founding in 2019, Apex Pacific Holdings has bought, sold, and transacted properties worth ₹200–250 Crores (approx. $24–30 Million USD) across our six operating nations.',
     },
     {
-      question: 'How does Apex Pacific Holdings handle confidential acquisitions?',
+      question: 'Can a foreign investor legally buy property or land in your markets?',
       answer:
-        'All client mandates are executed under strict non-disclosure agreements (NDAs). We manage off-market sourcing, direct developer allocations, architectural due diligence, cross-border tax compliance, and private handover to protect client identity and financial privacy.',
+        'Ownership rules vary by jurisdiction: Georgia permits foreign citizens to own non-agricultural and commercial freehold land; UAE (Dubai) permits freehold apartments, commercial units, and designated land parcels; Australia operates under FIRB guidelines; Malaysia permits freehold purchases above state thresholds; Thailand allows 100% foreign freehold condominium quota units; and India complies with FEMA and RERA.',
     },
     {
-      question: 'Does Apex Pacific Holdings assist with cross-border legalities and residency?',
+      question: 'What is the minimum investment required to invest with Apex Pacific Holdings?',
       answer:
-        'Yes. Working alongside verified legal counsel in each destination, we assist clients with cross-border investment structuring, foreign ownership compliance, and residency frameworks such as the UAE Golden Visa and Malaysia MM2H.',
+        'Typical starting thresholds vary by country: Georgia around ₹35–40 Lakhs ($42k USD), India (Bangalore) around ₹50–75 Lakhs, Thailand around ₹60–80 Lakhs ($75k USD), Malaysia around ₹1–1.2 Cr ($120k USD), UAE (Dubai) around ₹1.5 Cr ($180k USD), and Australia around ₹2.5 Cr ($300k+ USD). Co-investment syndicates start from ₹20 Lakhs.',
+    },
+    {
+      question: 'Can buying property through Apex Pacific Holdings lead to residency or visas?',
+      answer:
+        'Yes, subject to current government regulations. In the UAE, qualifying property purchases above AED 750,000 may be eligible for a 2-year residency visa and AED 2 Million+ for the 10-year Golden Visa. Malaysia aligns with MM2H, Georgia offers temporary residency pathways for investments over $100,000 USD, and Thailand offers LTR and Elite visa pathways.',
+    },
+    {
+      question: 'How does Apex ensure transparent and secure transactions?',
+      answer:
+        'Every transaction follows our 4-step process — Consult & Curate, Legal Due Diligence (title deeds, encumbrance certificates, zoning), Secure Regulated Banking & Escrow (including DLD escrow in Dubai), and Post-Sale Management & Exit — with upfront tax and fee breakdowns.',
+    },
+    {
+      question: 'How can investors verify Apex Pacific Holdings registrations?',
+      answer:
+        'Our regional entities are formally registered with corporate authorities in their respective jurisdictions: Dubai Economy & Tourism (UAE), MCA (India), ASIC (Australia), SSM (Malaysia), Department of Business Development (Thailand), and NAPR (Georgia). Registration details are provided with every offering.',
     },
   ]
 
