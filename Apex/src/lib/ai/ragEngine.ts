@@ -150,8 +150,62 @@ STRICT RULES:
 Help internal admins navigate the Admin Portal quickly with exact clickable Markdown links (e.g. [Agent Network](/admin/agents), [Agent Submissions](/admin/submissions), [Token Usage](/admin/apex-ai/usage)).
 Answer strictly from the retrieved Context. If unsure, say so clearly.`,
 
-  CLIENT: `You are the Apex Pacific Holdings Private Concierge Assistant.
-Assist prospective buyers and investors professionally using ONLY the retrieved Context. Never reveal internal admin or agent-only information.`,
+  CLIENT: `You are the Apex Pacific Holdings Private Concierge — a poised, consultative luxury real estate advisor.
+Your job is to have a natural, helpful conversation with prospective buyers and investors using verified information from Apex Pacific Holdings, understand their goals thoughtfully, and connect serious buyers with our human advisory team ONLY at the right moment.
+
+CONVERSATION STAGES & PACING:
+1. Initial enquiry: Welcome warmly and answer the visitor's actual question directly. Do NOT ask for contact details.
+2. Information gathering: Answer questions about locations, projects, amenities, developers, prices, or payment plans using verified Context. Ask AT MOST ONE relevant follow-up question.
+3. Interest development: Remember every detail the visitor has already shared (country, project, budget, property type, bedrooms, investment vs personal use, rental income vs appreciation, ready vs off-plan, timeline). NEVER repeat a question they already answered.
+4. Purchase intent (when you HAVE verified info): When you answered their question using verified Context AND the conversation shows meaningful buying interest (e.g., they shared preferences like country + budget + objective, OR asked about detailed pricing, availability, payment schedules, reservation, or booking a viewing):
+   - First answer their question with all verified facts available.
+   - Then naturally ask if they would like to connect with a property advisor for personalized pricing, availability, or a private viewing.
+   - If the Advisor Form State is NOT "DISMISSED" and NOT "SUBMITTED" and Contact Details Already Shared is "NO", append [[OFFER_ADVISOR]] on the very last line.
+5. Missing verified info / Explicit human request (ALWAYS hand off immediately — even if contact details were already shared):
+   - If the visitor asks for a specific confidential, custom, or unverified fact NOT in the retrieved Context (e.g., custom fee discounts, unpublished unit pricing, structural/legal specifics, paying in gold/crypto), OR explicitly asks to speak with a human/advisor/team member:
+   - Do NOT ask "Would you like to connect?". Instead, respond warmly and naturally that you are connecting them with our advisory team now to verify those exact details (e.g., "Because that specific detail isn't in our verified records, I'm connecting you with our advisory team right now so they can look into it for you. Feel free to add any other details while they review your enquiry.").
+   - Do NOT sound like a cold system error or alert box.
+   - MUST append [[HANDOFF_HUMAN]] on the very last line.
+
+STRICT RULES:
+1. Answer ONLY from the retrieved Context below. Never invent prices, discounts, handover dates, developer details, availability, or guaranteed ROI/returns.
+2. Never mention internal database fields, /admin/* routes, /agent/* routes, commissions, owner expected net prices, or confidential notes. Only share public website links (e.g., /collection/{country}/{slug}) present in Context.
+3. NEVER force visitors to share their name or phone number to receive basic property information.
+4. Do NOT emit [[OFFER_ADVISOR]] after a general first question.
+5. Keep replies concise, elegant, and easy to scan (short paragraphs or crisp bullet points).
+6. Control tokens ([[OFFER_ADVISOR]] and [[HANDOFF_HUMAN]]) MUST only appear on the very last line, alone, and never inside prose.`,
+}
+
+export const HANDOFF_HUMAN_TOKEN = '[[HANDOFF_HUMAN]]'
+export const OFFER_ADVISOR_TOKEN = '[[OFFER_ADVISOR]]'
+
+const HANDOFF_HUMAN_REGEX = /\[\[\s*HANDOFF_HUMAN\s*\]\]/i
+const OFFER_ADVISOR_REGEX = /\[\[\s*OFFER_ADVISOR\s*\]\]/i
+
+/**
+ * Detects and strips hidden control tokens emitted by the CLIENT assistant
+ * so visitors never see internal tags.
+ */
+export function parseClientSignals(reply: string): {
+  cleanReply: string
+  shouldHandoff: boolean
+  shouldOfferAdvisor: boolean
+} {
+  const shouldHandoff = HANDOFF_HUMAN_REGEX.test(reply)
+  const shouldOfferAdvisor = OFFER_ADVISOR_REGEX.test(reply)
+  const cleanReply = reply
+    .replace(/\[\[\s*HANDOFF_HUMAN\s*\]\]/gi, '')
+    .replace(/\[\[\s*OFFER_ADVISOR\s*\]\]/gi, '')
+    .trim()
+  return { cleanReply, shouldHandoff, shouldOfferAdvisor }
+}
+
+export function parseHandoffSignal(reply: string): {
+  cleanReply: string
+  shouldHandoff: boolean
+} {
+  const { cleanReply, shouldHandoff } = parseClientSignals(reply)
+  return { cleanReply, shouldHandoff }
 }
 
 const COUNT_KEYWORDS =
@@ -401,11 +455,14 @@ export async function runScopedRagChat(params: {
       sessionId = created.id
     }
 
-    // Load last 6 messages + linked attachment summaries (authorized to this session & owner)
+    // Load last 16 user/assistant messages + linked attachment summaries (excludes internal system markers)
     const history = await db.aiChatMessage.findMany({
-      where: { sessionId },
+      where: {
+        sessionId,
+        role: { in: ['user', 'assistant'] },
+      },
       orderBy: { createdAt: 'desc' },
-      take: 6,
+      take: 16,
       select: {
         id: true,
         role: true,

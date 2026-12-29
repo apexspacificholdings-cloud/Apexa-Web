@@ -41,6 +41,7 @@ export async function GET(req: Request) {
               completionTokens: true,
               latencyMs: true,
               sources: true,
+              metadata: true,
               createdAt: true,
               attachments: {
                 select: {
@@ -81,6 +82,17 @@ export async function GET(req: Request) {
           userLabel = adminUser.name || adminUser.email
           userSublabel = adminUser.email
         }
+      } else if (session.leadId) {
+        const lead = await db.lead.findUnique({
+          where: { id: session.leadId },
+          select: { name: true, phone: true, leadRef: true },
+        })
+        if (lead) {
+          userLabel = lead.name
+          userSublabel = [lead.phone, lead.leadRef].filter(Boolean).join(' · ')
+        }
+      } else if (session.userRole === 'PUBLIC') {
+        userLabel = 'Client Visitor'
       }
 
       return NextResponse.json({
@@ -89,6 +101,10 @@ export async function GET(req: Request) {
           botScope: session.botScope,
           userRole: session.userRole,
           userId: session.userId,
+          leadId: session.leadId,
+          mode: session.mode,
+          needsHumanAt: session.needsHumanAt,
+          handoffReason: session.handoffReason,
           userLabel,
           userSublabel,
           title: session.title || 'Untitled Chat',
@@ -122,8 +138,11 @@ export async function GET(req: Request) {
     const adminIds = Array.from(
       new Set(sessions.filter((s) => s.userRole === 'ADMIN' && s.userId).map((s) => s.userId!))
     )
+    const leadIds = Array.from(
+      new Set(sessions.filter((s) => s.leadId).map((s) => s.leadId!))
+    )
 
-    const [agents, admins] = await Promise.all([
+    const [agents, admins, leads] = await Promise.all([
       agentIds.length > 0
         ? db.agent.findMany({
             where: { id: { in: agentIds } },
@@ -136,10 +155,17 @@ export async function GET(req: Request) {
             select: { id: true, name: true, email: true },
           })
         : Promise.resolve([]),
+      leadIds.length > 0
+        ? db.lead.findMany({
+            where: { id: { in: leadIds } },
+            select: { id: true, name: true, phone: true, leadRef: true },
+          })
+        : Promise.resolve([]),
     ])
 
     const agentMap = new Map(agents.map((a) => [a.id, a]))
     const adminMap = new Map(admins.map((a) => [a.id, a]))
+    const leadMap = new Map(leads.map((l) => [l.id, l]))
 
     let items = sessions.map((s) => {
       let userLabel = s.userRole === 'PUBLIC' ? 'Client Visitor' : s.userRole
@@ -153,6 +179,10 @@ export async function GET(req: Request) {
         const u = adminMap.get(s.userId)!
         userLabel = u.name || u.email
         userSublabel = u.email
+      } else if (s.leadId && leadMap.has(s.leadId)) {
+        const l = leadMap.get(s.leadId)!
+        userLabel = l.name
+        userSublabel = [l.phone, l.leadRef].filter(Boolean).join(' · ')
       }
 
       const totalTokens = s.messages.reduce(
@@ -168,6 +198,10 @@ export async function GET(req: Request) {
         id: s.id,
         botScope: s.botScope,
         userRole: s.userRole,
+        mode: s.mode,
+        needsHumanAt: s.needsHumanAt,
+        handoffReason: s.handoffReason,
+        leadId: s.leadId,
         userLabel,
         userSublabel,
         title: s.title || 'Untitled Chat',

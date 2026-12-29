@@ -1089,14 +1089,19 @@ model AiChatSession {
   id        String          @id @default(cuid())
   botScope  String          // "CLIENT" | "AGENT" | "ADMIN"
   userRole  String          // "ADMIN" | "AGENT" | "PUBLIC"
-  userId    String?
-  title       String?
+  userId        String?
+  leadId        String?
+  mode          String             @default("AI") // "AI" | "HUMAN"
+  needsHumanAt  DateTime?
+  handoffReason String?
+  title         String?
   messages    AiChatMessage[]
   attachments AiChatAttachment[]
   createdAt   DateTime           @default(now())
   updatedAt DateTime        @updatedAt
 
   @@index([botScope, userId, updatedAt])
+  @@index([botScope, mode, updatedAt])
 }
 
 model AiChatMessage {

@@ -188,7 +188,56 @@ export type BotScope = 'CLIENT' | 'AGENT' | 'ADMIN'
  * (ADMIN_AGENT_BOT / ADMIN_AGENT_BOT_MODEL / ADMIN_AGENT_BOT_AI_MODEL).
  * Leaves existing resolveConfig() untouched so creative/vision endpoints stay isolated.
  */
-export function resolveBotConfig(_scope: BotScope): ResolvedModelConfig {
+export function resolveBotConfig(scope: BotScope): ResolvedModelConfig {
+  if (scope === 'CLIENT') {
+    const clientKey = process.env.CLIENT_BOT_KEY?.trim()
+    const clientProviderRaw = process.env.CLIENT_BOT_PROVIDER?.trim().toLowerCase()
+    const clientModelEnv = process.env.CLIENT_BOT_MODEL?.trim()
+    const clientAiModelEnv = process.env.CLIENT_BOT_AI_MODEL?.trim()
+
+    if (!clientKey) {
+      throw new AiError(
+        503,
+        'Client AI assistant is not configured. Set CLIENT_BOT_KEY.',
+        { code: 'AI_CLIENT_NOT_CONFIGURED' }
+      )
+    }
+
+    // Match the existing ADMIN_AGENT_BOT_MODEL convention where *_BOT_MODEL may hold
+    // either a provider name ("gemini" | "openai" | "groq") or an explicit model ID.
+    const modelEnvIsProvider =
+      Boolean(clientModelEnv) && PRIORITY.includes(clientModelEnv!.toLowerCase() as Provider)
+
+    let provider: Provider | undefined
+    if (clientProviderRaw) {
+      if (!PRIORITY.includes(clientProviderRaw as Provider)) {
+        throw new AiError(
+          500,
+          `Unknown client bot AI provider "${clientProviderRaw}" in CLIENT_BOT_PROVIDER.`,
+          { code: 'AI_INVALID_PROVIDER' }
+        )
+      }
+      provider = clientProviderRaw as Provider
+    } else if (modelEnvIsProvider) {
+      provider = clientModelEnv!.toLowerCase() as Provider
+    } else {
+      provider = detectProviderFromKey(clientKey)
+    }
+
+    if (!provider) {
+      throw new AiError(
+        500,
+        'CLIENT_BOT_KEY is set, but provider could not be auto-detected. Set CLIENT_BOT_MODEL to "gemini", "openai", or "groq".',
+        { code: 'AI_MISSING_PROVIDER' }
+      )
+    }
+
+    const explicitModel =
+      clientAiModelEnv || (!modelEnvIsProvider ? clientModelEnv : undefined)
+    const model = explicitModel || DEFAULT_MODEL.text[provider]
+    return { provider, model, apiKey: clientKey }
+  }
+
   const botKey = process.env.ADMIN_AGENT_BOT?.trim()
   const botProviderRaw = process.env.ADMIN_AGENT_BOT_MODEL?.trim().toLowerCase()
   const botModelRaw =

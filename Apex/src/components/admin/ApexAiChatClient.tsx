@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   MessageSquare,
   Users,
@@ -16,6 +17,11 @@ import {
   User,
   Clock,
   Zap,
+  Send,
+  Sparkles,
+  UserCheck,
+  UserPlus,
+  ExternalLink,
 } from 'lucide-react'
 import { useAdminToast } from './AdminToast'
 import {
@@ -29,6 +35,10 @@ interface SessionSummary {
   id: string
   botScope: ChatScope
   userRole: string
+  mode?: 'AI' | 'HUMAN' | string
+  needsHumanAt?: string | null
+  handoffReason?: string | null
+  leadId?: string | null
   userLabel: string
   userSublabel: string | null
   title: string
@@ -54,6 +64,7 @@ interface TranscriptMessage {
   completionTokens: number | null
   latencyMs: number | null
   sources: SourceItem[] | null
+  metadata?: Record<string, any> | null
   attachments?: SentAttachmentBadge[]
   createdAt: string
 }
@@ -62,6 +73,10 @@ interface SessionDetail {
   id: string
   botScope: ChatScope
   userRole: string
+  mode?: 'AI' | 'HUMAN' | string
+  needsHumanAt?: string | null
+  handoffReason?: string | null
+  leadId?: string | null
   userLabel: string
   userSublabel: string | null
   title: string
@@ -77,7 +92,7 @@ const TABS: Array<{
   icon: React.ComponentType<{ className?: string }>
 }> = [
   { key: 'AGENT', label: 'Agent', enabled: true, icon: Users },
-  { key: 'CLIENT', label: 'Apex_client', enabled: false, icon: Globe },
+  { key: 'CLIENT', label: 'Apex_client', enabled: true, icon: Globe },
   { key: 'ADMIN', label: 'Admin', enabled: false, icon: Shield },
 ]
 
@@ -126,15 +141,27 @@ function renderFormattedText(text: string): React.ReactNode[] {
 
 export default function ApexAiChatClient() {
   const { toast } = useAdminToast()
-  const [scope, setScope] = useState<ChatScope>('AGENT')
+  const searchParams = useSearchParams()
+  const initialScopeParam = (searchParams.get('scope') || '').toUpperCase()
+  const initialScope: ChatScope =
+    initialScopeParam === 'CLIENT' || initialScopeParam === 'AGENT'
+      ? initialScopeParam
+      : 'AGENT'
+  const initialSessionParam = searchParams.get('sessionId') || null
+
+  const [scope, setScope] = useState<ChatScope>(initialScope)
   const [search, setSearch] = useState('')
   const [sessions, setSessions] = useState<SessionSummary[]>([])
   const [loadingList, setLoadingList] = useState(true)
 
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialSessionParam)
   const [detail, setDetail] = useState<SessionDetail | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
   const [openSources, setOpenSources] = useState<Record<string, boolean>>({})
+  const [replyText, setReplyText] = useState('')
+  const [sendingReply, setSendingReply] = useState(false)
+  const [switchingMode, setSwitchingMode] = useState(false)
+  const [creatingLead, setCreatingLead] = useState(false)
 
   const fetchSessions = useCallback(async () => {
     setLoadingList(true)
@@ -192,6 +219,96 @@ export default function ApexAiChatClient() {
     }
   }, [selectedId, scope, toast])
 
+  // Auto-refresh open CLIENT chat every 4s so incoming visitor messages appear live
+  useEffect(() => {
+    if (scope !== 'CLIENT' || !selectedId) return
+    const timer = setInterval(() => {
+      fetch(`/api/admin/apex-ai/chat?scope=CLIENT&sessionId=${selectedId}`, {
+        cache: 'no-store',
+      })
+        .then(async (res) => {
+          if (!res.ok) return
+          const data = await res.json().catch(() => null)
+          if (data?.session) setDetail(data.session)
+        })
+        .catch(() => {})
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [scope, selectedId])
+
+  const handleSendAdminReply = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!detail || !replyText.trim() || sendingReply) return
+    setSendingReply(true)
+    try {
+      const res = await fetch(
+        `/api/admin/apex-ai/chat/${encodeURIComponent(detail.id)}/reply`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: replyText.trim() }),
+        }
+      )
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Failed to send reply.')
+      setReplyText('')
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              mode: 'HUMAN',
+              needsHumanAt: null,
+              messages: [...prev.messages, data.message],
+            }
+          : prev
+      )
+      toast('success', 'Reply sent to visitor (AI paused until you return control).')
+      void fetchSessions()
+    } catch (err: any) {
+      toast('error', err?.message || 'Unable to send reply.')
+    } finally {
+      setSendingReply(false)
+    }
+  }
+
+  const handleToggleMode = async (nextMode: 'AI' | 'HUMAN') => {
+    if (!detail || switchingMode) return
+    setSwitchingMode(true)
+    try {
+      const res = await fetch(
+        `/api/admin/apex-ai/chat/${encodeURIComponent(detail.id)}/mode`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: nextMode }),
+        }
+      )
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Failed to update chat mode.')
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              mode: nextMode,
+              needsHumanAt: null,
+              handoffReason: nextMode === 'AI' ? null : 'ADMIN_TAKEOVER',
+            }
+          : prev
+      )
+      toast(
+        'success',
+        nextMode === 'AI'
+          ? 'Returned to AI — the next client message will be answered by AI.'
+          : 'Human takeover active — AI is now paused.'
+      )
+      void fetchSessions()
+    } catch (err: any) {
+      toast('error', err?.message || 'Unable to update chat mode.')
+    } finally {
+      setSwitchingMode(false)
+    }
+  }
+
   const handleDeleteSession = async (id: string) => {
     if (!confirm('Delete this chat conversation permanently?')) return
     try {
@@ -210,6 +327,39 @@ export default function ApexAiChatClient() {
       toast('error', err?.message || 'Failed to delete session.')
     }
   }
+
+  const handleCreateLead = async () => {
+    if (!detail || creatingLead) return
+    setCreatingLead(true)
+    try {
+      const res = await fetch(
+        `/api/admin/apex-ai/chat/${encodeURIComponent(detail.id)}/create-lead`,
+        { method: 'POST' }
+      )
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Could not create lead.')
+      setDetail((prev) => (prev ? { ...prev, leadId: data.leadId } : prev))
+      toast(
+        'success',
+        data.alreadyLinked
+          ? 'This chat is already linked to a CRM Lead.'
+          : `Lead created (${data.leadRef || 'OK'}) — you can now assign it to an agent in CRM.`
+      )
+      void fetchSessions()
+    } catch (err: any) {
+      toast('error', err?.message || 'Failed to add as Lead.')
+    } finally {
+      setCreatingLead(false)
+    }
+  }
+
+  const hasContactDetails = Boolean(
+    detail?.messages?.some(
+      (m) =>
+        m.metadata?.advisorFormState === 'SUBMITTED' &&
+        Boolean(m.metadata?.contactPhone)
+    )
+  )
 
   const activeTab = TABS.find((t) => t.key === scope)!
 
@@ -332,8 +482,13 @@ export default function ApexAiChatClient() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#0B1320] truncate">
-                          {s.userLabel}
+                        <span className="text-xs font-bold text-[#0B1320] truncate flex items-center gap-1.5">
+                          <span>{s.userLabel}</span>
+                          {s.botScope === 'CLIENT' && s.mode === 'HUMAN' && (
+                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                              Human
+                            </span>
+                          )}
                         </span>
                         <span className="text-[10px] font-mono text-slate-500 shrink-0">
                           {s.totalTokens.toLocaleString()} tok
@@ -380,23 +535,84 @@ export default function ApexAiChatClient() {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => handleDeleteSession(detail.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {detail.botScope === 'CLIENT' && (
+                      detail.leadId ? (
+                        <Link
+                          href={`/admin/leads/${detail.leadId}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-100"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>View Lead</span>
+                        </Link>
+                      ) : hasContactDetails ? (
+                        <button
+                          onClick={handleCreateLead}
+                          disabled={creatingLead}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>{creatingLead ? 'Adding...' : 'Add as Lead'}</span>
+                        </button>
+                      ) : null
+                    )}
+
+                    {detail.botScope === 'CLIENT' && (
+                      detail.mode === 'HUMAN' ? (
+                        <button
+                          onClick={() => handleToggleMode('AI')}
+                          disabled={switchingMode}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-sky-800 text-[11px] font-semibold hover:bg-sky-100 cursor-pointer disabled:opacity-50"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>{switchingMode ? 'Switching...' : 'Return to AI'}</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleToggleMode('HUMAN')}
+                          disabled={switchingMode}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 cursor-pointer disabled:opacity-50"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>{switchingMode ? 'Switching...' : 'Take Over'}</span>
+                        </button>
+                      )
+                    )}
+
+                    <button
+                      onClick={() => handleDeleteSession(detail.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-slate-50/60">
-                  {detail.messages.map((m) => (
+                  {detail.messages.map((m) =>
+                    m.role === 'system' ? (
+                      <div
+                        key={m.id}
+                        className="flex justify-center"
+                      >
+                        <div className="text-[11px] px-3 py-1.5 rounded-full bg-slate-200/70 text-slate-700 border border-slate-300/60 font-medium">
+                          {m.content}
+                        </div>
+                      </div>
+                    ) : (
                     <div
                       key={m.id}
                       className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
                     >
                       <div className="text-[10px] font-mono text-slate-500 mb-1 px-1 flex items-center gap-2">
-                        <span>{m.role === 'user' ? detail.userLabel : 'Apex AI'}</span>
+                        <span>
+                          {m.role === 'user'
+                            ? detail.userLabel
+                            : m.metadata?.sender === 'HUMAN_ADMIN'
+                              ? `Admin (${m.metadata?.adminName || 'Apex Advisor'})`
+                              : 'Apex AI'}
+                        </span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           {new Date(m.createdAt).toLocaleTimeString([], {
@@ -410,7 +626,9 @@ export default function ApexAiChatClient() {
                         className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap shadow-xs ${
                           m.role === 'user'
                             ? 'bg-[#0B1320] text-white'
-                            : 'bg-white border border-slate-200 text-[#0B1320]'
+                            : m.metadata?.sender === 'HUMAN_ADMIN'
+                              ? 'bg-emerald-50 border border-emerald-200 text-[#0B1320]'
+                              : 'bg-white border border-slate-200 text-[#0B1320]'
                         }`}
                       >
                         {m.role === 'assistant' ? renderFormattedText(m.content) : m.content}
@@ -476,8 +694,37 @@ export default function ApexAiChatClient() {
                           </div>
                         )}
                     </div>
-                  ))}
+                  )
+                  )}
                 </div>
+
+                {detail.botScope === 'CLIENT' && (
+                  <form
+                    onSubmit={handleSendAdminReply}
+                    className="p-3 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0"
+                  >
+                    <input
+                      type="text"
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      maxLength={2000}
+                      placeholder={
+                        detail.mode === 'HUMAN'
+                          ? 'Reply directly to this client (AI paused)...'
+                          : 'Send a human reply (automatically pauses AI)...'
+                      }
+                      className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-sky-600"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!replyText.trim() || sendingReply}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1320] text-white text-xs font-semibold hover:bg-[#1a2740] disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{sendingReply ? 'Sending...' : 'Reply'}</span>
+                    </button>
+                  </form>
+                )}
               </>
             )}
           </div>

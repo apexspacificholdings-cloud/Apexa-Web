@@ -1268,3 +1268,122 @@ export async function sendClientDealClosedEmail(data: {
     console.error(`[CLIENT_DEAL_CLOSED_EMAIL_FAILED] ${data.dealRef}:`, err)
   }
 }
+
+/**
+ * Alerts the Admin (via SMTP ADMIN_EMAIL) when a public website visitor's
+ * Client AI chat requires human support or takeover.
+ */
+export async function sendClientHandoffEmail(data: {
+  sessionId: string
+  visitorMessage: string
+  visitorName?: string | null
+  visitorPhone?: string | null
+  visitorEmail?: string | null
+  reason?: string | null
+}): Promise<void> {
+  try {
+    const transporter = getTransporter()
+    if (!transporter) {
+      console.warn('[CLIENT_HANDOFF_EMAIL] SMTP not configured; skipping email.')
+      return
+    }
+
+    const adminEmail =
+      process.env.ADMIN_EMAIL ||
+      process.env.INITIAL_ADMIN_EMAIL ||
+      'admin@apexpacificholdings.com'
+    const from =
+      process.env.EMAIL_FROM ||
+      'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+    const baseUrl = (
+      process.env.NODE_ENV !== 'production'
+        ? process.env.FRONTEND_URI || 'http://localhost:3000'
+        : process.env.NEXT_PUBLIC_SITE_URL ||
+          process.env.FRONTEND_URI ||
+          'https://www.apexpacificholdings.com'
+    ).replace(/\/$/, '')
+    const chatUrl = `${baseUrl}/admin/apex-ai/chat?scope=CLIENT&sessionId=${encodeURIComponent(data.sessionId)}`
+
+    const safeMsg = escapeHtml(data.visitorMessage)
+    const safeName = escapeHtml(data.visitorName || 'Anonymous Visitor')
+    const safePhone = escapeHtml(data.visitorPhone || 'Not provided yet')
+    const safeEmail = escapeHtml(data.visitorEmail || 'Not provided yet')
+    const safeReason = escapeHtml(data.reason || 'AI_HANDOFF')
+
+    await transporter.sendMail({
+      from,
+      to: adminEmail,
+      subject:
+        data.reason === 'CONTACT_PROVIDED'
+          ? `New Client Contact Details — Apex AI (${safeName})`
+          : `Client Needs Human Support — Apex AI (${safeName})`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 32px 24px; max-width: 620px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+          <h1 style="margin: 0 0 6px 0; font-family: Georgia, serif; color: #7DD3FC; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+          <p style="margin: 0 0 20px 0; color: #FBBF24; font-size: 11px; font-family: monospace; letter-spacing: 0.14em; text-transform: uppercase;">${safeReason === 'CONTACT_PROVIDED' ? 'Client Contact Submitted' : `Human Support Requested · ${safeReason}`}</p>
+          <p style="font-size: 14px; line-height: 1.6; color: #E2E8F0; margin: 0 0 14px 0;">
+            ${safeReason === 'CONTACT_PROVIDED'
+              ? 'A website visitor shared their contact details inside the Client AI chat. Review the conversation and add them as a Lead in CRM if qualified.'
+              : 'A website visitor needs human support inside the Client AI chat. The AI assistant has been paused until you reply and click <strong>Return to AI</strong>.'}
+          </p>
+          <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;">
+            <p style="margin: 0 0 6px 0; font-size: 13px; color: #CBD5E1;"><strong>Name:</strong> ${safeName}</p>
+            <p style="margin: 0 0 6px 0; font-size: 13px; color: #CBD5E1;"><strong>Mobile / WhatsApp:</strong> ${safePhone}</p>
+            <p style="margin: 0 0 10px 0; font-size: 13px; color: #CBD5E1;"><strong>Email:</strong> ${safeEmail}</p>
+            <p style="margin: 0; font-size: 13px; color: #F8FAFC; white-space: pre-wrap;"><strong>Message:</strong><br/>${safeMsg}</p>
+          </div>
+          <a href="${chatUrl}" style="display: inline-block; background: #0284C7; color: #FFFFFF; text-decoration: none; font-size: 13px; font-weight: 600; padding: 10px 18px; border-radius: 8px;">Open Live Chat in Admin Panel</a>
+        </div>
+      `,
+    })
+  } catch (err) {
+    console.error(`[CLIENT_HANDOFF_EMAIL_FAILED] ${data.sessionId}:`, err)
+  }
+}
+
+/**
+ * Emails a formatted copy of a public visitor's Client AI chat transcript
+ * to their requested email address.
+ */
+export async function sendChatTranscriptEmail(data: {
+  toEmail: string
+  messages: Array<{ sender: string; content: string; createdAt: Date | string }>
+}): Promise<boolean> {
+  const transporter = getTransporter()
+  if (!transporter) return false
+  const from =
+    process.env.EMAIL_FROM ||
+    'Apex Pacific Holdings <noreply@apexpacificholdings.com>'
+
+  const rowsHtml = data.messages
+    .map((m) => {
+      const label =
+        m.sender === 'USER'
+          ? 'You'
+          : m.sender === 'HUMAN_ADMIN'
+            ? 'Apex Advisor'
+            : 'Apex AI'
+      const time = new Date(m.createdAt).toLocaleString()
+      return `
+        <div style="margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: ${m.sender === 'USER' ? '#0F172A' : '#1E293B'}; border: 1px solid rgba(255,255,255,0.08);">
+          <div style="font-size: 11px; color: #7DD3FC; margin-bottom: 4px;"><strong>${escapeHtml(label)}</strong> · <span style="color: #94A3B8;">${escapeHtml(time)}</span></div>
+          <div style="font-size: 13px; color: #F8FAFC; white-space: pre-wrap; line-height: 1.5;">${escapeHtml(m.content)}</div>
+        </div>
+      `
+    })
+    .join('')
+
+  await transporter.sendMail({
+    from,
+    to: data.toEmail,
+    subject: 'Your Apex Pacific Holdings Conversation Transcript',
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070E1C; color: #F8FAFC; padding: 32px 24px; max-width: 640px; margin: 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);">
+        <h1 style="margin: 0 0 6px 0; font-family: Georgia, serif; color: #7DD3FC; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase;">Apex Pacific Holdings</h1>
+        <p style="margin: 0 0 20px 0; color: #94A3B8; font-size: 12px;">Here is a copy of your conversation with our Private Concierge.</p>
+        ${rowsHtml || '<p style="font-size: 13px; color: #CBD5E1;">No messages recorded yet.</p>'}
+      </div>
+    `,
+  })
+  return true
+}

@@ -6,6 +6,7 @@ import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CookieConsentBanner } from '@/components/ui/CookieConsentBanner'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import AnalyticsTracker from '@/components/analytics/AnalyticsTracker'
+import { ClientFloatingBot } from '@/components/public/ClientFloatingBot'
 
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
@@ -98,6 +99,7 @@ export default function RootLayout({
           <LenisProvider>
             {children}
             <CookieConsentBanner />
+            <ClientFloatingBot />
           </LenisProvider>
         </ThemeProvider>
       </body>
