@@ -1034,10 +1034,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 12.5 : 13.0))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 7.8 : 13.0))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.65 : 1.0,
+          scrub: isMob ? 0.28 : 1.0,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress

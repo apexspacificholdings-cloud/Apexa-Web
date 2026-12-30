@@ -31,8 +31,8 @@ function BrandSceneContent({
     // Clamp delta so tab switches never cause sudden jumps
     const dt = Math.min(delta, 0.05)
     const target = progressRef.current
-    // Silky velvet damping so desktop wheel ticks and mobile swipes glide smoothly while staying 100% reversible
-    const damping = 1 - Math.exp(-dt * 9.5)
+    // Keep desktop's velvety damping (9.5) untouched; slightly snappier (16) on mobile for direct touch feel
+    const damping = 1 - Math.exp(-dt * (isMobile ? 16 : 9.5))
     smoothProgressRef.current += (target - smoothProgressRef.current) * damping
     if (Math.abs(target - smoothProgressRef.current) < 0.0005) {
       smoothProgressRef.current = target
