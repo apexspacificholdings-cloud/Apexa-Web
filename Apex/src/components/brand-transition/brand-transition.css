@@ -1,0 +1,86 @@
+/* Apex Pacific Holdings — 3D Global Brand Scroll Transition */
+
+.apex-brand-transition {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.apex-brand-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    rgba(7, 19, 38, 0.90) 0%,
+    rgba(4, 10, 28, 0.96) 56%,
+    rgba(4, 10, 28, 0.99) 100%
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+
+.apex-brand-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.apex-brand-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* Crisp metallic orbital expansion ring synced with Stage 5 circular aperture reveal */
+.apex-brand-aperture-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10vmin;
+  height: 10vmin;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0.01);
+  border: 2px solid rgba(212, 174, 104, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(237, 232, 223, 0.35),
+    0 0 28px rgba(196, 154, 85, 0.32),
+    inset 0 0 22px rgba(196, 154, 85, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 25;
+}
+
+.apex-brand-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.apex-brand-fallback-img {
+  width: clamp(220px, 34vw, 440px);
+  height: auto;
+  opacity: 0;
+  transform: scale(0.72);
+  filter: drop-shadow(0 18px 40px rgba(4, 10, 28, 0.72));
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-brand-aperture-ring {
+    display: none;
+  }
+}

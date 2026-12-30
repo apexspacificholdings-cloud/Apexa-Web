@@ -26,6 +26,7 @@ import { PropertyItem } from '@/data/properties'
 import { PropertySearchDrawer } from '@/components/search/PropertySearchDrawer'
 import { OrbitalLoader } from '@/components/ui/orbital-loader'
 import { ThreeDPhotoCarousel, CarouselCardItem } from '@/components/ui/3d-carousel'
+import { ApexBrandTransition } from '@/components/brand-transition/ApexBrandTransition'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { themeTokens } from '@/lib/theme'
@@ -273,7 +274,7 @@ export function LaunchesCinematicStack({
   const heroVideoRef = useRef<HTMLVideoElement>(null)
   const heroContentRef = useRef<HTMLDivElement>(null)
   const apexTextRef = useRef<HTMLDivElement>(null)
-  const logoScaleWrapRef = useRef<HTMLDivElement>(null)
+  const brandProgressRef = useRef<number>(0)
 
   const [isPlaying, setIsPlaying] = useState(true)
   const [videoLoaded, setVideoLoaded] = useState(false)
@@ -1007,7 +1008,6 @@ export function LaunchesCinematicStack({
     const videoWrap = oneTeamVideoWrapRef.current
     const heroContent = heroContentRef.current
     const apexText = apexTextRef.current
-    const logoScale = logoScaleWrapRef.current
 
     if (!container || !pinEl || !l0 || !l1 || !l2 || !l3 || !l4 || !l5 || !l6 || !l7 || !l8 || !l9) {
       setIsGsapReady(true)
@@ -1018,8 +1018,11 @@ export function LaunchesCinematicStack({
       const isMob = window.innerWidth < 768
 
       // Initial States:
+      brandProgressRef.current = 0
       gsap.set(l0, { yPercent: 0, opacity: 1, visibility: 'inherit' })
-      gsap.set([l1, l2, l3, l4, l5, l6, l7, l8], { yPercent: 100, opacity: 1, visibility: 'inherit' })
+      // Layer 1 sits ready behind the orbital expansion aperture and reveals via circular clip-path in Stage 5
+      gsap.set(l1, { yPercent: 0, opacity: 1, visibility: 'hidden', clipPath: 'circle(0% at 50% 50%)' })
+      gsap.set([l2, l3, l4, l5, l6, l7, l8], { yPercent: 100, opacity: 1, visibility: 'inherit' })
       gsap.set(l9, { yPercent: 100, opacity: 1, visibility: 'hidden' })
       if (apexText && apexText.style.visibility !== 'hidden') gsap.set(apexText, { y: 0, scale: 1.0, opacity: 0.95 })
       if (topTiles) gsap.set(topTiles, { yPercent: isMob ? -160 : -140, opacity: 0 })
@@ -1031,31 +1034,31 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 9.2 : 9.0))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 12.5 : 13.0))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.32 : 0.55,
+          scrub: isMob ? 0.65 : 1.0,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
             let nextStep = 0
-            if (p < 0.03) {
+            if (p < 0.252) {
               nextStep = 0
-            } else if (p < 0.125) {
+            } else if (p < 0.297) {
               nextStep = 1
-            } else if (p < 0.220) {
+            } else if (p < 0.375) {
               nextStep = 2
-            } else if (p < 0.315) {
+            } else if (p < 0.452) {
               nextStep = 3
-            } else if (p < 0.405) {
+            } else if (p < 0.530) {
               nextStep = 4
-            } else if (p < 0.515) {
+            } else if (p < 0.622) {
               nextStep = 5
-            } else if (p < 0.615) {
+            } else if (p < 0.704) {
               nextStep = 6
-            } else if (p < 0.775) {
+            } else if (p < 0.816) {
               nextStep = 7
-            } else if (p < 0.885) {
+            } else if (p < 0.908) {
               nextStep = 8
             } else {
               nextStep = 9
@@ -1138,195 +1141,201 @@ export function LaunchesCinematicStack({
         )
       }
 
+      // ─── STAGE 0: HERO 3D BRAND SCROLL TRANSITION (0.0 to 26.0) ───
+      // Generous, unhurried luxury runway (~2,950px desktop / ~2,660px mobile) with extended post-A admire hold
+      const brandDriver = { value: 0 }
+      tl.to(
+        brandDriver,
+        {
+          value: 1,
+          duration: 26.0,
+          ease: 'none',
+          onUpdate: () => {
+            brandProgressRef.current = brandDriver.value
+          },
+        },
+        0
+      )
+
       if (heroContent) {
-        tl.to(heroContent, { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.5)
+        tl.to(heroContent, { opacity: 0, duration: 2.4, ease: 'power1.out' }, 0.2)
       }
 
-      if (logoScale) {
-        tl.fromTo(
-          logoScale,
-          { scale: 0.65, opacity: 0 },
-          { scale: 1.0, opacity: 1, duration: 0.8, ease: 'power2.out' },
-          0.2
-        )
-        tl.to(logoScale, { scale: 1.05, opacity: 1, duration: 0.8, ease: 'none' }, 1.0)
-        tl.to(
-          logoScale,
-          { scale: 14.0, opacity: 0, duration: 0.7, ease: 'power2.in' },
-          1.8
-        )
-      }
-
-      // ─── STAGE 1: NEW LAUNCHES OVERLAYS PINNED HERO VIDEO (2.5 to 6.0, duration 3.5) ───
+      // ─── STAGE 5-6: ORBITAL EXPANSION APERTURE REVEALS "NEW LAUNCHES" (17.6 to 25.8) ───
+      tl.set(l1, { visibility: 'inherit' }, 17.5)
       tl.to(
         l1,
-        { yPercent: 0, duration: 3.5, ease: 'none' },
-        2.5
+        {
+          clipPath: 'circle(150% at 50% 50%)',
+          duration: 8.2,
+          ease: 'power2.inOut',
+        },
+        17.6
       )
 
-      // ─── STAGE 1 HOLD: NEW LAUNCHES PINNED (6.0 to 10.5, duration 4.5) ───
-      tl.set(l0, { visibility: 'hidden' }, 6.0)
+      // ─── STAGE 1 HOLD: NEW LAUNCHES PINNED (26.15 to 30.65, duration 4.5) ───
+      tl.set(l0, { visibility: 'hidden' }, 26.15)
       tl.to(
         l1,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        6.0
+        26.15
       )
 
-      // ─── STAGE 2: VIDEO 1 (THE MERIDIAN) OVERLAYS NEW LAUNCHES (10.5 to 14.0, duration 3.5) ───
+      // ─── STAGE 2: VIDEO 1 (THE MERIDIAN) OVERLAYS NEW LAUNCHES (30.65 to 34.15, duration 3.5) ───
       tl.to(
         l2,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        10.5
+        30.65
       )
 
-      // ─── STAGE 2 HOLD: VIDEO 1 PINNED (14.0 to 18.5, duration 4.5) ───
-      tl.set(l1, { visibility: 'hidden' }, 14.0)
+      // ─── STAGE 2 HOLD: VIDEO 1 PINNED (34.15 to 38.65, duration 4.5) ───
+      tl.set(l1, { visibility: 'hidden' }, 34.15)
       tl.to(
         l2,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        14.0
+        34.15
       )
 
-      // ─── STAGE 3: VIDEO 2 (AURELIA VILLA) OVERLAYS VIDEO 1 (18.5 to 22.0, duration 3.5) ───
+      // ─── STAGE 3: VIDEO 2 (AURELIA VILLA) OVERLAYS VIDEO 1 (38.65 to 42.15, duration 3.5) ───
       tl.to(
         l3,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        18.5
+        38.65
       )
 
-      // ─── STAGE 3 HOLD: VIDEO 2 PINNED (22.0 to 26.5, duration 4.5) ───
-      tl.set(l2, { visibility: 'hidden' }, 22.0)
+      // ─── STAGE 3 HOLD: VIDEO 2 PINNED (42.15 to 46.65, duration 4.5) ───
+      tl.set(l2, { visibility: 'hidden' }, 42.15)
       tl.to(
         l3,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        22.0
+        42.15
       )
 
-      // ─── STAGE 4: VIDEO 3 (THE PENINSULA RESERVE) OVERLAYS VIDEO 2 (26.5 to 30.0, duration 3.5) ───
+      // ─── STAGE 4: VIDEO 3 (THE PENINSULA RESERVE) OVERLAYS VIDEO 2 (46.65 to 50.15, duration 3.5) ───
       tl.to(
         l4,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        26.5
+        46.65
       )
 
-      // ─── STAGE 4 HOLD: VIDEO 3 PINNED (30.0 to 34.5, duration 4.5) ───
-      tl.set(l3, { visibility: 'hidden' }, 30.0)
+      // ─── STAGE 4 HOLD: VIDEO 3 PINNED (50.15 to 54.65, duration 4.5) ───
+      tl.set(l3, { visibility: 'hidden' }, 50.15)
       tl.to(
         l4,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        30.0
+        50.15
       )
 
-      // ─── STAGE 5: THE COLLECTION OVERLAYS VIDEO 3 (34.5 to 38.0, duration 3.5) ───
+      // ─── STAGE 5: THE COLLECTION OVERLAYS VIDEO 3 (54.65 to 58.15, duration 3.5) ───
       tl.to(
         l5,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        34.5
+        54.65
       )
 
-      // ─── STAGE 5 HOLD: THE COLLECTION PINNED (38.0 to 44.0, duration 6.0) ───
+      // ─── STAGE 5 HOLD: THE COLLECTION PINNED (58.15 to 64.15, duration 6.0) ───
       // Generous hold allowing full browsing of destination cards & filters
-      tl.set(l4, { visibility: 'hidden' }, 38.0)
+      tl.set(l4, { visibility: 'hidden' }, 58.15)
       tl.to(
         l5,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        38.0
+        58.15
       )
 
-      // ─── STAGE 6: "ONE TEAM, END TO END" TEXT PAGE OVERLAYS THE COLLECTION (44.0 to 47.5, duration 3.5) ───
+      // ─── STAGE 6: "ONE TEAM, END TO END" TEXT PAGE OVERLAYS THE COLLECTION (64.15 to 67.65, duration 3.5) ───
       tl.to(
         l6,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        44.0
+        64.15
       )
 
-      // ─── STAGE 6 HOLD: TEXT PAGE (47.5 to 52.5, duration 5.0) ───
-      tl.set(l5, { visibility: 'hidden' }, 47.5)
+      // ─── STAGE 6 HOLD: TEXT PAGE (67.65 to 72.65, duration 5.0) ───
+      tl.set(l5, { visibility: 'hidden' }, 67.65)
       tl.to(
         l6,
         { yPercent: 0, duration: 5.0, ease: 'none' },
-        47.5
+        67.65
       )
 
-      // ─── STAGE 7: ONE TEAM PINNED VIDEO RISES TO CENTER (52.5 to 55.0, duration 2.5) ───
+      // ─── STAGE 7: ONE TEAM PINNED VIDEO RISES TO CENTER (72.65 to 75.15, duration 2.5) ───
       tl.to(
         l7,
         { yPercent: 0, duration: 2.5, ease: 'none' },
-        52.5
+        72.65
       )
 
-      // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (55.0 to 57.5, duration 2.5) ───
-      tl.set(l6, { visibility: 'hidden' }, 55.0)
+      // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (75.15 to 77.65, duration 2.5) ───
+      tl.set(l6, { visibility: 'hidden' }, 75.15)
       tl.to(
         l7,
         { yPercent: 0, duration: 2.5, ease: 'none' },
-        55.0
+        75.15
       )
 
-      // ─── STAGE 8: 4 SERVICE TILES REVEAL AROUND CENTRAL VIDEO (57.5 to 60.5, duration 3.0) ───
+      // ─── STAGE 8: 4 SERVICE TILES REVEAL AROUND CENTRAL VIDEO (77.65 to 80.65, duration 3.0) ───
       if (topTiles) {
         tl.to(
           topTiles,
           { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
-          57.5
+          77.65
         )
       }
       if (bottomTiles) {
         tl.to(
           bottomTiles,
           { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
-          57.5
+          77.65
         )
       }
 
-      // ─── STAGE 8 HOLD: COMPLETE 5-PANEL COMPOSITION (60.5 to 64.0, duration 3.5) ───
+      // ─── STAGE 8 HOLD: COMPLETE 5-PANEL COMPOSITION (80.65 to 84.15, duration 3.5) ───
       tl.to(
         l7,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        60.5
+        80.65
       )
 
-      // ─── STAGE 9: "SPACES IN THE ROUND" OVERLAYS ONE TEAM (64.0 to 67.5, duration 3.5) ───
+      // ─── STAGE 9: "SPACES IN THE ROUND" OVERLAYS ONE TEAM (84.15 to 87.65, duration 3.5) ───
       tl.to(
         l8,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        64.0
+        84.15
       )
 
-      // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (67.5 to 73.5, duration 6.0) ───
+      // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (87.65 to 93.65, duration 6.0) ───
       // Generous hold allowing interactive exploration of 3D rotating carousel
-      tl.set(l7, { visibility: 'hidden' }, 67.5)
+      tl.set(l7, { visibility: 'hidden' }, 87.65)
       tl.to(
         l8,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        67.5
+        87.65
       )
 
-      // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (73.5 to 77.0, duration 3.5) ───
-      tl.set(l9, { visibility: 'inherit' }, 73.0)
+      // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (93.65 to 97.15, duration 3.5) ───
+      tl.set(l9, { visibility: 'inherit' }, 93.15)
       tl.to(
         l9,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        73.5
+        93.65
       )
 
-      // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (77.0 to 83.0, duration 6.0) ───
+      // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (97.15 to 103.15, duration 6.0) ───
       // Generous hold allowing full appreciation of advisory invitation before natural footer unpin
-      tl.set(l8, { visibility: 'hidden' }, 77.0)
+      tl.set(l8, { visibility: 'hidden' }, 97.15)
       tl.to(
         l9,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        77.0
+        97.15
       )
 
       const getProgressForTarget = (targetName: string): number | null => {
         const clean = (targetName || '').replace('#', '').toLowerCase()
         if (clean === 'home' || clean === '') return 0.0
-        if (clean === 'launches') return 8.25 / 83.0
-        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return 41.0 / 83.0
-        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return 50.0 / 83.0
-        if (clean === 'spaces') return 70.5 / 83.0
-        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return 80.0 / 83.0
+        if (clean === 'launches') return 28.4 / 103.15
+        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return 61.15 / 103.15
+        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return 70.15 / 103.15
+        if (clean === 'spaces') return 90.65 / 103.15
+        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return 100.15 / 103.15
         return null
       }
 
@@ -1602,57 +1611,12 @@ export function LaunchesCinematicStack({
             style={{ display: 'none', opacity: 0, visibility: 'hidden' }}
           />
 
-          {/* APEX A Emblem Mark Zoom */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-15 overflow-hidden">
-            <div
-              ref={logoScaleWrapRef}
-              className="relative flex items-center justify-center will-change-transform"
-              style={{
-                width: 'clamp(260px, 38vw, 500px)',
-                height: 'clamp(260px, 38vw, 500px)',
-                transformOrigin: '50% 50%',
-                opacity: 0,
-              }}
-            >
-              <svg
-                viewBox="0 0 1000 1000"
-                className="w-full h-full overflow-visible pointer-events-none select-none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="heroApexSteelMaster" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="35%" stopColor="#E3EAF8" />
-                    <stop offset="70%" stopColor="#B8C7E6" />
-                    <stop offset="100%" stopColor="#B8C7E6" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 486,290 L 514,290 L 695,715 L 628,715 L 573,575 L 427,575 L 372,715 L 305,715 Z"
-                  fill="none"
-                  stroke="#B8C7E6"
-                  strokeWidth="6"
-                  strokeLinejoin="round"
-                  opacity="0.25"
-                />
-                <path
-                  d="M 486,290 L 514,290 L 695,715 L 628,715 L 573,575 L 427,575 L 372,715 L 305,715 Z"
-                  fill="none"
-                  stroke="url(#heroApexSteelMaster)"
-                  strokeWidth="2.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M 500,388 L 550,520 L 450,520 Z"
-                  fill="none"
-                  stroke="url(#heroApexSteelMaster)"
-                  strokeWidth="2.0"
-                  strokeLinejoin="round"
-                  opacity="0.9"
-                />
-              </svg>
-            </div>
-          </div>
+          {/* Apex Pacific Holdings — Real-Time 3D Global Brand Scroll Transition */}
+          <ApexBrandTransition
+            progressRef={brandProgressRef}
+            nextSectionRef={layer1Ref}
+            isActiveStep={activeStep <= 1}
+          />
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════
