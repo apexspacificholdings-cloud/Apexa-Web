@@ -1020,8 +1020,8 @@ export function LaunchesCinematicStack({
       // Initial States:
       brandProgressRef.current = 0
       gsap.set(l0, { yPercent: 0, opacity: 1, visibility: 'inherit' })
-      // Layer 1 sits ready behind the orbital expansion aperture and reveals via circular clip-path in Stage 5
-      gsap.set(l1, { yPercent: 0, opacity: 1, visibility: 'hidden', clipPath: 'circle(0% at 50% 50%)' })
+      // Layer 1 sits ready behind the orbital expansion reveal — uses GPU-composited opacity+scale (zero clip-path raster lag on mobile/reverse scroll)
+      gsap.set(l1, { yPercent: 0, opacity: 0, scale: 0.96, visibility: 'hidden' })
       gsap.set([l2, l3, l4, l5, l6, l7, l8], { yPercent: 100, opacity: 1, visibility: 'inherit' })
       gsap.set(l9, { yPercent: 100, opacity: 1, visibility: 'hidden' })
       if (apexText && apexText.style.visibility !== 'hidden') gsap.set(apexText, { y: 0, scale: 1.0, opacity: 0.95 })
@@ -1034,10 +1034,10 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 7.8 : 13.0))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 6.8 : 13.0))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.28 : 1.0,
+          scrub: isMob ? 0.12 : 1.0,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
@@ -1161,12 +1161,14 @@ export function LaunchesCinematicStack({
         tl.to(heroContent, { opacity: 0, duration: 2.4, ease: 'power1.out' }, 0.2)
       }
 
-      // ─── STAGE 5-6: ORBITAL EXPANSION APERTURE REVEALS "NEW LAUNCHES" (17.6 to 25.8) ───
-      tl.set(l1, { visibility: 'inherit' }, 17.5)
+      // ─── STAGE 5-6: ORBITAL EXPANSION REVEALS "NEW LAUNCHES" (17.6 to 25.8) ───
+      // Pure GPU-composited opacity + scale for butter-smooth 60fps forward AND reverse scrolling
+      tl.set(l1, { visibility: 'inherit' }, 17.4)
       tl.to(
         l1,
         {
-          clipPath: 'circle(150% at 50% 50%)',
+          opacity: 1,
+          scale: 1,
           duration: 8.2,
           ease: 'power2.inOut',
         },

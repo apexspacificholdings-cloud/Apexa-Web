@@ -41,7 +41,7 @@
   outline: none;
 }
 
-/* Crisp metallic orbital expansion ring synced with Stage 5 circular aperture reveal */
+/* Crisp metallic orbital expansion ring — pure transform+opacity (zero blur box-shadow for 60fps mobile!) */
 .apex-brand-aperture-ring {
   position: absolute;
   left: 50%;
@@ -50,11 +50,7 @@
   height: 10vmin;
   border-radius: 9999px;
   transform: translate(-50%, -50%) scale(0.01);
-  border: 2px solid rgba(212, 174, 104, 0.92);
-  box-shadow:
-    0 0 0 1px rgba(237, 232, 223, 0.35),
-    0 0 28px rgba(196, 154, 85, 0.32),
-    inset 0 0 22px rgba(196, 154, 85, 0.16);
+  border: 2px solid rgba(212, 174, 104, 0.90);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;

@@ -125,9 +125,10 @@ export function computeBrandScrollState(
   const mobileScale = isMobile ? 0.56 : 1.0
 
   // ── Globe3D (sits BEHIND the Apex A, slightly right of center) ────────────
-  const globeOpacity = s1In * (1 - smoothstep(0.70, 0.90, p))
+  // Fades cleanly out earlier in Stage 5 to avoid heavy transparent overdraw while next section reveals
+  const globeOpacity = s1In * (1 - smoothstep(0.68, 0.84, p))
   const globeBaseScale = lerp(0.50, 0.98, easeOutCubic(s1In))
-  const globeExpandScale = lerp(1.0, 1.38, s5Smooth)
+  const globeExpandScale = lerp(1.0, isMobile ? 1.24 : 1.38, s5Smooth)
   const globeScale = globeBaseScale * globeExpandScale * mobileScale
   // Gentle rotation centered around 0 so Asia-Pacific / Malaysia / Australia stay prominent during Stages 3–4
   const globeRotationY = lerp(-0.34, 0.22, p)
@@ -137,17 +138,18 @@ export function computeBrandScrollState(
   const globePositionZ = lerp(-0.35, -0.32, s3In)
 
   // ── ApexLetterA3D (sits IN FRONT of the globe, cutting cleanly across it) ─
-  const letterOpacity = s3In * (1 - smoothstep(0.69, 0.89, p))
-  const letterScale = lerp(0.78, 1.0, easeOutCubic(s3In)) * lerp(1.0, 1.24, s5Smooth) * mobileScale
+  const letterOpacity = s3In * (1 - smoothstep(0.67, 0.83, p))
+  const letterScale = lerp(0.78, 1.0, easeOutCubic(s3In)) * lerp(1.0, isMobile ? 1.18 : 1.24, s5Smooth) * mobileScale
   const letterPositionX = lerp(-0.56, -0.38, easeOutCubic(s3In)) * mobileScale
   const letterPositionY = lerp(-0.36, -0.06, easeOutCubic(s3In))
   const letterPositionZ = lerp(0.36, 0.72, easeOutCubic(s3In))
   const letterRotationY = lerp(-0.16, 0.05, smoothstep(0.28, 0.64, p))
 
   // ── OrbitRing3D (wide axis stays horizontal so it NEVER clips into the A) ─
-  const ringOpacity = s2In * (1 - smoothstep(0.88, 0.99, p))
+  const ringOpacity = s2In * (1 - smoothstep(0.84, 0.96, p))
   const ringEnterScale = lerp(0.68, 1.0, easeOutCubic(s2In))
-  const ringExpandScale = 1 + s5Power * (isMobile ? 9.0 : 10.5)
+  // Capped expansion scale on mobile (4.4x) still clears the viewport edge with far less GPU overdraw
+  const ringExpandScale = 1 + s5Power * (isMobile ? 4.4 : 10.5)
   const ringScale = ringEnterScale * ringExpandScale * mobileScale
   // Subtle stately orbital sway instead of spinning the narrow ellipse axis into the A
   const ringSpin = lerp(-0.08, 0.08, easeInOutCubic(p))
