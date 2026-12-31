@@ -26,6 +26,7 @@ import { PropertyItem } from '@/data/properties'
 import { PropertySearchDrawer } from '@/components/search/PropertySearchDrawer'
 import { OrbitalLoader } from '@/components/ui/orbital-loader'
 import { ThreeDPhotoCarousel, CarouselCardItem } from '@/components/ui/3d-carousel'
+import { PulsingBorder } from '@/components/ui/snapcn-pulsing-border'
 import { ApexBrandTransition } from '@/components/brand-transition/ApexBrandTransition'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/providers/ThemeProvider'
@@ -1568,48 +1569,57 @@ export function LaunchesCinematicStack({
 
             {/* Bottom Search Bar — Elevated on mobile so it sits comfortably upside with generous clearance */}
             <div className="absolute bottom-28 sm:bottom-14 md:bottom-16 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] sm:w-[calc(100%-4rem)] max-w-xl z-30 pointer-events-auto">
-              <div
-                onClick={() => setIsSearchOpen(true)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setIsSearchOpen(true)
-                  }
-                }}
-                className={cn(
-                  "relative flex items-center justify-between rounded-xl border backdrop-blur-2xl px-4 py-3 sm:py-3.5 transition-all duration-300 cursor-pointer group select-none",
-                  isLight
-                    ? "border-[#0B1325]/25 hover:border-[#0B1325]/50 bg-white/85 hover:bg-white/95 shadow-[0_8px_30px_rgba(0,0,0,0.12)] text-[#0B1325]"
-                    : "border-[#E3EAF8]/45 hover:border-[#B8C7E6]/80 bg-[#040A1C]/70 hover:bg-[#040A1C]/85 shadow-[0_8px_30px_rgba(1,4,14,0.75)] text-[#FFFFFF]"
-                )}
-                aria-label="Open property search panel"
+              <PulsingBorder
+                mode={isLight ? 'light' : 'dark'}
+                glowColorA="#1d6bff"
+                speed={0.65}
+                thickness={1.75}
+                bloom={isLight ? 0.34 : 0.45}
+                roundedClassName="rounded-xl"
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">
-                  <Search
-                    size={18}
-                    className={cn(
-                      "transition-colors flex-shrink-0",
-                      isLight ? "text-[#0B1325]" : "text-[#F4F7FF] group-hover:text-[#B8C7E6]"
-                    )}
-                  />
-                  <span className={cn(
-                    "text-xs sm:text-sm font-light tracking-wide truncate",
-                    isLight ? "text-[#0B1325] font-medium" : "text-[#F4F7FF]"
+                <div
+                  onClick={() => setIsSearchOpen(true)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setIsSearchOpen(true)
+                    }
+                  }}
+                  className={cn(
+                    "relative flex items-center justify-between rounded-[10px] backdrop-blur-2xl px-4 py-3 sm:py-3.5 transition-all duration-300 cursor-pointer group select-none",
+                    isLight
+                      ? "bg-white/90 hover:bg-white/95 shadow-[0_8px_30px_rgba(29,107,255,0.12)] text-[#0B1325]"
+                      : "bg-[#040A1C]/82 hover:bg-[#040A1C]/90 shadow-[0_8px_30px_rgba(1,4,14,0.75)] text-[#FFFFFF]"
+                  )}
+                  aria-label="Open property search panel"
+                >
+                  <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">
+                    <Search
+                      size={18}
+                      className={cn(
+                        "transition-colors flex-shrink-0",
+                        isLight ? "text-[#0B1325]" : "text-[#F4F7FF] group-hover:text-[#B8C7E6]"
+                      )}
+                    />
+                    <span className={cn(
+                      "text-xs sm:text-sm font-light tracking-wide truncate",
+                      isLight ? "text-[#0B1325] font-medium" : "text-[#F4F7FF]"
+                    )}>
+                      Find your home
+                    </span>
+                  </div>
+                  <div className={cn(
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase font-medium flex-shrink-0",
+                    isLight
+                      ? "bg-white text-[#0B1325] border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#F5F2EC] shadow-sm"
+                      : "bg-[rgba(184,199,230,0.12)] group-hover:bg-[#FFFFFF]/20 text-[#FFFFFF] group-hover:text-[#E3EAF8] border-[rgba(184,199,230,0.22)] group-hover:border-[#FFFFFF]/40"
                   )}>
-                    Find your home
-                  </span>
+                    <span>SEARCH</span>
+                  </div>
                 </div>
-                <div className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase font-medium flex-shrink-0",
-                  isLight
-                    ? "bg-white text-[#0B1325] border-[#0B1325]/20 hover:border-[#0B1325]/50 hover:bg-[#F5F2EC] shadow-sm"
-                    : "bg-[rgba(184,199,230,0.12)] group-hover:bg-[#FFFFFF]/20 text-[#FFFFFF] group-hover:text-[#E3EAF8] border-[rgba(184,199,230,0.22)] group-hover:border-[#FFFFFF]/40"
-                )}>
-                  <span>SEARCH</span>
-                </div>
-              </div>
+              </PulsingBorder>
             </div>
           </div>
 

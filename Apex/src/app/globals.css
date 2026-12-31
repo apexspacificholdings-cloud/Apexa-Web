@@ -685,3 +685,52 @@ html {
   overflow-x: clip;
 }
 
+/* ============================================
+   SNAPCN PULSING BORDER (#1d6bff accent glow)
+   GPU-composited conic rotation + subtle bloom pulse
+   ============================================ */
+@keyframes snapcnBorderSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes snapcnBorderPulse {
+  0%,
+  100% {
+    opacity: calc(var(--snap-bloom, 0.38) * 0.65);
+  }
+  50% {
+    opacity: var(--snap-bloom, 0.38);
+  }
+}
+
+.snapcn-pulsing-conic {
+  background: conic-gradient(
+    from 0deg,
+    var(--snap-glow-a, #1d6bff) 0deg,
+    var(--snap-glow-b, #709efa) 70deg,
+    rgba(29, 107, 255, 0.14) 150deg,
+    rgba(29, 107, 255, 0.08) 210deg,
+    var(--snap-glow-b, #709efa) 290deg,
+    var(--snap-glow-a, #1d6bff) 360deg
+  );
+  animation: snapcnBorderSpin var(--snap-pulse-duration, 6s) linear infinite;
+  will-change: transform;
+}
+
+.snapcn-pulsing-bloom {
+  animation: snapcnBorderPulse calc(var(--snap-pulse-duration, 6s) * 0.65) ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snapcn-pulsing-conic,
+  .snapcn-pulsing-bloom {
+    animation: none !important;
+  }
+}
+
