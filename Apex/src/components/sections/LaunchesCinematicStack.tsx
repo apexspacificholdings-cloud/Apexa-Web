@@ -277,6 +277,7 @@ export function LaunchesCinematicStack({
   const heroContentRef = useRef<HTMLDivElement>(null)
   const apexTextRef = useRef<HTMLDivElement>(null)
   const brandProgressRef = useRef<number>(0)
+  const brandSkipRef = useRef<boolean>(false)
 
   const [isPlaying, setIsPlaying] = useState(true)
   const [videoLoaded, setVideoLoaded] = useState(false)
@@ -1052,6 +1053,8 @@ export function LaunchesCinematicStack({
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
+            // Allow intentional fast-skip past New Launches (e.g. nav jump to Collection/Contact)
+            brandSkipRef.current = p > pAt(30.65)
             let nextStep = 0
             if (p < pAt(26.0)) {
               nextStep = 0
@@ -1172,22 +1175,12 @@ export function LaunchesCinematicStack({
         tl.to(heroContent, { opacity: 0, duration: 2.4 * heroRatio, ease: 'power1.out' }, 0.2 * heroRatio)
       }
 
-      // ─── STAGE 5-6: ORBITAL EXPANSION REVEALS "NEW LAUNCHES" (scaled to heroDur) ───
-      // Pure GPU-composited opacity + scale for butter-smooth 60fps forward AND reverse scrolling
-      tl.set(l1, { visibility: 'inherit' }, 17.4 * heroRatio)
-      tl.to(
-        l1,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 8.2 * heroRatio,
-          ease: 'power2.inOut',
-        },
-        17.6 * heroRatio
-      )
+      // ─── STAGE 5-6: ORBITAL EXPANSION REVEALS "NEW LAUNCHES" ───
+      // Layer 1 opacity/scale and Layer 0 visibility are now driven directly by the
+      // time-controlled cinematicProgress inside ApexBrandTransition so fast swipes
+      // NEVER cover or skip the globe sequence prematurely.
 
       // ─── STAGE 1 HOLD: NEW LAUNCHES PINNED (26.15 to 30.65, duration 4.5) ───
-      tl.set(l0, { visibility: 'hidden' }, at(26.15))
       tl.to(
         l1,
         { yPercent: 0, duration: 4.5, ease: 'none' },
@@ -1630,7 +1623,9 @@ export function LaunchesCinematicStack({
           {/* Apex Pacific Holdings — Real-Time 3D Global Brand Scroll Transition */}
           <ApexBrandTransition
             progressRef={brandProgressRef}
+            skipRef={brandSkipRef}
             nextSectionRef={layer1Ref}
+            heroLayerRef={layer0Ref}
             isActiveStep={activeStep <= 1}
           />
         </div>
@@ -1678,7 +1673,7 @@ export function LaunchesCinematicStack({
                 "heading-display font-bold tracking-tight leading-[1.08] mb-5 sm:mb-8 text-balance transition-colors",
                 isLight ? "text-[#0B1325]" : "text-[#FFFFFF]"
               )}
-              style={{ fontSize: 'clamp(2.8rem, 5.8vw, 5.6rem)' }}
+              style={{ fontSize: 'clamp(1.95rem, 5.8vw, 5.6rem)' }}
             >
               {homepageContent?.unveilHeading ? (
                 renderSplitHeading(

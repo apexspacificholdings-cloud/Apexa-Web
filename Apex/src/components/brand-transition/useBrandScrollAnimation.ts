@@ -91,7 +91,8 @@ function lerp(a: number, b: number, t: number): number {
  */
 export function computeBrandScrollState(
   rawProgress: number,
-  isMobile: boolean
+  isMobile: boolean,
+  viewportWidth?: number
 ): BrandScrollState {
   const p = clamp01(rawProgress)
 
@@ -122,7 +123,12 @@ export function computeBrandScrollState(
   const backdropOpacity = smoothstep(0.005, 0.10, p) * s6Out
   const sceneOpacity = smoothstep(0.004, 0.05, p) * s6Out
 
-  const mobileScale = isMobile ? 0.56 : 1.0
+  // Fluid scaling for 320px–430px phones so the globe, A, and orbit ring never clip at the edges
+  const mobileWidthFactor =
+    isMobile && viewportWidth && viewportWidth > 0
+      ? Math.min(1.0, Math.max(0.76, viewportWidth / 390))
+      : 1.0
+  const mobileScale = isMobile ? 0.56 * mobileWidthFactor : 1.0
 
   // ── Globe3D (sits BEHIND the Apex A, slightly right of center) ────────────
   // Fades cleanly out earlier in Stage 5 to avoid heavy transparent overdraw while next section reveals

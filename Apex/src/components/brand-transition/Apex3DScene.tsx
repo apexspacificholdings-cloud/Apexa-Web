@@ -12,14 +12,19 @@ import type { PerformanceConfig } from '@/lib/performanceProfile'
 
 interface BrandSceneContentProps {
   progressRef: React.MutableRefObject<number>
+  /** Optional ref holding overall scroll progress [0..1] to detect intentional fast skips beyond Launch 1 */
+  skipRef?: React.MutableRefObject<boolean>
   isMobile: boolean
+  viewportWidth: number
   perfProfile: PerformanceConfig
-  onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number) => void
+  onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number, cinematicProgress: number) => void
 }
 
 function BrandSceneContent({
   progressRef,
+  skipRef,
   isMobile,
+  viewportWidth,
   perfProfile,
   onStateSync,
 }: BrandSceneContentProps) {
@@ -27,26 +32,67 @@ function BrandSceneContent({
   const globeRef = useRef<GlobeHandle>(null)
   const ringRef = useRef<OrbitRingHandle>(null)
   const letterRef = useRef<ApexLetterAHandle>(null)
-  const lastSyncRef = useRef({ backdrop: -1, scene: -1, reveal: -1, ring: -1 })
+  const lastSyncRef = useRef({ backdrop: -1, scene: -1, reveal: -1, ring: -1, progress: -1 })
   const smoothProgressRef = useRef(0)
+  const skipAccelRef = useRef(0)
 
   useFrame((state, delta) => {
-    // Clamp delta so tab switches never cause sudden jumps
+    // Clamp delta so tab switches never cause sudden jumps; strictly time-based for 60/90/120/144Hz
     const dt = Math.min(delta, 0.05)
     const target = progressRef.current
-    // On mobile, track scroll progress directly (no rubber-band lag on forward or reverse touch scroll).
-    // On desktop, keep the velvety 9.5 damping untouched.
-    if (isMobile) {
+    const current = smoothProgressRef.current
+    const diff = target - current
+
+    if (skipRef?.current && target >= 0.999) {
+      // Intentional anchor jump (e.g. clicking nav link to Collection/Contact): complete immediately
+      smoothProgressRef.current = 1.0
+      skipAccelRef.current = 0
+    } else if (Math.abs(diff) < 0.0005) {
       smoothProgressRef.current = target
-    } else {
-      const damping = 1 - Math.exp(-dt * 9.5)
-      smoothProgressRef.current += (target - smoothProgressRef.current) * damping
-      if (Math.abs(target - smoothProgressRef.current) < 0.0005) {
-        smoothProgressRef.current = target
+      skipAccelRef.current = 0
+    } else if (diff > 0) {
+      // Time-controlled forward playback caps (progress units / second):
+      // Guarantees the globe + ring + A + admire hold ALWAYS get ~3.0s minimum presentation
+      // even if a user flicks straight from top to bottom in 0.1s!
+      let maxForwardRate: number
+      if (current < 0.14) {
+        // Stage 1: Globe Emergence (~0.41s)
+        maxForwardRate = 0.34
+      } else if (current < 0.44) {
+        // Stages 2-3: Golden Orbit + Apex A Reveal (~0.97s)
+        maxForwardRate = 0.31
+      } else if (current < 0.66) {
+        // Stage 4: Admire Hold — unhurried appreciation of complete logo (~0.92s)
+        maxForwardRate = 0.24
+      } else {
+        // Stages 5-6: Smooth Orbital Expansion & Reveal (~0.71s)
+        maxForwardRate = 0.48
       }
+
+      // If the user keeps holding scroll far past the hero for >0.65s, gently accelerate
+      // so they are never trapped inside the globe sequence.
+      if (target >= 0.999 && diff > 0.05) {
+        skipAccelRef.current = Math.min(2.0, skipAccelRef.current + dt)
+      } else {
+        skipAccelRef.current = 0
+      }
+      if (skipAccelRef.current > 0.65 && diff > 0.35) {
+        maxForwardRate *= 1.85
+      }
+
+      // Slow scrolling tracks naturally; fast scrolling is smoothly clamped to maxForwardRate
+      const desiredStep = diff * (1 - Math.exp(-dt * (isMobile ? 10.5 : 8.5)))
+      const maxStep = maxForwardRate * dt
+      smoothProgressRef.current = current + Math.min(desiredStep, maxStep)
+    } else {
+      // Reverse scrolling: crisp, continuous replay back to hero without snapping
+      skipAccelRef.current = 0
+      const desiredStep = diff * (1 - Math.exp(-dt * 10.0))
+      const maxReverseStep = -0.82 * dt
+      smoothProgressRef.current = current + Math.max(desiredStep, maxReverseStep)
     }
 
-    const s = computeBrandScrollState(smoothProgressRef.current, isMobile)
+    const s = computeBrandScrollState(smoothProgressRef.current, isMobile, viewportWidth)
     const elapsed = state.clock.getElapsedTime()
     // Extremely restrained luxury idle micro-drift when visible
     const idleSpin = s.isActive ? elapsed * 0.065 : 0
@@ -140,13 +186,15 @@ function BrandSceneContent({
         Math.abs(last.backdrop - s.backdropOpacity) > 0.003 ||
         Math.abs(last.scene - s.sceneOpacity) > 0.003 ||
         Math.abs(last.reveal - s.revealProgress) > 0.002 ||
-        Math.abs(last.ring - s.ringOpacity) > 0.003
+        Math.abs(last.ring - s.ringOpacity) > 0.003 ||
+        Math.abs(last.progress - s.progress) > 0.003
       ) {
         last.backdrop = s.backdropOpacity
         last.scene = s.sceneOpacity
         last.reveal = s.revealProgress
         last.ring = s.ringOpacity
-        onStateSync(s.backdropOpacity, s.sceneOpacity, s.revealProgress, s.ringOpacity)
+        last.progress = s.progress
+        onStateSync(s.backdropOpacity, s.sceneOpacity, s.revealProgress, s.ringOpacity, s.progress)
       }
     }
   })
@@ -169,16 +217,20 @@ function BrandSceneContent({
 
 export interface Apex3DSceneProps {
   progressRef: React.MutableRefObject<number>
+  skipRef?: React.MutableRefObject<boolean>
   isMobile: boolean
+  viewportWidth: number
   isVisible: boolean
   perfProfile: PerformanceConfig
   onContextLost?: () => void
-  onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number) => void
+  onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number, cinematicProgress: number) => void
 }
 
 export function Apex3DScene({
   progressRef,
+  skipRef,
   isMobile,
+  viewportWidth,
   isVisible,
   perfProfile,
   onContextLost,
@@ -225,7 +277,9 @@ export function Apex3DScene({
     >
       <BrandSceneContent
         progressRef={progressRef}
+        skipRef={skipRef}
         isMobile={isMobile}
+        viewportWidth={viewportWidth}
         perfProfile={perfProfile}
         onStateSync={onStateSync}
       />
