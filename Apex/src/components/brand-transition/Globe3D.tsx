@@ -9,6 +9,9 @@ import worldAtlas from 'world-atlas/countries-110m.json'
 
 interface Globe3DProps {
   isMobile: boolean
+  textureWidth?: 2048 | 1024
+  globeSegments?: [number, number]
+  rimSegments?: [number, number]
 }
 
 export interface GlobeHandle {
@@ -62,9 +65,9 @@ function traceGeometry(
   }
 }
 
-function createGlobeTextures(_isMobile: boolean) {
-  const width = 2048
-  const height = 1024
+function createGlobeTextures(textureWidth: 2048 | 1024) {
+  const width = textureWidth
+  const height = textureWidth / 2
 
   const colorCanvas = document.createElement('canvas')
   colorCanvas.width = width
@@ -261,20 +264,29 @@ const RIM_FRAGMENT_SHADER = `
 `
 
 export const Globe3D = React.forwardRef<GlobeHandle, Globe3DProps>(
-  function Globe3D({ isMobile }, ref) {
+  function Globe3D(
+    {
+      isMobile,
+      textureWidth = 2048,
+      globeSegments = [64, 48],
+      rimSegments = [48, 36],
+    },
+    ref
+  ) {
     const groupRef = useRef<THREE.Group>(null)
     const surfaceMatRef = useRef<THREE.MeshStandardMaterial>(null)
     const rimMatRef = useRef<THREE.ShaderMaterial>(null)
 
-    const textures = useMemo(() => createGlobeTextures(isMobile), [isMobile])
+    const textures = useMemo(() => createGlobeTextures(textureWidth), [textureWidth])
     const sphereGeo = useMemo(
-      () => new THREE.SphereGeometry(1.0, isMobile ? 64 : 72, isMobile ? 48 : 56),
-      [isMobile]
+      () => new THREE.SphereGeometry(1.0, globeSegments[0], globeSegments[1]),
+      [globeSegments[0], globeSegments[1]]
     )
     const rimGeo = useMemo(
-      () => new THREE.SphereGeometry(1.028, isMobile ? 48 : 56, isMobile ? 36 : 40),
-      [isMobile]
+      () => new THREE.SphereGeometry(1.028, rimSegments[0], rimSegments[1]),
+      [rimSegments[0], rimSegments[1]]
     )
+    void isMobile
 
     const rimUniforms = useMemo(
       () => ({

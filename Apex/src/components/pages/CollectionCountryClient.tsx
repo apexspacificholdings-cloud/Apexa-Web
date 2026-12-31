@@ -425,7 +425,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                       loop
                       muted
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onLoadedData={() => {
                         setVideoLoaded(true)
                       }}

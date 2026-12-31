@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { computeBrandScrollState } from './useBrandScrollAnimation'
+import { usePerformanceProfile } from '@/components/providers/PerformanceProvider'
 import './brand-transition.css'
 
 const Apex3DScene = dynamic(
@@ -42,6 +43,8 @@ export function ApexBrandTransition({
   const [canUseWebGL, setCanUseWebGL] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [inView, setInView] = useState(true)
+  const [pageVisible, setPageVisible] = useState(true)
+  const perfProfile = usePerformanceProfile()
 
   const rootRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
@@ -64,9 +67,13 @@ export function ApexBrandTransition({
 
     setCanUseWebGL(detectWebGLSupport())
 
+    const onVisChange = () => setPageVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVisChange)
+
     return () => {
       mq.removeEventListener('change', onMqChange)
       window.removeEventListener('resize', handleResize)
+      document.removeEventListener('visibilitychange', onVisChange)
     }
   }, [])
 
@@ -134,7 +141,7 @@ export function ApexBrandTransition({
   }, [mounted, canUseWebGL, reducedMotion, isMobile, progressRef, applyDomSync])
 
   const shouldRender3D = mounted && canUseWebGL && !reducedMotion
-  const sceneIsVisible = inView && isActiveStep
+  const sceneIsVisible = inView && isActiveStep && pageVisible
 
   return (
     <div ref={rootRef} className="apex-brand-transition" aria-hidden="true">
@@ -147,6 +154,7 @@ export function ApexBrandTransition({
             progressRef={progressRef}
             isMobile={isMobile}
             isVisible={sceneIsVisible}
+            perfProfile={perfProfile}
             onContextLost={() => setCanUseWebGL(false)}
             onStateSync={applyDomSync}
           />

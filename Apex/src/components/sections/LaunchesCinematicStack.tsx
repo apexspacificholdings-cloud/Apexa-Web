@@ -29,6 +29,7 @@ import { ThreeDPhotoCarousel, CarouselCardItem } from '@/components/ui/3d-carous
 import { ApexBrandTransition } from '@/components/brand-transition/ApexBrandTransition'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/providers/ThemeProvider'
+import { usePerformanceProfile } from '@/components/providers/PerformanceProvider'
 import { themeTokens } from '@/lib/theme'
 
 export interface VideoLaunch {
@@ -221,6 +222,7 @@ export function LaunchesCinematicStack({
     oneTeamContent?.centerVideoUrl ?? homepageContent?.oneTeamVideoUrl ?? null
   const router = useRouter()
   const { isLight } = useTheme()
+  const perfProfile = usePerformanceProfile()
   const containerRef = useRef<HTMLDivElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
   const lastStepRef = useRef<number>(-1)
@@ -309,17 +311,26 @@ export function LaunchesCinematicStack({
   const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 1280, h: 800 })
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-      setIsMobileDevice(window.innerWidth <= 1024)
-      setViewportSize({ w: window.innerWidth, h: window.innerHeight })
+    let rafId: number | null = null
+    const applyResize = () => {
+      rafId = null
+      const w = window.innerWidth
+      const h = window.innerHeight
+      setIsMobile((prev) => (prev !== (w < 768) ? w < 768 : prev))
+      setIsMobileDevice((prev) => (prev !== (w <= 1024) ? w <= 1024 : prev))
+      setViewportSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }))
     }
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    window.addEventListener('orientationchange', handleResize)
+    const handleResize = () => {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(applyResize)
+    }
+    applyResize()
+    window.addEventListener('resize', handleResize, { passive: true })
+    window.addEventListener('orientationchange', handleResize, { passive: true })
     return () => {
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('orientationchange', handleResize)
+      if (rafId !== null) cancelAnimationFrame(rafId)
     }
   }, [])
 
@@ -419,13 +430,6 @@ export function LaunchesCinematicStack({
     setNavigatingMessage(`Opening ${title}...`)
     router.push(href)
   }
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   // Universal iOS & Mobile WebKit safe play helper
   const playSafely = useCallback((video: HTMLVideoElement | null) => {
@@ -1044,7 +1048,7 @@ export function LaunchesCinematicStack({
           end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 5.4 : 13.0))}`,
           pin: pinEl,
           pinSpacing: true,
-          scrub: isMob ? 0.12 : 1.0,
+          scrub: isMob ? perfProfile.mobileScrub : 1.0,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress
@@ -1716,7 +1720,7 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={Math.abs(activeStep - 2) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 2 ? 'auto' : 'none') : Math.abs(activeStep - 2) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => { if (!isMobile || activeStep === 2) playSafely(launch1VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 2) playSafely(launch1VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -1848,7 +1852,7 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={Math.abs(activeStep - 3) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 3 ? 'auto' : 'none') : Math.abs(activeStep - 3) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => { if (!isMobile || activeStep === 3) playSafely(launch2VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 3) playSafely(launch2VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -1980,7 +1984,7 @@ export function LaunchesCinematicStack({
                   loop
                   muted
                   playsInline
-                  preload={Math.abs(activeStep - 4) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 4 ? 'auto' : 'none') : Math.abs(activeStep - 4) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => { if (!isMobile || activeStep === 4) playSafely(launch3VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 4) playSafely(launch3VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -2623,7 +2627,7 @@ export function LaunchesCinematicStack({
                   muted
                   loop
                   playsInline
-                  preload={Math.abs(activeStep - 7) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 7 ? 'auto' : 'none') : Math.abs(activeStep - 7) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                   onLoadedData={() => {
                     setOneTeamVideoLoaded(true)
                     if (!isMobile || activeStep === 7) playSafely(oneTeamVideoRef.current)
@@ -2866,7 +2870,7 @@ export function LaunchesCinematicStack({
                 loop
                 muted
                 playsInline
-                preload={Math.abs(activeStep - 9) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 9 ? 'auto' : 'none') : Math.abs(activeStep - 9) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
                 onLoadedData={() => {
                   setAdvisoryVideoLoaded(true)
                   if (!isMobile || activeStep === 9) playSafely(advisoryVideoRef.current)

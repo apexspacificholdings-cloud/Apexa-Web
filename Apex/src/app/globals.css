@@ -651,3 +651,37 @@ nextjs-portal,
   font-weight: 600 !important;
 }
 
+/* ============================================
+   ADAPTIVE PERFORMANCE TIER OPTIMIZATIONS
+   Preserves the exact luxury aesthetic while
+   shedding heavy GPU blur passes on low-tier devices.
+   ============================================ */
+html[data-perf-tier='low'] .backdrop-blur-2xl,
+html[data-perf-tier='low'] .backdrop-blur-xl,
+html[data-perf-tier='low'] .backdrop-blur-lg {
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+html[data-perf-tier='balanced'] .backdrop-blur-2xl {
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe-area & touch polish across notches, foldables, and mobile viewports */
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+

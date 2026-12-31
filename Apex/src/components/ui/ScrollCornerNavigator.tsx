@@ -1,64 +1,96 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useTheme } from '@/components/providers/ThemeProvider'
 
+const RING_RADIUS = 20
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+
 export function ScrollCornerNavigator() {
   const { isLight } = useTheme()
   const [isAtTop, setIsAtTop] = useState(true)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const progressCircleRef = useRef<SVGCircleElement | null>(null)
+  const isAtTopRef = useRef(true)
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+    }
+
+    const paintProgress = () => {
+      rafId = null
       const scrollY = window.scrollY
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const progress = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0
 
-      setScrollProgress(progress)
-      setIsAtTop(scrollY < 260)
+      // Mutate SVG stroke-dashoffset directly to avoid React re-renders during scroll
+      if (progressCircleRef.current) {
+        progressCircleRef.current.style.strokeDashoffset = `${RING_CIRCUMFERENCE - progress * RING_CIRCUMFERENCE}`
+      }
+
+      const nextIsAtTop = scrollY < 260
+      if (nextIsAtTop !== isAtTopRef.current) {
+        isAtTopRef.current = nextIsAtTop
+        setIsAtTop(nextIsAtTop)
+      }
     }
 
-    handleScroll()
+    const handleScroll = () => {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(paintProgress)
+    }
+
+    // Recalculate cached maxScroll only on resize/orientation/DOM height changes
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            updateMaxScroll()
+            handleScroll()
+          })
+        : null
+    ro?.observe(document.documentElement)
+
+    updateMaxScroll()
+    paintProgress()
     window.addEventListener('scroll', handleScroll, { passive: true })
-
-    // Also sync with Lenis if available
-    const lenis = (window as unknown as { __lenis?: { on: (event: string, cb: () => void) => void } }).__lenis
-    if (lenis) {
-      lenis.on('scroll', handleScroll)
-    }
+    window.addEventListener('resize', updateMaxScroll, { passive: true })
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', updateMaxScroll)
+      ro?.disconnect()
+      if (rafId !== null) cancelAnimationFrame(rafId)
     }
   }, [])
 
   const handleClick = () => {
-    const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number | string, opts?: { duration?: number }) => void } }).__lenis
+    const lenis = (
+      window as unknown as {
+        __lenis?: { scrollTo: (target: number | string, opts?: { duration?: number }) => void }
+      }
+    ).__lenis
 
     if (isAtTop) {
       // From top: smoothly scroll down into New Launches
-      const target = window.innerHeight * 1.5
+      const target = window.innerHeight * 1.1
       if (lenis) {
-        lenis.scrollTo(target, { duration: 1.2 })
+        lenis.scrollTo(target, { duration: 1.0 })
       } else {
         window.scrollTo({ top: target, behavior: 'smooth' })
       }
     } else {
       // From bottom: directly scroll back to homepage top
       if (lenis) {
-        lenis.scrollTo(0, { duration: 1.4 })
+        lenis.scrollTo(0, { duration: 1.1 })
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     }
   }
-
-  // Circular progress calculations for the ring around the button (radius 20)
-  const radius = 20
-  const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - scrollProgress * circumference
 
   return (
     <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] sm:bottom-8 right-4 sm:right-8 z-40 pointer-events-auto">
@@ -70,7 +102,7 @@ export function ScrollCornerNavigator() {
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
         aria-label={isAtTop ? 'Scroll down into launches' : 'Back to homepage top'}
-        className={`relative group w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl flex items-center justify-center transition-all duration-300 cursor-pointer select-none ${
+        className={`relative group w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-xl flex items-center justify-center transition-colors duration-300 cursor-pointer select-none ${
           isLight
             ? 'bg-white/90 hover:bg-[#FDFCFB] border border-[#0B1325]/20 hover:border-[#0B1325] text-[#0B1325] hover:text-[#0B1325] shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_0_20px_rgba(11,19,37,0.15)]'
             : 'bg-[rgba(184,199,230,0.08)] hover:bg-[#0B1838] border border-[rgba(184,199,230,0.40)] hover:border-[#0B1838] text-[#FFFFFF] shadow-[0_8px_30px_rgba(1,4,14,0.65)]'
@@ -85,23 +117,23 @@ export function ScrollCornerNavigator() {
           <circle
             cx="24"
             cy="24"
-            r={radius}
+            r={RING_RADIUS}
             fill="none"
-            stroke={isLight ? 'rgba(11, 19, 37, 0.12)' : 'rgba(184,199,230, 0.12)'}
+            stroke={isLight ? 'rgba(11, 19, 37, 0.12)' : 'rgba(184, 199, 230, 0.12)'}
             strokeWidth="2"
           />
-          {/* Active progress fill */}
+          {/* Active progress fill (updated directly via ref for 0 scroll re-renders) */}
           <circle
+            ref={progressCircleRef}
             cx="24"
             cy="24"
-            r={radius}
+            r={RING_RADIUS}
             fill="none"
             stroke={isLight ? '#0B1325' : '#FFFFFF'}
             strokeWidth="2"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
+            strokeDasharray={RING_CIRCUMFERENCE}
+            strokeDashoffset={RING_CIRCUMFERENCE}
             strokeLinecap="round"
-            className="transition-all duration-150"
           />
         </svg>
 

@@ -36,11 +36,21 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
     if (isTouchOrMobile) {
       gsap.ticker.lagSmoothing(500, 33)
+      let orientTimer: ReturnType<typeof setTimeout> | null = null
+      const onOrientationChange = () => {
+        if (orientTimer) clearTimeout(orientTimer)
+        orientTimer = setTimeout(() => {
+          ScrollTrigger.refresh()
+        }, 250)
+      }
+      window.addEventListener('orientationchange', onOrientationChange, { passive: true })
       const refreshTimer = setTimeout(() => {
         ScrollTrigger.refresh()
       }, 400)
       return () => {
         clearTimeout(refreshTimer)
+        if (orientTimer) clearTimeout(orientTimer)
+        window.removeEventListener('orientationchange', onOrientationChange)
       }
     }
 
@@ -91,8 +101,23 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isAdmin])
 
-  // Handle route changes: reset scroll when navigating to standalone pages
+  // Track browser back/forward (POP) so we do not clobber native scroll restoration
+  const isPopNavRef = useRef(false)
   useEffect(() => {
+    const onPopState = () => {
+      isPopNavRef.current = true
+    }
+    window.addEventListener('popstate', onPopState, { passive: true })
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // Handle route changes: reset scroll for forward navigations to standalone pages
+  useEffect(() => {
+    if (isPopNavRef.current) {
+      isPopNavRef.current = false
+      const t = setTimeout(() => ScrollTrigger.refresh(), 120)
+      return () => clearTimeout(t)
+    }
     if (pathname !== '/' && !isAdmin) {
       const lenis = lenisRef.current
       if (lenis) {

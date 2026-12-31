@@ -5,6 +5,7 @@ import * as THREE from 'three'
 
 interface OrbitRing3DProps {
   isMobile: boolean
+  segmentsOverride?: number
 }
 
 export interface OrbitRingHandle {
@@ -96,14 +97,14 @@ function createEllipticalBandGeometry(
 }
 
 export const OrbitRing3D = React.forwardRef<OrbitRingHandle, OrbitRing3DProps>(
-  function OrbitRing3D({ isMobile }, ref) {
+  function OrbitRing3D({ isMobile, segmentsOverride }, ref) {
     const groupRef = useRef<THREE.Group>(null)
     const tiltGroupRef = useRef<THREE.Group>(null)
     const spinGroupRef = useRef<THREE.Group>(null)
     const primaryMatRef = useRef<THREE.MeshStandardMaterial>(null)
     const accentMatRef = useRef<THREE.MeshStandardMaterial>(null)
 
-    const segments = isMobile ? 128 : 160
+    const segments = segmentsOverride ?? (isMobile ? 128 : 160)
 
     const primaryGeo = useMemo(
       () => createEllipticalBandGeometry(2.18, 1.46, 0.068, 0.032, segments),

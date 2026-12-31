@@ -342,7 +342,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                 loop
                 muted
                 playsInline
-                preload="auto"
+                preload="metadata"
                 className="w-full h-full object-cover object-center"
               />
             )}

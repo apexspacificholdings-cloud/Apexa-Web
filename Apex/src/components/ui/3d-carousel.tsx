@@ -227,13 +227,16 @@ const Carousel = memo(
     const isDraggingRef = useRef(false)
     const isVisibleRef = useRef(true)
     const dragStartRotRef = useRef(0)
+    const [carouselInView, setCarouselInView] = useState(true)
 
     useEffect(() => {
       const el = containerRef.current
       if (!el || typeof IntersectionObserver === 'undefined') return
       const obs = new IntersectionObserver(
         (entries) => {
-          isVisibleRef.current = entries[0]?.isIntersecting ?? true
+          const visible = entries[0]?.isIntersecting ?? true
+          isVisibleRef.current = visible
+          setCarouselInView(visible)
         },
         { threshold: 0.05 }
       )
@@ -256,19 +259,26 @@ const Carousel = memo(
       }
     }, [onRotateRef, rotation])
 
-    // Gentle auto-rotation ONLY when visible in viewport and not on mobile small screens
+    // Gentle auto-rotation ONLY when visible in viewport and tab is active (stops RAF completely when hidden)
     useEffect(() => {
-      if (autoRotateSpeed <= 0) return
+      if (autoRotateSpeed <= 0 || !carouselInView) return
       let lastTime: number | null = null
-      let animId: number
+      let animId = 0
+
+      const stop = () => {
+        if (animId) {
+          cancelAnimationFrame(animId)
+          animId = 0
+        }
+        lastTime = null
+      }
 
       const loop = (now: number) => {
-        if (
-          isVisibleRef.current &&
-          !document.hidden &&
-          !isHoveredRef.current &&
-          !isDraggingRef.current
-        ) {
+        if (!isVisibleRef.current || document.hidden) {
+          stop()
+          return
+        }
+        if (!isHoveredRef.current && !isDraggingRef.current) {
           if (lastTime !== null) {
             const deltaSec = (now - lastTime) / 1000
             if (deltaSec > 0 && deltaSec < 0.1) {
@@ -282,9 +292,24 @@ const Carousel = memo(
         animId = requestAnimationFrame(loop)
       }
 
-      animId = requestAnimationFrame(loop)
-      return () => cancelAnimationFrame(animId)
-    }, [autoRotateSpeed, rotation])
+      const onVisibility = () => {
+        if (document.hidden) {
+          stop()
+        } else if (isVisibleRef.current && !animId) {
+          animId = requestAnimationFrame(loop)
+        }
+      }
+
+      document.addEventListener('visibilitychange', onVisibility)
+      if (!document.hidden) {
+        animId = requestAnimationFrame(loop)
+      }
+
+      return () => {
+        stop()
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+    }, [autoRotateSpeed, rotation, carouselInView])
 
     const containerRef = useRef<HTMLDivElement | null>(null)
 

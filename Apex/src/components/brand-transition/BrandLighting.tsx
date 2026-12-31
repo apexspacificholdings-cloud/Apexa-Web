@@ -5,13 +5,14 @@ import { Environment, Lightformer } from '@react-three/drei'
 
 interface BrandLightingProps {
   isMobile: boolean
+  envResolution?: number
 }
 
 /**
  * Restrained architectural luxury lighting rig tailored for deep midnight navy
  * and brushed champagne-gold metals without neon glow or harsh bloom.
  */
-export function BrandLighting({ isMobile }: BrandLightingProps) {
+export function BrandLighting({ isMobile, envResolution = 256 }: BrandLightingProps) {
   return (
     <>
       <ambientLight intensity={0.42} color="#dce4f2" />
@@ -49,7 +50,7 @@ export function BrandLighting({ isMobile }: BrandLightingProps) {
       )}
 
       {/* Procedural studio lightformers: crisp gold/ivory reflections, zero external HDR network fetch */}
-      <Environment resolution={256} frames={1} environmentIntensity={0.95}>
+      <Environment resolution={envResolution} frames={1} environmentIntensity={0.95}>
         {/* Overhead soft warm studio strip */}
         <Lightformer
           form="rect"

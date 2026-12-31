@@ -8,16 +8,19 @@ import { Globe3D, type GlobeHandle } from './Globe3D'
 import { OrbitRing3D, type OrbitRingHandle } from './OrbitRing3D'
 import { ApexLetterA3D, type ApexLetterAHandle } from './ApexLetterA3D'
 import { computeBrandScrollState } from './useBrandScrollAnimation'
+import type { PerformanceConfig } from '@/lib/performanceProfile'
 
 interface BrandSceneContentProps {
   progressRef: React.MutableRefObject<number>
   isMobile: boolean
+  perfProfile: PerformanceConfig
   onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number) => void
 }
 
 function BrandSceneContent({
   progressRef,
   isMobile,
+  perfProfile,
   onStateSync,
 }: BrandSceneContentProps) {
   const { camera } = useThree()
@@ -150,10 +153,16 @@ function BrandSceneContent({
 
   return (
     <>
-      <BrandLighting isMobile={isMobile} />
+      <BrandLighting isMobile={isMobile} envResolution={perfProfile.envResolution} />
       <ApexLetterA3D ref={letterRef} isMobile={isMobile} />
-      <Globe3D ref={globeRef} isMobile={isMobile} />
-      <OrbitRing3D ref={ringRef} isMobile={isMobile} />
+      <Globe3D
+        ref={globeRef}
+        isMobile={isMobile}
+        textureWidth={perfProfile.globeTextureWidth}
+        globeSegments={perfProfile.globeSegments}
+        rimSegments={perfProfile.rimSegments}
+      />
+      <OrbitRing3D ref={ringRef} isMobile={isMobile} segmentsOverride={perfProfile.ringSegments} />
     </>
   )
 }
@@ -162,6 +171,7 @@ export interface Apex3DSceneProps {
   progressRef: React.MutableRefObject<number>
   isMobile: boolean
   isVisible: boolean
+  perfProfile: PerformanceConfig
   onContextLost?: () => void
   onStateSync?: (backdropOpacity: number, sceneOpacity: number, revealProgress: number, ringOpacity: number) => void
 }
@@ -170,6 +180,7 @@ export function Apex3DScene({
   progressRef,
   isMobile,
   isVisible,
+  perfProfile,
   onContextLost,
   onStateSync,
 }: Apex3DSceneProps) {
@@ -191,13 +202,13 @@ export function Apex3DScene({
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, perfProfile.maxDpr]}
       frameloop={isVisible ? 'always' : 'demand'}
       camera={{ position: [0, 0.14, isMobile ? 6.6 : 5.4], fov: 38, near: 0.1, far: 100 }}
       gl={{
         antialias: true,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: perfProfile.tier === 'low' ? 'default' : 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
       }}
@@ -215,6 +226,7 @@ export function Apex3DScene({
       <BrandSceneContent
         progressRef={progressRef}
         isMobile={isMobile}
+        perfProfile={perfProfile}
         onStateSync={onStateSync}
       />
     </Canvas>

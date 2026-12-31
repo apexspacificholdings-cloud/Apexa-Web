@@ -281,7 +281,7 @@ export function ServiceDetailClient({
                   loop
                   muted
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   className={cn(
                     "w-full h-full object-cover filter contrast-[1.12] brightness-[1.02] transition-opacity duration-700",
                     isLight ? "opacity-90" : "opacity-95"
@@ -634,7 +634,7 @@ export function ServiceDetailClient({
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
                 className="w-full h-full object-cover"
               />
             ) : service.deliverablesImageUrl ? (

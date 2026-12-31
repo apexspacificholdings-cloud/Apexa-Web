@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Bodoni_Moda, Inter, DM_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import { PerformanceProvider } from '@/components/providers/PerformanceProvider'
 import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CookieConsentBanner } from '@/components/ui/CookieConsentBanner'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
@@ -10,7 +11,7 @@ import { ClientFloatingBot } from '@/components/public/ClientFloatingBot'
 
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-serif-display',
   display: 'swap',
 })
@@ -96,11 +97,13 @@ export default function RootLayout({
         <GoogleAnalytics />
         <AnalyticsTracker />
         <ThemeProvider>
-          <LenisProvider>
-            {children}
-            <CookieConsentBanner />
-            <ClientFloatingBot />
-          </LenisProvider>
+          <PerformanceProvider>
+            <LenisProvider>
+              {children}
+              <CookieConsentBanner />
+              <ClientFloatingBot />
+            </LenisProvider>
+          </PerformanceProvider>
         </ThemeProvider>
       </body>
     </html>
