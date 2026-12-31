@@ -62,9 +62,9 @@ function traceGeometry(
   }
 }
 
-function createGlobeTextures(isMobile: boolean) {
-  const width = isMobile ? 1024 : 2048
-  const height = isMobile ? 512 : 1024
+function createGlobeTextures(_isMobile: boolean) {
+  const width = 2048
+  const height = 1024
 
   const colorCanvas = document.createElement('canvas')
   colorCanvas.width = width
@@ -108,7 +108,7 @@ function createGlobeTextures(isMobile: boolean) {
 
   // ── Subtle geographic graticule grid lines (every 15°) ────────────────────
   const gridColor = 'rgba(185, 196, 214, 0.24)'
-  const gridLineWidth = isMobile ? 0.9 : 1.15
+  const gridLineWidth = 1.15
   cCtx.strokeStyle = gridColor
   cCtx.lineWidth = gridLineWidth
   bCtx.strokeStyle = '#383838'
@@ -178,7 +178,7 @@ function createGlobeTextures(isMobile: boolean) {
   }
 
   // Color map: warm champagne gold continents with crisp hairline border
-  drawCountries(cCtx, goldGrad, '#ebd2a0', isMobile ? 0.6 : 0.9)
+  drawCountries(cCtx, goldGrad, '#ebd2a0', 0.9)
 
   // Subtle brushed-metal grain lines strictly over continents using source-atop would erase ocean,
   // so draw delicate horizontal tonal shimmer inside land paths via clip.
@@ -189,11 +189,11 @@ function createGlobeTextures(isMobile: boolean) {
     traceGeometry(cCtx, f.geometry, width, height)
   }
   cCtx.clip('evenodd')
-  for (let i = 0; i < (isMobile ? 90 : 180); i++) {
-    const y = (i / (isMobile ? 90 : 180)) * height
+  for (let i = 0; i < 180; i++) {
+    const y = (i / 180) * height
     const alpha = 0.03 + Math.abs(Math.sin(i * 1.7)) * 0.045
     cCtx.fillStyle = i % 2 === 0 ? `rgba(245, 226, 184, ${alpha})` : `rgba(128, 92, 34, ${alpha})`
-    cCtx.fillRect(0, y, width, isMobile ? 2 : 3)
+    cCtx.fillRect(0, y, width, 3)
   }
   cCtx.restore()
 
@@ -204,33 +204,33 @@ function createGlobeTextures(isMobile: boolean) {
     traceGeometry(cCtx, f.geometry, width, height)
   }
   cCtx.strokeStyle = 'rgba(92, 66, 26, 0.34)'
-  cCtx.lineWidth = isMobile ? 0.5 : 0.7
+  cCtx.lineWidth = 0.7
   cCtx.stroke()
 
   // Metalness map: continents are highly metallic gold (~0.92)
-  drawCountries(mCtx, '#ebebeb', '#ffffff', isMobile ? 0.7 : 1.0)
+  drawCountries(mCtx, '#ebebeb', '#ffffff', 1.0)
 
   // Roughness map: brushed satin gold (~0.24 - 0.34)
-  drawCountries(rCtx, '#424242', '#2f2f2f', isMobile ? 0.7 : 1.0)
+  drawCountries(rCtx, '#424242', '#2f2f2f', 1.0)
 
   // Bump map: raised relief continents with crisp beveled shoreline
-  drawCountries(bCtx, '#d8d8d8', '#909090', isMobile ? 1.0 : 1.5)
+  drawCountries(bCtx, '#d8d8d8', '#909090', 1.5)
 
   const colorMap = new THREE.CanvasTexture(colorCanvas)
   colorMap.colorSpace = THREE.SRGBColorSpace
-  colorMap.anisotropy = isMobile ? 2 : 4
+  colorMap.anisotropy = 4
   colorMap.needsUpdate = true
 
   const metalMap = new THREE.CanvasTexture(metalCanvas)
-  metalMap.anisotropy = isMobile ? 2 : 4
+  metalMap.anisotropy = 4
   metalMap.needsUpdate = true
 
   const roughMap = new THREE.CanvasTexture(roughCanvas)
-  roughMap.anisotropy = isMobile ? 2 : 4
+  roughMap.anisotropy = 4
   roughMap.needsUpdate = true
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas)
-  bumpMap.anisotropy = isMobile ? 2 : 4
+  bumpMap.anisotropy = 4
   bumpMap.needsUpdate = true
 
   return { colorMap, metalMap, roughMap, bumpMap }
@@ -268,11 +268,11 @@ export const Globe3D = React.forwardRef<GlobeHandle, Globe3DProps>(
 
     const textures = useMemo(() => createGlobeTextures(isMobile), [isMobile])
     const sphereGeo = useMemo(
-      () => new THREE.SphereGeometry(1.0, isMobile ? 48 : 72, isMobile ? 36 : 56),
+      () => new THREE.SphereGeometry(1.0, isMobile ? 64 : 72, isMobile ? 48 : 56),
       [isMobile]
     )
     const rimGeo = useMemo(
-      () => new THREE.SphereGeometry(1.028, isMobile ? 40 : 56, isMobile ? 28 : 40),
+      () => new THREE.SphereGeometry(1.028, isMobile ? 48 : 56, isMobile ? 36 : 40),
       [isMobile]
     )
 

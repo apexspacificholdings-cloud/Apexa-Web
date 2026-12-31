@@ -49,7 +49,7 @@ export function BrandLighting({ isMobile }: BrandLightingProps) {
       )}
 
       {/* Procedural studio lightformers: crisp gold/ivory reflections, zero external HDR network fetch */}
-      <Environment resolution={isMobile ? 128 : 256} frames={1} environmentIntensity={0.95}>
+      <Environment resolution={256} frames={1} environmentIntensity={0.95}>
         {/* Overhead soft warm studio strip */}
         <Lightformer
           form="rect"

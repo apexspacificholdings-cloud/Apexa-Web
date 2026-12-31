@@ -103,7 +103,7 @@ export const OrbitRing3D = React.forwardRef<OrbitRingHandle, OrbitRing3DProps>(
     const primaryMatRef = useRef<THREE.MeshStandardMaterial>(null)
     const accentMatRef = useRef<THREE.MeshStandardMaterial>(null)
 
-    const segments = isMobile ? 96 : 160
+    const segments = isMobile ? 128 : 160
 
     const primaryGeo = useMemo(
       () => createEllipticalBandGeometry(2.18, 1.46, 0.068, 0.032, segments),

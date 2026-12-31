@@ -1016,6 +1016,13 @@ export function LaunchesCinematicStack({
 
     const ctx = gsap.context(() => {
       const isMob = window.innerWidth < 768
+      // Shorten only the mobile hero/globe scroll runway so it completes in ~1-2 crisp swipes instead of 5
+      const heroDur = isMob ? 11.0 : 26.0
+      const heroShift = heroDur - 26.0
+      const totalDur = 103.15 + heroShift
+      const at = (t: number) => t + heroShift
+      const heroRatio = heroDur / 26.0
+      const pAt = (rawTime: number) => at(rawTime) / totalDur
 
       // Initial States:
       brandProgressRef.current = 0
@@ -1034,7 +1041,7 @@ export function LaunchesCinematicStack({
         scrollTrigger: {
           trigger: container,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 6.8 : 13.0))}`,
+          end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 5.4 : 13.0))}`,
           pin: pinEl,
           pinSpacing: true,
           scrub: isMob ? 0.12 : 1.0,
@@ -1042,23 +1049,23 @@ export function LaunchesCinematicStack({
           onUpdate: (self) => {
             const p = self.progress
             let nextStep = 0
-            if (p < 0.252) {
+            if (p < pAt(26.0)) {
               nextStep = 0
-            } else if (p < 0.297) {
+            } else if (p < pAt(30.65)) {
               nextStep = 1
-            } else if (p < 0.375) {
+            } else if (p < pAt(38.65)) {
               nextStep = 2
-            } else if (p < 0.452) {
+            } else if (p < pAt(46.65)) {
               nextStep = 3
-            } else if (p < 0.530) {
+            } else if (p < pAt(54.65)) {
               nextStep = 4
-            } else if (p < 0.622) {
+            } else if (p < pAt(64.15)) {
               nextStep = 5
-            } else if (p < 0.704) {
+            } else if (p < pAt(72.65)) {
               nextStep = 6
-            } else if (p < 0.816) {
+            } else if (p < pAt(84.15)) {
               nextStep = 7
-            } else if (p < 0.908) {
+            } else if (p < pAt(93.65)) {
               nextStep = 8
             } else {
               nextStep = 9
@@ -1141,14 +1148,14 @@ export function LaunchesCinematicStack({
         )
       }
 
-      // ─── STAGE 0: HERO 3D BRAND SCROLL TRANSITION (0.0 to 26.0) ───
-      // Generous, unhurried luxury runway (~2,950px desktop / ~2,660px mobile) with extended post-A admire hold
+      // ─── STAGE 0: HERO 3D BRAND SCROLL TRANSITION (0.0 to heroDur) ───
+      // Desktop keeps the unhurried 26.0 runway; mobile uses a tighter 11.0 runway (~1-2 swipes)
       const brandDriver = { value: 0 }
       tl.to(
         brandDriver,
         {
           value: 1,
-          duration: 26.0,
+          duration: heroDur,
           ease: 'none',
           onUpdate: () => {
             brandProgressRef.current = brandDriver.value
@@ -1158,120 +1165,120 @@ export function LaunchesCinematicStack({
       )
 
       if (heroContent) {
-        tl.to(heroContent, { opacity: 0, duration: 2.4, ease: 'power1.out' }, 0.2)
+        tl.to(heroContent, { opacity: 0, duration: 2.4 * heroRatio, ease: 'power1.out' }, 0.2 * heroRatio)
       }
 
-      // ─── STAGE 5-6: ORBITAL EXPANSION REVEALS "NEW LAUNCHES" (17.6 to 25.8) ───
+      // ─── STAGE 5-6: ORBITAL EXPANSION REVEALS "NEW LAUNCHES" (scaled to heroDur) ───
       // Pure GPU-composited opacity + scale for butter-smooth 60fps forward AND reverse scrolling
-      tl.set(l1, { visibility: 'inherit' }, 17.4)
+      tl.set(l1, { visibility: 'inherit' }, 17.4 * heroRatio)
       tl.to(
         l1,
         {
           opacity: 1,
           scale: 1,
-          duration: 8.2,
+          duration: 8.2 * heroRatio,
           ease: 'power2.inOut',
         },
-        17.6
+        17.6 * heroRatio
       )
 
       // ─── STAGE 1 HOLD: NEW LAUNCHES PINNED (26.15 to 30.65, duration 4.5) ───
-      tl.set(l0, { visibility: 'hidden' }, 26.15)
+      tl.set(l0, { visibility: 'hidden' }, at(26.15))
       tl.to(
         l1,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        26.15
+        at(26.15)
       )
 
       // ─── STAGE 2: VIDEO 1 (THE MERIDIAN) OVERLAYS NEW LAUNCHES (30.65 to 34.15, duration 3.5) ───
       tl.to(
         l2,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        30.65
+        at(30.65)
       )
 
       // ─── STAGE 2 HOLD: VIDEO 1 PINNED (34.15 to 38.65, duration 4.5) ───
-      tl.set(l1, { visibility: 'hidden' }, 34.15)
+      tl.set(l1, { visibility: 'hidden' }, at(34.15))
       tl.to(
         l2,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        34.15
+        at(34.15)
       )
 
       // ─── STAGE 3: VIDEO 2 (AURELIA VILLA) OVERLAYS VIDEO 1 (38.65 to 42.15, duration 3.5) ───
       tl.to(
         l3,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        38.65
+        at(38.65)
       )
 
       // ─── STAGE 3 HOLD: VIDEO 2 PINNED (42.15 to 46.65, duration 4.5) ───
-      tl.set(l2, { visibility: 'hidden' }, 42.15)
+      tl.set(l2, { visibility: 'hidden' }, at(42.15))
       tl.to(
         l3,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        42.15
+        at(42.15)
       )
 
       // ─── STAGE 4: VIDEO 3 (THE PENINSULA RESERVE) OVERLAYS VIDEO 2 (46.65 to 50.15, duration 3.5) ───
       tl.to(
         l4,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        46.65
+        at(46.65)
       )
 
       // ─── STAGE 4 HOLD: VIDEO 3 PINNED (50.15 to 54.65, duration 4.5) ───
-      tl.set(l3, { visibility: 'hidden' }, 50.15)
+      tl.set(l3, { visibility: 'hidden' }, at(50.15))
       tl.to(
         l4,
         { yPercent: 0, duration: 4.5, ease: 'none' },
-        50.15
+        at(50.15)
       )
 
       // ─── STAGE 5: THE COLLECTION OVERLAYS VIDEO 3 (54.65 to 58.15, duration 3.5) ───
       tl.to(
         l5,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        54.65
+        at(54.65)
       )
 
       // ─── STAGE 5 HOLD: THE COLLECTION PINNED (58.15 to 64.15, duration 6.0) ───
       // Generous hold allowing full browsing of destination cards & filters
-      tl.set(l4, { visibility: 'hidden' }, 58.15)
+      tl.set(l4, { visibility: 'hidden' }, at(58.15))
       tl.to(
         l5,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        58.15
+        at(58.15)
       )
 
       // ─── STAGE 6: "ONE TEAM, END TO END" TEXT PAGE OVERLAYS THE COLLECTION (64.15 to 67.65, duration 3.5) ───
       tl.to(
         l6,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        64.15
+        at(64.15)
       )
 
       // ─── STAGE 6 HOLD: TEXT PAGE (67.65 to 72.65, duration 5.0) ───
-      tl.set(l5, { visibility: 'hidden' }, 67.65)
+      tl.set(l5, { visibility: 'hidden' }, at(67.65))
       tl.to(
         l6,
         { yPercent: 0, duration: 5.0, ease: 'none' },
-        67.65
+        at(67.65)
       )
 
       // ─── STAGE 7: ONE TEAM PINNED VIDEO RISES TO CENTER (72.65 to 75.15, duration 2.5) ───
       tl.to(
         l7,
         { yPercent: 0, duration: 2.5, ease: 'none' },
-        72.65
+        at(72.65)
       )
 
       // ─── STAGE 7 HOLD: PINNED VIDEO HOLDS CENTERED ALONE (75.15 to 77.65, duration 2.5) ───
-      tl.set(l6, { visibility: 'hidden' }, 75.15)
+      tl.set(l6, { visibility: 'hidden' }, at(75.15))
       tl.to(
         l7,
         { yPercent: 0, duration: 2.5, ease: 'none' },
-        75.15
+        at(75.15)
       )
 
       // ─── STAGE 8: 4 SERVICE TILES REVEAL AROUND CENTRAL VIDEO (77.65 to 80.65, duration 3.0) ───
@@ -1279,14 +1286,14 @@ export function LaunchesCinematicStack({
         tl.to(
           topTiles,
           { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
-          77.65
+          at(77.65)
         )
       }
       if (bottomTiles) {
         tl.to(
           bottomTiles,
           { yPercent: 0, opacity: 1, duration: 3.0, ease: 'none' },
-          77.65
+          at(77.65)
         )
       }
 
@@ -1294,50 +1301,50 @@ export function LaunchesCinematicStack({
       tl.to(
         l7,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        80.65
+        at(80.65)
       )
 
       // ─── STAGE 9: "SPACES IN THE ROUND" OVERLAYS ONE TEAM (84.15 to 87.65, duration 3.5) ───
       tl.to(
         l8,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        84.15
+        at(84.15)
       )
 
       // ─── STAGE 9 HOLD: "SPACES IN THE ROUND" (87.65 to 93.65, duration 6.0) ───
       // Generous hold allowing interactive exploration of 3D rotating carousel
-      tl.set(l7, { visibility: 'hidden' }, 87.65)
+      tl.set(l7, { visibility: 'hidden' }, at(87.65))
       tl.to(
         l8,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        87.65
+        at(87.65)
       )
 
       // ─── STAGE 10: "PRIVATE ADVISORY" OVERLAYS "SPACES IN THE ROUND" (93.65 to 97.15, duration 3.5) ───
-      tl.set(l9, { visibility: 'inherit' }, 93.15)
+      tl.set(l9, { visibility: 'inherit' }, at(93.15))
       tl.to(
         l9,
         { yPercent: 0, duration: 3.5, ease: 'none' },
-        93.65
+        at(93.65)
       )
 
       // ─── STAGE 10 HOLD: "PRIVATE ADVISORY" (97.15 to 103.15, duration 6.0) ───
       // Generous hold allowing full appreciation of advisory invitation before natural footer unpin
-      tl.set(l8, { visibility: 'hidden' }, 97.15)
+      tl.set(l8, { visibility: 'hidden' }, at(97.15))
       tl.to(
         l9,
         { yPercent: 0, duration: 6.0, ease: 'none' },
-        97.15
+        at(97.15)
       )
 
       const getProgressForTarget = (targetName: string): number | null => {
         const clean = (targetName || '').replace('#', '').toLowerCase()
         if (clean === 'home' || clean === '') return 0.0
-        if (clean === 'launches') return 28.4 / 103.15
-        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return 61.15 / 103.15
-        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return 70.15 / 103.15
-        if (clean === 'spaces') return 90.65 / 103.15
-        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return 100.15 / 103.15
+        if (clean === 'launches') return pAt(28.4)
+        if (clean === 'collection' || clean === 'communities' || clean === 'residences') return pAt(61.15)
+        if (clean === 'services' || clean === 'about' || clean === 'portfolio') return pAt(70.15)
+        if (clean === 'spaces') return pAt(90.65)
+        if (clean === 'contact' || clean === 'advisory' || clean === 'speak-with-us' || clean === 'enquiry') return pAt(100.15)
         return null
       }
 

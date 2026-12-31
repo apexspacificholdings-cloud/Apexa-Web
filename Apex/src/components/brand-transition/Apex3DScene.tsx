@@ -191,13 +191,13 @@ export function Apex3DScene({
 
   return (
     <Canvas
-      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
+      dpr={[1, 2]}
       frameloop={isVisible ? 'always' : 'demand'}
       camera={{ position: [0, 0.14, isMobile ? 6.6 : 5.4], fov: 38, near: 0.1, far: 100 }}
       gl={{
-        antialias: !isMobile,
+        antialias: true,
         alpha: true,
-        powerPreference: isMobile ? 'default' : 'high-performance',
+        powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
       }}
