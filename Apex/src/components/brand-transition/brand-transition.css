@@ -25,6 +25,16 @@
   will-change: opacity;
 }
 
+html.light .apex-brand-backdrop,
+[data-theme='light'] .apex-brand-backdrop {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(251, 249, 246, 0.97) 56%,
+    rgba(245, 242, 236, 0.99) 100%
+  );
+}
+
 .apex-brand-canvas-wrap {
   position: absolute;
   inset: 0;
@@ -57,6 +67,11 @@
   z-index: 25;
 }
 
+html.light .apex-brand-aperture-ring,
+[data-theme='light'] .apex-brand-aperture-ring {
+  border-color: rgba(184, 140, 62, 0.85);
+}
+
 .apex-brand-fallback {
   position: absolute;
   inset: 0;
@@ -73,6 +88,11 @@
   transform: scale(0.72);
   filter: drop-shadow(0 18px 40px rgba(4, 10, 28, 0.72));
   will-change: transform, opacity;
+}
+
+html.light .apex-brand-fallback-img,
+[data-theme='light'] .apex-brand-fallback-img {
+  filter: drop-shadow(0 18px 36px rgba(11, 19, 37, 0.16));
 }
 
 @media (prefers-reduced-motion: reduce) {

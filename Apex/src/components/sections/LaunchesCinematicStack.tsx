@@ -1456,7 +1456,10 @@ export function LaunchesCinematicStack({
         <div
           ref={layer0Ref}
           style={{ zIndex: 10 }}
-          className="absolute inset-0 w-full h-full select-none bg-[#040A1C] z-10 overflow-hidden"
+          className={cn(
+            "absolute inset-0 w-full h-full select-none z-10 overflow-hidden transition-colors duration-300",
+            isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]"
+          )}
         >
           {/* Background Video (Clickable to toggle play/pause) */}
           <div
@@ -1503,7 +1506,7 @@ export function LaunchesCinematicStack({
                 }}
               />
             ) : !activeHeroVideoThumb ? (
-              <div className="absolute inset-0 bg-[#040A1C]" />
+              <div className={cn("absolute inset-0 transition-colors duration-300", isLight ? "bg-[#FBF9F6]" : "bg-[#040A1C]")} />
             ) : null}
 
             {/* 1. Base Subtle Transparent Pacific Ink Tint (18% opacity, pure architectural cinematic tone) */}
