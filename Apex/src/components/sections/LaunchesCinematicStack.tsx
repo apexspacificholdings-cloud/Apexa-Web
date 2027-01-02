@@ -310,9 +310,10 @@ export function LaunchesCinematicStack({
   const colPointerIdRef = useRef<number | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isMobileDevice, setIsMobileDevice] = useState(false)
+  const [viewportResolved, setViewportResolved] = useState(false)
   const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 1280, h: 800 })
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     let rafId: number | null = null
     const applyResize = () => {
       rafId = null
@@ -321,6 +322,7 @@ export function LaunchesCinematicStack({
       setIsMobile((prev) => (prev !== (w < 768) ? w < 768 : prev))
       setIsMobileDevice((prev) => (prev !== (w <= 1024) ? w <= 1024 : prev))
       setViewportSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }))
+      setViewportResolved(true)
     }
     const handleResize = () => {
       if (rafId !== null) return
@@ -337,6 +339,16 @@ export function LaunchesCinematicStack({
   }, [])
 
   // Art-direction video resolution: mobile video for phones, tablets & iPads, desktop video for wider screens
+  const hasDistinctHeroMobileVideo = Boolean(
+    homepageContent?.heroVideoMobileUrl &&
+    homepageContent?.heroVideoUrl &&
+    homepageContent.heroVideoMobileUrl !== homepageContent.heroVideoUrl
+  )
+  const canRenderHeroVideo = Boolean(
+    (homepageContent?.heroVideoUrl || homepageContent?.heroVideoMobileUrl) &&
+    (!hasDistinctHeroMobileVideo || viewportResolved)
+  )
+
   const activeHeroVideoUrl =
     (isMobileDevice && homepageContent?.heroVideoMobileUrl)
       ? homepageContent.heroVideoMobileUrl
@@ -1475,10 +1487,12 @@ export function LaunchesCinematicStack({
               <img
                 src={activeHeroVideoThumb}
                 alt="Apex Pacific Holdings"
+                fetchPriority="high"
+                decoding="sync"
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />
             )}
-            {mounted && activeHeroVideoUrl ? (
+            {canRenderHeroVideo && activeHeroVideoUrl ? (
               <video
                 ref={heroVideoRef}
                 key={activeHeroVideoUrl}
@@ -1507,7 +1521,7 @@ export function LaunchesCinematicStack({
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  opacity: videoLoaded ? 1 : 0,
+                  opacity: activeHeroVideoThumb ? (videoLoaded ? 1 : 0) : 1,
                 }}
               />
             ) : !activeHeroVideoThumb ? (
@@ -1721,11 +1735,11 @@ export function LaunchesCinematicStack({
                   ref={launch1VideoRef}
                   src={launch1ActiveVideo}
                   poster={launch1ActiveThumb || undefined}
-                  autoPlay={!isMobile}
+                  autoPlay={false}
                   loop
                   muted
                   playsInline
-                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 2 ? 'auto' : 'none') : Math.abs(activeStep - 2) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 2 ? 'auto' : 'none') : Math.abs(activeStep - 2) <= 1 ? 'auto' : 'none'}
                   onLoadedData={() => { if (!isMobile || activeStep === 2) playSafely(launch1VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 2) playSafely(launch1VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -1853,11 +1867,11 @@ export function LaunchesCinematicStack({
                   ref={launch2VideoRef}
                   src={launch2ActiveVideo}
                   poster={launch2ActiveThumb || undefined}
-                  autoPlay={!isMobile}
+                  autoPlay={false}
                   loop
                   muted
                   playsInline
-                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 3 ? 'auto' : 'none') : Math.abs(activeStep - 3) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 3 ? 'auto' : 'none') : Math.abs(activeStep - 3) <= 1 ? 'auto' : 'none'}
                   onLoadedData={() => { if (!isMobile || activeStep === 3) playSafely(launch2VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 3) playSafely(launch2VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -1985,11 +1999,11 @@ export function LaunchesCinematicStack({
                   ref={launch3VideoRef}
                   src={launch3ActiveVideo}
                   poster={launch3ActiveThumb || undefined}
-                  autoPlay={!isMobile}
+                  autoPlay={false}
                   loop
                   muted
                   playsInline
-                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 4 ? 'auto' : 'none') : Math.abs(activeStep - 4) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 4 ? 'auto' : 'none') : Math.abs(activeStep - 4) <= 1 ? 'auto' : 'none'}
                   onLoadedData={() => { if (!isMobile || activeStep === 4) playSafely(launch3VideoRef.current) }}
                   onCanPlay={() => { if (activeStep === 4) playSafely(launch3VideoRef.current) }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
@@ -2628,11 +2642,11 @@ export function LaunchesCinematicStack({
                 <video
                   ref={oneTeamVideoRef}
                   src={encodeURI(resolvedOneTeamVideoUrl)}
-                  autoPlay={!isMobile}
+                  autoPlay={false}
                   muted
                   loop
                   playsInline
-                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 7 ? 'auto' : 'none') : Math.abs(activeStep - 7) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                  preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 7 ? 'auto' : 'none') : Math.abs(activeStep - 7) <= 1 ? 'auto' : 'none'}
                   onLoadedData={() => {
                     setOneTeamVideoLoaded(true)
                     if (!isMobile || activeStep === 7) playSafely(oneTeamVideoRef.current)
@@ -2871,11 +2885,11 @@ export function LaunchesCinematicStack({
               <video
                 ref={advisoryVideoRef}
                 src={encodeURI(homepageContent.advisoryVideoUrl)}
-                autoPlay={!isMobile}
+                autoPlay={false}
                 loop
                 muted
                 playsInline
-                preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 9 ? 'auto' : 'none') : Math.abs(activeStep - 9) <= 1 ? 'auto' : isMobile ? 'none' : 'metadata'}
+                preload={perfProfile.videoPreloadMode === 'active-only' ? (activeStep === 9 ? 'auto' : 'none') : Math.abs(activeStep - 9) <= 1 ? 'auto' : 'none'}
                 onLoadedData={() => {
                   setAdvisoryVideoLoaded(true)
                   if (!isMobile || activeStep === 9) playSafely(advisoryVideoRef.current)

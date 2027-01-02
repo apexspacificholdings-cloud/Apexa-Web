@@ -87,12 +87,32 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const r2PublicUrl = (process.env.R2_PUBLIC_URL || '').trim()
+  let r2Origin: string | null = null
+  try {
+    if (r2PublicUrl) {
+      r2Origin = new URL(r2PublicUrl).origin
+    } else {
+      r2Origin = 'https://pub-8de28cd1189147deb3a3dafbd4be5e05.r2.dev'
+    }
+  } catch {
+    r2Origin = null
+  }
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
       className={`${bodoniModa.variable} ${inter.variable} ${dmMono.variable}`}
     >
+      <head>
+        {r2Origin && (
+          <>
+            <link rel="preconnect" href={r2Origin} crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href={r2Origin} />
+          </>
+        )}
+      </head>
       <body className="font-sans antialiased">
         <GoogleAnalytics />
         <AnalyticsTracker />

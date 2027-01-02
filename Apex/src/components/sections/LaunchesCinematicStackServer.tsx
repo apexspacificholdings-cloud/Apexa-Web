@@ -10,7 +10,17 @@ import {
 } from './LaunchesCinematicStack'
 import { PropertyItem } from '@/data/properties'
 
-export async function LaunchesCinematicStackServer() {
+export interface LaunchesCinematicStackServerProps {
+  initialHomepageContent?: any | null
+  initialServices?: any[] | null
+  initialCountries?: any[] | null
+}
+
+export async function LaunchesCinematicStackServer({
+  initialHomepageContent = null,
+  initialServices = null,
+  initialCountries = null,
+}: LaunchesCinematicStackServerProps = {}) {
   let dbLaunches: any[] = []
   let dbCountries: any[] = []
   let dbSpaceProps: any[] = []
@@ -21,6 +31,9 @@ export async function LaunchesCinematicStackServer() {
 
   try {
     const fetchCountries = async () => {
+      if (initialCountries && initialCountries.length > 0) {
+        return initialCountries
+      }
       try {
         return await db.country.findMany({
           where: { isPublished: true },
@@ -39,6 +52,9 @@ export async function LaunchesCinematicStackServer() {
     }
 
     const fetchHomepageContent = async () => {
+      if (initialHomepageContent) {
+        return initialHomepageContent
+      }
       try {
         const rows = await db.$queryRawUnsafe<any[]>('SELECT * FROM "HomepageContent" LIMIT 1')
         return rows?.[0] || null
@@ -49,6 +65,24 @@ export async function LaunchesCinematicStackServer() {
           return null
         }
       }
+    }
+
+    const fetchServices = async () => {
+      if (initialServices && initialServices.length > 0) {
+        return initialServices
+      }
+      return await db.serviceCategory.findMany({
+        where: { isPublished: true },
+        orderBy: { displayOrder: 'asc' },
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          subtitle: true,
+          image: true,
+          videoUrl: true,
+        },
+      })
     }
 
     const fetchOneTeam = async () => {
@@ -112,18 +146,7 @@ export async function LaunchesCinematicStackServer() {
 
       fetchHomepageContent(),
 
-      db.serviceCategory.findMany({
-        where: { isPublished: true },
-        orderBy: { displayOrder: 'asc' },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          subtitle: true,
-          image: true,
-          videoUrl: true,
-        },
-      }),
+      fetchServices(),
 
       fetchOneTeam(),
     ])

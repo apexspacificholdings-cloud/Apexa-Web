@@ -49,12 +49,12 @@ export default async function Home() {
     db.serviceCategory.findMany({
       where: { isPublished: true },
       orderBy: { displayOrder: 'asc' },
-      select: { id: true, slug: true, name: true },
+      select: { id: true, slug: true, name: true, subtitle: true, image: true, videoUrl: true },
     }).catch(() => []),
     db.country.findMany({
       where: { isPublished: true },
       orderBy: { displayOrder: 'asc' },
-      select: { id: true, slug: true, name: true, displayName: true },
+      include: { collectionMedia: true },
     }).catch(() => []),
   ])
 
@@ -102,7 +102,11 @@ export default async function Home() {
       />
       <main className="bg-[#FBF9F6] text-[#0B1325] dark:bg-[#040A1C] dark:text-[#FFFFFF] transition-colors">
         {/* Master Pinned Cinematic Stack (Server Component fetching dynamic DB data) */}
-        <LaunchesCinematicStackServer />
+        <LaunchesCinematicStackServer
+          initialHomepageContent={homepage}
+          initialServices={services}
+          initialCountries={countries}
+        />
 
         {/* Click-to-Open Fullscreen Video Enquiry Modal */}
         <ContactSection />
