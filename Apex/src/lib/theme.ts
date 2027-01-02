@@ -352,29 +352,29 @@ export const themeTokens = {
     enquiryCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#FFFFFF]',
+        : 'bg-[#0D111C] border border-[#242D42] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#F8F6F2]',
     enquiryBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-[rgba(184,199,230,0.08)] border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
+        : 'bg-[#141A29] border border-[#242D42] text-[#D8DCE8]',
     enquiryTitle: (isLight: boolean) =>
-      isLight ? 'text-[#0B1325]' : 'text-[#FFFFFF]',
+      isLight ? 'text-[#0B1325]' : 'text-[#F8F6F2]',
     enquiryDesc: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#D3DDF2]',
+      isLight ? 'text-[#6B6661]' : 'text-[#94A3B8]',
     formLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
+      isLight ? 'text-[#6B6661]' : 'text-[#F8F6F2]',
     formInput: (isLight: boolean) =>
       isLight
         ? 'bg-[#FBF9F6] border border-[#0B1325]/15 text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] placeholder:text-[#8A9BBE] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)]',
+        : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]',
     formTargetContext: (isLight: boolean) =>
       isLight
         ? 'bg-[#F5F2EC] border border-[#0B1325]/15 text-[#0B1325]'
-        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
+        : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B]',
     formButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
+        : 'bg-[#D8DCE8] hover:bg-[#E8EBF2] text-[#050A1B] border border-[#D8DCE8] shadow-[0_12px_30px_rgba(0,0,0,0.45)]',
   },
 
   // Collection Country Page Tokens (/collection/[country])
@@ -448,23 +448,23 @@ export const themeTokens = {
     inquiryCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#FFFFFF]',
+        : 'bg-[#0D111C] border border-[#242D42] shadow-[0_25px_80px_rgba(1,4,14,0.72)] text-[#F8F6F2]',
     inquiryBadge: (isLight: boolean) =>
       isLight
         ? 'bg-white text-[#0B1325] border border-[#0B1325]/15 shadow-sm'
-        : 'bg-[rgba(184,199,230,0.08)] border border-[rgba(184,199,230,0.35)] text-[#B8C7E6]',
+        : 'bg-[#141A29] border border-[#242D42] text-[#D8DCE8]',
     inquiryLabel: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
+      isLight ? 'text-[#6B6661]' : 'text-[#F8F6F2]',
     inquiryIcon: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
+      isLight ? 'text-[#6B6661]' : 'text-[#050A1B]',
     inquiryInput: (isLight: boolean) =>
       isLight
         ? 'bg-[#FDFCFB] border border-[#0B1325]/15 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)] text-[#FFFFFF] placeholder-[#8A9BBE]',
+        : 'bg-[#F1F3F8] border border-[#CBD5E1] focus:border-[#60A5FA] text-[#050A1B] placeholder-[#64748B]',
     inquiryButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-transparent text-[#FFFFFF] border border-[rgba(227,234,248,0.45)] hover:bg-[#FFFFFF] hover:text-[#0A1A3F] hover:border-[#FFFFFF] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
+        : 'bg-[#D8DCE8] hover:bg-[#E8EBF2] text-[#050A1B] border border-[#D8DCE8] shadow-[0_12px_30px_rgba(0,0,0,0.45)]',
     footerSection: (isLight: boolean) =>
       isLight ? 'bg-[#FBF9F6] border-t border-[#0B1325]/10' : 'bg-[#040A1C] border-t border-[rgba(184,199,230,0.14)]',
   },
@@ -582,24 +582,24 @@ export const themeTokens = {
     formCard: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-xl text-[#0B1325]'
-        : 'border border-[rgba(184,199,230,0.24)] bg-[#0C1B45]/90 shadow-[0_25px_60px_rgba(1,4,14,0.6)]',
+        : 'border border-[#242D42] bg-[#0D111C] shadow-[0_25px_60px_rgba(1,4,14,0.6)] text-[#F8F6F2]',
     label: (isLight: boolean) =>
-      isLight ? 'text-[#6B6661]' : 'text-[#B8C7E6]',
+      isLight ? 'text-[#6B6661]' : 'text-[#F8F6F2]',
     input: (isLight: boolean) =>
       isLight
         ? 'bg-[#FAF6F0] border border-[#0B1325]/20 text-[#0B1325] placeholder-[#6B6661]/60 focus:border-[#0B1325]'
-        : 'bg-[rgba(184,199,230,0.06)] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] placeholder:text-[#8A9BBE] focus:border-[#FFFFFF] focus:ring-2 focus:ring-[rgba(255,255,255,0.25)]',
+        : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]',
     dropdownMenu: (isLight: boolean) =>
       isLight
         ? 'bg-white border border-[#0B1325]/15 shadow-2xl text-[#0B1325]'
-        : 'bg-[#0C1B45] border border-[rgba(184,199,230,0.24)] text-[#FFFFFF] shadow-2xl',
+        : 'bg-[#0D111C] border border-[#242D42] text-[#F8F6F2] shadow-2xl',
     dropdownItem: (isLight: boolean) =>
       isLight
         ? 'text-[#0B1325] hover:bg-[#F5F2EC]'
-        : 'text-[#F4F7FF] hover:bg-[rgba(184,199,230,0.08)] hover:text-[#FFFFFF]',
+        : 'text-[#F8F6F2] hover:bg-[#141A29] hover:text-[#F8F6F2]',
     submitButton: (isLight: boolean) =>
       isLight
         ? 'bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md'
-        : 'bg-[#0B1838] text-[#FFFFFF] hover:bg-[#132659] border border-[rgba(255,255,255,0.18)] shadow-[0_20px_50px_rgba(1,4,14,0.6)]',
+        : 'bg-[#D8DCE8] hover:bg-[#E8EBF2] text-[#050A1B] border border-[#D8DCE8] shadow-[0_12px_30px_rgba(0,0,0,0.45)] font-semibold',
   },
 }

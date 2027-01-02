@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Check, ArrowRight } from 'lucide-react'
+import { ShineBorder } from '@/components/ui/ShineBorder'
 
 export function EnquiryForm({
   propertyName,
@@ -74,17 +75,22 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <ShineBorder
+      staticBorderClassName="border border-[#242D42]"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-[inherit] bg-[#0D111C] p-5 sm:p-6">
       <p className="font-mono text-xs uppercase tracking-wider text-[#7DD3FC] mb-2">
         Enquire about {propertyName}
       </p>
-      {[
-        ['name', 'Full Name', 'text', 'Your name'],
-        ['email', 'Email Address', 'email', 'name@example.com'],
-        ['phone', 'Phone (+Country Code)', 'tel', '+971 50 123 4567'],
-      ].map(([name, label, type, placeholder]) => (
+      {Array.from(
+        [
+          ['name', 'Full Name', 'text', 'Your name'],
+          ['email', 'Email Address', 'email', 'name@example.com'],
+          ['phone', 'Phone (+Country Code)', 'tel', '+971 50 123 4567'],
+        ]
+      ).map(([name, label, type, placeholder]) => (
         <div key={name} className="flex flex-col gap-1.5">
-          <label htmlFor={`enquiry-${name}`} className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
+          <label htmlFor={`enquiry-${name}`} className="font-mono text-[11px] uppercase tracking-wider text-[#F8F6F2]">
             {label}
           </label>
           <input
@@ -93,7 +99,7 @@ export function EnquiryForm({
             name={name}
             required
             placeholder={placeholder}
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B1528] border border-white/10 text-white text-xs placeholder:text-[#64748B] focus:outline-none focus:border-sky-400 transition-colors"
+            className="w-full px-3.5 py-2.5 rounded-lg bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] text-xs placeholder:text-[#64748B] focus:outline-none focus:border-[#60A5FA] transition-colors"
           />
         </div>
       ))}
@@ -105,11 +111,11 @@ export function EnquiryForm({
           required
           checked={consentGiven}
           onChange={(e) => setConsentGiven(e.target.checked)}
-          className="mt-0.5 w-3.5 h-3.5 rounded border-white/20 bg-[#0B1528] text-sky-400 focus:ring-0 cursor-pointer"
+          className="mt-0.5 w-3.5 h-3.5 rounded border-[#242D42] bg-[#141A29] text-[#D8DCE8] focus:ring-0 cursor-pointer"
         />
-        <label htmlFor="enquiry-consent" className="text-[10.5px] text-[#94A3B8] leading-tight cursor-pointer">
+        <label htmlFor="enquiry-consent" className="text-[10.5px] text-[#F8F6F2] leading-tight cursor-pointer">
           I confirm I am 18+ and consent to Apex contacting me confidentially regarding {propertyName} under our{' '}
-          <Link href="/privacy-policy" className="text-sky-400 hover:underline">
+          <Link href="/privacy-policy" className="text-[#D8DCE8] hover:underline">
             Privacy Policy
           </Link>.
         </label>
@@ -118,7 +124,7 @@ export function EnquiryForm({
       <button
         type="submit"
         disabled={loading || !consentGiven}
-        className="w-full py-3 rounded-full bg-white text-[#040810] text-xs font-mono tracking-widest uppercase hover:bg-sky-200 transition-colors duration-300 mt-2 font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-md"
+        className="w-full py-3 rounded-full bg-[#D8DCE8] text-[#050A1B] text-xs font-mono tracking-widest uppercase hover:bg-[#E8EBF2] transition-colors duration-300 mt-2 font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-md"
       >
         {loading ? 'Submitting...' : 'Register Private Interest'}
       </button>
@@ -133,5 +139,6 @@ export function EnquiryForm({
         </Link>
       </div>
     </form>
+    </ShineBorder>
   )
 }

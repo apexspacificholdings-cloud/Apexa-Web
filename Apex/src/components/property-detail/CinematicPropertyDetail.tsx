@@ -29,6 +29,7 @@ import { Navigation } from '@/components/layout/Navigation'
 import { Footer } from '@/components/layout/Footer'
 import { GatewayFlow } from '@/components/ui/gateway-flow'
 import { CircularTestimonials, Testimonial } from '@/components/ui/circular-testimonials'
+import { ShineBorder } from '@/components/ui/ShineBorder'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { themeTokens } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -741,8 +742,11 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
               </div>
 
               {/* Form Card */}
+              <ShineBorder
+                staticBorderClassName={isLight ? 'border border-[#0B1325]/15' : 'border border-[#242D42]'}
+              >
               <div className={cn(
-                "rounded-2xl p-3 sm:p-7 backdrop-blur-xl transition-all duration-300 shadow-xl",
+                "rounded-[inherit] p-3 sm:p-7 backdrop-blur-xl transition-all duration-300 shadow-xl border-0",
                 themeTokens.propertyDetail.enquiryCard(isLight)
               )}>
                 {formSubmitted ? (
@@ -856,7 +860,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         <span className="font-medium truncate">{property.name}</span>
                         <span className={cn(
                           "font-mono text-[10px] uppercase ml-2 flex-shrink-0 font-medium transition-colors",
-                          isLight ? "text-[#6B6661]" : "text-[#B8C7E6]"
+                          isLight ? "text-[#6B6661]" : "text-[#050A1B]"
                         )}>
                           {property.city || 'Dubai'}
                         </span>
@@ -888,7 +892,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                         onChange={(e) => setFormConsent(e.target.checked)}
                         className={cn(
                           "w-3.5 h-3.5 sm:w-4 sm:h-4 rounded cursor-pointer",
-                          isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-[rgba(184,199,230,0.22)] bg-[rgba(184,199,230,0.06)] text-[#B8C7E6] focus:ring-0"
+                          isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-[#242D42] bg-[#141A29] text-[#D8DCE8] focus:ring-0"
                         )}
                       />
                       <label htmlFor="property-enquiry-consent" className={cn("text-[10px] sm:text-[11px] cursor-pointer transition-colors duration-300", themeTokens.propertyDetail.formLabel(isLight))}>
@@ -910,6 +914,7 @@ export function CinematicPropertyDetail({ property, backHref }: CinematicPropert
                   </form>
                 )}
               </div>
+              </ShineBorder>
             </div>
           </section>
         </div>

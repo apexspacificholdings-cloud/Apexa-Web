@@ -20,7 +20,7 @@ import {
   validatePhoneNumber,
   formatPhoneNumber,
 } from '@/data/countries'
-import { ApexMonogram } from '@/components/ui/ApexMonogram'
+import { ShineBorder } from '@/components/ui/ShineBorder'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { cn } from '@/lib/utils'
 
@@ -399,10 +399,17 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
             <div className="container-content max-w-4xl mx-auto pb-16 sm:pb-24 pb-[calc(env(safe-area-inset-bottom)+60px)]">
               {/* Header with centered monogram and title */}
               <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-9">
-                {/* APEX A Monogram Emblem */}
+                {/* Apex Pacific Holdings Official Logo */}
                 <div className="flex justify-center mb-3 sm:mb-4">
-                  <div className="p-2.5 rounded-full border border-sky-400/30 bg-sky-400/[0.06] shadow-[0_0_25px_rgba(56,189,248,0.15)]">
-                    <ApexMonogram size={34} strokeWidth={1.2} color="#7DD3FC" />
+                  <div className={cn(
+                    "relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border shadow-lg",
+                    isLight ? "border-[#0B1325]/20 bg-white" : "border-[#242D42] bg-[#0D111C]"
+                  )}>
+                    <img
+                      src="/apex_pacific_holdings_logo.svg"
+                      alt="Apex Pacific Holdings"
+                      className="w-full h-full object-cover scale-[1.08]"
+                    />
                   </div>
                 </div>
 
@@ -430,11 +437,14 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
               {/* Form Container */}
               <div className="max-w-2xl mx-auto">
+                <ShineBorder
+                  staticBorderClassName={isLight ? 'border border-[#0B1325]/15' : 'border border-[#242D42]'}
+                >
                 <div className={cn(
-                  "rounded-2xl p-5 sm:p-9 md:p-10 backdrop-blur-xl transition-colors duration-300",
+                  "rounded-[inherit] p-5 sm:p-9 md:p-10 backdrop-blur-xl transition-colors duration-300",
                   isLight
-                    ? "bg-white/95 border border-[#0B1325]/15 shadow-[0_20px_50px_rgba(11,19,37,0.08)] text-[#0B1325]"
-                    : "border border-white/10 bg-[#070E1C]/85 shadow-[0_25px_60px_rgba(0,0,0,0.6)]"
+                    ? "bg-white/95 shadow-[0_20px_50px_rgba(11,19,37,0.08)] text-[#0B1325]"
+                    : "bg-[#0D111C] shadow-[0_25px_60px_rgba(0,0,0,0.6)]"
                 )}>
                   {submitted ? (
                     /* Confirmed Success State */
@@ -537,8 +547,8 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
                       {/* Full Name */}
                       <div>
-                        <label htmlFor="fullName" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
-                          Full Name <span className={isLight ? "text-[#0B1325]" : "text-sky-400"}>*</span>
+                        <label htmlFor="fullName" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
+                          Full Name <span className={isLight ? "text-[#0B1325]" : "text-[#D8DCE8]"}>*</span>
                         </label>
                         <input
                           id="fullName"
@@ -554,8 +564,8 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             'w-full px-4 py-3 rounded-lg focus:outline-none transition-colors text-sm',
                             isLight
                               ? 'bg-[#FAF6F0] border text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-                              : 'bg-[#0B1528] border text-white placeholder:text-[#64748B] focus:border-sky-400',
-                            validationErrors.name ? 'border-red-500/60' : isLight ? 'border-[#0B1325]/20' : 'border-white/10'
+                              : 'bg-[#F1F3F8] border text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]',
+                            validationErrors.name ? 'border-red-500/60' : isLight ? 'border-[#0B1325]/20' : 'border-[#CBD5E1]'
                           )}
                         />
                         {validationErrors.name && (
@@ -565,8 +575,8 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
                       {/* Email Address */}
                       <div>
-                        <label htmlFor="email" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
-                          Email Address <span className={isLight ? "text-[#0B1325]" : "text-sky-400"}>*</span>
+                        <label htmlFor="email" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
+                          Email Address <span className={isLight ? "text-[#0B1325]" : "text-[#D8DCE8]"}>*</span>
                         </label>
                         <input
                           id="email"
@@ -582,8 +592,8 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             'w-full px-4 py-3 rounded-lg focus:outline-none transition-colors text-sm',
                             isLight
                               ? 'bg-[#FAF6F0] border text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-                              : 'bg-[#0B1528] border text-white placeholder:text-[#64748B] focus:border-sky-400',
-                            validationErrors.email ? 'border-red-500/60' : isLight ? 'border-[#0B1325]/20' : 'border-white/10'
+                              : 'bg-[#F1F3F8] border text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]',
+                            validationErrors.email ? 'border-red-500/60' : isLight ? 'border-[#0B1325]/20' : 'border-[#CBD5E1]'
                           )}
                         />
                         {validationErrors.email && (
@@ -593,14 +603,14 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
                       {/* Phone Input with Country Selector */}
                       <div>
-                        <label htmlFor="phoneNumber" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
-                          Contact Phone Number <span className={isLight ? "text-[#0B1325]" : "text-sky-400"}>*</span>
+                        <label htmlFor="phoneNumber" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
+                          Contact Phone Number <span className={isLight ? "text-[#0B1325]" : "text-[#D8DCE8]"}>*</span>
                         </label>
                         <div className={cn(
                           "relative flex rounded-lg transition-colors",
                           isLight
                             ? 'border border-[#0B1325]/20 bg-[#FAF6F0] focus-within:border-[#0B1325]'
-                            : 'border border-white/10 bg-[#0B1528] focus-within:border-sky-400',
+                            : 'border border-[#CBD5E1] bg-[#F1F3F8] focus-within:border-[#60A5FA]',
                           validationErrors.phone ? 'border-red-500/60' : ''
                         )}>
                           {/* Country trigger button */}
@@ -611,12 +621,12 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                               "flex items-center gap-1.5 px-3.5 py-3 text-sm transition-colors shrink-0",
                               isLight
                                 ? "border-r border-[#0B1325]/15 text-[#0B1325] hover:bg-[#0B1325]/5"
-                                : "border-r border-white/10 text-[#F8FAFC] hover:bg-white/[0.04]"
+                                : "border-r border-[#CBD5E1] text-[#050A1B] hover:bg-[#050A1B]/5"
                             )}
                           >
                             <span className="text-base">{selectedCountry.flag}</span>
-                            <span className={cn("font-mono text-xs", isLight ? "text-[#0B1325]/80" : "text-[#94A3B8]")}>{selectedCountry.dialCode}</span>
-                            <ChevronDown size={14} className={isLight ? "text-[#0B1325]/60" : "text-[#64748B]"} />
+                            <span className={cn("font-mono text-xs", isLight ? "text-[#0B1325]/80" : "text-[#050A1B]")}>{selectedCountry.dialCode}</span>
+                            <ChevronDown size={14} className={isLight ? "text-[#0B1325]/60" : "text-[#050A1B]"} />
                           </button>
 
                           {/* Number input */}
@@ -630,7 +640,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             placeholder="Phone number"
                             className={cn(
                               "w-full px-4 py-3 bg-transparent text-sm focus:outline-none",
-                              isLight ? "text-[#0B1325] placeholder-[#6B6661]/60" : "text-white placeholder-[#64748B]"
+                              isLight ? "text-[#0B1325] placeholder-[#6B6661]/60" : "text-[#050A1B] placeholder-[#64748B]"
                             )}
                           />
 
@@ -640,11 +650,11 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                               ref={countryDropdownRef}
                               className={cn(
                                 "absolute left-0 top-full mt-2 w-72 max-h-60 overflow-y-auto rounded-lg shadow-2xl z-50 p-2 border",
-                                isLight ? "bg-[#FAF6F0] border-[#0B1325]/20 text-[#0B1325]" : "bg-[#070E1C] border-[#3B5373]/60 text-white"
+                                isLight ? "bg-[#FAF6F0] border-[#0B1325]/20 text-[#0B1325]" : "bg-[#0D111C] border-[#242D42] text-[#F8F6F2]"
                               )}
                             >
                               <div className="relative mb-2">
-                                <Search size={14} className={cn("absolute left-2.5 top-1/2 -translate-y-1/2", isLight ? "text-[#6B6661]" : "text-[#64748B]")} />
+                                <Search size={14} className={cn("absolute left-2.5 top-1/2 -translate-y-1/2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")} />
                                 <input
                                   ref={countrySearchInputRef}
                                   type="text"
@@ -655,7 +665,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                                     "w-full pl-8 pr-3 py-1.5 rounded focus:outline-none text-xs",
                                     isLight
                                       ? 'bg-white border border-[#0B1325]/20 text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-                                      : 'bg-[#0B1528] border border-white/10 text-white placeholder:text-[#64748B] focus:border-sky-400'
+                                      : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]'
                                   )}
                                 />
                               </div>
@@ -693,7 +703,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
                       {/* Service Interest Dropdown */}
                       <div className="relative" ref={serviceDropdownRef}>
-                        <label htmlFor="service-interest-button" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
+                        <label htmlFor="service-interest-button" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
                           Interest Category
                         </label>
                         <button
@@ -704,17 +714,17 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             "w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors text-sm",
                             isLight
                               ? 'bg-[#FAF6F0] border border-[#0B1325]/20 text-[#0B1325] hover:border-[#0B1325]/40'
-                              : 'bg-[#0B1528] border border-white/10 text-white hover:border-white/20'
+                              : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] hover:border-[#60A5FA]'
                           )}
                         >
                           <span>{selectedService}</span>
-                          <ChevronDown size={14} className={isLight ? "text-[#0B1325]/60" : "text-[#64748B]"} />
+                          <ChevronDown size={14} className={isLight ? "text-[#0B1325]/60" : "text-[#050A1B]"} />
                         </button>
 
                         {isServiceDropdownOpen && (
                           <div className={cn(
                             "absolute left-0 right-0 top-full mt-2 rounded-lg shadow-2xl z-50 p-1.5 border",
-                            isLight ? "bg-[#FAF6F0] border-[#0B1325]/20 text-[#0B1325]" : "bg-[#070E1C] border-[#3B5373]/60 text-white"
+                            isLight ? "bg-[#FAF6F0] border-[#0B1325]/20 text-[#0B1325]" : "bg-[#0D111C] border-[#242D42] text-[#F8F6F2]"
                           )}>
                             {servicesList.map((srv) => (
                               <button
@@ -744,7 +754,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
 
                       {/* Message */}
                       <div>
-                        <label htmlFor="message" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
+                        <label htmlFor="message" className={cn("block text-xs font-mono tracking-wider uppercase mb-2", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
                           Enquiry Details (Optional)
                         </label>
                         <textarea
@@ -757,7 +767,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                             "w-full px-4 py-3 rounded-lg focus:outline-none transition-colors resize-none text-sm",
                             isLight
                               ? 'bg-[#FAF6F0] border border-[#0B1325]/20 text-[#0B1325] placeholder:text-[#6B6661]/60 focus:border-[#0B1325]'
-                              : 'bg-[#0B1528] border border-white/10 text-white placeholder:text-[#64748B] focus:border-sky-400'
+                              : 'bg-[#F1F3F8] border border-[#CBD5E1] text-[#050A1B] placeholder:text-[#64748B] focus:border-[#60A5FA]'
                           )}
                         />
                       </div>
@@ -776,12 +786,12 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                               "mt-1 h-4 w-4 rounded transition-colors",
                               isLight
                                 ? "border-[#0B1325]/30 bg-[#FAF6F0] text-[#0B1325] focus:ring-[#0B1325]"
-                                : "border-white/20 bg-[#0B1528] text-sky-400 focus:ring-sky-400"
+                                : "border-[#242D42] bg-[#141A29] text-[#D8DCE8] focus:ring-0"
                             )}
                           />
-                          <span className={cn("text-xs leading-relaxed", isLight ? "text-[#6B6661]" : "text-[#94A3B8]")}>
+                          <span className={cn("text-xs leading-relaxed", isLight ? "text-[#6B6661]" : "text-[#F8F6F2]")}>
                             I confirm that I am at least 18 years of age and consent to Apex Pacific Holdings processing my enquiry confidentially in accordance with our{' '}
-                            <Link href="/privacy-policy" className={cn("hover:underline font-medium", isLight ? "text-[#0B1325]" : "text-[#7DD3FC]")}>
+                            <Link href="/privacy-policy" className={cn("hover:underline font-medium", isLight ? "text-[#0B1325]" : "text-[#D8DCE8]")}>
                               Privacy Policy
                             </Link>
                             . We strictly protect your privacy and never sell personal data.
@@ -800,7 +810,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                           "w-full py-4 rounded-full font-sans font-semibold text-xs tracking-[0.2em] uppercase transition-all duration-300 disabled:opacity-50 mt-4 cursor-pointer",
                           isLight
                             ? "bg-white hover:bg-[#FDFCFB] text-[#0B1325] border border-[#0B1325]/25 shadow-md hover:shadow-lg"
-                            : "bg-gradient-to-r from-sky-400 via-sky-500 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-[#040810] shadow-[0_4px_25px_rgba(56,189,248,0.25)] hover:shadow-[0_4px_30px_rgba(56,189,248,0.4)]"
+                            : "bg-[#D8DCE8] hover:bg-[#E8EBF2] text-[#050A1B] border border-[#D8DCE8] shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                         )}
                       >
                         {loading ? 'Submitting Enquiry...' : 'Submit Private Enquiry'}
@@ -808,6 +818,7 @@ export function ContactSection({ isOpen, onClose }: ContactSectionProps) {
                     </form>
                   )}
                 </div>
+                </ShineBorder>
               </div>
             </div>
           </div>

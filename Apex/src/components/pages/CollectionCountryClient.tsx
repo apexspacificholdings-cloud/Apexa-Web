@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { OrbitalLoader } from '@/components/ui/orbital-loader'
+import { ShineBorder } from '@/components/ui/ShineBorder'
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 import Link from 'next/link'
@@ -762,8 +763,12 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
               themeTokens.collectionCountry.sectionContainer(isLight)
             )}
           >
+            <ShineBorder
+              className="max-w-2xl w-full mx-auto"
+              staticBorderClassName={isLight ? 'border border-[#0B1325]/15' : 'border border-[#242D42]'}
+            >
             <div className={cn(
-              "max-w-2xl mx-auto rounded-2xl sm:rounded-3xl p-6 sm:p-10 transition-colors duration-300",
+              "rounded-[inherit] p-6 sm:p-10 transition-colors duration-300 border-0",
               themeTokens.collectionCountry.inquiryCard(isLight)
             )}>
               <div className="text-center mb-8">
@@ -898,6 +903,7 @@ export function CollectionCountryClient({ country, projects }: CollectionCountry
                 </form>
               )}
             </div>
+            </ShineBorder>
           </section>
         </div>
       </div>

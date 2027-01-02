@@ -13,7 +13,7 @@ import {
   validatePhoneNumber,
   formatPhoneNumber,
 } from '@/data/countries'
-import { ApexMonogram } from '@/components/ui/ApexMonogram'
+import { ShineBorder } from '@/components/ui/ShineBorder'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { themeTokens } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -207,8 +207,15 @@ export function ContactForm({
       {/* Header with centered monogram and title */}
       <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
         <div className="flex justify-center mb-4">
-          <div className={cn("p-3 rounded-full transition-colors", themeTokens.contact.monogramBadge(isLight))}>
-            <ApexMonogram size={38} strokeWidth={1.2} color={themeTokens.contact.monogramColor(isLight)} />
+          <div className={cn(
+            "relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border shadow-lg",
+            isLight ? "border-[#0B1325]/20 bg-white" : "border-[#242D42] bg-[#0D111C]"
+          )}>
+            <img
+              src="/apex_pacific_holdings_logo.svg"
+              alt="Apex Pacific Holdings"
+              className="w-full h-full object-cover scale-[1.08]"
+            />
           </div>
         </div>
 
@@ -230,7 +237,10 @@ export function ContactForm({
 
       {/* Form Container */}
       <div className="max-w-2xl mx-auto">
-        <div className={cn("rounded-2xl p-6 sm:p-10 md:p-12 backdrop-blur-xl transition-colors duration-300", themeTokens.contact.formCard(isLight))}>
+        <ShineBorder
+          staticBorderClassName={isLight ? 'border border-[#0B1325]/15' : 'border border-[#242D42]'}
+        >
+        <div className={cn("rounded-[inherit] p-6 sm:p-10 md:p-12 backdrop-blur-xl transition-colors duration-300 border-0", themeTokens.contact.formCard(isLight))}>
           {submitted ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -374,8 +384,8 @@ export function ContactForm({
                       className={cn("h-full px-3 py-3 rounded-lg text-sm flex items-center gap-2 transition-colors min-w-[105px]", themeTokens.contact.input(isLight))}
                     >
                       <span className="text-lg">{selectedCountry.flag}</span>
-                      <span className={cn("font-mono text-xs", isLight ? "text-[#0B1325]" : "text-white/80")}>{selectedCountry.dialCode}</span>
-                      <ChevronDown size={14} className={cn("ml-auto", isLight ? "text-[#0B1325]/50" : "text-white/40")} />
+                      <span className={cn("font-mono text-xs", isLight ? "text-[#0B1325]" : "text-[#050A1B]")}>{selectedCountry.dialCode}</span>
+                      <ChevronDown size={14} className={cn("ml-auto", isLight ? "text-[#0B1325]/50" : "text-[#050A1B]")} />
                     </button>
 
                     {/* Country Search Dropdown */}
@@ -446,7 +456,7 @@ export function ContactForm({
                   className={cn("w-full px-4 py-3 rounded-lg text-sm flex items-center justify-between transition-colors text-left", themeTokens.contact.input(isLight))}
                 >
                   <span>{selectedService}</span>
-                  <ChevronDown size={14} className={isLight ? "text-[#0B1325]/50" : "text-white/40"} />
+                  <ChevronDown size={14} className={isLight ? "text-[#0B1325]/50" : "text-[#050A1B]"} />
                 </button>
                 {isServiceDropdownOpen && (
                   <div className={cn("absolute top-full left-0 right-0 mt-1 rounded-lg z-40 py-1 overflow-hidden transition-colors", themeTokens.contact.dropdownMenu(isLight))}>
@@ -492,7 +502,7 @@ export function ContactForm({
                     setConsentGiven(e.target.checked)
                     if (validationErrors.consent) setValidationErrors((prev) => ({ ...prev, consent: '' }))
                   }}
-                  className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-sky-400 focus:ring-0")}
+                  className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-[#242D42] bg-[#141A29] text-[#D8DCE8] focus:ring-0")}
                 />
                 <label htmlFor="consent" className={cn("text-xs leading-relaxed cursor-pointer font-light transition-colors", themeTokens.contact.label(isLight))}>
                   I confirm that I am at least 18 years of age and consent to Apex Pacific Holdings contacting me confidentially regarding this advisory enquiry in accordance with the{' '}
@@ -513,7 +523,7 @@ export function ContactForm({
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-white/20 bg-white/5 text-sky-400 focus:ring-0")}
+                  className={cn("mt-1 w-4 h-4 rounded cursor-pointer", isLight ? "border-[#0B1325]/30 text-[#0B1325] focus:ring-0" : "border-[#242D42] bg-[#141A29] text-[#D8DCE8] focus:ring-0")}
                 />
                 <label htmlFor="marketingConsent" className={cn("text-[11px] leading-relaxed cursor-pointer font-light opacity-80 transition-colors", themeTokens.contact.label(isLight))}>
                   (Optional) Keep me informed of new off-market residential acquisitions and international market intelligence.
@@ -541,6 +551,7 @@ export function ContactForm({
             </form>
           )}
         </div>
+        </ShineBorder>
 
         {/* Global Advisory Channels Strip (Configured via CMS) */}
         {(contactCms?.contactPhone || contactCms?.contactEmail || contactCms?.contactWhatsappNumber || contactCms?.contactOfficeAddress) && (

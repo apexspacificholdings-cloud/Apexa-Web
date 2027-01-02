@@ -727,9 +727,24 @@ html {
   will-change: opacity;
 }
 
+@keyframes rotating-beam {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.animate-rotating-beam {
+  animation: rotating-beam var(--shine-duration, 6s) linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .snapcn-pulsing-conic,
-  .snapcn-pulsing-bloom {
+  .snapcn-pulsing-bloom,
+  .animate-rotating-beam {
     animation: none !important;
   }
 }
